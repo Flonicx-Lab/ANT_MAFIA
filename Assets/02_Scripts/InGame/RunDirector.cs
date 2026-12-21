@@ -225,8 +225,14 @@ public class RunDirector : MonoBehaviour
 
     public bool TryFindMergeCandidate(out MergePair pair) => _organization.TryFindMergeCandidate(out pair);
 
+    // 영입·집결과 같이 카드 선택과 줌 동안에는 받지 않는다.
     public CommandFailure ReserveMerge(MergePair pair)
     {
+        if (IsChoosingCard || IsZooming)
+        {
+            return CommandFailure.MergeLocked;
+        }
+
         CommandFailure failure = _organization.ReserveMerge(pair);
 
         if (failure != CommandFailure.None)
