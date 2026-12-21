@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+// 클릭 지원과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾼다.
+public class RunDirector : MonoBehaviour
+{
+    private const int FirstSquadId = 1;
+    private const float AssistSeconds = 0.35f;
+    private const float SelectionRadiusPixels = 18f;
+
+    // 영입한 개미는 표적 바로 옆에 내려 곧 조각을 집는다.
+    private const float HiredStartProgress = 0.9f;
+    private const float LaneSpacing = 0.45f;
+    private const int LaneCount = 5;
+
+    [SerializeField] private CargoCarrier _antPrefab;
+    [SerializeField] private Transform _market;
+    [SerializeField] private Transform _target;
+    [SerializeField] private Camera _camera;
+
+    private readonly List<CargoCarrier> _carriers = new();
+    private Organization _organization;
+    private int _lastCargoId;
+
+    public event Action BalanceChanged;
+    public event Action<CargoCarrier> CargoLoaded;
+    public event Action<CargoCarrier> CargoAssisted;
+
+    public Money Balance => _organization.Balance;
+    public Money HireCost => _organization.HireCost;
+
+    private void Awake()
+    {
+        _organization = new Organization(StarterRunRules.Create(), new System.Random());
+    }
+
+    private void Start()
+    {
+        SpawnAnt(FirstSquadId, 0f);
+    }
+
+    // 지원 클릭을 도착보다 먼저 반영한다.
+    private void Update()
+    {
+        AssistOnPress();
+
+        foreach (CargoCarrier carrier in _carriers)
+        {
+            Advance(carrier, Time.deltaTime);
+        }
+    }
+
+    public void Hire()
+    {
+        CommandFailure failure = _organization.Hire(AntKind.Carrier, out Recruitment recruitment);
+
+        if (failure != CommandFailure.None)
+        {
+            return;
+        }
+
+        SpawnAnt(recruitment.SquadId, HiredStartProgress);
+        BalanceChanged?.Invoke();
+    }
+
+    private void SpawnAnt(int squadId, float progress)
+    {
+        // 가운데 줄부터 위아래로 번갈아 채워 개미가 겹쳐 보이지 않게 한다.
+        int lane = _carriers.Count % LaneCount;
+        float laneOffset = (lane + 1) / 2 * (lane % 2 == 0 ? -LaneSpacing : LaneSpacing);
+        CargoCarrier carrier = Instantiate(_antPrefab, transform);
+        carrier.Initialize(squadId);
+        carrier.Motor.Initialize(_market.position, _target.position, laneOffset, progress);
+        _carriers.Add(carrier);
+    }
+
+    // 누르고 있어도 처음 누른 순간 한 번만 지원한다.
+    private void AssistOnPress()
+    {
+        Pointer pointer = Pointer.current;
+
+        if (pointer == null || !pointer.press.wasPressedThisFrame || EventSystem.current.IsPointerOverGameObject())
+        {
+            return;
+        }
+
+        CargoCarrier carrier = FindAssistTarget(pointer.position.ReadValue());
+
+        if (carrier == null)
+        {
+            return;
+        }
+
+        if (carrier.IsCarrying)
+        {
+            CargoAssisted?.Invoke(carrier);
+        }
+
+        Advance(carrier, AssistSeconds);
+    }
+
+    // 범위 안에서는 짐 든 개미를 먼저, 그다음 가까운 개미를 고른다.
+    private CargoCarrier FindAssistTarget(Vector2 screenPosition)
+    {
+        Vector2 point = _camera.ScreenToWorldPoint(screenPosition);
+        float screenRadius = SelectionRadiusPixels * 2f * _camera.orthographicSize / _camera.pixelHeight;
+        CargoCarrier best = null;
+        float bestDistance = float.MaxValue;
+
+        foreach (CargoCarrier carrier in _carriers)
+        {
+            float distance = Vector2.Distance(point, carrier.transform.position);
+            bool isInRange = distance <= Mathf.Max(screenRadius, carrier.Motor.SelectionRadius);
+
+            if (isInRange && IsBetterTarget(carrier, distance, best, bestDistance))
+            {
+                best = carrier;
+                bestDistance = distance;
+            }
+        }
+
+        return best;
+    }
+
+    private bool IsBetterTarget(CargoCarrier carrier, float distance, CargoCarrier best, float bestDistance)
+    {
+        if (best == null || carrier.IsCarrying == best.IsCarrying)
+        {
+            return distance < bestDistance;
+        }
+
+        return carrier.IsCarrying;
+    }
+
+    // 클릭과 시간 진행이 같은 도착 처리를 지나 정산이 한 번만 일어난다.
+    private void Advance(CargoCarrier carrier, float seconds)
+    {
+        if (!carrier.Motor.Advance(seconds))
+        {
+            return;
+        }
+
+        // 도착해서 귀환으로 바뀌었으면 표적에 닿은 것이다.
+        if (carrier.Motor.IsReturning)
+        {
+            _lastCargoId++;
+            carrier.Load(_lastCargoId);
+            CargoLoaded?.Invoke(carrier);
+            return;
+        }
+
+        CommandFailure failure = _organization.SettleOnce(carrier.CargoId, carrier.SquadId, out _);
+        carrier.Unload();
+
+        if (failure == CommandFailure.None)
+        {
+            BalanceChanged?.Invoke();
+        }
+    }
+}

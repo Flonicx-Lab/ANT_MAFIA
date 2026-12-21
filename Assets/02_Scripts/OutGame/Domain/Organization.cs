@@ -19,6 +19,7 @@ public class Organization
     public Money Balance { get; private set; }
     public Money Revenue { get; private set; }
     public int SquadCount => _squadsById.Count;
+    public Money HireCost => _rules.CalculateHireCost(_stageIndex, _hireCount);
 
     public Organization(RunRules rules, Random random)
     {
@@ -54,7 +55,7 @@ public class Organization
     public CommandFailure Hire(AntKind kind, out Recruitment recruitment)
     {
         recruitment = default;
-        Money cost = _rules.CalculateHireCost(_stageIndex, _hireCount);
+        Money cost = HireCost;
 
         if (!Balance.CanAfford(cost))
         {
