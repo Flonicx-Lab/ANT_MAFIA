@@ -7,7 +7,6 @@ using UnityEngine.InputSystem;
 // 클릭 지원과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾸고, 집결이면 개미를 본체로 모은다.
 public class RunDirector : MonoBehaviour
 {
-    private const int FirstSquadId = 1;
     private const float AssistSeconds = 0.35f;
     private const float SelectionRadiusPixels = 18f;
 
@@ -36,6 +35,7 @@ public class RunDirector : MonoBehaviour
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
 
+    public bool IsRunning => _organization != null;
     public Money Balance => _organization.Balance;
     public Money HireCost => _organization.HireCost;
     public decimal TotalStrength => _organization.TotalStrength;
@@ -43,31 +43,45 @@ public class RunDirector : MonoBehaviour
     public bool CanRally => _organization.CanRally;
     public bool IsRallied => _organization.IsRallied;
 
-    private void Awake()
-    {
-        _organization = new Organization(StarterRunRules.Create(), new System.Random());
-    }
-
-    private void Start()
-    {
-        SpawnAnt(FirstSquadId, 0f);
-    }
-
-    // 지원 클릭을 도착보다 먼저 반영한다. 집결한 뒤에는 모이는 이동만 한다.
+    // 서버 기획표를 받은 뒤에야 판이 시작된다. 집결한 뒤에는 모이는 이동만 한다.
     private void Update()
     {
+        if (!IsRunning)
+        {
+            return;
+        }
+
         if (_organization.IsRallied)
         {
             Gather(Time.deltaTime);
             return;
         }
 
+        // 지원 클릭을 도착보다 먼저 반영한다.
         AssistOnPress();
 
         foreach (CargoCarrier carrier in _carriers)
         {
             Advance(carrier, Time.deltaTime);
         }
+    }
+
+    public ProgressSnapshot CreateSnapshot() => _organization.CreateSnapshot();
+
+    // 저장된 진행이 있으면 그 상태에서 이어 가고, 없으면 새 판을 시작한다.
+    public void Begin(GameConfig config, ProgressSnapshot snapshot)
+    {
+        RunRules rules = config.CreateRunRules();
+        _organization = snapshot == null
+            ? new Organization(rules, new System.Random())
+            : new Organization(rules, new System.Random(), snapshot);
+
+        foreach (Squad squad in _organization.CreateSnapshot().Squads)
+        {
+            SpawnAnt(squad.Id, 0f);
+        }
+
+        BalanceChanged?.Invoke();
     }
 
     public void Hire()

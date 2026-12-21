@@ -13,11 +13,14 @@ public class HudView : MonoBehaviour
     [SerializeField] private TMP_Text _hireLabel;
     [SerializeField] private Button _rallyButton;
     [SerializeField] private TMP_Text _strengthLabel;
+    [SerializeField] private ProgressSaver _saver;
+    [SerializeField] private TMP_Text _saveLabel;
 
     private void OnEnable()
     {
         _director.BalanceChanged += Refresh;
         _director.RallyStarted += Refresh;
+        _saver.StatusChanged += RefreshSaveLabel;
         _hireButton.onClick.AddListener(_director.Hire);
         _rallyButton.onClick.AddListener(_director.Rally);
     }
@@ -31,6 +34,7 @@ public class HudView : MonoBehaviour
     {
         _director.BalanceChanged -= Refresh;
         _director.RallyStarted -= Refresh;
+        _saver.StatusChanged -= RefreshSaveLabel;
         _hireButton.onClick.RemoveListener(_director.Hire);
         _rallyButton.onClick.RemoveListener(_director.Rally);
     }
@@ -38,6 +42,13 @@ public class HudView : MonoBehaviour
     // 모자란 값이 필요한 값과 같아 보이지 않도록 잔액과 근력은 반올림하지 않고 버린다.
     private void Refresh()
     {
+        if (!_director.IsRunning)
+        {
+            _hireButton.interactable = false;
+            _rallyButton.interactable = false;
+            return;
+        }
+
         decimal shownBalance = Truncate(_director.Balance.Amount);
         _balanceLabel.text = $"${shownBalance:0.##}";
         _hireLabel.text = $"운반개미 영입 ${_director.HireCost.Amount:0.##}";
@@ -48,4 +59,15 @@ public class HudView : MonoBehaviour
     }
 
     private static decimal Truncate(decimal amount) => decimal.Floor(amount * CentsPerUnit) / CentsPerUnit;
+
+    private void RefreshSaveLabel()
+    {
+        _saveLabel.text = _saver.Status switch
+        {
+            SaveStatus.Saving => "저장 중…",
+            SaveStatus.Saved => "저장됨",
+            SaveStatus.Failed => "저장 실패, 다시 시도합니다",
+            _ => "저장 전",
+        };
+    }
 }

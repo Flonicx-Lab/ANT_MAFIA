@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // 한 판의 돈과 조를 규칙대로 바꾸는 유일한 창구다.
 public class Organization
@@ -34,7 +35,29 @@ public class Organization
         RegisterHire(AntKind.Carrier, AntGrade.Common);
     }
 
+    // 저장된 진행 상태에서 판을 이어 간다. 처음 한 조를 새로 등록하지 않는다.
+    public Organization(RunRules rules, Random random, ProgressSnapshot snapshot)
+    {
+        _rules = rules;
+        _random = random;
+        _stageIndex = 0;
+        Balance = snapshot.Balance;
+        Revenue = snapshot.Revenue;
+        _hireCount = snapshot.HireCount;
+
+        foreach (Squad squad in snapshot.Squads)
+        {
+            _squadsById.Add(squad.Id, squad);
+            _lastSquadId = Math.Max(_lastSquadId, squad.Id);
+        }
+    }
+
     public Squad GetSquad(int squadId) => _squadsById[squadId];
+
+    public ProgressSnapshot CreateSnapshot()
+    {
+        return new ProgressSnapshot(Balance, Revenue, _hireCount, _squadsById.Values.ToList());
+    }
 
     public CommandFailure SettleOnce(int cargoId, int squadId, out Delivery delivery)
     {
