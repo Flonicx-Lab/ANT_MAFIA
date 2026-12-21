@@ -1,0 +1,54 @@
+using System.IO;
+using NUnit.Framework;
+
+// 서버 기획표의 값이 온전할 때만 받아들이는지 확인한다.
+public class GameConfigTests
+{
+    private const string ValidJson = @"[{""version"":2,
+        ""hire"":{""costIncrease"":3.25,""stageDecay"":0.81},
+        ""stages"":[
+            {""id"":""sugar"",""piecePrice"":1,""requiredStrength"":5,""bodyPrice"":50},
+            {""id"":""donut"",""piecePrice"":2,""requiredStrength"":18,""bodyPrice"":360},
+            {""id"":""melon"",""piecePrice"":4,""requiredStrength"":42,""bodyPrice"":1680},
+            {""id"":""car"",""piecePrice"":8,""requiredStrength"":80,""bodyPrice"":6400},
+            {""id"":""earth"",""piecePrice"":16,""requiredStrength"":139,""bodyPrice"":22240}],
+        ""ants"":[
+            {""id"":""carrier"",""cargo"":1,""strength"":1},
+            {""id"":""strong"",""cargo"":0.75,""strength"":1.3}],
+        ""grades"":[
+            {""id"":""common"",""chance"":0.94,""cargoMultiplier"":1,""strengthMultiplier"":1},
+            {""id"":""rare"",""chance"":0.05,""cargoMultiplier"":2.16,""strengthMultiplier"":2.02},
+            {""id"":""legendary"",""chance"":0.01,""cargoMultiplier"":4.6656,""strengthMultiplier"":4.0804}],
+        ""upgradePriceMultipliers"":[8,24,60]}]";
+
+    [Test]
+    public void Parse_ValidJson_KeepsServerValues()
+    {
+        var config = GameConfig.Parse(ValidJson);
+
+        Assert.That(config.Version, Is.EqualTo(2));
+        Assert.That(config.Hire.CostIncrease, Is.EqualTo(3.25));
+        Assert.That(config.Stages[4].RequiredStrength, Is.EqualTo(139));
+        Assert.That(config.Ants[1].Cargo, Is.EqualTo(0.75));
+        Assert.That(config.Grades[2].StrengthMultiplier, Is.EqualTo(4.0804));
+        Assert.That(config.UpgradePriceMultipliers, Is.EqualTo(new[] { 8, 24, 60 }));
+    }
+
+    [TestCase(@"""costIncrease"":3.25,", "", TestName = "Parse_MissingValue_Throws")]
+    [TestCase(@"""bodyPrice"":360", @"""bodyPrice"":0", TestName = "Parse_ZeroPrice_Throws")]
+    [TestCase("[8,24,60]", "[8,24]", TestName = "Parse_MissingRow_Throws")]
+    [TestCase(@"""cargo"":0.75", @"""cargo"":""많이""", TestName = "Parse_WrongType_Throws")]
+    public void Parse_BrokenJson_Throws(string original, string broken)
+    {
+        string json = ValidJson.Replace(original, broken);
+
+        Assert.That(json, Is.Not.EqualTo(ValidJson));
+        Assert.Throws<InvalidDataException>(() => GameConfig.Parse(json));
+    }
+
+    [Test]
+    public void Parse_EmptyResponse_Throws()
+    {
+        Assert.Throws<InvalidDataException>(() => GameConfig.Parse("[]"));
+    }
+}
