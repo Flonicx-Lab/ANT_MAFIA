@@ -38,6 +38,8 @@ public class SegmentReward
         BreakthroughCount = breakthroughCount;
     }
 
+    public static bool IsPolicyUnlocked(int stageIndex) => stageIndex >= CarStageIndex;
+
     public static int CountSegments(int stageIndex) => GetThresholds(stageIndex).Length;
 
     public SegmentEffect CalculateNextEffect() => ResolveEffect(LiftedCount + 1);

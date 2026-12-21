@@ -3,7 +3,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// 자동차와 지구에서 다음 구간에 받을 효과를 크게, 남은 근력을 작게 보여 주고, 구간을 넘은 순간을 크게 알린다.
+// 자동차와 지구에서 다음 구간에 받을 효과를 크게, 최근 10초 매출과 남은 근력을 작게 보여 주고, 구간을 넘은 순간을 크게 알린다.
 public class SegmentView : MonoBehaviour
 {
     private const int CarStageIndex = 3;
@@ -14,10 +14,12 @@ public class SegmentView : MonoBehaviour
     [SerializeField] private GameObject _panel; // 이 컴포넌트와 다른 오브젝트여야 숨긴 동안에도 이벤트를 받는다
     [SerializeField] private TMP_Text _nextEffectLabel;
     [SerializeField] private TMP_Text _remainingLabel;
+    [SerializeField] private TMP_Text _recentRevenueLabel;
     [SerializeField] private TMP_Text _noticeLabel;
     [SerializeField] private float _noticeDuration = 1.5f;
     [SerializeField] private string[] _supportNames = { "각설탕", "도넛", "수박", "자동차" }; // 지구 지원 합류 순서
 
+    private readonly RecentRevenue _recentRevenue = new();
     private Coroutine _noticeRoutine;
     private bool _isLastWheelLifted;
 
@@ -36,6 +38,15 @@ public class SegmentView : MonoBehaviour
         Refresh();
     }
 
+    // 납품이 없어도 10초가 지난 매출은 빠져야 하므로 매 프레임 확인한다.
+    private void Update()
+    {
+        if (_recentRevenue.Advance((decimal)Time.deltaTime))
+        {
+            RefreshRecentRevenue();
+        }
+    }
+
     private void OnDisable()
     {
         _director.BalanceChanged -= Refresh;
@@ -48,6 +59,8 @@ public class SegmentView : MonoBehaviour
     // 카드를 고르고 줌이 끝나 진입 근력을 잰 뒤에만 보인다.
     private void Refresh()
     {
+        RecordRevenue();
+
         bool isShown = _director.IsRunning && SegmentReward.CountSegments(_director.StageIndex) > 0
             && _director.Segments.IsStarted;
         _panel.SetActive(isShown);
@@ -62,6 +75,32 @@ public class SegmentView : MonoBehaviour
         decimal remaining = Math.Max(0m, _director.RequiredStrength - _director.TotalStrength);
         _remainingLabel.text = $"남은 근력 {decimal.Ceiling(remaining * CentsPerUnit) / CentsPerUnit:0.##}";
         NotifyLastWheel();
+    }
+
+    // 집결부터 다음 단계로 넘어갈 때까지 들어온 돈은 납품 매출이 아니라 정산과 본체 판매액이다.
+    private void RecordRevenue()
+    {
+        if (!_director.IsRunning)
+        {
+            return;
+        }
+
+        if (_director.IsRallied)
+        {
+            _recentRevenue.Restart(_director.Revenue);
+        }
+        else
+        {
+            _recentRevenue.Record(_director.Revenue);
+        }
+
+        RefreshRecentRevenue();
+    }
+
+    private void RefreshRecentRevenue()
+    {
+        decimal shown = decimal.Floor(_recentRevenue.Amount * CentsPerUnit) / CentsPerUnit;
+        _recentRevenueLabel.text = $"최근 {RecentRevenue.WindowSeconds}초 매출 ${shown:0.##}";
     }
 
     private string CreateNextEffectText()

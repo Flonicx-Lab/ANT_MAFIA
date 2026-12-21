@@ -126,6 +126,37 @@ public class ProgressRepositoryTests
         Assert.AreEqual(2, loaded.Segments.BreakthroughCount);
     }
 
+    [Test]
+    public void Parse_NoPolicy_ReadsAsBalance()
+    {
+        Assert.AreEqual(HirePolicy.Balance, ProgressRepository.Parse(ValidJson).Segments.Policy);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void CreateProgressJson_WithPolicy_RoundTripsThroughParse(bool isStarted)
+    {
+        var squads = new[] { new Squad(1, AntKind.Carrier, AntGrade.Common) };
+        SegmentReward segments = isStarted ? new SegmentReward(20.5m, 1, 0) : new SegmentReward();
+        segments.SetPolicy(HirePolicy.Breakthrough);
+        var saved = new ProgressSnapshot(new Money(7.5m), new Money(30m), 2, squads, 3, segments: segments);
+
+        string progressJson = ProgressRepository.CreateProgressJson(saved);
+        ProgressSnapshot loaded = ProgressRepository.Parse(@"[{""progress"":" + progressJson + "}]");
+
+        Assert.AreEqual(HirePolicy.Breakthrough, loaded.Segments.Policy);
+        Assert.AreEqual(isStarted, loaded.Segments.IsStarted);
+    }
+
+    [TestCase(@"""Ghost""")]
+    [TestCase(@"""1""")]
+    public void Parse_UnusablePolicy_Throws(string policyJson)
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,", @"""hireCount"":3,""policy"":" + policyJson + ",");
+
+        Assert.Throws<InvalidDataException>(() => ProgressRepository.Parse(json));
+    }
+
     [TestCase(@"{""startStrength"":-1,""profitCount"":0,""breakthroughCount"":0}")]
     [TestCase(@"{""startStrength"":10,""profitCount"":-1,""breakthroughCount"":0}")]
     [TestCase(@"{""startStrength"":10,""profitCount"":3,""breakthroughCount"":1}")]
