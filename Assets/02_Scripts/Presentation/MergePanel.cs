@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 합성 버튼과 후보 확인 창을 보여 주고 확정과 취소 요청을 전한다.
+// 합성 버튼과 후보 확인 창, 자동 합성 상한 버튼을 보여 주고 확정·취소·상한 전환 요청을 전한다.
 public class MergePanel : MonoBehaviour
 {
     [SerializeField] private RunDirector _director;
@@ -11,6 +11,8 @@ public class MergePanel : MonoBehaviour
     [SerializeField] private TMP_Text _summaryLabel;
     [SerializeField] private Button _confirmButton;
     [SerializeField] private Button _cancelButton;
+    [SerializeField] private Button _autoMergeButton;
+    [SerializeField] private TMP_Text _autoMergeLabel;
 
     private MergePair _pendingPair;
     private bool _hasPendingPair;
@@ -24,6 +26,7 @@ public class MergePanel : MonoBehaviour
         _mergeButton.onClick.AddListener(OpenConfirm);
         _confirmButton.onClick.AddListener(Confirm);
         _cancelButton.onClick.AddListener(CloseConfirm);
+        _autoMergeButton.onClick.AddListener(ToggleAutoMerge);
     }
 
     private void Start()
@@ -41,10 +44,14 @@ public class MergePanel : MonoBehaviour
         _mergeButton.onClick.RemoveListener(OpenConfirm);
         _confirmButton.onClick.RemoveListener(Confirm);
         _cancelButton.onClick.RemoveListener(CloseConfirm);
+        _autoMergeButton.onClick.RemoveListener(ToggleAutoMerge);
     }
 
     private void Refresh()
     {
+        bool isAutoMergeUnlocked = _director.IsRunning && AutoMerge.IsUnlocked(_director.StageIndex);
+        _autoMergeButton.gameObject.SetActive(isAutoMergeUnlocked);
+
         if (!_director.IsRunning)
         {
             _mergeButton.interactable = false;
@@ -52,9 +59,16 @@ public class MergePanel : MonoBehaviour
             return;
         }
 
+        _autoMergeLabel.text = $"자동 합성: {GetGradeName(_director.AutoMerge.MaxResultGrade)}까지";
+
         _mergeButton.interactable = _director.CanMerge;
 
-        if (!_director.CanMerge)
+        // 확인 창이 떠 있는 동안 자동 합성이 같은 쌍을 먼저 예약할 수 있으므로, 보여 준 쌍이 후보가 아니면 닫는다.
+        bool isPendingPairStale = _hasPendingPair
+            && (!_director.TryFindMergeCandidate(out MergePair current)
+                || !current.Matches(_pendingPair.FirstSquadId, _pendingPair.SecondSquadId));
+
+        if (isPendingPairStale)
         {
             CloseConfirm();
         }
@@ -88,6 +102,12 @@ public class MergePanel : MonoBehaviour
         }
 
         CloseConfirm();
+        Refresh();
+    }
+
+    private void ToggleAutoMerge()
+    {
+        _director.AutoMerge.ToggleMaxResultGrade();
         Refresh();
     }
 
