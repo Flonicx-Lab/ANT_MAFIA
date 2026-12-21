@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // 한 판의 돈과 조를 규칙대로 바꾸는 유일한 창구다.
 public class Organization
@@ -31,6 +32,11 @@ public class Organization
     }
 
     public Squad GetSquad(int squadId) => _squadsById[squadId];
+
+    public ProgressSnapshot CreateSnapshot()
+    {
+        return new ProgressSnapshot(Balance, Revenue, _hireCount, _squadsById.Values.ToList());
+    }
 
     public CommandFailure SettleOnce(int cargoId, int squadId, out Delivery delivery)
     {

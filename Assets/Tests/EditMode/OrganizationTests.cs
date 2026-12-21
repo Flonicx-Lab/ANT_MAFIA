@@ -138,6 +138,24 @@ public class OrganizationTests
         Assert.AreEqual(239.8429492m, cost.Amount);
     }
 
+    [Test]
+    public void 저장용_스냅샷은_잔액과_매출과_영입수와_조_목록을_담는다()
+    {
+        Organization organization = CreateOrganization(0);
+        for (int cargoId = 1; cargoId <= 5; cargoId++)
+        {
+            organization.SettleOnce(cargoId, FirstSquadId, out _);
+        }
+
+        organization.Hire(AntKind.Carrier, out _);
+        ProgressSnapshot snapshot = organization.CreateSnapshot();
+
+        Assert.AreEqual(0.75m, snapshot.Balance.Amount);
+        Assert.AreEqual(5m, snapshot.Revenue.Amount);
+        Assert.AreEqual(2, snapshot.HireCount);
+        Assert.AreEqual(2, snapshot.Squads.Count);
+    }
+
     private static Organization CreateOrganization(int percentRoll) =>
         new Organization(CreateRules(), new FixedRandom(percentRoll));
 

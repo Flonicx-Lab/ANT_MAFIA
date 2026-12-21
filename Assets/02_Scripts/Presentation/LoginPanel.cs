@@ -14,6 +14,7 @@ public class LoginPanel : MonoBehaviour
     [SerializeField] private Button _retryButton;
     [SerializeField] private TMP_Text _messageLabel;
     [SerializeField] private RunDirector _director;
+    [SerializeField] private ProgressSaver _saver;
 
     private AuthSession _session;
     private GameConfigRepository _configRepository;
@@ -108,6 +109,7 @@ public class LoginPanel : MonoBehaviour
         _messageLabel.text = "가격표를 불러오는 중…";
         GameConfig config = await _configRepository.LoadLatestAsync(destroyCancellationToken);
         _director.Begin(config);
+        _saver.Begin(new ProgressRepository(_session));
         gameObject.SetActive(false);
     }
 

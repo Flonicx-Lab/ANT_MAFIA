@@ -15,6 +15,7 @@ public class AuthSession
     private const string RefreshTokenKey = "AuthRefreshToken";
     private const int RequestTimeout = 10;
     private const int FirstServerErrorStatus = 500;
+    private const string ExpiredTokenCode = "PGRST303";
 
     private string _accessToken;
 
@@ -56,6 +57,35 @@ public class AuthSession
         using var request = UnityWebRequest.Get($"{ServerUrl}/rest/v1/{path}");
         request.SetRequestHeader("Authorization", $"Bearer {_accessToken}");
         return await SendAsync(request, cancellationToken);
+    }
+
+    // 같은 키가 이미 있으면 덮어쓰는 저장 요청이다. 서버가 처리했다는 응답이 오면 끝난다.
+    // 로그인 정보가 만료됐으면 저장해 둔 갱신 정보로 한 번 새로 받고 다시 보낸다.
+    public async Awaitable PostAsync(string path, string jsonBody, string preferHeader, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await SendPostAsync(path, jsonBody, preferHeader, cancellationToken);
+        }
+        catch (ServerException exception) when (exception.Code == ExpiredTokenCode)
+        {
+            await AuthenticateAsync(
+                "token?grant_type=refresh_token",
+                new { refresh_token = PlayerPrefs.GetString(RefreshTokenKey) },
+                cancellationToken);
+            await SendPostAsync(path, jsonBody, preferHeader, cancellationToken);
+        }
+    }
+
+    private async Awaitable SendPostAsync(string path, string jsonBody, string preferHeader, CancellationToken cancellationToken)
+    {
+        using var request = new UnityWebRequest($"{ServerUrl}/rest/v1/{path}", UnityWebRequest.kHttpVerbPOST);
+        request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(jsonBody));
+        request.downloadHandler = new DownloadHandlerBuffer();
+        request.SetRequestHeader("Authorization", $"Bearer {_accessToken}");
+        request.SetRequestHeader("Content-Type", "application/json");
+        request.SetRequestHeader("Prefer", preferHeader);
+        await SendAsync(request, cancellationToken);
     }
 
     private async Awaitable AuthenticateAsync(string path, object body, CancellationToken cancellationToken)
