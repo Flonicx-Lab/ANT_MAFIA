@@ -134,9 +134,15 @@ public class RunDirector : MonoBehaviour
             SquadsChanged?.Invoke();
         }
 
+        bool wasStarted = Segments.IsStarted;
+
         if (Segments.Apply(StageIndex, TotalStrength, RequiredStrength) > 0)
         {
             SegmentLifted?.Invoke();
+            BalanceChanged?.Invoke();
+        }
+        else if (Segments.IsStarted != wasStarted)
+        {
             BalanceChanged?.Invoke();
         }
 

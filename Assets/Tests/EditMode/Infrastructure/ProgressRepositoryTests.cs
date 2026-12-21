@@ -128,11 +128,12 @@ public class ProgressRepositoryTests
 
     [TestCase(@"{""startStrength"":-1,""profitCount"":0,""breakthroughCount"":0}")]
     [TestCase(@"{""startStrength"":10,""profitCount"":-1,""breakthroughCount"":0}")]
-    [TestCase(@"{""startStrength"":10,""profitCount"":3,""breakthroughCount"":2}")]
+    [TestCase(@"{""startStrength"":10,""profitCount"":3,""breakthroughCount"":1}")]
+    [TestCase("5")]
     [TestCase(@"{""startStrength"":10,""profitCount"":1}")]
     public void Parse_UnusableSegments_Throws(string segmentsJson)
     {
-        string json = ValidJson.Replace(@"""hireCount"":3,", @"""hireCount"":3,""segments"":" + segmentsJson + ",");
+        string json = ValidJson.Replace(@"""hireCount"":3,", @"""hireCount"":3,""stageIndex"":3,""segments"":" + segmentsJson + ",");
 
         Assert.Throws<InvalidDataException>(() => ProgressRepository.Parse(json));
     }
@@ -157,6 +158,15 @@ public class ProgressRepositoryTests
 
         Assert.AreEqual(2, loaded.CommandPowerLevel);
         Assert.AreEqual(3, loaded.CommandRangeLevel);
+    }
+
+    [Test]
+    public void Parse_SegmentsOnStageWithoutSegments_Throws()
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,",
+            @"""hireCount"":3,""segments"":{""startStrength"":1,""profitCount"":0,""breakthroughCount"":0},");
+
+        Assert.Throws<InvalidDataException>(() => ProgressRepository.Parse(json));
     }
 
     [Test]

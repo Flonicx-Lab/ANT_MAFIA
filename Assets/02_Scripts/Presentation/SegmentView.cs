@@ -15,11 +15,12 @@ public class SegmentView : MonoBehaviour
     [SerializeField] private TMP_Text _nextEffectLabel;
     [SerializeField] private TMP_Text _remainingLabel;
     [SerializeField] private TMP_Text _noticeLabel;
-    [SerializeField] private TMP_Text _hintLabel; // 구간 알림이 떠 있는 동안 숨길 첫 클릭 안내
+    [SerializeField] private FirstClickHint _hint;
     [SerializeField] private float _noticeDuration = 1.5f;
     [SerializeField] private string[] _supportNames = { "각설탕", "도넛", "수박", "자동차" }; // 지구 지원 합류 순서
 
     private Coroutine _noticeRoutine;
+    private bool _isLastWheelLifted;
 
     private void OnEnable()
     {
@@ -54,12 +55,14 @@ public class SegmentView : MonoBehaviour
 
         if (!isShown)
         {
+            _isLastWheelLifted = false;
             return;
         }
 
         _nextEffectLabel.text = CreateNextEffectText();
         decimal remaining = Math.Max(0m, _director.RequiredStrength - _director.TotalStrength);
         _remainingLabel.text = $"남은 근력 {decimal.Ceiling(remaining * CentsPerUnit) / CentsPerUnit:0.##}";
+        NotifyLastWheel();
     }
 
     private string CreateNextEffectText()
@@ -68,11 +71,10 @@ public class SegmentView : MonoBehaviour
         int nextNumber = segments.LiftedCount + 1;
         bool isCar = _director.StageIndex == CarStageIndex;
 
-        // 자동차의 마지막 바퀴는 효과 없이 목표 근력을 채우면 들리고 집결을 연다.
         if (nextNumber > SegmentReward.CountSegments(_director.StageIndex))
         {
-            string wheel = _director.CanRally ? "들림" : "다음";
-            return isCar ? $"바퀴 {CarWheelCount}/{CarWheelCount} {wheel}: 전원 집결" : "모든 지원 합류: 전원 집결";
+            string wheel = HasLiftedLastWheel() ? "들린 바퀴" : "다음 바퀴";
+            return isCar ? $"{wheel} {CarWheelCount}/{CarWheelCount}: 전원 집결" : "모든 지원 합류: 전원 집결";
         }
 
         string effect = CreateEffectText(segments.CalculateNextEffect());
@@ -82,13 +84,37 @@ public class SegmentView : MonoBehaviour
             : $"다음 지원 {_supportNames[nextNumber - 1]}: {effect}";
     }
 
+    // 자동차의 마지막 바퀴는 효과 없이 목표 근력을 채우면 들린다. 집결한 뒤에도 들린 채로 남는다.
+    private bool HasLiftedLastWheel()
+    {
+        return _director.StageIndex == CarStageIndex
+            && _director.Segments.LiftedCount == SegmentReward.CountSegments(CarStageIndex)
+            && _director.TotalStrength >= _director.RequiredStrength;
+    }
+
+    private void NotifyLastWheel()
+    {
+        if (_isLastWheelLifted || !HasLiftedLastWheel())
+        {
+            return;
+        }
+
+        _isLastWheelLifted = true;
+        ShowNotice($"바퀴 {CarWheelCount}/{CarWheelCount} 들림! 전원 집결");
+    }
+
     private void OnSegmentLifted()
     {
         SegmentReward segments = _director.Segments;
         string effect = CreateEffectText(segments.LastEffect);
-        _noticeLabel.text = _director.StageIndex == CarStageIndex
+        ShowNotice(_director.StageIndex == CarStageIndex
             ? $"바퀴 {segments.LiftedCount}/{CarWheelCount} 들림! {effect}"
-            : $"{_supportNames[segments.LiftedCount - 1]} 지원 합류! {effect}";
+            : $"{_supportNames[segments.LiftedCount - 1]} 지원 합류! {effect}");
+    }
+
+    private void ShowNotice(string text)
+    {
+        _noticeLabel.text = text;
 
         if (_noticeRoutine != null)
         {
@@ -98,14 +124,13 @@ public class SegmentView : MonoBehaviour
         _noticeRoutine = StartCoroutine(ShowNoticeRoutine());
     }
 
-    // 안내를 켜고 끄는 일은 FirstClickHint가 하므로 오브젝트는 그대로 두고 글자만 가린다.
     private IEnumerator ShowNoticeRoutine()
     {
         _noticeLabel.gameObject.SetActive(true);
-        _hintLabel.enabled = false;
+        _hint.SetMuted(true);
         yield return new WaitForSeconds(_noticeDuration);
         _noticeLabel.gameObject.SetActive(false);
-        _hintLabel.enabled = true;
+        _hint.SetMuted(false);
         _noticeRoutine = null;
     }
 

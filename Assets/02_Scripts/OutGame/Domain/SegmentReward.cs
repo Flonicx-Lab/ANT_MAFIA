@@ -1,7 +1,6 @@
 // 자동차와 지구 단계에서 진입 때 모자란 근력을 구간으로 나누고, 구간을 넘을 때마다 방침 효과를 한 번씩 준다.
 public class SegmentReward
 {
-    public const int MaxSegmentCount = 4;
     private const int CarStageIndex = 3;
     private const int EarthStageIndex = 4;
     private const decimal ProfitSaleRate = 0.05m;

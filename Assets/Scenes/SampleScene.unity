@@ -3225,7 +3225,7 @@ MonoBehaviour:
   _nextEffectLabel: {fileID: 42991828}
   _remainingLabel: {fileID: 1563803737}
   _noticeLabel: {fileID: 1317538633}
-  _hintLabel: {fileID: 215936803359137767}
+  _hint: {fileID: 1797606155}
   _noticeDuration: 1.5
   _supportNames:
   - "\uAC01\uC124\uD0D5"
@@ -6434,17 +6434,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8395291341206878517, guid: 1d6d6ad653067c54daacf8096cace91b, type: 3}
   m_PrefabInstance: {fileID: 215936803359137764}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &215936803359137767 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2380871869225005493, guid: 1d6d6ad653067c54daacf8096cace91b, type: 3}
-  m_PrefabInstance: {fileID: 215936803359137764}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 215936803359137765}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
