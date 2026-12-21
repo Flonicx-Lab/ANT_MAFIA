@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 // 한 판의 돈과 조를 규칙대로 바꾸는 유일한 창구다.
@@ -10,11 +11,11 @@ public class Organization
 
     private readonly RunRules _rules;
     private readonly Random _random;
-    private readonly int _stageIndex;
     private readonly Dictionary<int, Squad> _squadsById = new();
     private readonly HashSet<int> _settledCargoIds = new();
     private readonly HashSet<int> _assistedCargoIds = new();
     private int _lastSquadId;
+    private int _stageIndex;
 
     // 합성으로 조가 줄어도 영입가는 내려가지 않으므로 조 개수와 따로 센다.
     private int _hireCount;
@@ -25,6 +26,8 @@ public class Organization
     public bool IsRallied { get; private set; }
     public bool IsBodySold { get; private set; }
     public int AssistedDeliveryCount { get; private set; }
+    public int StageIndex => _stageIndex;
+    public bool IsFinalStage => _stageIndex == _rules.StageCount - 1;
     public int SquadCount => _squadsById.Count;
     public Money HireCost => _rules.CalculateHireCost(_stageIndex, _hireCount);
     public decimal RequiredStrength => _rules.GetRequiredStrength(_stageIndex);
@@ -45,7 +48,13 @@ public class Organization
     {
         _rules = rules;
         _random = random;
-        _stageIndex = 0;
+
+        if (snapshot.StageIndex < 0 || snapshot.StageIndex >= rules.StageCount)
+        {
+            throw new InvalidDataException($"저장된 단계 번호가 기획표에 없습니다: {snapshot.StageIndex}");
+        }
+
+        _stageIndex = snapshot.StageIndex;
         Balance = snapshot.Balance;
         Revenue = snapshot.Revenue;
         _hireCount = snapshot.HireCount;
@@ -62,7 +71,7 @@ public class Organization
 
     public ProgressSnapshot CreateSnapshot()
     {
-        return new ProgressSnapshot(Balance, Revenue, _hireCount, _squadsById.Values.ToList());
+        return new ProgressSnapshot(Balance, Revenue, _hireCount, _squadsById.Values.ToList(), _stageIndex);
     }
 
     // 도착보다 먼저 불러야 같은 틱의 도착이 도움 납품으로 센다.
@@ -162,6 +171,26 @@ public class Organization
         Balance = Balance.Add(amount);
         Revenue = Revenue.Add(amount);
         delivery = new Delivery(amount, Balance);
+
+        return CommandFailure.None;
+    }
+
+    // 본체를 판 뒤 다음 표적으로 넘어간다. 돈과 조는 그대로 두고 집결과 판매 상태만 새 단계에서 다시 시작한다.
+    public CommandFailure AdvanceStage()
+    {
+        if (!IsBodySold)
+        {
+            return CommandFailure.BodyNotSold;
+        }
+
+        if (IsFinalStage)
+        {
+            return CommandFailure.FinalStage;
+        }
+
+        _stageIndex++;
+        IsRallied = false;
+        IsBodySold = false;
 
         return CommandFailure.None;
     }

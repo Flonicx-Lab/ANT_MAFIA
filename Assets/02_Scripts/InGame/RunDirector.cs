@@ -41,6 +41,7 @@ public class RunDirector : MonoBehaviour
 
     public event Action BalanceChanged;
     public event Action RallyStarted;
+    public event Action StageChanged;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
 
@@ -51,6 +52,7 @@ public class RunDirector : MonoBehaviour
     public decimal RequiredStrength => _organization.RequiredStrength;
     public bool CanRally => _organization.CanRally;
     public bool IsRallied => _organization.IsRallied;
+    public int StageIndex => _organization.StageIndex;
 
     // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
     public bool IsFrozen { get; private set; }
@@ -74,6 +76,7 @@ public class RunDirector : MonoBehaviour
         if (IsFrozen && Time.unscaledTime >= _freezeEndRealTime)
         {
             Unfreeze();
+            AdvanceStage();
         }
 
         if (_organization.IsRallied)
@@ -157,6 +160,22 @@ public class RunDirector : MonoBehaviour
 
         Freeze();
         BalanceChanged?.Invoke();
+    }
+
+    // 멈춤이 끝난 뒤에만 부른다. 마지막 단계에서는 도메인이 거절해 아무것도 바뀌지 않는다.
+    private void AdvanceStage()
+    {
+        if (_organization.AdvanceStage() != CommandFailure.None)
+        {
+            return;
+        }
+
+        foreach (CargoCarrier carrier in _carriers)
+        {
+            carrier.Motor.ResetToStart();
+        }
+
+        StageChanged?.Invoke();
     }
 
     private void Freeze()

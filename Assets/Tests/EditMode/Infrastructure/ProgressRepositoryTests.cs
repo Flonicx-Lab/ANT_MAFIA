@@ -20,6 +20,48 @@ public class ProgressRepositoryTests
     }
 
     [Test]
+    public void Parse_NoStageIndex_ReadsAsFirstStage()
+    {
+        ProgressSnapshot snapshot = ProgressRepository.Parse(ValidJson);
+
+        Assert.AreEqual(0, snapshot.StageIndex);
+    }
+
+    [Test]
+    public void Parse_StageIndex_KeepsSavedStage()
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,", @"""hireCount"":3,""stageIndex"":2,");
+
+        ProgressSnapshot snapshot = ProgressRepository.Parse(json);
+
+        Assert.AreEqual(2, snapshot.StageIndex);
+    }
+
+    [TestCase(@"""stageIndex"":-1,")]
+    [TestCase(@"""stageIndex"":""abc"",")]
+    public void Parse_UnusableStageIndex_Throws(string stageField)
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,", @"""hireCount"":3," + stageField);
+
+        Assert.Throws<InvalidDataException>(() => ProgressRepository.Parse(json));
+    }
+
+    [Test]
+    public void CreateProgressJson_WithStage_RoundTripsThroughParse()
+    {
+        var squads = new[] { new Squad(1, AntKind.Carrier, AntGrade.Common) };
+        var saved = new ProgressSnapshot(new Money(7.5m), new Money(30m), 2, squads, 3);
+
+        string progressJson = ProgressRepository.CreateProgressJson(saved);
+        ProgressSnapshot loaded = ProgressRepository.Parse(@"[{""progress"":" + progressJson + "}]");
+
+        Assert.AreEqual(3, loaded.StageIndex);
+        Assert.AreEqual(7.5m, loaded.Balance.Amount);
+        Assert.AreEqual(30m, loaded.Revenue.Amount);
+        Assert.AreEqual(2, loaded.HireCount);
+    }
+
+    [Test]
     public void Parse_NoRow_ReturnsNull()
     {
         Assert.IsNull(ProgressRepository.Parse("[]"));

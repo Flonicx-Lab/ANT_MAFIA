@@ -9,4 +9,6 @@ public enum CommandFailure
     RallyInProgress = 5,
     BodyAlreadySold = 6,
     NotRallied = 7,
+    BodyNotSold = 8,
+    FinalStage = 9,
 }

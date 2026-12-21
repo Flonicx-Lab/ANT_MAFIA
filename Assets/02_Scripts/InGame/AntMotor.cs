@@ -65,6 +65,16 @@ public class AntMotor : MonoBehaviour
         transform.position = _gatherStart;
     }
 
+    // 모이던 개미를 출발 자리로 돌려보내 처음부터 왕복을 다시 시작한다.
+    public void ResetToStart()
+    {
+        IsGathering = false;
+        IsReturning = false;
+        _progress = 0f;
+        _gatherProgress = 0f;
+        ApplyPosition();
+    }
+
     public void Gather(float seconds)
     {
         _gatherProgress = Mathf.Min(1f, _gatherProgress + (seconds / _gatherDuration));

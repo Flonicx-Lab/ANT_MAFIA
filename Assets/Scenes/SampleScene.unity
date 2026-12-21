@@ -2600,6 +2600,10 @@ PrefabInstance:
       propertyPath: _saveLabel
       value: 
       objectReference: {fileID: 662104269}
+    - target: {fileID: 6214820175331683210, guid: 1d6d6ad653067c54daacf8096cace91b, type: 3}
+      propertyPath: _targetNameLabel
+      value: 
+      objectReference: {fileID: 1372535546}
     - target: {fileID: 7390998718746845801, guid: 1d6d6ad653067c54daacf8096cace91b, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4279507487
