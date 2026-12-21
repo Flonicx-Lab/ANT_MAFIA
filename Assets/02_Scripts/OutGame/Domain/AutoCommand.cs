@@ -8,6 +8,11 @@ public class AutoCommand
 
     public static bool IsUnlocked(int stageIndex) => stageIndex >= UnlockStageIndex;
 
+    public void Reset()
+    {
+        _timer = 0m;
+    }
+
     // 한 프레임에 시간이 많이 흘러도 밀린 파동을 몰아서 보내지 않는다. 한 박자에 두 번 지휘되지 않게 하기 위해서다.
     public bool TryAdvance(Organization organization, decimal seconds)
     {

@@ -190,7 +190,6 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        _commandWaves.StopHolding();
         SpawnHired(recruitment);
     }
 
@@ -218,7 +217,7 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        _commandWaves.StopHolding();
+        _commandWaves.Reset();
         _mergeQueue.Clear();
         _readyMerges.Clear();
 
@@ -330,8 +329,10 @@ public class RunDirector : MonoBehaviour
         _carriers.Add(carrier);
     }
 
+    // 영입 투하가 일어나면 길게 누르기를 끊는다. 자동 영입도 같다.
     private void SpawnHired(Recruitment recruitment)
     {
+        _commandWaves.StopHolding();
         SpawnAnt(recruitment.SquadId, HiredStartProgress);
         BalanceChanged?.Invoke();
     }

@@ -54,6 +54,19 @@ public class AutoCommandTests
     }
 
     [Test]
+    public void 처음으로_되돌리면_쌓인_시간을_버린다()
+    {
+        Organization organization = CreateOrganization(DonutStageIndex, 0m);
+        var autoCommand = new AutoCommand();
+        autoCommand.TryAdvance(organization, 0.4m);
+
+        autoCommand.Reset();
+
+        Assert.IsFalse(autoCommand.TryAdvance(organization, 0.4m));
+        Assert.IsTrue(autoCommand.TryAdvance(organization, 0.1m));
+    }
+
+    [Test]
     public void 집결이_시작되면_지휘하지_않고_다음_단계에서_다시_이어진다()
     {
         Organization organization = CreateOrganization(DonutStageIndex, 0m, 100);

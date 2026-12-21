@@ -28,6 +28,14 @@ public class CommandWaves
         _input.StopHolding();
     }
 
+    // 집결 전에 정한 대상과 쌓인 시간이 다음 단계의 첫 파동에 남지 않게 한다.
+    public void Reset()
+    {
+        StopHolding();
+        _designated = null;
+        _autoCommand.Reset();
+    }
+
     // 자동 지휘가 열린 뒤에는 누르기가 다음 파동의 대상만 정하고, 파동은 자동 지휘의 시계 하나로만 나간다.
     public int ReadWaveCount(Organization organization, float deltaTime)
     {
