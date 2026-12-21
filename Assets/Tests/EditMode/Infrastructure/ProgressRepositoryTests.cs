@@ -103,6 +103,42 @@ public class ProgressRepositoryTests
     }
 
     [Test]
+    public void Parse_NoSegments_ReadsAsNotStarted()
+    {
+        ProgressSnapshot snapshot = ProgressRepository.Parse(ValidJson);
+
+        Assert.IsFalse(snapshot.Segments.IsStarted);
+    }
+
+    [Test]
+    public void CreateProgressJson_WithSegments_RoundTripsThroughParse()
+    {
+        var squads = new[] { new Squad(1, AntKind.Carrier, AntGrade.Common) };
+        var segments = new SegmentReward(20.5m, 1, 2);
+        var saved = new ProgressSnapshot(new Money(7.5m), new Money(30m), 2, squads, 3, segments: segments);
+
+        string progressJson = ProgressRepository.CreateProgressJson(saved);
+        ProgressSnapshot loaded = ProgressRepository.Parse(@"[{""progress"":" + progressJson + "}]");
+
+        Assert.IsTrue(loaded.Segments.IsStarted);
+        Assert.AreEqual(20.5m, loaded.Segments.StartStrength);
+        Assert.AreEqual(1, loaded.Segments.ProfitCount);
+        Assert.AreEqual(2, loaded.Segments.BreakthroughCount);
+    }
+
+    [TestCase(@"{""startStrength"":-1,""profitCount"":0,""breakthroughCount"":0}")]
+    [TestCase(@"{""startStrength"":10,""profitCount"":-1,""breakthroughCount"":0}")]
+    [TestCase(@"{""startStrength"":10,""profitCount"":3,""breakthroughCount"":1}")]
+    [TestCase("5")]
+    [TestCase(@"{""startStrength"":10,""profitCount"":1}")]
+    public void Parse_UnusableSegments_Throws(string segmentsJson)
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,", @"""hireCount"":3,""stageIndex"":3,""segments"":" + segmentsJson + ",");
+
+        Assert.Throws<InvalidDataException>(() => ProgressRepository.Parse(json));
+    }
+
+    [Test]
     public void Parse_NoCommandUpgrades_ReadsAsNothingBought()
     {
         ProgressSnapshot snapshot = ProgressRepository.Parse(ValidJson);
@@ -122,6 +158,15 @@ public class ProgressRepositoryTests
 
         Assert.AreEqual(2, loaded.CommandPowerLevel);
         Assert.AreEqual(3, loaded.CommandRangeLevel);
+    }
+
+    [Test]
+    public void Parse_SegmentsOnStageWithoutSegments_Throws()
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,",
+            @"""hireCount"":3,""segments"":{""startStrength"":1,""profitCount"":0,""breakthroughCount"":0},");
+
+        Assert.Throws<InvalidDataException>(() => ProgressRepository.Parse(json));
     }
 
     [Test]

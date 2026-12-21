@@ -69,7 +69,8 @@ public class ProgressRepository
 
                 // 강화 기록이 없는 옛 기록은 강화를 사지 않은 상태로 읽는다. 단계 범위는 Organization이 확인한다.
                 (int?)progress["commandPowerLevel"] ?? CommandLevels.StartingPowerLevel,
-                (int?)progress["commandRangeLevel"] ?? CommandLevels.StartingRangeLevel);
+                (int?)progress["commandRangeLevel"] ?? CommandLevels.StartingRangeLevel,
+                ParseSegments(progress["segments"], stageIndex));
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
             or InvalidCastException or FormatException)
@@ -101,6 +102,35 @@ public class ProgressRepository
         }
 
         return cards;
+    }
+
+    // 구간 기록이 없는 옛 저장은 시작 전으로 읽는다. 그 단계의 구간 수보다 많이 넘었으면 온전하지 않은 기록이다.
+    private static SegmentReward ParseSegments(JToken token, int stageIndex)
+    {
+        if (token == null || token.Type == JTokenType.Null)
+        {
+            return new SegmentReward();
+        }
+
+        int segmentCount = SegmentReward.CountSegments(stageIndex);
+
+        if (token.Type != JTokenType.Object || segmentCount == 0)
+        {
+            throw new InvalidDataException("저장된 구간 진행의 형식이나 단계가 맞지 않습니다.");
+        }
+
+        decimal startStrength = (decimal)token["startStrength"];
+        int profitCount = (int)token["profitCount"];
+        int breakthroughCount = (int)token["breakthroughCount"];
+        bool isUsable = startStrength >= 0m && profitCount >= 0 && breakthroughCount >= 0
+            && profitCount + breakthroughCount <= segmentCount;
+
+        if (!isUsable)
+        {
+            throw new InvalidDataException("저장된 구간 진행의 근력이나 효과 횟수가 맞지 않습니다.");
+        }
+
+        return new SegmentReward(startStrength, profitCount, breakthroughCount);
     }
 
     // 숫자나 쉼표 목록은 정의되지 않은 값이 될 수 있어 이름만 받는다.
@@ -137,6 +167,14 @@ public class ProgressRepository
             stageIndex = snapshot.StageIndex,
             commandPowerLevel = snapshot.CommandPowerLevel,
             commandRangeLevel = snapshot.CommandRangeLevel,
+            segments = snapshot.Segments.IsStarted
+                ? new
+                {
+                    startStrength = snapshot.Segments.StartStrength,
+                    profitCount = snapshot.Segments.ProfitCount,
+                    breakthroughCount = snapshot.Segments.BreakthroughCount,
+                }
+                : null,
             cards = snapshot.Cards.Select(card => new
             {
                 ability = card.Ability.ToString(),

@@ -44,6 +44,7 @@ public class RunDirector : MonoBehaviour
     public event Action SquadsChanged;
     public event Action MergeCompleted;
     public event Action CardOfferChanged;
+    public event Action SegmentLifted;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
     public event Action<CargoCarrier> SquadCommanded;
@@ -60,6 +61,7 @@ public class RunDirector : MonoBehaviour
     public int StageIndex => _organization.StageIndex;
     public AutoMerge AutoMerge { get; } = new();
     public AutoHire AutoHire { get; } = new();
+    public SegmentReward Segments => _organization.Segments;
 
     // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
     public bool IsFrozen => _freezePause.IsPaused;
@@ -128,6 +130,18 @@ public class RunDirector : MonoBehaviour
         if (_organization.AdvanceGrowth((decimal)Time.deltaTime))
         {
             SquadsChanged?.Invoke();
+        }
+
+        bool wasStarted = Segments.IsStarted;
+
+        if (Segments.Apply(StageIndex, TotalStrength, RequiredStrength) > 0)
+        {
+            SegmentLifted?.Invoke();
+            BalanceChanged?.Invoke();
+        }
+        else if (Segments.IsStarted != wasStarted)
+        {
+            BalanceChanged?.Invoke();
         }
 
         if (AutoMerge.TryAdvance(_organization, (decimal)Time.deltaTime, out MergePair autoPair))
@@ -273,10 +287,7 @@ public class RunDirector : MonoBehaviour
         return CommandFailure.None;
     }
 
-    public void SetGrowthPaused(bool isPaused)
-    {
-        _organization.SetGrowthPaused(isPaused);
-    }
+    public void SetGrowthPaused(bool isPaused) => _organization.SetGrowthPaused(isPaused);
 
     // 연타해도 도메인이 둘째부터 거절하므로 카드 효과는 한 번만 반영된다.
     public void PickCard(int index)

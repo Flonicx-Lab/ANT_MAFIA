@@ -32,7 +32,8 @@ public class Organization
 
     public Money Balance { get; private set; }
     public Money Revenue { get; private set; }
-    public decimal TotalStrength => _baseStrength * (1m + GetCardRate(CardAbility.Might));
+    public SegmentReward Segments { get; } = new();
+    public decimal TotalStrength => (_baseStrength * (1m + GetCardRate(CardAbility.Might))) + Segments.StrengthBonus;
     public bool IsRallied { get; private set; }
     public bool IsBodySold { get; private set; }
     public int AssistedDeliveryCount { get; private set; }
@@ -60,7 +61,6 @@ public class Organization
         _random = random;
         _cards = new CardDeck(random, Array.Empty<Card>());
         CommandLevels = new CommandLevels(rules, CommandLevels.StartingPowerLevel, CommandLevels.StartingRangeLevel);
-        _stageIndex = 0;
 
         RegisterHire(AntKind.Carrier, AntGrade.Common);
     }
@@ -80,6 +80,7 @@ public class Organization
         Balance = snapshot.Balance;
         Revenue = snapshot.Revenue;
         _hireCount = snapshot.HireCount;
+        Segments = snapshot.Segments.Copy();
 
         foreach (Squad squad in snapshot.Squads)
         {
@@ -106,7 +107,8 @@ public class Organization
             _stageIndex,
             _cards.CreatePickedCards(),
             CommandLevels.PowerLevel,
-            CommandLevels.RangeLevel);
+            CommandLevels.RangeLevel,
+            Segments.Copy());
     }
 
     public bool TryGetUpgradeCost(CommandUpgrade upgrade, out Money cost) =>
@@ -254,6 +256,7 @@ public class Organization
         _stageIndex++;
         IsRallied = false;
         IsBodySold = false;
+        Segments.Reset();
         _cards.Offer();
 
         return CommandFailure.None;
@@ -263,10 +266,7 @@ public class Organization
 
     public bool IsMergeReserved(int squadId) => _reservedSquadIds.Contains(squadId);
 
-    public void SetGrowthPaused(bool isPaused)
-    {
-        IsGrowthPaused = isPaused;
-    }
+    public void SetGrowthPaused(bool isPaused) => IsGrowthPaused = isPaused;
 
     public bool TryFindMergeCandidate(out MergePair pair) => TryFindMergeCandidate(AntGrade.Legendary, out pair);
 
@@ -410,7 +410,7 @@ public class Organization
         return hasMatured;
     }
 
-    // 단체 계약은 조각 값을 올리고 황금 짐은 확률로 2배로 만든다. 본체 판매액에는 쓰지 않는다.
+    // 단체 계약은 조각 값을 올리고 황금 짐은 확률로 2배로 만든다. 구간 수익 효과는 카드 뒤에 곱한다. 본체 판매액에는 쓰지 않는다.
     private Money CalculateCardSaleAmount(Money amount)
     {
         decimal multiplier = 1m + GetCardRate(CardAbility.BulkContract);
@@ -421,7 +421,7 @@ public class Organization
             multiplier *= GoldenLoadMultiplier;
         }
 
-        return new Money(amount.Amount * multiplier);
+        return new Money(amount.Amount * multiplier * Segments.SaleMultiplier);
     }
 
     private decimal GetCardRate(CardAbility ability) => _cards.GetRate(ability);

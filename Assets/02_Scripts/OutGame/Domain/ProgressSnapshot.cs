@@ -18,6 +18,9 @@ public class ProgressSnapshot
     public int CommandPowerLevel { get; }
     public int CommandRangeLevel { get; }
 
+    // 자동차와 지구의 구간 진행이다. 구간 기록이 없는 옛 저장은 시작 전이다.
+    public SegmentReward Segments { get; }
+
     public ProgressSnapshot(
         Money balance,
         Money revenue,
@@ -26,7 +29,8 @@ public class ProgressSnapshot
         int stageIndex = 0,
         IReadOnlyList<Card> cards = null,
         int commandPowerLevel = CommandLevels.StartingPowerLevel,
-        int commandRangeLevel = CommandLevels.StartingRangeLevel)
+        int commandRangeLevel = CommandLevels.StartingRangeLevel,
+        SegmentReward segments = null)
     {
         CommandPowerLevel = commandPowerLevel;
         CommandRangeLevel = commandRangeLevel;
@@ -36,5 +40,6 @@ public class ProgressSnapshot
         HireCount = hireCount;
         Squads = squads;
         Cards = cards ?? new List<Card>();
+        Segments = segments ?? new SegmentReward();
     }
 }
