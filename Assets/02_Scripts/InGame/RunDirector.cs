@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 // 클릭 지원과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾸고, 집결이면 개미를 본체로 모은다.
 public class RunDirector : MonoBehaviour
@@ -32,12 +30,11 @@ public class RunDirector : MonoBehaviour
     [SerializeField] private float _gatherRadius = 1.5f; // 본체 중심에서 첫 고리까지의 거리
 
     private readonly List<CargoCarrier> _carriers = new();
-    private readonly HoldCommand _holdCommand = new(HoldIntervalSeconds);
+    private readonly AssistInputReader _assistInput = new(HoldIntervalSeconds);
     private readonly MergeQueue _mergeQueue = new();
     private readonly List<MergePair> _readyMerges = new();
     private Organization _organization;
     private int _lastCargoId;
-    private bool _isHolding;
     private float _freezeEndRealTime;
     private float _timeScaleBeforeFreeze = 1f;
 
@@ -241,45 +238,14 @@ public class RunDirector : MonoBehaviour
         _carriers.Add(carrier);
     }
 
-    // 처음 누른 순간 한 번 지원한다. 길게 누르기가 열린 뒤에는 누르는 동안 0.5초마다 다시 지원한다.
     private void AssistOnPress()
     {
-        Pointer pointer = Pointer.current;
+        int assistCount = _assistInput.ReadAssistCount(
+            _organization.CanHoldCommand, Time.deltaTime, out Vector2 screenPosition);
 
-        if (pointer == null)
+        for (int i = 0; i < assistCount; i++)
         {
-            _isHolding = false;
-            return;
-        }
-
-        if (pointer.press.wasPressedThisFrame)
-        {
-            bool isOverUi = EventSystem.current.IsPointerOverGameObject();
-
-            // UI 위에서 시작한 누르기는 지휘하지 않는다.
-            _isHolding = !isOverUi && _organization.CanHoldCommand;
-            _holdCommand.Reset();
-
-            if (isOverUi)
-            {
-                return;
-            }
-
-            AssistAt(pointer.position.ReadValue());
-            return;
-        }
-
-        if (!_isHolding || !pointer.press.isPressed)
-        {
-            _isHolding = false;
-            return;
-        }
-
-        int commandCount = _holdCommand.Advance(Time.deltaTime);
-
-        for (int i = 0; i < commandCount; i++)
-        {
-            AssistAt(pointer.position.ReadValue());
+            AssistAt(screenPosition);
         }
     }
 
