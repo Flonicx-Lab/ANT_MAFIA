@@ -39,6 +39,8 @@ public class RunRules
 
     public decimal GetRequiredStrength(int stageIndex) => _stages[stageIndex].RequiredStrength;
 
+    public Money GetBodyPrice(int stageIndex) => new Money(_stages[stageIndex].BodyPrice);
+
     // percentRoll은 0부터 99까지다.
     public AntGrade GetGrade(int percentRoll)
     {

@@ -11,6 +11,10 @@ public class RunDirector : MonoBehaviour
     private const float HoldIntervalSeconds = 0.5f;
     private const float SelectionRadiusPixels = 18f;
 
+    // 본체를 팔면 다음 단계로 넘어가므로, 지급 직후 게임이 이 시간만큼 멈춘다(사령관 결정 2026-12-21).
+    // 아트 바이블 「판매 강조 0.5초에 정적 0.15초 포함」의 정적이다. 멈춘 동안은 실제 시간으로 잰다.
+    private const float FreezeDurationSeconds = 0.15f;
+
     // 영입한 개미는 표적 바로 옆에 내려 곧 조각을 집는다.
     private const float HiredStartProgress = 0.9f;
     private const float LaneSpacing = 0.45f;
@@ -32,6 +36,8 @@ public class RunDirector : MonoBehaviour
     private Organization _organization;
     private int _lastCargoId;
     private bool _isHolding;
+    private float _freezeEndRealTime;
+    private float _timeScaleBeforeFreeze = 1f;
 
     public event Action BalanceChanged;
     public event Action RallyStarted;
@@ -46,12 +52,28 @@ public class RunDirector : MonoBehaviour
     public bool CanRally => _organization.CanRally;
     public bool IsRallied => _organization.IsRallied;
 
+    // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
+    public bool IsFrozen { get; private set; }
+
+    private void OnDisable()
+    {
+        if (IsFrozen)
+        {
+            Unfreeze();
+        }
+    }
+
     // 서버 기획표를 받은 뒤에야 판이 시작된다. 집결한 뒤에는 모이는 이동만 한다.
     private void Update()
     {
         if (!IsRunning)
         {
             return;
+        }
+
+        if (IsFrozen && Time.unscaledTime >= _freezeEndRealTime)
+        {
+            Unfreeze();
         }
 
         if (_organization.IsRallied)
@@ -123,6 +145,32 @@ public class RunDirector : MonoBehaviour
         {
             carrier.Motor.RestartGather();
         }
+    }
+
+    // 지급이 실제로 일어난 때만 멈추므로 도착 알림이 겹쳐도 멈춤이 다시 늘어나지 않는다.
+    public void SellBody()
+    {
+        if (_organization.SellBodyOnce(out _) != CommandFailure.None)
+        {
+            return;
+        }
+
+        Freeze();
+        BalanceChanged?.Invoke();
+    }
+
+    private void Freeze()
+    {
+        _timeScaleBeforeFreeze = Time.timeScale;
+        Time.timeScale = 0f;
+        _freezeEndRealTime = Time.unscaledTime + FreezeDurationSeconds;
+        IsFrozen = true;
+    }
+
+    private void Unfreeze()
+    {
+        Time.timeScale = _timeScaleBeforeFreeze;
+        IsFrozen = false;
     }
 
     private void SpawnAnt(int squadId, float progress)

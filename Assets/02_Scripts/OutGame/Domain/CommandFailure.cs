@@ -7,4 +7,6 @@ public enum CommandFailure
     InsufficientStrength = 3,
     AlreadyRallied = 4,
     RallyInProgress = 5,
+    BodyAlreadySold = 6,
+    NotRallied = 7,
 }

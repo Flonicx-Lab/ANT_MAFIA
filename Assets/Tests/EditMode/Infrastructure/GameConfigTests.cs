@@ -69,6 +69,16 @@ public class GameConfigTests
         Assert.AreEqual(expected, (double)rules.CalculateHireCost(stageIndex, hireCount).Amount, HireCostTolerance);
     }
 
+    [TestCase(0, 50)]
+    [TestCase(1, 360)]
+    [TestCase(4, 22240)]
+    public void CreateRunRules_BodyPrice_FollowsServerValues(int stageIndex, double expected)
+    {
+        RunRules rules = GameConfig.Parse(ValidJson).CreateRunRules();
+
+        Assert.AreEqual(expected, (double)rules.GetBodyPrice(stageIndex).Amount);
+    }
+
     [TestCase(93, AntGrade.Common)]
     [TestCase(94, AntGrade.Rare)]
     [TestCase(98, AntGrade.Rare)]

@@ -365,6 +365,53 @@ public class OrganizationTests
         Assert.AreEqual(3.02m, organization.TotalStrength);
     }
 
+    [Test]
+    public void 집결한_뒤_본체를_팔면_단계_판매액을_잔액과_매출에_더한다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+        decimal balanceBefore = organization.Balance.Amount;
+
+        CommandFailure failure = organization.SellBodyOnce(out Delivery delivery);
+
+        Assert.AreEqual(CommandFailure.None, failure);
+        Assert.AreEqual(50m, delivery.Amount.Amount);
+        Assert.AreEqual(balanceBefore + 50m, organization.Balance.Amount);
+        Assert.AreEqual(balanceBefore + 50m, delivery.Balance.Amount);
+        Assert.AreEqual(100m + 50m, organization.Revenue.Amount);
+        Assert.IsTrue(organization.IsBodySold);
+    }
+
+    [Test]
+    public void 본체를_두_번_팔면_한_번만_지급한다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+        organization.SellBodyOnce(out _);
+        decimal balanceAfterFirst = organization.Balance.Amount;
+
+        CommandFailure failure = organization.SellBodyOnce(out Delivery delivery);
+
+        Assert.AreEqual(CommandFailure.BodyAlreadySold, failure);
+        Assert.AreEqual(balanceAfterFirst, organization.Balance.Amount);
+        Assert.AreEqual(0m, delivery.Amount.Amount);
+    }
+
+    [Test]
+    public void 집결하지_않았으면_본체를_팔지_못한다()
+    {
+        Organization organization = CreateOrganization(0);
+        decimal balanceBefore = organization.Balance.Amount;
+
+        CommandFailure failure = organization.SellBodyOnce(out _);
+
+        Assert.AreEqual(CommandFailure.NotRallied, failure);
+        Assert.AreEqual(balanceBefore, organization.Balance.Amount);
+        Assert.IsFalse(organization.IsBodySold);
+    }
+
     private static void SettleAssisted(Organization organization, int cargoId)
     {
         organization.MarkAssisted(cargoId);
@@ -378,11 +425,11 @@ public class OrganizationTests
     {
         var stages = new[]
         {
-            new StageRule(1m, 3.25m, 5m),
-            new StageRule(2m, 3.25m * 0.81m, 18m),
-            new StageRule(4m, 3.25m * 0.81m * 0.81m, 42m),
-            new StageRule(8m, 3.25m * 0.81m * 0.81m * 0.81m, 80m),
-            new StageRule(16m, 3.25m * 0.81m * 0.81m * 0.81m * 0.81m, 139m),
+            new StageRule(1m, 3.25m, 5m, 50m),
+            new StageRule(2m, 3.25m * 0.81m, 18m, 360m),
+            new StageRule(4m, 3.25m * 0.81m * 0.81m, 42m, 1680m),
+            new StageRule(8m, 3.25m * 0.81m * 0.81m * 0.81m, 80m, 6400m),
+            new StageRule(16m, 3.25m * 0.81m * 0.81m * 0.81m * 0.81m, 139m, 22240m),
         };
         var kindRulesByKind = new Dictionary<AntKind, AntKindRule>
         {
