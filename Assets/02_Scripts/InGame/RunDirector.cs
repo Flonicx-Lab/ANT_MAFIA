@@ -61,6 +61,7 @@ public class RunDirector : MonoBehaviour
     public bool IsRallied => _organization.IsRallied;
     public int StageIndex => _organization.StageIndex;
     public AutoMerge AutoMerge { get; } = new();
+    public AutoHire AutoHire { get; } = new();
 
     // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
     public bool IsFrozen => _freezePause.IsPaused;
@@ -136,6 +137,11 @@ public class RunDirector : MonoBehaviour
             ReserveMerge(autoPair);
         }
 
+        if (AutoHire.TryAdvance(_organization, (decimal)Time.deltaTime, out Recruitment autoRecruitment))
+        {
+            SpawnHired(autoRecruitment);
+        }
+
         // 지원 클릭을 도착보다 먼저 반영한다.
         AssistOnPress();
         FlushReadyMerges();
@@ -180,20 +186,13 @@ public class RunDirector : MonoBehaviour
 
     public void Hire()
     {
-        if (IsChoosingCard || IsZooming)
+        if (IsChoosingCard || IsZooming
+            || _organization.Hire(AntKind.Carrier, out Recruitment recruitment) != CommandFailure.None)
         {
             return;
         }
 
-        CommandFailure failure = _organization.Hire(AntKind.Carrier, out Recruitment recruitment);
-
-        if (failure != CommandFailure.None)
-        {
-            return;
-        }
-
-        SpawnAnt(recruitment.SquadId, HiredStartProgress);
-        BalanceChanged?.Invoke();
+        SpawnHired(recruitment);
     }
 
     public int GetUpgradeLevel(CommandUpgrade upgrade) => _organization.CommandLevels.GetLevel(upgrade);
@@ -329,6 +328,12 @@ public class RunDirector : MonoBehaviour
         carrier.Initialize(squadId);
         carrier.Motor.Initialize(_market.position, _target.position, laneOffset, progress);
         _carriers.Add(carrier);
+    }
+
+    private void SpawnHired(Recruitment recruitment)
+    {
+        SpawnAnt(recruitment.SquadId, HiredStartProgress);
+        BalanceChanged?.Invoke();
     }
 
     private void AssistOnPress()
