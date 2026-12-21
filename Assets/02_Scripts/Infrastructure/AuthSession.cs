@@ -58,6 +58,18 @@ public class AuthSession
         return await SendAsync(request, cancellationToken);
     }
 
+    // 같은 키가 이미 있으면 덮어쓰는 저장 요청이다. 서버가 처리했다는 응답이 오면 끝난다.
+    public async Awaitable PostAsync(string path, string jsonBody, string preferHeader, CancellationToken cancellationToken)
+    {
+        using var request = new UnityWebRequest($"{ServerUrl}/rest/v1/{path}", UnityWebRequest.kHttpVerbPOST);
+        request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(jsonBody));
+        request.downloadHandler = new DownloadHandlerBuffer();
+        request.SetRequestHeader("Authorization", $"Bearer {_accessToken}");
+        request.SetRequestHeader("Content-Type", "application/json");
+        request.SetRequestHeader("Prefer", preferHeader);
+        await SendAsync(request, cancellationToken);
+    }
+
     private async Awaitable AuthenticateAsync(string path, object body, CancellationToken cancellationToken)
     {
         using var request = new UnityWebRequest($"{ServerUrl}/auth/v1/{path}", UnityWebRequest.kHttpVerbPOST);

@@ -50,6 +50,8 @@ public class RunDirector : MonoBehaviour
         }
     }
 
+    public ProgressSnapshot CreateSnapshot() => _organization.CreateSnapshot();
+
     public void Begin(GameConfig config)
     {
         _organization = new Organization(config.CreateRunRules(), new System.Random());
