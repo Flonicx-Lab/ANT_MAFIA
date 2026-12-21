@@ -14,13 +14,17 @@ public class ProgressSnapshot
     // 고른 카드다. 카드 기록이 없는 옛 저장은 비어 있다.
     public IReadOnlyList<Card> Cards { get; }
 
+    // 자동차와 지구의 구간 진행이다. 구간 기록이 없는 옛 저장은 시작 전이다.
+    public SegmentReward Segments { get; }
+
     public ProgressSnapshot(
         Money balance,
         Money revenue,
         int hireCount,
         IReadOnlyList<Squad> squads,
         int stageIndex = 0,
-        IReadOnlyList<Card> cards = null)
+        IReadOnlyList<Card> cards = null,
+        SegmentReward segments = null)
     {
         StageIndex = stageIndex;
         Balance = balance;
@@ -28,5 +32,6 @@ public class ProgressSnapshot
         HireCount = hireCount;
         Squads = squads;
         Cards = cards ?? new List<Card>();
+        Segments = segments ?? new SegmentReward();
     }
 }

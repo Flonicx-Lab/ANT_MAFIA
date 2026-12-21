@@ -46,6 +46,7 @@ public class RunDirector : MonoBehaviour
     public event Action SquadsChanged;
     public event Action MergeCompleted;
     public event Action CardOfferChanged;
+    public event Action SegmentLifted;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
 
@@ -59,6 +60,7 @@ public class RunDirector : MonoBehaviour
     public bool IsRallied => _organization.IsRallied;
     public int StageIndex => _organization.StageIndex;
     public AutoMerge AutoMerge { get; } = new();
+    public SegmentReward Segments => _organization.Segments;
 
     // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
     public bool IsFrozen => _freezePause.IsPaused;
@@ -122,6 +124,12 @@ public class RunDirector : MonoBehaviour
         if (_organization.AdvanceGrowth((decimal)Time.deltaTime))
         {
             SquadsChanged?.Invoke();
+        }
+
+        if (Segments.Apply(StageIndex, TotalStrength, RequiredStrength) > 0)
+        {
+            SegmentLifted?.Invoke();
+            BalanceChanged?.Invoke();
         }
 
         if (AutoMerge.TryAdvance(_organization, (decimal)Time.deltaTime, out MergePair autoPair))

@@ -65,7 +65,8 @@ public class ProgressRepository
                 hireCount,
                 squads,
                 stageIndex,
-                ParseCards(progress["cards"]));
+                ParseCards(progress["cards"]),
+                ParseSegments(progress["segments"]));
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
             or InvalidCastException or FormatException)
@@ -97,6 +98,28 @@ public class ProgressRepository
         }
 
         return cards;
+    }
+
+    // 구간 기록이 없는 옛 저장은 시작 전으로 읽는다. 넘은 구간이 가장 많은 단계의 구간 수보다 많으면 온전하지 않은 기록이다.
+    private static SegmentReward ParseSegments(JToken token)
+    {
+        if (token == null || token.Type == JTokenType.Null)
+        {
+            return new SegmentReward();
+        }
+
+        decimal startStrength = (decimal)token["startStrength"];
+        int profitCount = (int)token["profitCount"];
+        int breakthroughCount = (int)token["breakthroughCount"];
+        bool isUsable = startStrength >= 0m && profitCount >= 0 && breakthroughCount >= 0
+            && profitCount + breakthroughCount <= SegmentReward.MaxSegmentCount;
+
+        if (!isUsable)
+        {
+            throw new InvalidDataException("저장된 구간 진행의 근력이나 효과 횟수가 맞지 않습니다.");
+        }
+
+        return new SegmentReward(startStrength, profitCount, breakthroughCount);
     }
 
     // 숫자나 쉼표 목록은 정의되지 않은 값이 될 수 있어 이름만 받는다.
@@ -131,6 +154,14 @@ public class ProgressRepository
             revenue = snapshot.Revenue.Amount,
             hireCount = snapshot.HireCount,
             stageIndex = snapshot.StageIndex,
+            segments = snapshot.Segments.IsStarted
+                ? new
+                {
+                    startStrength = snapshot.Segments.StartStrength,
+                    profitCount = snapshot.Segments.ProfitCount,
+                    breakthroughCount = snapshot.Segments.BreakthroughCount,
+                }
+                : null,
             cards = snapshot.Cards.Select(card => new
             {
                 ability = card.Ability.ToString(),

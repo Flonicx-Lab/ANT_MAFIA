@@ -35,7 +35,8 @@ public class Organization
 
     public Money Balance { get; private set; }
     public Money Revenue { get; private set; }
-    public decimal TotalStrength => _baseStrength * (1m + GetCardRate(CardAbility.Might));
+    public SegmentReward Segments { get; } = new();
+    public decimal TotalStrength => (_baseStrength * (1m + GetCardRate(CardAbility.Might))) + Segments.StrengthBonus;
     public bool IsRallied { get; private set; }
     public bool IsBodySold { get; private set; }
     public int AssistedDeliveryCount { get; private set; }
@@ -76,6 +77,7 @@ public class Organization
         Balance = snapshot.Balance;
         Revenue = snapshot.Revenue;
         _hireCount = snapshot.HireCount;
+        Segments = snapshot.Segments.Copy();
 
         foreach (Squad squad in snapshot.Squads)
         {
@@ -105,7 +107,8 @@ public class Organization
             _hireCount,
             _squadsById.Values.ToList(),
             _stageIndex,
-            _cardsByAbility.Values.ToList());
+            _cardsByAbility.Values.ToList(),
+            Segments.Copy());
     }
 
     // 도착보다 먼저 불러야 같은 틱의 도착이 도움 납품으로 센다.
@@ -227,6 +230,7 @@ public class Organization
         _stageIndex++;
         IsRallied = false;
         IsBodySold = false;
+        Segments.Reset();
         OfferCards();
 
         return CommandFailure.None;
@@ -426,7 +430,7 @@ public class Organization
         return percentRoll < CommonCardPercent + RareCardPercent ? AntGrade.Rare : AntGrade.Legendary;
     }
 
-    // 단체 계약은 조각 값을 올리고 황금 짐은 확률로 2배로 만든다. 본체 판매액에는 쓰지 않는다.
+    // 단체 계약은 조각 값을 올리고 황금 짐은 확률로 2배로 만든다. 구간 수익 효과는 카드 뒤에 곱한다. 본체 판매액에는 쓰지 않는다.
     private Money CalculateCardSaleAmount(Money amount)
     {
         decimal multiplier = 1m + GetCardRate(CardAbility.BulkContract);
@@ -437,7 +441,7 @@ public class Organization
             multiplier *= GoldenLoadMultiplier;
         }
 
-        return new Money(amount.Amount * multiplier);
+        return new Money(amount.Amount * multiplier * Segments.SaleMultiplier);
     }
 
     private decimal GetCardRate(CardAbility ability)
