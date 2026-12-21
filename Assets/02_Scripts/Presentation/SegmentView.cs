@@ -15,7 +15,6 @@ public class SegmentView : MonoBehaviour
     [SerializeField] private TMP_Text _nextEffectLabel;
     [SerializeField] private TMP_Text _remainingLabel;
     [SerializeField] private TMP_Text _noticeLabel;
-    [SerializeField] private FirstClickHint _hint;
     [SerializeField] private float _noticeDuration = 1.5f;
     [SerializeField] private string[] _supportNames = { "각설탕", "도넛", "수박", "자동차" }; // 지구 지원 합류 순서
 
@@ -127,10 +126,8 @@ public class SegmentView : MonoBehaviour
     private IEnumerator ShowNoticeRoutine()
     {
         _noticeLabel.gameObject.SetActive(true);
-        _hint.SetMuted(true);
         yield return new WaitForSeconds(_noticeDuration);
         _noticeLabel.gameObject.SetActive(false);
-        _hint.SetMuted(false);
         _noticeRoutine = null;
     }
 

@@ -9,8 +9,6 @@ public class FirstClickHint : MonoBehaviour
     [SerializeField] private Vector3 _markerOffset = new(0f, 1.3f, 0f);
 
     private CargoCarrier _carrier;
-    private bool _isVisible;
-    private bool _isMuted;
 
     private void OnEnable()
     {
@@ -43,16 +41,10 @@ public class FirstClickHint : MonoBehaviour
         _director.CargoAssisted -= OnCargoAssisted;
     }
 
-    // 더 큰 알림이 떠 있는 동안 손 표시와 문구를 함께 가린다. 풀면 가리기 전 상태로 돌아간다.
-    public void SetMuted(bool isMuted)
-    {
-        _isMuted = isMuted;
-        RefreshVisibility();
-    }
-
+    // 자동 지휘가 열린 뒤에는 누르라고 안내하지 않는다.
     private void OnCargoLoaded(CargoCarrier carrier)
     {
-        if (_carrier != null)
+        if (_carrier != null || AutoCommand.IsUnlocked(_director.StageIndex))
         {
             return;
         }
@@ -70,14 +62,7 @@ public class FirstClickHint : MonoBehaviour
 
     private void SetVisible(bool isVisible)
     {
-        _isVisible = isVisible;
-        RefreshVisibility();
-    }
-
-    private void RefreshVisibility()
-    {
-        bool isShown = _isVisible && !_isMuted;
-        _marker.gameObject.SetActive(isShown);
-        _label.SetActive(isShown);
+        _marker.gameObject.SetActive(isVisible);
+        _label.SetActive(isVisible);
     }
 }

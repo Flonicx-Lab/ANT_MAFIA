@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 누른 화면 위치에서 한 번의 지휘를 받을 개미들을 고른다.
+// 한 자리를 기준으로 한 번의 지휘를 받을 개미들을 고른다.
 public class AssistTargetFinder
 {
     private const float SelectionRadiusPixels = 18f;
@@ -18,14 +18,18 @@ public class AssistTargetFinder
         _mergeQueue = mergeQueue;
     }
 
-    // 굴에서 합성 짝을 기다리는 조는 움직이지 않으므로 세지 않는다.
+    public Vector2 ConvertToWorld(Vector2 screenPosition) => _camera.ScreenToWorldPoint(screenPosition);
+
+    // 굴에서 합성 짝을 기다리는 조는 움직이지 않는다.
+    public bool IsMoving(CargoCarrier carrier) => !_mergeQueue.IsWaitingAtBurrow(carrier.SquadId);
+
     public int CountMoving()
     {
         int count = 0;
 
         foreach (CargoCarrier carrier in _carriers)
         {
-            if (!_mergeQueue.IsWaitingAtBurrow(carrier.SquadId))
+            if (IsMoving(carrier))
             {
                 count++;
             }
@@ -34,24 +38,22 @@ public class AssistTargetFinder
         return count;
     }
 
-    // 누른 자리의 개미를 먼저 담고, 남은 수만큼 누른 자리에서 가까운 개미를 담는다.
-    // 누른 자리에 개미가 없으면 아무도 담지 않는다. 같은 개미는 두 번 담지 않는다.
-    public void FindTargets(Vector2 screenPosition, int count, List<CargoCarrier> targets)
+    // 첫 대상을 먼저 담고, 남은 수만큼 기준 자리에서 가까운 개미를 담는다.
+    // 첫 대상이 없으면 아무도 담지 않는다. 같은 개미는 두 번 담지 않는다.
+    public void FillTargets(CargoCarrier lead, Vector2 center, int count, List<CargoCarrier> targets)
     {
         targets.Clear();
-        Vector2 point = _camera.ScreenToWorldPoint(screenPosition);
-        CargoCarrier pressed = Find(point);
 
-        if (pressed == null)
+        if (lead == null)
         {
             return;
         }
 
-        targets.Add(pressed);
+        targets.Add(lead);
 
         while (targets.Count < count)
         {
-            CargoCarrier nearest = FindNearestOther(point, targets);
+            CargoCarrier nearest = FindNearestOther(center, targets);
 
             if (nearest == null)
             {
@@ -62,22 +64,32 @@ public class AssistTargetFinder
         }
     }
 
-    // 범위 안에서는 짐 든 개미를 먼저, 그다음 가까운 개미를 고른다.
-    private CargoCarrier Find(Vector2 point)
+    // 누를 수 있는 거리 안에서 고른다. 없으면 null이다.
+    public CargoCarrier FindPressed(Vector2 point)
     {
         float screenRadius = SelectionRadiusPixels * 2f * _camera.orthographicSize / _camera.pixelHeight;
+
+        return FindBest(point, screenRadius);
+    }
+
+    // 거리와 상관없이 모든 개미 중에서 고른다.
+    public CargoCarrier FindBest(Vector2 point) => FindBest(point, float.PositiveInfinity);
+
+    // 범위 안에서는 짐 든 개미를 먼저, 그다음 가까운 개미를 고른다.
+    private CargoCarrier FindBest(Vector2 point, float radius)
+    {
         CargoCarrier best = null;
         float bestDistance = float.MaxValue;
 
         foreach (CargoCarrier carrier in _carriers)
         {
-            if (_mergeQueue.IsWaitingAtBurrow(carrier.SquadId))
+            if (!IsMoving(carrier))
             {
                 continue;
             }
 
             float distance = Vector2.Distance(point, carrier.transform.position);
-            bool isInRange = distance <= Mathf.Max(screenRadius, carrier.Motor.SelectionRadius);
+            bool isInRange = distance <= Mathf.Max(radius, carrier.Motor.SelectionRadius);
 
             if (isInRange && IsBetterTarget(carrier, distance, best, bestDistance))
             {
@@ -96,7 +108,7 @@ public class AssistTargetFinder
 
         foreach (CargoCarrier carrier in _carriers)
         {
-            if (_mergeQueue.IsWaitingAtBurrow(carrier.SquadId) || chosen.Contains(carrier))
+            if (!IsMoving(carrier) || chosen.Contains(carrier))
             {
                 continue;
             }
