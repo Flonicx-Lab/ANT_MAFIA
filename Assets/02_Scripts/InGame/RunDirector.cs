@@ -16,11 +16,6 @@ public class RunDirector : MonoBehaviour
     private const float LaneSpacing = 0.45f;
     private const int LaneCount = 5;
 
-    // 모일 자리는 본체를 둘러싼 고리다. 한 고리가 차면 바깥에 새 고리를 만든다.
-    private const int SlotsPerRing = 8;
-    private const float RingAngle = 2f * Mathf.PI / SlotsPerRing;
-    private const float RingSpacing = 0.6f;
-
     [SerializeField] private CargoCarrier _antPrefab;
     [SerializeField] private Transform _market;
     [SerializeField] private Transform _target;
@@ -238,7 +233,7 @@ public class RunDirector : MonoBehaviour
         for (int i = 0; i < _carriers.Count; i++)
         {
             SettleCargo(_carriers[i]);
-            _carriers[i].Motor.BeginGather(CalculateGatherSlot(i));
+            _carriers[i].Motor.BeginGather(GatherRing.CalculateSlot(_target.position, _gatherRadius, i));
         }
 
         RallyStarted?.Invoke();
@@ -476,15 +471,6 @@ public class RunDirector : MonoBehaviour
         {
             BalanceChanged?.Invoke();
         }
-    }
-
-    private Vector3 CalculateGatherSlot(int index)
-    {
-        int ring = index / SlotsPerRing;
-        float angle = (index % SlotsPerRing) * RingAngle;
-        var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
-
-        return _target.position + (direction * (_gatherRadius + (ring * RingSpacing)));
     }
 
     private void Gather(float seconds)
