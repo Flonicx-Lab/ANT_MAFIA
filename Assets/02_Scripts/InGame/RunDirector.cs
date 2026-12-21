@@ -13,8 +13,6 @@ public class RunDirector : MonoBehaviour
 
     // 영입한 개미는 표적 바로 옆에 내려 곧 조각을 집는다.
     private const float HiredStartProgress = 0.9f;
-    private const float LaneSpacing = 0.45f;
-    private const int LaneCount = 5;
 
     [SerializeField] private CargoCarrier _antPrefab;
     [SerializeField] private Transform _market;
@@ -22,12 +20,12 @@ public class RunDirector : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private float _gatherRadius = 1.5f; // 본체 중심에서 첫 고리까지의 거리
 
-    private readonly List<CargoCarrier> _carriers = new();
     private readonly MergeQueue _mergeQueue = new();
     private readonly List<MergePair> _readyMerges = new();
     private readonly TimeScalePause _freezePause = new();
     private readonly TimeScalePause _zoomPause = new();
     private readonly TimeScalePause _cardPause = new();
+    private CarrierRoster _roster;
     private CommandWaves _commandWaves;
     private Organization _organization;
     private int _lastCargoId;
@@ -72,7 +70,8 @@ public class RunDirector : MonoBehaviour
 
     private void Awake()
     {
-        _commandWaves = new CommandWaves(new AssistTargetFinder(_camera, _carriers, _mergeQueue), _market);
+        _roster = new CarrierRoster(_antPrefab, transform);
+        _commandWaves = new CommandWaves(new AssistTargetFinder(_camera, _roster.Carriers, _mergeQueue), _market);
     }
 
     private void OnDisable()
@@ -154,9 +153,10 @@ public class RunDirector : MonoBehaviour
         SendWaves();
         FlushReadyMerges();
 
-        foreach (CargoCarrier carrier in _carriers)
+        // 목록이 인터페이스라 foreach는 매 프레임 열거자를 할당하므로 번호로 돈다.
+        for (int i = 0; i < _roster.Carriers.Count; i++)
         {
-            Advance(carrier, Time.deltaTime);
+            Advance(_roster.Carriers[i], Time.deltaTime);
         }
 
         FlushReadyMerges();
@@ -244,10 +244,10 @@ public class RunDirector : MonoBehaviour
         _mergeQueue.Clear();
         _readyMerges.Clear();
 
-        for (int i = 0; i < _carriers.Count; i++)
+        for (int i = 0; i < _roster.Carriers.Count; i++)
         {
-            SettleCargo(_carriers[i]);
-            _carriers[i].Motor.BeginGather(GatherRing.CalculateSlot(_target.position, _gatherRadius, i));
+            SettleCargo(_roster.Carriers[i]);
+            _roster.Carriers[i].Motor.BeginGather(GatherRing.CalculateSlot(_target.position, _gatherRadius, i));
         }
 
         RallyStarted?.Invoke();
@@ -255,9 +255,9 @@ public class RunDirector : MonoBehaviour
 
     public void RestartGather()
     {
-        foreach (CargoCarrier carrier in _carriers)
+        for (int i = 0; i < _roster.Carriers.Count; i++)
         {
-            carrier.Motor.RestartGather();
+            _roster.Carriers[i].Motor.RestartGather();
         }
     }
 
@@ -322,9 +322,9 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        foreach (CargoCarrier carrier in _carriers)
+        for (int i = 0; i < _roster.Carriers.Count; i++)
         {
-            carrier.Motor.ResetToStart();
+            _roster.Carriers[i].Motor.ResetToStart();
         }
 
         StageChanged?.Invoke();
@@ -340,13 +340,8 @@ public class RunDirector : MonoBehaviour
 
     private void SpawnAnt(int squadId, float progress)
     {
-        // 가운데 줄부터 위아래로 번갈아 채워 개미가 겹쳐 보이지 않게 한다.
-        int lane = _carriers.Count % LaneCount;
-        float laneOffset = (lane + 1) / 2 * (lane % 2 == 0 ? -LaneSpacing : LaneSpacing);
-        CargoCarrier carrier = Instantiate(_antPrefab, transform);
-        carrier.Initialize(squadId);
+        CargoCarrier carrier = _roster.Spawn(squadId, out float laneOffset);
         carrier.Motor.Initialize(_market.position, _target.position, laneOffset, progress);
-        _carriers.Add(carrier);
     }
 
     // 영입 투하가 일어나면 길게 누르기를 끊는다. 자동 영입도 같다.
@@ -447,27 +442,11 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        RemoveCarrier(pair.FirstSquadId);
-        RemoveCarrier(pair.SecondSquadId);
+        _roster.Remove(pair.FirstSquadId);
+        _roster.Remove(pair.SecondSquadId);
         SpawnAnt(mergedSquadId, 0f);
         SquadsChanged?.Invoke();
         MergeCompleted?.Invoke();
-    }
-
-    private void RemoveCarrier(int squadId)
-    {
-        for (int i = 0; i < _carriers.Count; i++)
-        {
-            if (_carriers[i].SquadId != squadId)
-            {
-                continue;
-            }
-
-            CargoCarrier carrier = _carriers[i];
-            _carriers.RemoveAt(i);
-            Destroy(carrier.gameObject);
-            return;
-        }
     }
 
     // 짐 번호로 한 번만 지급되므로 도착과 집결이 겹쳐도 같은 짐이 두 번 들어오지 않는다.
@@ -489,9 +468,9 @@ public class RunDirector : MonoBehaviour
 
     private void Gather(float seconds)
     {
-        foreach (CargoCarrier carrier in _carriers)
+        for (int i = 0; i < _roster.Carriers.Count; i++)
         {
-            carrier.Motor.Gather(seconds);
+            _roster.Carriers[i].Motor.Gather(seconds);
         }
     }
 }
