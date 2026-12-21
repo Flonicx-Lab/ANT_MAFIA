@@ -53,13 +53,17 @@ public class CommandLevels
     // 돈을 받는 쪽인 Organization만 부른다.
     internal void Raise(CommandUpgrade upgrade)
     {
-        if (upgrade == CommandUpgrade.Power)
+        switch (upgrade)
         {
-            PowerLevel++;
-            return;
+            case CommandUpgrade.Power:
+                PowerLevel++;
+                break;
+            case CommandUpgrade.Range:
+                RangeLevel++;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(upgrade), upgrade, "지휘 강화 종류가 아닙니다.");
         }
-
-        RangeLevel++;
     }
 
     // 범위 L, 이동 조 수 N일 때 한 번의 지휘가 닿는 조 수는 1 + L + 내림(N × L ÷ 100)이다.
