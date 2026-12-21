@@ -41,9 +41,10 @@ public class FirstClickHint : MonoBehaviour
         _director.CargoAssisted -= OnCargoAssisted;
     }
 
+    // 자동 지휘가 열린 뒤에는 누르라고 안내하지 않는다.
     private void OnCargoLoaded(CargoCarrier carrier)
     {
-        if (_carrier != null)
+        if (_carrier != null || AutoCommand.IsUnlocked(_director.StageIndex))
         {
             return;
         }
