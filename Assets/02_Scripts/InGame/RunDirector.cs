@@ -37,6 +37,7 @@ public class RunDirector : MonoBehaviour
     private int _lastCargoId;
     private bool _isHolding;
     private float _freezeEndRealTime;
+    private float _zoomEndRealTime;
     private float _timeScaleBeforeFreeze = 1f;
 
     public event Action RunBegan;
@@ -59,6 +60,9 @@ public class RunDirector : MonoBehaviour
     // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
     public bool IsFrozen { get; private set; }
 
+    // 줌아웃이 진행되는 동안 참이다. 이 동안 시계와 입력이 멈춰 있다.
+    public bool IsZooming { get; private set; }
+
     // 고를 카드가 떠 있는 동안 참이다. 이 동안 게임은 멈춰 있다.
     public bool IsChoosingCard => IsRunning && _organization.PendingCards.Count > 0;
 
@@ -69,6 +73,10 @@ public class RunDirector : MonoBehaviour
         if (IsFrozen)
         {
             Unfreeze();
+        }
+        else if (IsZooming)
+        {
+            EndZoomPause();
         }
         else if (IsChoosingCard)
         {
@@ -90,8 +98,13 @@ public class RunDirector : MonoBehaviour
             AdvanceStage();
         }
 
-        // 카드를 고르기 전에는 클릭 지원도 개미 이동도 하지 않는다.
-        if (IsChoosingCard)
+        if (IsZooming && Time.unscaledTime >= _zoomEndRealTime)
+        {
+            EndZoomPause();
+        }
+
+        // 카드를 고르기 전과 줌이 끝나기 전에는 클릭 지원도 개미 이동도 하지 않는다.
+        if (IsChoosingCard || IsZooming)
         {
             return;
         }
@@ -130,9 +143,23 @@ public class RunDirector : MonoBehaviour
         RunBegan?.Invoke();
     }
 
+    // 줌이 도는 동안 운반과 성숙 시계를 멈춘다. 카드 정지와 같은 timeScale 방식이라 멈춘 동안은 실제 시간으로 잰다.
+    public void PauseForZoom(float seconds)
+    {
+        if (IsZooming)
+        {
+            return;
+        }
+
+        _timeScaleBeforeFreeze = Time.timeScale;
+        Time.timeScale = 0f;
+        _zoomEndRealTime = Time.unscaledTime + seconds;
+        IsZooming = true;
+    }
+
     public void Hire()
     {
-        if (IsChoosingCard)
+        if (IsChoosingCard || IsZooming)
         {
             return;
         }
@@ -151,7 +178,7 @@ public class RunDirector : MonoBehaviour
     // 집결이 받아들여진 순간 남은 짐을 정산하고, 모든 개미가 본체로 향하게 한다.
     public void Rally()
     {
-        if (IsChoosingCard || _organization.Rally() != CommandFailure.None)
+        if (IsChoosingCard || IsZooming || _organization.Rally() != CommandFailure.None)
         {
             return;
         }
@@ -236,6 +263,12 @@ public class RunDirector : MonoBehaviour
     {
         Time.timeScale = _timeScaleBeforeFreeze;
         IsFrozen = false;
+    }
+
+    private void EndZoomPause()
+    {
+        Time.timeScale = _timeScaleBeforeFreeze;
+        IsZooming = false;
     }
 
     private void SpawnAnt(int squadId, float progress)
