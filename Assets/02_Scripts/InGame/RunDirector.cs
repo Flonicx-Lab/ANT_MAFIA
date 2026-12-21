@@ -252,10 +252,7 @@ public class RunDirector : MonoBehaviour
         return CommandFailure.None;
     }
 
-    public void SetGrowthPaused(bool isPaused)
-    {
-        _organization.SetGrowthPaused(isPaused);
-    }
+    public void SetGrowthPaused(bool isPaused) => _organization.SetGrowthPaused(isPaused);
 
     // 연타해도 도메인이 둘째부터 거절하므로 카드 효과는 한 번만 반영된다.
     public void PickCard(int index)

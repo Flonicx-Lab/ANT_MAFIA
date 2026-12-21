@@ -57,7 +57,6 @@ public class Organization
     {
         _rules = rules;
         _random = random;
-        _stageIndex = 0;
 
         RegisterHire(AntKind.Carrier, AntGrade.Common);
     }
@@ -255,10 +254,7 @@ public class Organization
 
     public bool IsMergeReserved(int squadId) => _reservedSquadIds.Contains(squadId);
 
-    public void SetGrowthPaused(bool isPaused)
-    {
-        IsGrowthPaused = isPaused;
-    }
+    public void SetGrowthPaused(bool isPaused) => IsGrowthPaused = isPaused;
 
     public bool TryFindMergeCandidate(out MergePair pair) => TryFindMergeCandidate(AntGrade.Legendary, out pair);
 
