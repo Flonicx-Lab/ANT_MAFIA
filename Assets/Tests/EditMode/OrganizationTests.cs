@@ -259,6 +259,78 @@ public class OrganizationTests
     }
 
     [Test]
+    public void 도움_납품이_세_건_모이기_전에는_길게_누르기가_닫혀_있다()
+    {
+        Organization organization = CreateOrganization(0);
+
+        SettleAssisted(organization, 1);
+        SettleAssisted(organization, 2);
+
+        Assert.AreEqual(2, organization.AssistedDeliveryCount);
+        Assert.IsFalse(organization.CanHoldCommand);
+    }
+
+    [Test]
+    public void 도움_납품이_세_건_모이면_길게_누르기가_열린다()
+    {
+        Organization organization = CreateOrganization(0);
+
+        SettleAssisted(organization, 1);
+        SettleAssisted(organization, 2);
+        SettleAssisted(organization, 3);
+
+        Assert.IsTrue(organization.CanHoldCommand);
+    }
+
+    [Test]
+    public void 도움_없이_도착한_납품은_도움_횟수에_세지_않는다()
+    {
+        Organization organization = CreateOrganization(0);
+
+        organization.SettleOnce(1, FirstSquadId, out _);
+
+        Assert.AreEqual(0, organization.AssistedDeliveryCount);
+    }
+
+    [Test]
+    public void 같은_짐을_도움_받아도_두_번_세지_않는다()
+    {
+        Organization organization = CreateOrganization(0);
+        organization.MarkAssisted(1);
+        organization.MarkAssisted(1);
+
+        organization.SettleOnce(1, FirstSquadId, out _);
+        organization.SettleOnce(1, FirstSquadId, out _);
+
+        Assert.AreEqual(1, organization.AssistedDeliveryCount);
+    }
+
+    [Test]
+    public void 이미_정산된_짐에_뒤늦게_도움을_표시해도_세지_않는다()
+    {
+        Organization organization = CreateOrganization(0);
+        organization.SettleOnce(1, FirstSquadId, out _);
+
+        organization.MarkAssisted(1);
+        organization.SettleOnce(1, FirstSquadId, out _);
+
+        Assert.AreEqual(0, organization.AssistedDeliveryCount);
+    }
+
+    [Test]
+    public void 도움_횟수는_세_건을_넘지_않는다()
+    {
+        Organization organization = CreateOrganization(0);
+
+        for (int cargoId = 1; cargoId <= 5; cargoId++)
+        {
+            SettleAssisted(organization, cargoId);
+        }
+
+        Assert.AreEqual(3, organization.AssistedDeliveryCount);
+    }
+
+    [Test]
     public void 저장된_진행에서_이어_가면_잔액과_영입가와_다음_조_번호가_이어진다()
     {
         var squads = new List<Squad>
@@ -276,6 +348,27 @@ public class OrganizationTests
         Assert.AreEqual(2.5m, organization.Balance.Amount);
         Assert.AreEqual(9m, organization.Revenue.Amount);
         Assert.AreEqual(AntGrade.Rare, organization.GetSquad(2).Grade);
+    }
+
+    [Test]
+    public void 저장된_진행에서_이어_가면_조들의_근력이_다시_합쳐진다()
+    {
+        var squads = new List<Squad>
+        {
+            new Squad(1, AntKind.Carrier, AntGrade.Common),
+            new Squad(2, AntKind.Carrier, AntGrade.Rare),
+        };
+        var snapshot = new ProgressSnapshot(new Money(10m), new Money(9m), 2, squads);
+
+        var organization = new Organization(CreateRules(), new FixedRandom(0), snapshot);
+
+        Assert.AreEqual(3.02m, organization.TotalStrength);
+    }
+
+    private static void SettleAssisted(Organization organization, int cargoId)
+    {
+        organization.MarkAssisted(cargoId);
+        organization.SettleOnce(cargoId, FirstSquadId, out _);
     }
 
     private static Organization CreateOrganization(int percentRoll) =>
