@@ -138,6 +138,108 @@ public class OrganizationTests
         Assert.AreEqual(239.8429492m, cost.Amount);
     }
 
+    [Test]
+    public void 시작하면_총근력은_무료_운반개미의_1이다()
+    {
+        Organization organization = CreateOrganization(0);
+
+        Assert.AreEqual(1m, organization.TotalStrength);
+        Assert.AreEqual(5m, organization.RequiredStrength);
+    }
+
+    [TestCase(0, AntKind.Carrier, 1.0)]
+    [TestCase(0, AntKind.Soldier, 1.30)]
+    [TestCase(94, AntKind.Carrier, 2.02)]
+    [TestCase(99, AntKind.Carrier, 4.0804)]
+    public void 영입한_개미의_근력은_종류와_등급을_곱해_총근력에_더한다(int percentRoll, AntKind kind, double strength)
+    {
+        Organization organization = CreateOrganization(percentRoll);
+        Earn(organization, 5);
+
+        organization.Hire(kind, out _);
+
+        Assert.AreEqual(1m + (decimal)strength, organization.TotalStrength);
+    }
+
+    [Test]
+    public void 총근력이_모자라면_집결을_거절하고_집결하지_않은_채로_둔다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 3);
+
+        CommandFailure failure = organization.Rally();
+
+        Assert.AreEqual(CommandFailure.InsufficientStrength, failure);
+        Assert.IsFalse(organization.CanRally);
+        Assert.IsFalse(organization.IsRallied);
+    }
+
+    [Test]
+    public void 총근력이_필요_근력과_같으면_집결한다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+
+        Assert.IsTrue(organization.CanRally);
+        Assert.AreEqual(CommandFailure.None, organization.Rally());
+        Assert.IsTrue(organization.IsRallied);
+    }
+
+    [Test]
+    public void 전설_개미_하나로_근력이_채워지면_집결한다()
+    {
+        Organization organization = CreateOrganization(99);
+        HireCarriers(organization, 1);
+
+        // 1 + 4.0804 = 5.0804
+        Assert.AreEqual(CommandFailure.None, organization.Rally());
+    }
+
+    [Test]
+    public void 이미_집결했으면_다시_집결하지_못한다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+
+        CommandFailure failure = organization.Rally();
+
+        Assert.AreEqual(CommandFailure.AlreadyRallied, failure);
+        Assert.IsFalse(organization.CanRally);
+    }
+
+    [Test]
+    public void 집결한_뒤에는_영입을_거절하고_잔액과_명단이_그대로다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+        Earn(organization, 100, 1000);
+        decimal balance = organization.Balance.Amount;
+
+        CommandFailure failure = organization.Hire(AntKind.Carrier, out _);
+
+        Assert.AreEqual(CommandFailure.RallyInProgress, failure);
+        Assert.AreEqual(balance, organization.Balance.Amount);
+        Assert.AreEqual(5, organization.SquadCount);
+    }
+
+    [Test]
+    public void 집결한_뒤에도_남은_짐은_한_번_정산한다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+        decimal balance = organization.Balance.Amount;
+
+        CommandFailure first = organization.SettleOnce(500, FirstSquadId, out _);
+        CommandFailure second = organization.SettleOnce(500, FirstSquadId, out _);
+
+        Assert.AreEqual(CommandFailure.None, first);
+        Assert.AreEqual(CommandFailure.AlreadySettled, second);
+        Assert.AreEqual(balance + 1m, organization.Balance.Amount);
+    }
+
     private static Organization CreateOrganization(int percentRoll) =>
         new Organization(CreateRules(), new FixedRandom(percentRoll));
 
@@ -145,33 +247,44 @@ public class OrganizationTests
     {
         var stages = new[]
         {
-            new StageRule(1m, 3.25m),
-            new StageRule(2m, 3.25m * 0.81m),
-            new StageRule(4m, 3.25m * 0.81m * 0.81m),
-            new StageRule(8m, 3.25m * 0.81m * 0.81m * 0.81m),
-            new StageRule(16m, 3.25m * 0.81m * 0.81m * 0.81m * 0.81m),
+            new StageRule(1m, 3.25m, 5m),
+            new StageRule(2m, 3.25m * 0.81m, 18m),
+            new StageRule(4m, 3.25m * 0.81m * 0.81m, 42m),
+            new StageRule(8m, 3.25m * 0.81m * 0.81m * 0.81m, 80m),
+            new StageRule(16m, 3.25m * 0.81m * 0.81m * 0.81m * 0.81m, 139m),
         };
-        var loadsByKind = new Dictionary<AntKind, decimal>
+        var kindRulesByKind = new Dictionary<AntKind, AntKindRule>
         {
-            [AntKind.Carrier] = 1m,
-            [AntKind.Soldier] = 0.75m,
+            [AntKind.Carrier] = new AntKindRule(1m, 1m),
+            [AntKind.Soldier] = new AntKindRule(0.75m, 1.30m),
         };
         var gradeRulesByGrade = new Dictionary<AntGrade, GradeRule>
         {
-            [AntGrade.Common] = new GradeRule(94, 1m),
-            [AntGrade.Rare] = new GradeRule(5, 2.16m),
-            [AntGrade.Legendary] = new GradeRule(1, 4.6656m),
+            [AntGrade.Common] = new GradeRule(94, 1m, 1m),
+            [AntGrade.Rare] = new GradeRule(5, 2.16m, 2.02m),
+            [AntGrade.Legendary] = new GradeRule(1, 4.6656m, 4.0804m),
         };
 
-        return new RunRules(stages, loadsByKind, gradeRulesByGrade);
+        return new RunRules(stages, kindRulesByKind, gradeRulesByGrade);
     }
 
     // 첫 운반개미가 각설탕 조각을 나르므로 짐 하나가 1이다.
-    private static void Earn(Organization organization, int amount)
+    private static void Earn(Organization organization, int amount, int firstCargoId = -1)
     {
         for (int i = 0; i < amount; i++)
         {
-            organization.SettleOnce(-1 - i, FirstSquadId, out _);
+            organization.SettleOnce(firstCargoId - i, FirstSquadId, out _);
+        }
+    }
+
+    // 영입가가 오르므로 넉넉히 벌어 둔 뒤 운반개미를 영입한다.
+    private static void HireCarriers(Organization organization, int count)
+    {
+        Earn(organization, 100);
+
+        for (int i = 0; i < count; i++)
+        {
+            organization.Hire(AntKind.Carrier, out _);
         }
     }
 
