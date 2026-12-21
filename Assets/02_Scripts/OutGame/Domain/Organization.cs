@@ -17,8 +17,7 @@ public class Organization
 
     private readonly RunRules _rules;
     private readonly Random _random;
-    // 번호 순서로 돌아야 명단에서 먼저 짝이 맞는 조부터 합성 후보가 된다.
-    private readonly SortedDictionary<int, Squad> _squadsById = new();
+    private readonly Dictionary<int, Squad> _squadsById = new();
     private readonly HashSet<int> _settledCargoIds = new();
     private readonly HashSet<int> _assistedCargoIds = new();
     private readonly List<MergePair> _pendingMerges = new();
@@ -273,9 +272,14 @@ public class Organization
             return false;
         }
 
+        bool hasPair = false;
+
+        // 사전은 지운 자리를 다시 써서 번호 순서로 돌지 않는다. 짝이 있는 조 가운데 번호가 가장 앞선 조를 고른다.
         foreach (Squad first in _squadsById.Values)
         {
-            if (first.Grade >= maxResultGrade || !CanMergeSquad(first))
+            bool isEarlier = !hasPair || first.Id < pair.FirstSquadId;
+
+            if (!isEarlier || first.Grade >= maxResultGrade || !CanMergeSquad(first))
             {
                 continue;
             }
@@ -285,11 +289,11 @@ public class Organization
             if (second != null)
             {
                 pair = new MergePair(first.Id, second.Id, first.Kind, first.Grade);
-                return true;
+                hasPair = true;
             }
         }
 
-        return false;
+        return hasPair;
     }
 
     public CommandFailure ReserveMerge(MergePair pair)
@@ -463,16 +467,20 @@ public class Organization
 
     private Squad FindMergePartner(Squad first)
     {
+        Squad partner = null;
+
         foreach (Squad candidate in _squadsById.Values)
         {
-            if (candidate.Id != first.Id && candidate.Kind == first.Kind
+            bool isEarlier = partner == null || candidate.Id < partner.Id;
+
+            if (isEarlier && candidate.Id != first.Id && candidate.Kind == first.Kind
                 && candidate.Grade == first.Grade && CanMergeSquad(candidate))
             {
-                return candidate;
+                partner = candidate;
             }
         }
 
-        return null;
+        return partner;
     }
 
     private int FindPendingMergeIndex(int firstSquadId, int secondSquadId)

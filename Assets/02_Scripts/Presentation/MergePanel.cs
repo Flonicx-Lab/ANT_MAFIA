@@ -63,7 +63,12 @@ public class MergePanel : MonoBehaviour
 
         _mergeButton.interactable = _director.CanMerge;
 
-        if (!_director.CanMerge)
+        // 확인 창이 떠 있는 동안 자동 합성이 같은 쌍을 먼저 예약할 수 있으므로, 보여 준 쌍이 후보가 아니면 닫는다.
+        bool isPendingPairStale = _hasPendingPair
+            && (!_director.TryFindMergeCandidate(out MergePair current)
+                || !current.Matches(_pendingPair.FirstSquadId, _pendingPair.SecondSquadId));
+
+        if (isPendingPairStale)
         {
             CloseConfirm();
         }
