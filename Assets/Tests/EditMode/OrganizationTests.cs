@@ -350,6 +350,21 @@ public class OrganizationTests
         Assert.AreEqual(AntGrade.Rare, organization.GetSquad(2).Grade);
     }
 
+    [Test]
+    public void 저장된_진행에서_이어_가면_조들의_근력이_다시_합쳐진다()
+    {
+        var squads = new List<Squad>
+        {
+            new Squad(1, AntKind.Carrier, AntGrade.Common),
+            new Squad(2, AntKind.Carrier, AntGrade.Rare),
+        };
+        var snapshot = new ProgressSnapshot(new Money(10m), new Money(9m), 2, squads);
+
+        var organization = new Organization(CreateRules(), new FixedRandom(0), snapshot);
+
+        Assert.AreEqual(3.02m, organization.TotalStrength);
+    }
+
     private static void SettleAssisted(Organization organization, int cargoId)
     {
         organization.MarkAssisted(cargoId);

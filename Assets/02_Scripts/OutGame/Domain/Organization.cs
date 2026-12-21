@@ -53,6 +53,7 @@ public class Organization
         {
             _squadsById.Add(squad.Id, squad);
             _lastSquadId = Math.Max(_lastSquadId, squad.Id);
+            TotalStrength += _rules.CalculateStrength(squad);
         }
     }
 
