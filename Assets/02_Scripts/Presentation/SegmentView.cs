@@ -15,6 +15,7 @@ public class SegmentView : MonoBehaviour
     [SerializeField] private TMP_Text _nextEffectLabel;
     [SerializeField] private TMP_Text _remainingLabel;
     [SerializeField] private TMP_Text _noticeLabel;
+    [SerializeField] private TMP_Text _hintLabel; // 구간 알림이 떠 있는 동안 숨길 첫 클릭 안내
     [SerializeField] private float _noticeDuration = 1.5f;
     [SerializeField] private string[] _supportNames = { "각설탕", "도넛", "수박", "자동차" }; // 지구 지원 합류 순서
 
@@ -97,11 +98,14 @@ public class SegmentView : MonoBehaviour
         _noticeRoutine = StartCoroutine(ShowNoticeRoutine());
     }
 
+    // 안내를 켜고 끄는 일은 FirstClickHint가 하므로 오브젝트는 그대로 두고 글자만 가린다.
     private IEnumerator ShowNoticeRoutine()
     {
         _noticeLabel.gameObject.SetActive(true);
+        _hintLabel.enabled = false;
         yield return new WaitForSeconds(_noticeDuration);
         _noticeLabel.gameObject.SetActive(false);
+        _hintLabel.enabled = true;
         _noticeRoutine = null;
     }
 
