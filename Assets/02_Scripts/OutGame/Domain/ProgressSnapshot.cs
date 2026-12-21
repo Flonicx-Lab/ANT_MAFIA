@@ -21,6 +21,13 @@ public class ProgressSnapshot
     // 자동차와 지구의 구간 진행이다. 구간 기록이 없는 옛 저장은 시작 전이다.
     public SegmentReward Segments { get; }
 
+    // 결산에 보일 값이다. 기록이 없는 옛 저장은 지금 조 수와 0번이다.
+    public int PeakSquadCount { get; }
+    public int MaturityCount { get; }
+
+    // 마지막 단계의 본체를 팔아 판이 끝났지만 서버가 아직 기록을 확정하지 않았으면 참이다.
+    public bool IsCleared { get; }
+
     public ProgressSnapshot(
         Money balance,
         Money revenue,
@@ -30,8 +37,14 @@ public class ProgressSnapshot
         IReadOnlyList<Card> cards = null,
         int commandPowerLevel = CommandLevels.StartingPowerLevel,
         int commandRangeLevel = CommandLevels.StartingRangeLevel,
-        SegmentReward segments = null)
+        SegmentReward segments = null,
+        int peakSquadCount = 0,
+        int maturityCount = 0,
+        bool isCleared = false)
     {
+        IsCleared = isCleared;
+        PeakSquadCount = peakSquadCount;
+        MaturityCount = maturityCount;
         CommandPowerLevel = commandPowerLevel;
         CommandRangeLevel = commandRangeLevel;
         StageIndex = stageIndex;

@@ -12,10 +12,14 @@ public class ProgressSaver : MonoBehaviour
     private bool _hasUnsavedChange;
     private bool _isSaving;
     private float _secondsSinceSave;
+    private bool _isClosing;
 
     public event Action StatusChanged;
 
     public SaveStatus Status { get; private set; }
+
+    // 마지막 저장이 서버에 남고 저장을 멈췄으면 참이다. 판 끝을 서버에 알리기 전에 확인한다.
+    public bool IsClosed { get; private set; }
 
     private void OnEnable()
     {
@@ -50,6 +54,14 @@ public class ProgressSaver : MonoBehaviour
         _repository = repository;
     }
 
+    // 끝난 판을 바로 한 번 더 저장하고, 서버가 받으면 이후 저장을 막는다.
+    // 서버가 진행을 지운 뒤에 다시 저장하면 끝난 판이 되살아나기 때문이다.
+    public void Close()
+    {
+        _isClosing = true;
+        OnImmediateSaveNeeded();
+    }
+
     private void OnBalanceChanged()
     {
         _hasUnsavedChange = true;
@@ -70,6 +82,8 @@ public class ProgressSaver : MonoBehaviour
 
     private async void SaveAsync()
     {
+        // 닫기 전에 보낸 저장은 끝난 상태를 담지 않았을 수 있으므로 닫은 뒤 시작한 저장만 마지막 저장으로 본다.
+        bool isClosingSave = _isClosing;
         _isSaving = true;
         _hasUnsavedChange = false;
         _secondsSinceSave = 0f;
@@ -78,6 +92,12 @@ public class ProgressSaver : MonoBehaviour
         try
         {
             await _repository.SaveAsync(_director.CreateSnapshot(), destroyCancellationToken);
+            if (isClosingSave)
+            {
+                _repository = null;
+                IsClosed = true;
+            }
+
             SetStatus(_hasUnsavedChange ? SaveStatus.Unsaved : SaveStatus.Saved);
         }
         catch (OperationCanceledException)

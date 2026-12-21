@@ -15,16 +15,20 @@ public class LoginPanel : MonoBehaviour
     [SerializeField] private TMP_Text _messageLabel;
     [SerializeField] private RunDirector _director;
     [SerializeField] private ProgressSaver _saver;
+    [SerializeField] private RunFinisher _finisher;
+    [SerializeField] private ResultPanel _resultPanel;
 
     private AuthSession _session;
     private GameConfigRepository _configRepository;
     private ProgressRepository _progressRepository;
+    private RunRecordRepository _recordRepository;
 
     private void Awake()
     {
         _session = new AuthSession();
         _configRepository = new GameConfigRepository(_session);
         _progressRepository = new ProgressRepository(_session);
+        _recordRepository = new RunRecordRepository(_session);
     }
 
     private void OnEnable()
@@ -114,8 +118,19 @@ public class LoginPanel : MonoBehaviour
         // 진행을 못 불러오면 빈 판으로 시작하지 않는다. 새 판의 저장이 기존 기록을 덮기 때문이다.
         _messageLabel.text = "저장된 진행을 불러오는 중…";
         ProgressSnapshot snapshot = await _progressRepository.LoadAsync(destroyCancellationToken);
-        _director.Begin(config, snapshot);
+
+        // 걸린 시간은 서버 시계로 잰다. 시작 시각을 남기지 못하면 기록할 수 없으므로 새 판에 들어가지 않는다.
+        if (snapshot == null)
+        {
+            _messageLabel.text = "새 판의 시작 시각을 남기는 중…";
+            await _recordRepository.BeginAsync(destroyCancellationToken);
+        }
+
+        // 끝난 판을 불러오면 Begin 안에서 바로 판 끝을 알리므로, 저장과 기록 창구를 먼저 넘긴다.
         _saver.Begin(_progressRepository);
+        _finisher.Begin(_recordRepository);
+        _resultPanel.Begin(_recordRepository);
+        _director.Begin(config, snapshot);
         gameObject.SetActive(false);
     }
 
