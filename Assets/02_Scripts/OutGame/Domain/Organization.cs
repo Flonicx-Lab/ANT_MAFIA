@@ -8,21 +8,30 @@ public class Organization
 {
     private const int PercentRange = 100;
     private const int RequiredAssistedDeliveries = 3;
+    private const int OfferedCardCount = 3;
+    private const int CommonCardPercent = 65;
+    private const int RareCardPercent = 30;
+    private const decimal GoldenLoadMultiplier = 2m;
 
     private readonly RunRules _rules;
     private readonly Random _random;
     private readonly Dictionary<int, Squad> _squadsById = new();
     private readonly HashSet<int> _settledCargoIds = new();
     private readonly HashSet<int> _assistedCargoIds = new();
+    private readonly Dictionary<CardAbility, Card> _cardsByAbility = new();
+    private readonly List<Card> _pendingCards = new();
     private int _lastSquadId;
     private int _stageIndex;
+
+    // 괴력 카드 효과를 넣기 전의 근력 합계다.
+    private decimal _baseStrength;
 
     // 합성으로 조가 줄어도 영입가는 내려가지 않으므로 조 개수와 따로 센다.
     private int _hireCount;
 
     public Money Balance { get; private set; }
     public Money Revenue { get; private set; }
-    public decimal TotalStrength { get; private set; }
+    public decimal TotalStrength => _baseStrength * (1m + GetCardRate(CardAbility.Might));
     public bool IsRallied { get; private set; }
     public bool IsBodySold { get; private set; }
     public int AssistedDeliveryCount { get; private set; }
@@ -33,6 +42,9 @@ public class Organization
     public decimal RequiredStrength => _rules.GetRequiredStrength(_stageIndex);
     public bool CanRally => !IsRallied && TotalStrength >= RequiredStrength;
     public bool CanHoldCommand => AssistedDeliveryCount >= RequiredAssistedDeliveries;
+
+    // 단계가 넘어간 직후 고를 수 있는 카드다. 고르거나 고를 카드가 없으면 비어 있다.
+    public IReadOnlyList<Card> PendingCards => _pendingCards;
 
     public Organization(RunRules rules, Random random)
     {
@@ -63,7 +75,15 @@ public class Organization
         {
             _squadsById.Add(squad.Id, squad);
             _lastSquadId = Math.Max(_lastSquadId, squad.Id);
-            TotalStrength += _rules.CalculateStrength(squad);
+            _baseStrength += _rules.CalculateStrength(squad);
+        }
+
+        foreach (Card card in snapshot.Cards)
+        {
+            if (!_cardsByAbility.TryAdd(card.Ability, card))
+            {
+                throw new InvalidDataException($"저장된 카드의 능력이 겹칩니다: {card.Ability}");
+            }
         }
     }
 
@@ -71,7 +91,13 @@ public class Organization
 
     public ProgressSnapshot CreateSnapshot()
     {
-        return new ProgressSnapshot(Balance, Revenue, _hireCount, _squadsById.Values.ToList(), _stageIndex);
+        return new ProgressSnapshot(
+            Balance,
+            Revenue,
+            _hireCount,
+            _squadsById.Values.ToList(),
+            _stageIndex,
+            _cardsByAbility.Values.ToList());
     }
 
     // 도착보다 먼저 불러야 같은 틱의 도착이 도움 납품으로 센다.
@@ -93,7 +119,7 @@ public class Organization
         }
 
         // 없는 조면 여기서 예외가 난다. 짐을 정산됨으로 적기 전에 계산해야 상태가 어긋나지 않는다.
-        Money amount = _rules.CalculateSaleAmount(_stageIndex, _squadsById[squadId]);
+        Money amount = CalculateCardSaleAmount(_rules.CalculateSaleAmount(_stageIndex, _squadsById[squadId]));
 
         _settledCargoIds.Add(cargoId);
         Balance = Balance.Add(amount);
@@ -191,8 +217,76 @@ public class Organization
         _stageIndex++;
         IsRallied = false;
         IsBodySold = false;
+        OfferCards();
 
         return CommandFailure.None;
+    }
+
+    // 고른 카드는 곧바로 한 번 반영되고 남은 카드는 사라진다. 두 번 불러도 둘째는 거절한다.
+    public CommandFailure PickCard(int index)
+    {
+        if (_pendingCards.Count == 0)
+        {
+            return CommandFailure.NoCardOffer;
+        }
+
+        if (index < 0 || index >= _pendingCards.Count)
+        {
+            return CommandFailure.CardNotOffered;
+        }
+
+        Card card = _pendingCards[index];
+        _cardsByAbility.Add(card.Ability, card);
+        _pendingCards.Clear();
+
+        return CommandFailure.None;
+    }
+
+    // 이미 고른 능력은 다시 나오지 않는다. 능력 순서대로 남은 만큼만 내고, 카드마다 등급을 따로 추첨한다.
+    private void OfferCards()
+    {
+        _pendingCards.Clear();
+
+        foreach (CardAbility ability in Enum.GetValues(typeof(CardAbility)))
+        {
+            bool isOfferable = ability != CardAbility.None && !_cardsByAbility.ContainsKey(ability);
+
+            if (isOfferable && _pendingCards.Count < OfferedCardCount)
+            {
+                _pendingCards.Add(new Card(ability, RollCardGrade()));
+            }
+        }
+    }
+
+    private AntGrade RollCardGrade()
+    {
+        int percentRoll = _random.Next(PercentRange);
+
+        if (percentRoll < CommonCardPercent)
+        {
+            return AntGrade.Common;
+        }
+
+        return percentRoll < CommonCardPercent + RareCardPercent ? AntGrade.Rare : AntGrade.Legendary;
+    }
+
+    // 단체 계약은 조각 값을 올리고 황금 짐은 확률로 2배로 만든다. 본체 판매액에는 쓰지 않는다.
+    private Money CalculateCardSaleAmount(Money amount)
+    {
+        decimal multiplier = 1m + GetCardRate(CardAbility.BulkContract);
+        decimal goldenLoadChance = GetCardRate(CardAbility.GoldenLoad);
+
+        if (goldenLoadChance > 0m && _random.Next(PercentRange) < goldenLoadChance * PercentRange)
+        {
+            multiplier *= GoldenLoadMultiplier;
+        }
+
+        return new Money(amount.Amount * multiplier);
+    }
+
+    private decimal GetCardRate(CardAbility ability)
+    {
+        return _cardsByAbility.TryGetValue(ability, out Card card) ? card.Rate : 0m;
     }
 
     private int RegisterHire(AntKind kind, AntGrade grade)
@@ -201,7 +295,7 @@ public class Organization
         _hireCount++;
         var squad = new Squad(_lastSquadId, kind, grade);
         _squadsById.Add(_lastSquadId, squad);
-        TotalStrength += _rules.CalculateStrength(squad);
+        _baseStrength += _rules.CalculateStrength(squad);
 
         return _lastSquadId;
     }

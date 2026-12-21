@@ -62,6 +62,47 @@ public class ProgressRepositoryTests
     }
 
     [Test]
+    public void Parse_NoCards_ReadsAsNoCards()
+    {
+        ProgressSnapshot snapshot = ProgressRepository.Parse(ValidJson);
+
+        Assert.AreEqual(0, snapshot.Cards.Count);
+    }
+
+    [Test]
+    public void CreateProgressJson_WithCards_RoundTripsThroughParse()
+    {
+        var squads = new[] { new Squad(1, AntKind.Carrier, AntGrade.Common) };
+        var cards = new[]
+        {
+            new Card(CardAbility.BulkContract, AntGrade.Rare),
+            new Card(CardAbility.GoldenLoad, AntGrade.Legendary),
+        };
+        var saved = new ProgressSnapshot(new Money(7.5m), new Money(30m), 2, squads, 3, cards);
+
+        string progressJson = ProgressRepository.CreateProgressJson(saved);
+        ProgressSnapshot loaded = ProgressRepository.Parse(@"[{""progress"":" + progressJson + "}]");
+
+        Assert.AreEqual(2, loaded.Cards.Count);
+        Assert.AreEqual(CardAbility.BulkContract, loaded.Cards[0].Ability);
+        Assert.AreEqual(AntGrade.Rare, loaded.Cards[0].Grade);
+        Assert.AreEqual(CardAbility.GoldenLoad, loaded.Cards[1].Ability);
+        Assert.AreEqual(AntGrade.Legendary, loaded.Cards[1].Grade);
+    }
+
+    [TestCase(@"[{""ability"":""Ghost"",""grade"":""Common""}]")]
+    [TestCase(@"[{""ability"":""None"",""grade"":""Common""}]")]
+    [TestCase(@"[{""ability"":""Might"",""grade"":""99""}]")]
+    [TestCase(@"[{""ability"":""Might""}]")]
+    [TestCase(@"[{""ability"":""Might"",""grade"":""Common""},{""ability"":""Might"",""grade"":""Rare""}]")]
+    public void Parse_UnusableCards_Throws(string cardsJson)
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,", @"""hireCount"":3,""cards"":" + cardsJson + ",");
+
+        Assert.Throws<InvalidDataException>(() => ProgressRepository.Parse(json));
+    }
+
+    [Test]
     public void Parse_NoRow_ReturnsNull()
     {
         Assert.IsNull(ProgressRepository.Parse("[]"));

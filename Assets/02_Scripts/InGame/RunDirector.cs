@@ -42,6 +42,7 @@ public class RunDirector : MonoBehaviour
     public event Action BalanceChanged;
     public event Action RallyStarted;
     public event Action StageChanged;
+    public event Action CardOfferChanged;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
 
@@ -57,11 +58,20 @@ public class RunDirector : MonoBehaviour
     // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
     public bool IsFrozen { get; private set; }
 
+    // 고를 카드가 떠 있는 동안 참이다. 이 동안 게임은 멈춰 있다.
+    public bool IsChoosingCard => IsRunning && _organization.PendingCards.Count > 0;
+
+    public IReadOnlyList<Card> PendingCards => _organization.PendingCards;
+
     private void OnDisable()
     {
         if (IsFrozen)
         {
             Unfreeze();
+        }
+        else if (IsChoosingCard)
+        {
+            Time.timeScale = _timeScaleBeforeFreeze;
         }
     }
 
@@ -77,6 +87,12 @@ public class RunDirector : MonoBehaviour
         {
             Unfreeze();
             AdvanceStage();
+        }
+
+        // 카드를 고르기 전에는 클릭 지원도 개미 이동도 하지 않는다.
+        if (IsChoosingCard)
+        {
+            return;
         }
 
         if (_organization.IsRallied)
@@ -114,6 +130,11 @@ public class RunDirector : MonoBehaviour
 
     public void Hire()
     {
+        if (IsChoosingCard)
+        {
+            return;
+        }
+
         CommandFailure failure = _organization.Hire(AntKind.Carrier, out Recruitment recruitment);
 
         if (failure != CommandFailure.None)
@@ -128,7 +149,7 @@ public class RunDirector : MonoBehaviour
     // 집결이 받아들여진 순간 남은 짐을 정산하고, 모든 개미가 본체로 향하게 한다.
     public void Rally()
     {
-        if (_organization.Rally() != CommandFailure.None)
+        if (IsChoosingCard || _organization.Rally() != CommandFailure.None)
         {
             return;
         }
@@ -162,6 +183,21 @@ public class RunDirector : MonoBehaviour
         BalanceChanged?.Invoke();
     }
 
+    // 연타해도 도메인이 둘째부터 거절하므로 카드 효과는 한 번만 반영된다.
+    public void PickCard(int index)
+    {
+        if (_organization.PickCard(index) != CommandFailure.None)
+        {
+            return;
+        }
+
+        Time.timeScale = _timeScaleBeforeFreeze;
+        CardOfferChanged?.Invoke();
+
+        // 근력과 저장할 진행이 바뀌었으므로 잔액 변경과 같은 갱신 경로를 쓴다.
+        BalanceChanged?.Invoke();
+    }
+
     // 멈춤이 끝난 뒤에만 부른다. 마지막 단계에서는 도메인이 거절해 아무것도 바뀌지 않는다.
     private void AdvanceStage()
     {
@@ -176,6 +212,14 @@ public class RunDirector : MonoBehaviour
         }
 
         StageChanged?.Invoke();
+
+        // 고를 카드가 없으면 멈추지 않고 이어 간다.
+        if (IsChoosingCard)
+        {
+            _timeScaleBeforeFreeze = Time.timeScale;
+            Time.timeScale = 0f;
+            CardOfferChanged?.Invoke();
+        }
     }
 
     private void Freeze()
