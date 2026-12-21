@@ -16,7 +16,7 @@
 | 위치 (Assets/02_Scripts 아래) | 내용 |
 | --- | --- |
 | InGame | RunDirector, StageController, AntMotor, CargoCarrier, 입력, 자동화 |
-| OutGame/Domain | RunEconomy, Squad, Money, RunRecord |
+| OutGame/Domain | Organization, Squad, Money, RunRecord |
 | Presentation | 카메라, StageView, AntView, HudView |
 | Infrastructure | 인증, 기획표 조회, 저장 어댑터, 요청 대기열 |
 
@@ -25,18 +25,18 @@
 ```mermaid
 classDiagram
     RunDirector --> StageController
-    RunDirector --> RunEconomy
+    RunDirector --> Organization
     RunDirector --> AntMotor
     RunDirector --> CargoCarrier
-    RunEconomy *-- Squad
-    RunEconomy *-- Money
+    Organization *-- Squad
+    Organization *-- Money
 ```
 
 | 소유자 | 책임 |
 | --- | --- |
 | RunDirector | 입력과 자동 명령의 순서, 조율. 비용과 성장 수식 없음 |
 | StageController | 해금, 구간, 집결, 박자, 완료 |
-| RunEconomy | 현금, 매출, 정산 ID, 조 명단, 예약, 카드, 강화의 유일한 변경 창구 |
+| Organization | 현금, 매출, 정산 ID, 조 명단, 예약, 카드, 강화의 유일한 변경 창구 |
 | AntView, HudView | 확정 결과 표시. 연출에서 지급하지 않음 |
 
 ## 3. 호출 계약
@@ -59,7 +59,7 @@ classDiagram
 sequenceDiagram
     participant U as Unity
     participant G as RunDirector
-    participant M as RunEconomy
+    participant M as Organization
     participant S as StageController
     U->>G: 같은 틱에 지원 클릭과 화물 도착
     G->>G: 직접 도움 표시

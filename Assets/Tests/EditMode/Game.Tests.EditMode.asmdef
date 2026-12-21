@@ -1,7 +1,9 @@
 {
     "name": "Game.Tests.EditMode",
     "rootNamespace": "",
-    "references": [],
+    "references": [
+        "Game.Domain"
+    ],
     "includePlatforms": [
         "Editor"
     ],
