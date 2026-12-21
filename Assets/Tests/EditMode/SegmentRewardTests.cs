@@ -172,7 +172,157 @@ public class SegmentRewardTests
         Assert.AreEqual(1, restored.Segments.ProfitCount);
     }
 
-    private static Organization CreateCarOrganization(int squadCount)
+    [Test]
+    public void 지구_진입_근력을_재기_전과_자동차에서는_작전을_고를_수_없다()
+    {
+        var segments = new SegmentReward();
+
+        Assert.AreEqual(0, segments.CountAvailableOperations(EarthStageIndex));
+        Assert.AreEqual(CommandFailure.OperationUnavailable, segments.Operate(EarthStageIndex, EarthOperation.SpecialContract));
+
+        segments.Apply(CarStageIndex, 20m, CarRequiredStrength);
+
+        Assert.AreEqual(0, segments.CountAvailableOperations(CarStageIndex));
+        Assert.AreEqual(CommandFailure.OperationUnavailable, segments.Operate(CarStageIndex, EarthOperation.SpecialContract));
+    }
+
+    [Test]
+    public void 지구에_진입하면_작전_한_번이_열리고_세_번째는_고를_수_없다()
+    {
+        var segments = new SegmentReward();
+        segments.Apply(EarthStageIndex, 39m, EarthRequiredStrength);
+
+        Assert.AreEqual(1, segments.CountAvailableOperations(EarthStageIndex));
+        Assert.AreEqual(CommandFailure.None, segments.Operate(EarthStageIndex, EarthOperation.SpecialContract));
+        Assert.AreEqual(CommandFailure.OperationUnavailable, segments.Operate(EarthStageIndex, EarthOperation.SpecialContract));
+    }
+
+    [Test]
+    public void 미룬_작전은_60퍼센트_지원_뒤에_두_번째와_함께_쌓인다()
+    {
+        var segments = new SegmentReward();
+        segments.SetPolicy(HirePolicy.Profit);
+        segments.Apply(EarthStageIndex, 39m, EarthRequiredStrength);
+
+        segments.Apply(EarthStageIndex, 98.9m, EarthRequiredStrength);
+        Assert.AreEqual(1, segments.CountAvailableOperations(EarthStageIndex));
+
+        segments.Apply(EarthStageIndex, 99m, EarthRequiredStrength);
+        Assert.AreEqual(2, segments.CountAvailableOperations(EarthStageIndex));
+    }
+
+    [Test]
+    public void 같은_작전을_두_번_고르면_특별_계약은_수익_지원과_같은_괄호에서_더한다()
+    {
+        var segments = new SegmentReward();
+        segments.SetPolicy(HirePolicy.Profit);
+        segments.Apply(EarthStageIndex, 39m, EarthRequiredStrength);
+        segments.Apply(EarthStageIndex, 99m, EarthRequiredStrength);
+
+        segments.Operate(EarthStageIndex, EarthOperation.SpecialContract);
+        segments.Operate(EarthStageIndex, EarthOperation.SpecialContract);
+
+        Assert.AreEqual(2, segments.ContractCount);
+        Assert.AreEqual(1m + (0.05m * 3) + (0.15m * 2), segments.SaleMultiplier);
+    }
+
+    [Test]
+    public void 특별_계약은_조각_판매에만_쓰고_본체_판매액은_그대로다()
+    {
+        Organization organization = CreateOrganization(EarthStageIndex, 139);
+        organization.Segments.Apply(EarthStageIndex, organization.TotalStrength, organization.RequiredStrength);
+
+        organization.Operate(EarthOperation.SpecialContract);
+        organization.SettleOnce(1, 1, out Delivery delivery);
+        organization.Rally();
+        organization.SellBodyOnce(out Delivery body);
+
+        Assert.AreEqual(16m * (1m + (0.05m * 2) + 0.15m), delivery.Amount.Amount);
+        Assert.AreEqual(22240m, body.Amount.Amount);
+    }
+
+    [Test]
+    public void 총력_동원은_근력에_4를_바로_더하고_괴력_배율을_곱하지_않는다()
+    {
+        var squads = CreateSquads(39);
+        var cards = new[] { new Card(CardAbility.Might, AntGrade.Legendary) };
+        var snapshot = new ProgressSnapshot(new Money(0m), new Money(0m), 39, squads, EarthStageIndex, cards);
+        var organization = new Organization(CreateRules(), new FixedRandom(0), snapshot);
+        organization.Segments.Apply(EarthStageIndex, organization.TotalStrength, organization.RequiredStrength);
+        decimal before = organization.TotalStrength;
+
+        Assert.AreEqual(CommandFailure.None, organization.Operate(EarthOperation.TotalMobilization));
+        Assert.AreEqual(before + 4m, organization.TotalStrength);
+        Assert.AreEqual(1, organization.Segments.MobilizationCount);
+    }
+
+    [Test]
+    public void 총력_동원으로_다음_구간을_넘으면_그_지원이_바로_합류한다()
+    {
+        var segments = new SegmentReward();
+        segments.Apply(EarthStageIndex, 39m, EarthRequiredStrength);
+        segments.Operate(EarthStageIndex, EarthOperation.TotalMobilization);
+
+        Assert.AreEqual(1, segments.Apply(EarthStageIndex, 55m + segments.StrengthBonus, EarthRequiredStrength));
+    }
+
+    [Test]
+    public void 남은_근력이_4일_때_총력_동원을_고르면_바로_집결할_수_있다()
+    {
+        Organization organization = CreateOrganization(EarthStageIndex, 135);
+        organization.Segments.Apply(EarthStageIndex, organization.TotalStrength, organization.RequiredStrength);
+
+        organization.Operate(EarthOperation.TotalMobilization);
+
+        Assert.IsTrue(organization.CanRally);
+    }
+
+    [Test]
+    public void 진입_때_이미_목표_이상이면_작전_두_번이_함께_열린다()
+    {
+        var segments = new SegmentReward();
+
+        segments.Apply(EarthStageIndex, 200m, EarthRequiredStrength);
+
+        Assert.AreEqual(2, segments.CountAvailableOperations(EarthStageIndex));
+    }
+
+    [Test]
+    public void 집결한_뒤에는_작전을_받지_않는다()
+    {
+        Organization organization = CreateOrganization(EarthStageIndex, 139);
+        organization.Segments.Apply(EarthStageIndex, organization.TotalStrength, organization.RequiredStrength);
+        organization.Rally();
+
+        Assert.AreEqual(CommandFailure.RallyInProgress, organization.Operate(EarthOperation.SpecialContract));
+        Assert.AreEqual(0, organization.Segments.ContractCount);
+    }
+
+    [Test]
+    public void 저장한_작전_횟수로_이어_가면_같은_작전을_다시_고를_수_없다()
+    {
+        Organization organization = CreateOrganization(EarthStageIndex, 39);
+        organization.Segments.Apply(EarthStageIndex, organization.TotalStrength, organization.RequiredStrength);
+        organization.Operate(EarthOperation.TotalMobilization);
+
+        var restored = new Organization(CreateRules(), new FixedRandom(0), organization.CreateSnapshot());
+
+        Assert.AreEqual(1, restored.Segments.MobilizationCount);
+        Assert.AreEqual(43m, restored.TotalStrength);
+        Assert.AreEqual(0, restored.Segments.CountAvailableOperations(EarthStageIndex));
+    }
+
+    private static Organization CreateCarOrganization(int squadCount) => CreateOrganization(CarStageIndex, squadCount);
+
+    private static Organization CreateOrganization(int stageIndex, int squadCount)
+    {
+        var snapshot = new ProgressSnapshot(
+            new Money(1000000m), new Money(0m), squadCount, CreateSquads(squadCount), stageIndex);
+
+        return new Organization(CreateRules(), new FixedRandom(0), snapshot);
+    }
+
+    private static List<Squad> CreateSquads(int squadCount)
     {
         var squads = new List<Squad>();
 
@@ -181,9 +331,7 @@ public class SegmentRewardTests
             squads.Add(new Squad(i, AntKind.Carrier, AntGrade.Common));
         }
 
-        var snapshot = new ProgressSnapshot(new Money(1000000m), new Money(0m), squadCount, squads, CarStageIndex);
-
-        return new Organization(CreateRules(), new FixedRandom(0), snapshot);
+        return squads;
     }
 
     private static void HireCarriers(Organization organization, int count)

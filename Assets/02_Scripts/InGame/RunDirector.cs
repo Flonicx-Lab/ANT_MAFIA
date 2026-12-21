@@ -232,6 +232,17 @@ public class RunDirector : MonoBehaviour
         BalanceChanged?.Invoke();
     }
 
+    // 고르는 동안에도 운반은 이어진다. 근력과 판매 배율과 저장할 진행이 바뀌므로 잔액 변경과 같은 갱신 경로를 쓴다.
+    public void Operate(EarthOperation operation)
+    {
+        if (IsChoosingCard || IsZooming || _organization.Operate(operation) != CommandFailure.None)
+        {
+            return;
+        }
+
+        BalanceChanged?.Invoke();
+    }
+
     // 집결이 받아들여진 순간 남은 짐을 정산하고, 모든 개미가 본체로 향하게 한다.
     public void Rally()
     {

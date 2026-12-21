@@ -1,10 +1,15 @@
-// 자동차와 지구 단계에서 진입 때 모자란 근력을 구간으로 나누고, 구간을 넘을 때마다 방침 효과를 한 번씩 준다.
+// 자동차와 지구 단계에서 진입 때 모자란 근력을 구간으로 나누고, 구간을 넘을 때마다 방침 효과를 한 번씩 주며, 지구에서 열린 작전의 효과를 한 번씩 준다.
 public class SegmentReward
 {
     private const int CarStageIndex = 3;
     private const int EarthStageIndex = 4;
     private const decimal ProfitSaleRate = 0.05m;
     private const decimal BreakthroughStrength = 2m;
+    private const decimal ContractSaleRate = 0.15m;
+    private const decimal MobilizationStrength = 4m;
+
+    // 지구 진입 때 작전 하나가 열리고, 세 번째 구간(60% 수박 지원)을 넘으면 하나가 더 열린다.
+    private const int SecondOperationSegment = 3;
 
     // 진입 때 모자란 근력 가운데 채운 비율이다. 자동차의 100%는 효과 없이 집결만 연다.
     private static readonly decimal[] s_carThresholds = { 0.25m, 0.50m, 0.75m };
@@ -17,13 +22,16 @@ public class SegmentReward
     public decimal StartStrength { get; private set; }
     public int ProfitCount { get; private set; }
     public int BreakthroughCount { get; private set; }
+    public int ContractCount { get; private set; }
+    public int MobilizationCount { get; private set; }
     public HirePolicy Policy { get; private set; }
 
     // 마지막으로 넘은 구간의 효과다. 아직 넘지 않았거나 복원한 직후에는 None이다.
     public SegmentEffect LastEffect { get; private set; }
     public int LiftedCount => ProfitCount + BreakthroughCount;
-    public decimal SaleMultiplier => 1m + (ProfitSaleRate * ProfitCount);
-    public decimal StrengthBonus => BreakthroughStrength * BreakthroughCount;
+    // 수익 지원과 특별 계약은 서로 곱하지 않고 같은 괄호 안에서 더한다.
+    public decimal SaleMultiplier => 1m + (ProfitSaleRate * ProfitCount) + (ContractSaleRate * ContractCount);
+    public decimal StrengthBonus => (BreakthroughStrength * BreakthroughCount) + (MobilizationStrength * MobilizationCount);
 
     public SegmentReward()
     {
@@ -45,6 +53,43 @@ public class SegmentReward
     public SegmentEffect CalculateNextEffect() => ResolveEffect(LiftedCount + 1);
 
     public void SetPolicy(HirePolicy policy) => Policy = policy;
+
+    // 열린 횟수는 넘은 구간 수로 정해지므로 저장하지 않는다. 진입 근력을 재기 전에는 열리지 않는다.
+    public int CountAvailableOperations(int stageIndex)
+    {
+        if (stageIndex != EarthStageIndex || !IsStarted)
+        {
+            return 0;
+        }
+
+        int openedCount = LiftedCount >= SecondOperationSegment ? 2 : 1;
+
+        return openedCount - ContractCount - MobilizationCount;
+    }
+
+    // 총력 동원 근력은 StrengthBonus에 들어가므로 다음 Apply의 구간 판정에 그대로 반영된다.
+    public CommandFailure Operate(int stageIndex, EarthOperation operation)
+    {
+        if (CountAvailableOperations(stageIndex) <= 0)
+        {
+            return CommandFailure.OperationUnavailable;
+        }
+
+        if (operation == EarthOperation.SpecialContract)
+        {
+            ContractCount++;
+        }
+        else if (operation == EarthOperation.TotalMobilization)
+        {
+            MobilizationCount++;
+        }
+        else
+        {
+            return CommandFailure.OperationUnavailable;
+        }
+
+        return CommandFailure.None;
+    }
 
     // 총근력에는 이미 받은 돌파 효과가 들어 있다. 돌파 효과로 다음 구간을 넘으면 같은 호출에서 이어 넘긴다.
     public int Apply(int stageIndex, decimal totalStrength, decimal requiredStrength)
@@ -81,6 +126,8 @@ public class SegmentReward
         StartStrength = 0m;
         ProfitCount = 0;
         BreakthroughCount = 0;
+        ContractCount = 0;
+        MobilizationCount = 0;
         LastEffect = SegmentEffect.None;
     }
 
@@ -89,6 +136,8 @@ public class SegmentReward
         SegmentReward copy = IsStarted ? new SegmentReward(StartStrength, ProfitCount, BreakthroughCount) : new SegmentReward();
         copy.Policy = Policy;
         copy.LastEffect = LastEffect;
+        copy.ContractCount = ContractCount;
+        copy.MobilizationCount = MobilizationCount;
 
         return copy;
     }

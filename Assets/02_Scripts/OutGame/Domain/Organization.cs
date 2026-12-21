@@ -264,6 +264,10 @@ public class Organization
 
     public CommandFailure PickCard(int index) => _cards.Pick(index);
 
+    // 집결한 뒤에는 운영이 멈추므로 작전도 받지 않는다.
+    public CommandFailure Operate(EarthOperation operation) =>
+        IsRallied ? CommandFailure.RallyInProgress : Segments.Operate(_stageIndex, operation);
+
     public bool IsMergeReserved(int squadId) => _reservedSquadIds.Contains(squadId);
 
     public void SetGrowthPaused(bool isPaused) => IsGrowthPaused = isPaused;

@@ -127,6 +127,46 @@ public class ProgressRepositoryTests
     }
 
     [Test]
+    public void CreateProgressJson_WithOperations_RoundTripsThroughParse()
+    {
+        var squads = new[] { new Squad(1, AntKind.Carrier, AntGrade.Common) };
+        var segments = new SegmentReward(39m, 3, 0);
+        segments.Operate(4, EarthOperation.SpecialContract);
+        segments.Operate(4, EarthOperation.TotalMobilization);
+        var saved = new ProgressSnapshot(new Money(7.5m), new Money(30m), 2, squads, 4, segments: segments);
+
+        string progressJson = ProgressRepository.CreateProgressJson(saved);
+        ProgressSnapshot loaded = ProgressRepository.Parse(@"[{""progress"":" + progressJson + "}]");
+
+        Assert.AreEqual(1, loaded.Segments.ContractCount);
+        Assert.AreEqual(1, loaded.Segments.MobilizationCount);
+    }
+
+    [Test]
+    public void Parse_NoOperations_ReadsAsNoneChosen()
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,",
+            @"""hireCount"":3,""stageIndex"":4,""segments"":{""startStrength"":10,""profitCount"":1,""breakthroughCount"":0},");
+
+        ProgressSnapshot snapshot = ProgressRepository.Parse(json);
+
+        Assert.AreEqual(0, snapshot.Segments.ContractCount);
+        Assert.AreEqual(0, snapshot.Segments.MobilizationCount);
+    }
+
+    [TestCase(4, @"""contractCount"":2,""mobilizationCount"":0")]
+    [TestCase(4, @"""contractCount"":1,""mobilizationCount"":1")]
+    [TestCase(4, @"""contractCount"":-1,""mobilizationCount"":0")]
+    [TestCase(3, @"""contractCount"":1,""mobilizationCount"":0")]
+    public void Parse_MoreOperationsThanOpened_Throws(int stageIndex, string operationsJson)
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,", @"""hireCount"":3,""stageIndex"":" + stageIndex
+            + @",""segments"":{""startStrength"":10,""profitCount"":1,""breakthroughCount"":0," + operationsJson + "},");
+
+        Assert.Throws<InvalidDataException>(() => ProgressRepository.Parse(json));
+    }
+
+    [Test]
     public void Parse_NoPolicy_ReadsAsBalance()
     {
         Assert.AreEqual(HirePolicy.Balance, ProgressRepository.Parse(ValidJson).Segments.Policy);

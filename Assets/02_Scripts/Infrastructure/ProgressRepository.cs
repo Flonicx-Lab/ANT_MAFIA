@@ -109,6 +109,7 @@ public class ProgressRepository
     }
 
     // 구간 기록이 없는 옛 저장은 시작 전으로 읽는다. 그 단계의 구간 수보다 많이 넘었으면 온전하지 않은 기록이다.
+    // 작전 기록이 없는 옛 저장은 0번으로 읽는다. 열린 횟수보다 많이 골랐으면 온전하지 않은 기록이다.
     private static SegmentReward ParseSegments(JToken token, int stageIndex)
     {
         if (token == null || token.Type == JTokenType.Null)
@@ -126,15 +127,30 @@ public class ProgressRepository
         decimal startStrength = (decimal)token["startStrength"];
         int profitCount = (int)token["profitCount"];
         int breakthroughCount = (int)token["breakthroughCount"];
+        int contractCount = (int?)token["contractCount"] ?? 0;
+        int mobilizationCount = (int?)token["mobilizationCount"] ?? 0;
         bool isUsable = startStrength >= 0m && profitCount >= 0 && breakthroughCount >= 0
-            && profitCount + breakthroughCount <= segmentCount;
+            && profitCount + breakthroughCount <= segmentCount && contractCount >= 0 && mobilizationCount >= 0;
 
         if (!isUsable)
         {
             throw new InvalidDataException("저장된 구간 진행의 근력이나 효과 횟수가 맞지 않습니다.");
         }
 
-        return new SegmentReward(startStrength, profitCount, breakthroughCount);
+        var segments = new SegmentReward(startStrength, profitCount, breakthroughCount);
+        IEnumerable<EarthOperation> operations = Enumerable.Repeat(EarthOperation.SpecialContract, contractCount)
+            .Concat(Enumerable.Repeat(EarthOperation.TotalMobilization, mobilizationCount));
+
+        // 도메인의 작전 규칙으로 하나씩 다시 골라, 열린 횟수와 단계 검사를 도메인 한 곳에 둔다.
+        foreach (EarthOperation operation in operations)
+        {
+            if (segments.Operate(stageIndex, operation) != CommandFailure.None)
+            {
+                throw new InvalidDataException("저장된 작전 횟수가 그 단계에서 열린 횟수를 넘습니다.");
+            }
+        }
+
+        return segments;
     }
 
     // 숫자나 쉼표 목록은 정의되지 않은 값이 될 수 있어 이름만 받는다.
@@ -178,6 +194,8 @@ public class ProgressRepository
                     startStrength = snapshot.Segments.StartStrength,
                     profitCount = snapshot.Segments.ProfitCount,
                     breakthroughCount = snapshot.Segments.BreakthroughCount,
+                    contractCount = snapshot.Segments.ContractCount,
+                    mobilizationCount = snapshot.Segments.MobilizationCount,
                 }
                 : null,
             cards = snapshot.Cards.Select(card => new

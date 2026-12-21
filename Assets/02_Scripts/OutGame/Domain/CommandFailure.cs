@@ -19,4 +19,5 @@ public enum CommandFailure
     MergeNotReserved = 15,
     UpgradeLocked = 16,
     UpgradeMaxed = 17,
+    OperationUnavailable = 18,
 }
