@@ -117,6 +117,14 @@ public class RunDirector : MonoBehaviour
         RallyStarted?.Invoke();
     }
 
+    public void RestartGather()
+    {
+        foreach (CargoCarrier carrier in _carriers)
+        {
+            carrier.Motor.RestartGather();
+        }
+    }
+
     private void SpawnAnt(int squadId, float progress)
     {
         // 가운데 줄부터 위아래로 번갈아 채워 개미가 겹쳐 보이지 않게 한다.
