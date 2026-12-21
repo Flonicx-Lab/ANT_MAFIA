@@ -8,6 +8,8 @@ public class Organization
 {
     private const int PercentRange = 100;
     private const int RequiredAssistedDeliveries = 3;
+    private const int MergeUnlockStageIndex = 2;
+    private const decimal MergeGrowthSeconds = 30m;
     private const int OfferedCardCount = 3;
     private const int CommonCardPercent = 65;
     private const int RareCardPercent = 30;
@@ -18,6 +20,8 @@ public class Organization
     private readonly Dictionary<int, Squad> _squadsById = new();
     private readonly HashSet<int> _settledCargoIds = new();
     private readonly HashSet<int> _assistedCargoIds = new();
+    private readonly List<MergePair> _pendingMerges = new();
+    private readonly HashSet<int> _reservedSquadIds = new();
     private readonly Dictionary<CardAbility, Card> _cardsByAbility = new();
     private readonly List<Card> _pendingCards = new();
     private int _lastSquadId;
@@ -42,6 +46,9 @@ public class Organization
     public decimal RequiredStrength => _rules.GetRequiredStrength(_stageIndex);
     public bool CanRally => !IsRallied && TotalStrength >= RequiredStrength;
     public bool CanHoldCommand => AssistedDeliveryCount >= RequiredAssistedDeliveries;
+    public bool IsMergeUnlocked => _stageIndex >= MergeUnlockStageIndex;
+    public bool IsGrowthPaused { get; private set; }
+    public bool CanMerge => TryFindMergeCandidate(out _);
 
     // 단계가 넘어간 직후 고를 수 있는 카드다. 고르거나 고를 카드가 없으면 비어 있다.
     public IReadOnlyList<Card> PendingCards => _pendingCards;
@@ -73,9 +80,11 @@ public class Organization
 
         foreach (Squad squad in snapshot.Squads)
         {
-            _squadsById.Add(squad.Id, squad);
-            _lastSquadId = Math.Max(_lastSquadId, squad.Id);
-            _baseStrength += _rules.CalculateStrength(squad);
+            // 성숙 시계는 저장하지 않으므로 복원한 조는 항상 성숙 상태로 연다.
+            var restored = new Squad(squad.Id, squad.Kind, squad.Grade);
+            _squadsById.Add(restored.Id, restored);
+            _lastSquadId = Math.Max(_lastSquadId, restored.Id);
+            _baseStrength += _rules.CalculateStrength(restored);
         }
 
         foreach (Card card in snapshot.Cards)
@@ -172,6 +181,8 @@ public class Organization
         }
 
         IsRallied = true;
+        _pendingMerges.Clear();
+        _reservedSquadIds.Clear();
 
         return CommandFailure.None;
     }
@@ -242,6 +253,147 @@ public class Organization
         return CommandFailure.None;
     }
 
+    public bool IsMergeReserved(int squadId) => _reservedSquadIds.Contains(squadId);
+
+    public void SetGrowthPaused(bool isPaused)
+    {
+        IsGrowthPaused = isPaused;
+    }
+
+    public bool TryFindMergeCandidate(out MergePair pair)
+    {
+        pair = default;
+
+        if (!IsMergeUnlocked || IsRallied)
+        {
+            return false;
+        }
+
+        foreach (Squad first in _squadsById.Values)
+        {
+            if (!CanMergeSquad(first))
+            {
+                continue;
+            }
+
+            Squad second = FindMergePartner(first);
+
+            if (second != null)
+            {
+                pair = new MergePair(first.Id, second.Id, first.Kind, first.Grade);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public CommandFailure ReserveMerge(MergePair pair)
+    {
+        if (!IsMergeUnlocked)
+        {
+            return CommandFailure.MergeLocked;
+        }
+
+        if (IsRallied)
+        {
+            return CommandFailure.RallyInProgress;
+        }
+
+        if (pair.FirstSquadId == pair.SecondSquadId
+            || !_squadsById.TryGetValue(pair.FirstSquadId, out Squad first)
+            || !_squadsById.TryGetValue(pair.SecondSquadId, out Squad second))
+        {
+            return CommandFailure.InvalidMergePair;
+        }
+
+        if (_reservedSquadIds.Contains(first.Id) || _reservedSquadIds.Contains(second.Id))
+        {
+            return CommandFailure.MergeAlreadyReserved;
+        }
+
+        bool isValidPair = first.Kind == second.Kind && first.Grade == second.Grade
+            && first.Grade < AntGrade.Legendary && first.IsMature && second.IsMature;
+
+        if (!isValidPair)
+        {
+            return CommandFailure.InvalidMergePair;
+        }
+
+        _reservedSquadIds.Add(first.Id);
+        _reservedSquadIds.Add(second.Id);
+        _pendingMerges.Add(new MergePair(first.Id, second.Id, first.Kind, first.Grade));
+
+        return CommandFailure.None;
+    }
+
+    // 두 조가 굴에 모이면 한 단계 높은 미성숙 조 하나로 바꾼다. 지급은 0이고 영입 횟수는 그대로다.
+    public CommandFailure CompleteMerge(int firstSquadId, int secondSquadId, out int mergedSquadId)
+    {
+        mergedSquadId = 0;
+
+        if (IsRallied)
+        {
+            return CommandFailure.RallyInProgress;
+        }
+
+        int reservationIndex = FindPendingMergeIndex(firstSquadId, secondSquadId);
+
+        if (reservationIndex < 0)
+        {
+            return CommandFailure.MergeNotReserved;
+        }
+
+        MergePair reserved = _pendingMerges[reservationIndex];
+        Squad first = _squadsById[reserved.FirstSquadId];
+        Squad second = _squadsById[reserved.SecondSquadId];
+
+        _pendingMerges.RemoveAt(reservationIndex);
+        _reservedSquadIds.Remove(reserved.FirstSquadId);
+        _reservedSquadIds.Remove(reserved.SecondSquadId);
+        _squadsById.Remove(reserved.FirstSquadId);
+        _squadsById.Remove(reserved.SecondSquadId);
+
+        _lastSquadId++;
+        var merged = new Squad(_lastSquadId, reserved.Kind, reserved.ResultGrade, MergeGrowthSeconds);
+        _squadsById.Add(_lastSquadId, merged);
+        _baseStrength += _rules.CalculateStrength(merged)
+            - _rules.CalculateStrength(first)
+            - _rules.CalculateStrength(second);
+        mergedSquadId = _lastSquadId;
+
+        return CommandFailure.None;
+    }
+
+    // 집결이나 카드 선택 중에는 성숙 시계가 멈춘다. 이번에 성숙한 조가 있으면 참을 돌려준다.
+    public bool AdvanceGrowth(decimal seconds)
+    {
+        if (IsRallied || IsGrowthPaused || seconds <= 0m)
+        {
+            return false;
+        }
+
+        bool hasMatured = false;
+
+        foreach (Squad squad in _squadsById.Values)
+        {
+            if (squad.IsMature)
+            {
+                continue;
+            }
+
+            decimal strengthBefore = _rules.CalculateStrength(squad);
+
+            if (squad.AdvanceGrowth(seconds))
+            {
+                _baseStrength += _rules.CalculateStrength(squad) - strengthBefore;
+                hasMatured = true;
+            }
+        }
+
+        return hasMatured;
+    }
+
     // 이미 고른 능력은 다시 나오지 않는다. 능력 순서대로 남은 만큼만 내고, 카드마다 등급을 따로 추첨한다.
     private void OfferCards()
     {
@@ -298,5 +450,37 @@ public class Organization
         _baseStrength += _rules.CalculateStrength(squad);
 
         return _lastSquadId;
+    }
+
+    private bool CanMergeSquad(Squad squad)
+    {
+        return squad.IsMature && squad.Grade < AntGrade.Legendary && !_reservedSquadIds.Contains(squad.Id);
+    }
+
+    private Squad FindMergePartner(Squad first)
+    {
+        foreach (Squad candidate in _squadsById.Values)
+        {
+            if (candidate.Id != first.Id && candidate.Kind == first.Kind
+                && candidate.Grade == first.Grade && CanMergeSquad(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
+    private int FindPendingMergeIndex(int firstSquadId, int secondSquadId)
+    {
+        for (int i = 0; i < _pendingMerges.Count; i++)
+        {
+            if (_pendingMerges[i].Matches(firstSquadId, secondSquadId))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 }

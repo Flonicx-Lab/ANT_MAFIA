@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 
 // 클릭 지원과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾸고, 집결이면 개미를 본체로 모은다.
 public class RunDirector : MonoBehaviour
@@ -32,18 +30,21 @@ public class RunDirector : MonoBehaviour
     [SerializeField] private float _gatherRadius = 1.5f; // 본체 중심에서 첫 고리까지의 거리
 
     private readonly List<CargoCarrier> _carriers = new();
-    private readonly HoldCommand _holdCommand = new(HoldIntervalSeconds);
+    private readonly AssistInputReader _assistInput = new(HoldIntervalSeconds);
+    private readonly MergeQueue _mergeQueue = new();
+    private readonly List<MergePair> _readyMerges = new();
+    private readonly TimeScalePause _freezePause = new();
+    private readonly TimeScalePause _zoomPause = new();
+    private readonly TimeScalePause _cardPause = new();
     private Organization _organization;
     private int _lastCargoId;
-    private bool _isHolding;
-    private float _freezeEndRealTime;
-    private float _zoomEndRealTime;
-    private float _timeScaleBeforeFreeze = 1f;
 
     public event Action RunBegan;
     public event Action BalanceChanged;
     public event Action RallyStarted;
     public event Action StageChanged;
+    public event Action SquadsChanged;
+    public event Action MergeCompleted;
     public event Action CardOfferChanged;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
@@ -54,14 +55,15 @@ public class RunDirector : MonoBehaviour
     public decimal TotalStrength => _organization.TotalStrength;
     public decimal RequiredStrength => _organization.RequiredStrength;
     public bool CanRally => _organization.CanRally;
+    public bool CanMerge => _organization.CanMerge;
     public bool IsRallied => _organization.IsRallied;
     public int StageIndex => _organization.StageIndex;
 
     // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
-    public bool IsFrozen { get; private set; }
+    public bool IsFrozen => _freezePause.IsPaused;
 
     // 줌아웃이 진행되는 동안 참이다. 이 동안 시계와 입력이 멈춰 있다.
-    public bool IsZooming { get; private set; }
+    public bool IsZooming => _zoomPause.IsPaused;
 
     // 고를 카드가 떠 있는 동안 참이다. 이 동안 게임은 멈춰 있다.
     public bool IsChoosingCard => IsRunning && _organization.PendingCards.Count > 0;
@@ -72,15 +74,16 @@ public class RunDirector : MonoBehaviour
     {
         if (IsFrozen)
         {
-            Unfreeze();
+            _freezePause.Resume();
         }
         else if (IsZooming)
         {
-            EndZoomPause();
+            _zoomPause.Resume();
         }
         else if (IsChoosingCard)
         {
-            Time.timeScale = _timeScaleBeforeFreeze;
+            _cardPause.Resume();
+            SetGrowthPaused(false);
         }
     }
 
@@ -92,15 +95,15 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        if (IsFrozen && Time.unscaledTime >= _freezeEndRealTime)
+        if (_freezePause.HasEnded)
         {
-            Unfreeze();
+            _freezePause.Resume();
             AdvanceStage();
         }
 
-        if (IsZooming && Time.unscaledTime >= _zoomEndRealTime)
+        if (_zoomPause.HasEnded)
         {
-            EndZoomPause();
+            _zoomPause.Resume();
         }
 
         // 카드를 고르기 전과 줌이 끝나기 전에는 클릭 지원도 개미 이동도 하지 않는다.
@@ -115,13 +118,21 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
+        if (_organization.AdvanceGrowth((decimal)Time.deltaTime))
+        {
+            SquadsChanged?.Invoke();
+        }
+
         // 지원 클릭을 도착보다 먼저 반영한다.
         AssistOnPress();
+        FlushReadyMerges();
 
         foreach (CargoCarrier carrier in _carriers)
         {
             Advance(carrier, Time.deltaTime);
         }
+
+        FlushReadyMerges();
     }
 
     public ProgressSnapshot CreateSnapshot() => _organization.CreateSnapshot();
@@ -151,10 +162,7 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        _timeScaleBeforeFreeze = Time.timeScale;
-        Time.timeScale = 0f;
-        _zoomEndRealTime = Time.unscaledTime + seconds;
-        IsZooming = true;
+        _zoomPause.Pause(seconds);
     }
 
     public void Hire()
@@ -183,6 +191,9 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
+        _mergeQueue.Clear();
+        _readyMerges.Clear();
+
         for (int i = 0; i < _carriers.Count; i++)
         {
             SettleCargo(_carriers[i]);
@@ -208,8 +219,36 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        Freeze();
+        _freezePause.Pause(FreezeDurationSeconds);
         BalanceChanged?.Invoke();
+    }
+
+    public bool TryFindMergeCandidate(out MergePair pair) => _organization.TryFindMergeCandidate(out pair);
+
+    // 영입·집결과 같이 카드 선택과 줌 동안에는 받지 않는다.
+    public CommandFailure ReserveMerge(MergePair pair)
+    {
+        if (IsChoosingCard || IsZooming)
+        {
+            return CommandFailure.MergeLocked;
+        }
+
+        CommandFailure failure = _organization.ReserveMerge(pair);
+
+        if (failure != CommandFailure.None)
+        {
+            return failure;
+        }
+
+        _mergeQueue.Enqueue(pair);
+        SquadsChanged?.Invoke();
+
+        return CommandFailure.None;
+    }
+
+    public void SetGrowthPaused(bool isPaused)
+    {
+        _organization.SetGrowthPaused(isPaused);
     }
 
     // 연타해도 도메인이 둘째부터 거절하므로 카드 효과는 한 번만 반영된다.
@@ -220,7 +259,8 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        Time.timeScale = _timeScaleBeforeFreeze;
+        _cardPause.Resume();
+        SetGrowthPaused(false);
         CardOfferChanged?.Invoke();
 
         // 근력과 저장할 진행이 바뀌었으므로 잔액 변경과 같은 갱신 경로를 쓴다.
@@ -245,30 +285,10 @@ public class RunDirector : MonoBehaviour
         // 고를 카드가 없으면 멈추지 않고 이어 간다.
         if (IsChoosingCard)
         {
-            _timeScaleBeforeFreeze = Time.timeScale;
-            Time.timeScale = 0f;
+            _cardPause.Pause(float.PositiveInfinity);
+            SetGrowthPaused(true);
             CardOfferChanged?.Invoke();
         }
-    }
-
-    private void Freeze()
-    {
-        _timeScaleBeforeFreeze = Time.timeScale;
-        Time.timeScale = 0f;
-        _freezeEndRealTime = Time.unscaledTime + FreezeDurationSeconds;
-        IsFrozen = true;
-    }
-
-    private void Unfreeze()
-    {
-        Time.timeScale = _timeScaleBeforeFreeze;
-        IsFrozen = false;
-    }
-
-    private void EndZoomPause()
-    {
-        Time.timeScale = _timeScaleBeforeFreeze;
-        IsZooming = false;
     }
 
     private void SpawnAnt(int squadId, float progress)
@@ -282,45 +302,14 @@ public class RunDirector : MonoBehaviour
         _carriers.Add(carrier);
     }
 
-    // 처음 누른 순간 한 번 지원한다. 길게 누르기가 열린 뒤에는 누르는 동안 0.5초마다 다시 지원한다.
     private void AssistOnPress()
     {
-        Pointer pointer = Pointer.current;
+        int assistCount = _assistInput.ReadAssistCount(
+            _organization.CanHoldCommand, Time.deltaTime, out Vector2 screenPosition);
 
-        if (pointer == null)
+        for (int i = 0; i < assistCount; i++)
         {
-            _isHolding = false;
-            return;
-        }
-
-        if (pointer.press.wasPressedThisFrame)
-        {
-            bool isOverUi = EventSystem.current.IsPointerOverGameObject();
-
-            // UI 위에서 시작한 누르기는 지휘하지 않는다.
-            _isHolding = !isOverUi && _organization.CanHoldCommand;
-            _holdCommand.Reset();
-
-            if (isOverUi)
-            {
-                return;
-            }
-
-            AssistAt(pointer.position.ReadValue());
-            return;
-        }
-
-        if (!_isHolding || !pointer.press.isPressed)
-        {
-            _isHolding = false;
-            return;
-        }
-
-        int commandCount = _holdCommand.Advance(Time.deltaTime);
-
-        for (int i = 0; i < commandCount; i++)
-        {
-            AssistAt(pointer.position.ReadValue());
+            AssistAt(screenPosition);
         }
     }
 
@@ -352,6 +341,11 @@ public class RunDirector : MonoBehaviour
 
         foreach (CargoCarrier carrier in _carriers)
         {
+            if (_mergeQueue.IsWaitingAtBurrow(carrier.SquadId))
+            {
+                continue;
+            }
+
             float distance = Vector2.Distance(point, carrier.transform.position);
             bool isInRange = distance <= Mathf.Max(screenRadius, carrier.Motor.SelectionRadius);
 
@@ -378,7 +372,7 @@ public class RunDirector : MonoBehaviour
     // 클릭과 시간 진행이 같은 도착 처리를 지나 정산이 한 번만 일어난다.
     private void Advance(CargoCarrier carrier, float seconds)
     {
-        if (!carrier.Motor.Advance(seconds))
+        if (_mergeQueue.IsWaitingAtBurrow(carrier.SquadId) || !carrier.Motor.Advance(seconds))
         {
             return;
         }
@@ -393,6 +387,70 @@ public class RunDirector : MonoBehaviour
         }
 
         SettleCargo(carrier);
+        HandleBurrowArrival(carrier);
+    }
+
+    private void HandleBurrowArrival(CargoCarrier carrier)
+    {
+        if (!_organization.IsMergeReserved(carrier.SquadId))
+        {
+            return;
+        }
+
+        carrier.Motor.ResetToStart();
+
+        if (_mergeQueue.TryArriveAtBurrow(carrier.SquadId, out MergePair readyPair))
+        {
+            _readyMerges.Add(readyPair);
+        }
+    }
+
+    private void FlushReadyMerges()
+    {
+        if (_readyMerges.Count == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _readyMerges.Count; i++)
+        {
+            CompleteMerge(_readyMerges[i]);
+        }
+
+        _readyMerges.Clear();
+    }
+
+    private void CompleteMerge(MergePair pair)
+    {
+        _mergeQueue.ClearWaiting(pair);
+
+        if (_organization.CompleteMerge(pair.FirstSquadId, pair.SecondSquadId, out int mergedSquadId)
+            != CommandFailure.None)
+        {
+            return;
+        }
+
+        RemoveCarrier(pair.FirstSquadId);
+        RemoveCarrier(pair.SecondSquadId);
+        SpawnAnt(mergedSquadId, 0f);
+        SquadsChanged?.Invoke();
+        MergeCompleted?.Invoke();
+    }
+
+    private void RemoveCarrier(int squadId)
+    {
+        for (int i = 0; i < _carriers.Count; i++)
+        {
+            if (_carriers[i].SquadId != squadId)
+            {
+                continue;
+            }
+
+            CargoCarrier carrier = _carriers[i];
+            _carriers.RemoveAt(i);
+            Destroy(carrier.gameObject);
+            return;
+        }
     }
 
     // 짐 번호로 한 번만 지급되므로 도착과 집결이 겹쳐도 같은 짐이 두 번 들어오지 않는다.

@@ -13,4 +13,8 @@ public enum CommandFailure
     FinalStage = 9,
     NoCardOffer = 10,
     CardNotOffered = 11,
+    MergeLocked = 12,
+    InvalidMergePair = 13,
+    MergeAlreadyReserved = 14,
+    MergeNotReserved = 15,
 }

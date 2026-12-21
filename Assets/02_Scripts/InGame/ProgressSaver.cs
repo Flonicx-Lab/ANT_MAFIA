@@ -20,7 +20,8 @@ public class ProgressSaver : MonoBehaviour
     private void OnEnable()
     {
         _director.BalanceChanged += OnBalanceChanged;
-        _director.StageChanged += OnStageChanged;
+        _director.StageChanged += OnImmediateSaveNeeded;
+        _director.MergeCompleted += OnImmediateSaveNeeded;
     }
 
     private void Update()
@@ -40,7 +41,8 @@ public class ProgressSaver : MonoBehaviour
     private void OnDisable()
     {
         _director.BalanceChanged -= OnBalanceChanged;
-        _director.StageChanged -= OnStageChanged;
+        _director.StageChanged -= OnImmediateSaveNeeded;
+        _director.MergeCompleted -= OnImmediateSaveNeeded;
     }
 
     public void Begin(ProgressRepository repository)
@@ -59,8 +61,8 @@ public class ProgressSaver : MonoBehaviour
         }
     }
 
-    // 단계 전환은 주기를 기다리지 않고 다음 프레임에 저장한다. 보내는 중이면 끝난 직후 보낸다.
-    private void OnStageChanged()
+    // 단계 전환과 합성 완료는 주기를 기다리지 않고 다음 프레임에 저장한다. 보내는 중이면 끝난 직후 보낸다.
+    private void OnImmediateSaveNeeded()
     {
         OnBalanceChanged();
         _secondsSinceSave = SaveIntervalSeconds;
