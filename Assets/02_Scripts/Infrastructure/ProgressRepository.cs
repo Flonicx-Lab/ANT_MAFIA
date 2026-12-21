@@ -44,19 +44,22 @@ public class ProgressRepository
             {
                 squads.Add(new Squad(
                     (int)squad["id"],
-                    Enum.Parse<AntKind>((string)squad["kind"]),
-                    Enum.Parse<AntGrade>((string)squad["grade"])));
+                    ParseName<AntKind>((string)squad["kind"]),
+                    ParseName<AntGrade>((string)squad["grade"])));
             }
 
-            if (squads.Count == 0)
+            int hireCount = (int)progress["hireCount"];
+            bool hasUsableSquads = squads.Count > 0 && squads.All(squad => squad.Id > 0)
+                && squads.Select(squad => squad.Id).Distinct().Count() == squads.Count;
+            if (!hasUsableSquads || hireCount < squads.Count)
             {
-                throw new InvalidDataException("저장된 진행에 개미 조가 없습니다.");
+                throw new InvalidDataException("저장된 진행의 개미 조나 영입 횟수가 맞지 않습니다.");
             }
 
             return new ProgressSnapshot(
                 new Money((decimal)progress["balance"]),
                 new Money((decimal)progress["revenue"]),
-                (int)progress["hireCount"],
+                hireCount,
                 squads);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
@@ -64,6 +67,17 @@ public class ProgressRepository
         {
             throw new InvalidDataException("저장된 진행에 빠졌거나 형식이 틀린 값이 있습니다.", exception);
         }
+    }
+
+    // 숫자나 쉼표 목록은 정의되지 않은 값이 될 수 있어 이름만 받는다.
+    private static T ParseName<T>(string name) where T : struct, Enum
+    {
+        if (name == null || !Enum.TryParse(name, out T value) || !Enum.IsDefined(typeof(T), value) || value.ToString() != name)
+        {
+            throw new InvalidDataException($"알 수 없는 값입니다: {name}");
+        }
+
+        return value;
     }
 
     // 서버가 받았다는 응답이 와야 끝난다. 실패하면 ServerException을 던진다.

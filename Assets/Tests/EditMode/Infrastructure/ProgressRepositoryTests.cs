@@ -29,6 +29,9 @@ public class ProgressRepositoryTests
     [TestCase(@"[{""progress"":{""revenue"":20,""hireCount"":3,""squads"":[{""id"":1,""kind"":""Carrier"",""grade"":""Common""}]}}]")]
     [TestCase(@"[{""progress"":{""balance"":1,""revenue"":20,""hireCount"":3,""squads"":[]}}]")]
     [TestCase(@"[{""progress"":{""balance"":1,""revenue"":20,""hireCount"":3,""squads"":[{""id"":1,""kind"":""Ghost"",""grade"":""Common""}]}}]")]
+    [TestCase(@"[{""progress"":{""balance"":1,""revenue"":20,""hireCount"":3,""squads"":[{""id"":1,""kind"":""Carrier"",""grade"":""99""}]}}]")]
+    [TestCase(@"[{""progress"":{""balance"":1,""revenue"":20,""hireCount"":3,""squads"":[{""id"":1,""kind"":""Carrier"",""grade"":""Common""},{""id"":1,""kind"":""Carrier"",""grade"":""Common""}]}}]")]
+    [TestCase(@"[{""progress"":{""balance"":1,""revenue"":20,""hireCount"":0,""squads"":[{""id"":1,""kind"":""Carrier"",""grade"":""Common""}]}}]")]
     [TestCase("not json")]
     public void Parse_UnusableValue_Throws(string json)
     {

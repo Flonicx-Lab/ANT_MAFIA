@@ -7,7 +7,6 @@ using UnityEngine.InputSystem;
 // 클릭 지원과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾼다.
 public class RunDirector : MonoBehaviour
 {
-    private const int FirstSquadId = 1;
     private const float AssistSeconds = 0.35f;
     private const float SelectionRadiusPixels = 18f;
 
