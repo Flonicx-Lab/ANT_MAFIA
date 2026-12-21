@@ -31,6 +31,12 @@ public class HudView : MonoBehaviour
 
     private void Refresh()
     {
+        if (!_director.IsRunning)
+        {
+            _hireButton.interactable = false;
+            return;
+        }
+
         // 반올림하면 모자란 잔액이 영입가와 같아 보이므로 버린다.
         decimal shownBalance = decimal.Floor(_director.Balance.Amount * CentsPerUnit) / CentsPerUnit;
         _balanceLabel.text = $"${shownBalance:0.##}";

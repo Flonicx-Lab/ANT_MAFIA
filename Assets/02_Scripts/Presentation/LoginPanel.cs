@@ -13,11 +13,10 @@ public class LoginPanel : MonoBehaviour
     [SerializeField] private Button _signInButton;
     [SerializeField] private Button _retryButton;
     [SerializeField] private TMP_Text _messageLabel;
+    [SerializeField] private RunDirector _director;
 
     private AuthSession _session;
     private GameConfigRepository _configRepository;
-
-    public event Action<GameConfig> Entered;
 
     private void Awake()
     {
@@ -103,7 +102,7 @@ public class LoginPanel : MonoBehaviour
         _messageLabel.text = "가격표를 불러오는 중…";
         GameConfig config = await _configRepository.LoadLatestAsync(destroyCancellationToken);
         gameObject.SetActive(false);
-        Entered?.Invoke(config);
+        _director.Begin(config);
     }
 
     private void ApplyBusy(bool isBusy)

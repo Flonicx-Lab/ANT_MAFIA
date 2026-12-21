@@ -29,28 +29,32 @@ public class RunDirector : MonoBehaviour
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
 
+    public bool IsRunning => _organization != null;
     public Money Balance => _organization.Balance;
     public Money HireCost => _organization.HireCost;
 
-    private void Awake()
-    {
-        _organization = new Organization(StarterRunRules.Create(), new System.Random());
-    }
-
-    private void Start()
-    {
-        SpawnAnt(FirstSquadId, 0f);
-    }
-
-    // 지원 클릭을 도착보다 먼저 반영한다.
+    // 서버 기획표를 받은 뒤에야 판이 시작된다.
     private void Update()
     {
+        if (!IsRunning)
+        {
+            return;
+        }
+
+        // 지원 클릭을 도착보다 먼저 반영한다.
         AssistOnPress();
 
         foreach (CargoCarrier carrier in _carriers)
         {
             Advance(carrier, Time.deltaTime);
         }
+    }
+
+    public void Begin(GameConfig config)
+    {
+        _organization = new Organization(config.CreateRunRules(), new System.Random());
+        SpawnAnt(FirstSquadId, 0f);
+        BalanceChanged?.Invoke();
     }
 
     public void Hire()

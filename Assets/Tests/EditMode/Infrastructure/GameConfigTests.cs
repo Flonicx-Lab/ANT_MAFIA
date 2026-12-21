@@ -4,6 +4,7 @@ using NUnit.Framework;
 // 서버 기획표의 값이 온전할 때만 받아들이는지 확인한다.
 public class GameConfigTests
 {
+    private const double HireCostTolerance = 0.0001;
     private const string ValidJson = @"[{""version"":2,
         ""hire"":{""costIncrease"":3.25,""stageDecay"":0.81},
         ""stages"":[
@@ -44,6 +45,39 @@ public class GameConfigTests
 
         Assert.That(json, Is.Not.EqualTo(ValidJson));
         Assert.Throws<InvalidDataException>(() => GameConfig.Parse(json));
+    }
+
+    [TestCase(@"""chance"":0.05", @"""chance"":0.06", TestName = "Parse_ChancesNotSummingToOne_Throws")]
+    [TestCase(@"""id"":""strong""", @"""id"":""giant""", TestName = "Parse_UnknownAntId_Throws")]
+    [TestCase(@"""id"":""rare""", @"""id"":""epic""", TestName = "Parse_UnknownGradeId_Throws")]
+    public void Parse_UnusableIds_Throws(string original, string broken)
+    {
+        string json = ValidJson.Replace(original, broken);
+
+        Assert.That(json, Is.Not.EqualTo(ValidJson));
+        Assert.Throws<InvalidDataException>(() => GameConfig.Parse(json));
+    }
+
+    [TestCase(0, 0, 1)]
+    [TestCase(0, 1, 4.25)]
+    [TestCase(1, 1, 7.265)]
+    [TestCase(4, 2, 60.76859)]
+    public void CreateRunRules_HireCost_FollowsServerValues(int stageIndex, int hireCount, double expected)
+    {
+        RunRules rules = GameConfig.Parse(ValidJson).CreateRunRules();
+
+        Assert.AreEqual(expected, (double)rules.CalculateHireCost(stageIndex, hireCount).Amount, HireCostTolerance);
+    }
+
+    [TestCase(93, AntGrade.Common)]
+    [TestCase(94, AntGrade.Rare)]
+    [TestCase(98, AntGrade.Rare)]
+    [TestCase(99, AntGrade.Legendary)]
+    public void CreateRunRules_Grade_FollowsServerChances(int percentRoll, AntGrade expected)
+    {
+        RunRules rules = GameConfig.Parse(ValidJson).CreateRunRules();
+
+        Assert.AreEqual(expected, rules.GetGrade(percentRoll));
     }
 
     [Test]

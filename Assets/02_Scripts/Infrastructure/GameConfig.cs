@@ -1,15 +1,24 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
 
-// 한 판 동안 바뀌지 않는 서버 기획표를 담는다.
+// 한 판 동안 바뀌지 않는 서버 기획표를 담고 게임 규칙으로 옮긴다.
 public class GameConfig
 {
     private const int StageCount = 5;
     private const int AntCount = 2;
     private const int GradeCount = 3;
     private const int UpgradeCount = 3;
+    private const double ChanceSumTolerance = 0.000001;
+    private const int PercentScale = 100;
+    private const int HireCostDigits = 6;
+    private const string CarrierId = "carrier";
+    private const string SoldierId = "strong";
+    private const string CommonId = "common";
+    private const string RareId = "rare";
+    private const string LegendaryId = "legendary";
 
     [JsonProperty("version", Required = Required.Always)]
     public int Version { get; private set; }
@@ -51,6 +60,45 @@ public class GameConfig
         return configs[0];
     }
 
+    // 영입 한 번마다 늘어나는 영입가 계수는 단계가 오를 때마다 stageDecay배로 줄어든다.
+    public RunRules CreateRunRules()
+    {
+        var stageRules = new List<StageRule>();
+        for (int i = 0; i < Stages.Count; i++)
+        {
+            double hireCostGrowth = Hire.CostIncrease * Math.Pow(Hire.StageDecay, i);
+            stageRules.Add(new StageRule(
+                (decimal)Stages[i].PiecePrice,
+                (decimal)Math.Round(hireCostGrowth, HireCostDigits)));
+        }
+
+        var loadsByKind = new Dictionary<AntKind, decimal>
+        {
+            [AntKind.Carrier] = (decimal)FindAnt(CarrierId).Cargo,
+            [AntKind.Soldier] = (decimal)FindAnt(SoldierId).Cargo,
+        };
+        var gradeRulesByGrade = new Dictionary<AntGrade, GradeRule>
+        {
+            [AntGrade.Common] = CreateGradeRule(CommonId),
+            [AntGrade.Rare] = CreateGradeRule(RareId),
+            [AntGrade.Legendary] = CreateGradeRule(LegendaryId),
+        };
+
+        return new RunRules(stageRules, loadsByKind, gradeRulesByGrade);
+    }
+
+    private GradeRule CreateGradeRule(string id)
+    {
+        Grade grade = Grades.First(candidate => candidate.Id == id);
+
+        return new GradeRule((int)Math.Round(grade.Chance * PercentScale), (decimal)grade.CargoMultiplier);
+    }
+
+    private Ant FindAnt(string id)
+    {
+        return Ants.First(candidate => candidate.Id == id);
+    }
+
     private void Validate()
     {
         bool hasAllRows = Stages.Count == StageCount && Ants.Count == AntCount
@@ -58,6 +106,20 @@ public class GameConfig
         if (!hasAllRows)
         {
             throw new InvalidDataException("기획표의 항목 수가 게임과 다릅니다.");
+        }
+
+        string[] antIds = { CarrierId, SoldierId };
+        string[] gradeIds = { CommonId, RareId, LegendaryId };
+        bool hasKnownIds = antIds.All(id => Ants.Any(ant => ant.Id == id))
+            && gradeIds.All(id => Grades.Any(grade => grade.Id == id));
+        if (!hasKnownIds)
+        {
+            throw new InvalidDataException("기획표에 게임이 쓰는 개미나 등급이 없습니다.");
+        }
+
+        if (Math.Abs(Grades.Sum(grade => grade.Chance) - 1) > ChanceSumTolerance)
+        {
+            throw new InvalidDataException("기획표의 등급 확률 합이 1이 아닙니다.");
         }
 
         IEnumerable<double> numbers = new[] { Version, Hire.CostIncrease, Hire.StageDecay }

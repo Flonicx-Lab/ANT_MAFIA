@@ -1,7 +1,7 @@
 {
     "name": "Game.Infrastructure",
     "rootNamespace": "",
-    "references": [],
+    "references": ["Game.Domain"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
