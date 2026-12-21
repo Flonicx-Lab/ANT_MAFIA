@@ -11,8 +11,7 @@ public class AutoHire
     // 돈이 모자란 동안에는 간격이 찬 채로 기다려, 잔액이 차면 바로 영입한다.
     private decimal _timer;
 
-    // 방침이 바뀌면 새 방침의 순서를 처음부터 세므로, 마지막으로 영입한 때의 방침을 함께 기억한다.
-    private HirePolicy _hiredPolicy;
+    // 지금 방침으로 바뀐 뒤 영입한 횟수다.
     private int _hiredCount;
 
     public bool IsPaused { get; private set; }
@@ -21,16 +20,18 @@ public class AutoHire
 
     public AntKind GetNextKind(HirePolicy policy)
     {
-        int hiredCount = CountHired(policy);
-        bool isMainTurn = hiredCount % RatioCycleLength < MainKindCount;
+        bool isMainTurn = _hiredCount % RatioCycleLength < MainKindCount;
 
         return policy switch
         {
             HirePolicy.Profit => isMainTurn ? AntKind.Carrier : AntKind.Soldier,
             HirePolicy.Breakthrough => isMainTurn ? AntKind.Soldier : AntKind.Carrier,
-            _ => hiredCount % 2 == 0 ? AntKind.Carrier : AntKind.Soldier,
+            _ => _hiredCount % 2 == 0 ? AntKind.Carrier : AntKind.Soldier,
         };
     }
+
+    // 방침이 바뀌면 새 방침의 순서를 처음부터 센다. 바꾼 직후 다음 영입이 새 방침의 주력 종류가 되게 하기 위해서다.
+    public void RestartRatio() => _hiredCount = 0;
 
     // 일시정지를 풀면 간격을 처음부터 잰다. 푸는 순간 바로 돈이 빠지지 않게 하기 위해서다.
     public void TogglePause()
@@ -54,19 +55,14 @@ public class AutoHire
             _timer += seconds;
         }
 
-        HirePolicy policy = organization.Segments.Policy;
-
         if (_timer < IntervalSeconds
-            || organization.Hire(GetNextKind(policy), out recruitment) != CommandFailure.None)
+            || organization.Hire(GetNextKind(organization.Segments.Policy), out recruitment) != CommandFailure.None)
         {
             return false;
         }
 
         _timer = 0m;
-        _hiredCount = CountHired(policy) + 1;
-        _hiredPolicy = policy;
+        _hiredCount++;
         return true;
     }
-
-    private int CountHired(HirePolicy policy) => policy == _hiredPolicy ? _hiredCount : 0;
 }

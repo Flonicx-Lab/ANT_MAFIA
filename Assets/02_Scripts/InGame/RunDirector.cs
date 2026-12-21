@@ -222,7 +222,13 @@ public class RunDirector : MonoBehaviour
     // 돈은 그대로지만 다음 영입 종류와 다음 효과와 저장할 진행이 바뀌므로 잔액 변경과 같은 갱신 경로를 쓴다.
     public void SetPolicy(HirePolicy policy)
     {
+        if (policy == Segments.Policy)
+        {
+            return;
+        }
+
         Segments.SetPolicy(policy);
+        AutoHire.RestartRatio();
         BalanceChanged?.Invoke();
     }
 

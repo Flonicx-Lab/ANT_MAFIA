@@ -1,6 +1,6 @@
 using NUnit.Framework;
 
-// 최근 10초 매출이 이어 온 매출을 빼고, 10초가 지난 매출만 덜어 내는지 확인한다.
+// 최근 10초 매출이 이어 온 매출과 다시 센 앞의 매출을 빼고, 10초가 지난 매출만 덜어 내는지 확인한다.
 public class RecentRevenueTests
 {
     [Test]
@@ -41,12 +41,12 @@ public class RecentRevenueTests
     }
 
     [Test]
-    public void 비운_뒤에는_새로_번_돈만_센다()
+    public void 다시_세면_그때까지의_매출은_빼고_새로_번_돈만_센다()
     {
         RecentRevenue recent = CreateStarted();
-        recent.Record(new Money(6900m));
+        recent.Record(new Money(508m));
 
-        recent.Clear();
+        recent.Restart(new Money(6900m));
         recent.Record(new Money(6916m));
 
         Assert.AreEqual(16m, recent.Amount);

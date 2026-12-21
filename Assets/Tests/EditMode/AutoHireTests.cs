@@ -145,10 +145,26 @@ public class AutoHireTests
         Assert.AreEqual(0, CountHiredSoldiers(organization, autoHire, 3));
 
         organization.Segments.SetPolicy(HirePolicy.Breakthrough);
+        autoHire.RestartRatio();
 
         Assert.AreEqual(4, organization.SquadCount);
         Assert.AreEqual(AntKind.Soldier, autoHire.GetNextKind(HirePolicy.Breakthrough));
         Assert.AreEqual(4, CountHiredSoldiers(organization, autoHire, 5));
+    }
+
+    [Test]
+    public void 다른_방침에_갔다가_돌아와도_순서를_처음부터_센다()
+    {
+        Organization organization = CreateOrganization(CarStageIndex, 100000m);
+        organization.Segments.SetPolicy(HirePolicy.Profit);
+        var autoHire = new AutoHire();
+        CountHiredSoldiers(organization, autoHire, 3);
+
+        autoHire.RestartRatio();
+        autoHire.RestartRatio();
+
+        Assert.AreEqual(0, CountHiredSoldiers(organization, autoHire, 4));
+        Assert.AreEqual(AntKind.Soldier, autoHire.GetNextKind(HirePolicy.Profit));
     }
 
     private static int CountHiredSoldiers(Organization organization, AutoHire autoHire, int hireCount)

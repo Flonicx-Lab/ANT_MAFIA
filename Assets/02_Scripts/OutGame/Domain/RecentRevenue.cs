@@ -48,10 +48,13 @@ public class RecentRevenue
         return hasExpired;
     }
 
-    public void Clear()
+    // 지금 누적 매출부터 다시 센다. 집결 중 정산과 본체 판매액은 방침 판단에 쓰지 않으려고 이렇게 넘긴다.
+    public void Restart(Money totalRevenue)
     {
         _incomes.Clear();
         Amount = 0m;
+        _lastTotal = totalRevenue.Amount;
+        _hasLastTotal = true;
     }
 
     private readonly struct Income

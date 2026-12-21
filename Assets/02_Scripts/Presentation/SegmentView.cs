@@ -26,7 +26,7 @@ public class SegmentView : MonoBehaviour
     private void OnEnable()
     {
         _director.BalanceChanged += Refresh;
-        _director.StageChanged += OnStageChanged;
+        _director.StageChanged += Refresh;
         _director.SquadsChanged += Refresh;
         _director.CardOfferChanged += Refresh;
         _director.SegmentLifted += OnSegmentLifted;
@@ -50,27 +50,16 @@ public class SegmentView : MonoBehaviour
     private void OnDisable()
     {
         _director.BalanceChanged -= Refresh;
-        _director.StageChanged -= OnStageChanged;
+        _director.StageChanged -= Refresh;
         _director.SquadsChanged -= Refresh;
         _director.CardOfferChanged -= Refresh;
         _director.SegmentLifted -= OnSegmentLifted;
     }
 
-    // 앞 단계의 본체 판매액이 새 단계의 방침 판단을 흐리지 않게 매출을 새로 센다.
-    private void OnStageChanged()
-    {
-        _recentRevenue.Clear();
-        Refresh();
-    }
-
     // 카드를 고르고 줌이 끝나 진입 근력을 잰 뒤에만 보인다.
     private void Refresh()
     {
-        if (_director.IsRunning)
-        {
-            _recentRevenue.Record(_director.Revenue);
-            RefreshRecentRevenue();
-        }
+        RecordRevenue();
 
         bool isShown = _director.IsRunning && SegmentReward.CountSegments(_director.StageIndex) > 0
             && _director.Segments.IsStarted;
@@ -86,6 +75,26 @@ public class SegmentView : MonoBehaviour
         decimal remaining = Math.Max(0m, _director.RequiredStrength - _director.TotalStrength);
         _remainingLabel.text = $"남은 근력 {decimal.Ceiling(remaining * CentsPerUnit) / CentsPerUnit:0.##}";
         NotifyLastWheel();
+    }
+
+    // 집결부터 다음 단계로 넘어갈 때까지 들어온 돈은 납품 매출이 아니라 정산과 본체 판매액이다.
+    private void RecordRevenue()
+    {
+        if (!_director.IsRunning)
+        {
+            return;
+        }
+
+        if (_director.IsRallied)
+        {
+            _recentRevenue.Restart(_director.Revenue);
+        }
+        else
+        {
+            _recentRevenue.Record(_director.Revenue);
+        }
+
+        RefreshRecentRevenue();
     }
 
     private void RefreshRecentRevenue()
