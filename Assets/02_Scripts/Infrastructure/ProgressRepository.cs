@@ -49,18 +49,22 @@ public class ProgressRepository
             }
 
             int hireCount = (int)progress["hireCount"];
+
+            // 단계 번호가 없는 옛 기록은 1단계(번호 0)로 읽는다.
+            int stageIndex = (int?)progress["stageIndex"] ?? 0;
             bool hasUsableSquads = squads.Count > 0 && squads.All(squad => squad.Id > 0)
                 && squads.Select(squad => squad.Id).Distinct().Count() == squads.Count;
-            if (!hasUsableSquads || hireCount < squads.Count)
+            if (!hasUsableSquads || hireCount < squads.Count || stageIndex < 0)
             {
-                throw new InvalidDataException("저장된 진행의 개미 조나 영입 횟수가 맞지 않습니다.");
+                throw new InvalidDataException("저장된 진행의 개미 조, 영입 횟수, 단계 번호가 맞지 않습니다.");
             }
 
             return new ProgressSnapshot(
                 new Money((decimal)progress["balance"]),
                 new Money((decimal)progress["revenue"]),
                 hireCount,
-                squads);
+                squads,
+                stageIndex);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
             or InvalidCastException or FormatException)
@@ -85,21 +89,30 @@ public class ProgressRepository
     {
         var body = new
         {
-            progress = new
-            {
-                balance = snapshot.Balance.Amount,
-                revenue = snapshot.Revenue.Amount,
-                hireCount = snapshot.HireCount,
-                squads = snapshot.Squads.Select(squad => new
-                {
-                    id = squad.Id,
-                    kind = squad.Kind.ToString(),
-                    grade = squad.Grade.ToString(),
-                }),
-            },
+            progress = new JRaw(CreateProgressJson(snapshot)),
             updated_at = DateTime.UtcNow,
         };
 
         await _session.PostAsync(SavePath, JsonConvert.SerializeObject(body), MergeAndSkipResponse, cancellationToken);
+    }
+
+    // 저장하는 값을 네트워크 없이 확인할 수 있도록 따로 만든다.
+    public static string CreateProgressJson(ProgressSnapshot snapshot)
+    {
+        var progress = new
+        {
+            balance = snapshot.Balance.Amount,
+            revenue = snapshot.Revenue.Amount,
+            hireCount = snapshot.HireCount,
+            stageIndex = snapshot.StageIndex,
+            squads = snapshot.Squads.Select(squad => new
+            {
+                id = squad.Id,
+                kind = squad.Kind.ToString(),
+                grade = squad.Grade.ToString(),
+            }),
+        };
+
+        return JsonConvert.SerializeObject(progress);
     }
 }

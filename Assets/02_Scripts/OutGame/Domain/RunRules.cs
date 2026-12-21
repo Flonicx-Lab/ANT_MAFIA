@@ -18,6 +18,8 @@ public class RunRules
         _gradeRulesByGrade = new Dictionary<AntGrade, GradeRule>(gradeRulesByGrade);
     }
 
+    public int StageCount => _stages.Count;
+
     public Money CalculateHireCost(int stageIndex, int hireCount)
     {
         StageRule stage = _stages[stageIndex];

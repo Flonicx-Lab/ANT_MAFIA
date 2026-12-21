@@ -20,6 +20,7 @@ public class ProgressSaver : MonoBehaviour
     private void OnEnable()
     {
         _director.BalanceChanged += OnBalanceChanged;
+        _director.StageChanged += OnStageChanged;
     }
 
     private void Update()
@@ -39,6 +40,7 @@ public class ProgressSaver : MonoBehaviour
     private void OnDisable()
     {
         _director.BalanceChanged -= OnBalanceChanged;
+        _director.StageChanged -= OnStageChanged;
     }
 
     public void Begin(ProgressRepository repository)
@@ -55,6 +57,13 @@ public class ProgressSaver : MonoBehaviour
         {
             SetStatus(SaveStatus.Unsaved);
         }
+    }
+
+    // 단계 전환은 주기를 기다리지 않고 다음 프레임에 저장한다. 보내는 중이면 끝난 직후 보낸다.
+    private void OnStageChanged()
+    {
+        OnBalanceChanged();
+        _secondsSinceSave = SaveIntervalSeconds;
     }
 
     private async void SaveAsync()

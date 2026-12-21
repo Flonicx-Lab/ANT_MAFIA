@@ -15,11 +15,14 @@ public class HudView : MonoBehaviour
     [SerializeField] private TMP_Text _strengthLabel;
     [SerializeField] private ProgressSaver _saver;
     [SerializeField] private TMP_Text _saveLabel;
+    [SerializeField] private TMP_Text _targetNameLabel; // 본체 위 표적 이름 글자
+    [SerializeField] private string[] _targetNames = { "각설탕", "도넛", "수박", "자동차", "지구" }; // 서버 기획표 단계 순서
 
     private void OnEnable()
     {
         _director.BalanceChanged += Refresh;
         _director.RallyStarted += Refresh;
+        _director.StageChanged += Refresh;
         _saver.StatusChanged += RefreshSaveLabel;
         _hireButton.onClick.AddListener(_director.Hire);
         _rallyButton.onClick.AddListener(_director.Rally);
@@ -34,6 +37,7 @@ public class HudView : MonoBehaviour
     {
         _director.BalanceChanged -= Refresh;
         _director.RallyStarted -= Refresh;
+        _director.StageChanged -= Refresh;
         _saver.StatusChanged -= RefreshSaveLabel;
         _hireButton.onClick.RemoveListener(_director.Hire);
         _rallyButton.onClick.RemoveListener(_director.Rally);
@@ -56,6 +60,7 @@ public class HudView : MonoBehaviour
 
         _strengthLabel.text = $"근력 {Truncate(_director.TotalStrength):0.##}/{_director.RequiredStrength:0.##}";
         _rallyButton.interactable = _director.CanRally;
+        _targetNameLabel.text = _targetNames[_director.StageIndex];
     }
 
     private static decimal Truncate(decimal amount) => decimal.Floor(amount * CentsPerUnit) / CentsPerUnit;

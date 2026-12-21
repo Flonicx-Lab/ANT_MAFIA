@@ -13,11 +13,13 @@ public class BeatView : MonoBehaviour
     private void OnEnable()
     {
         _director.BeatStarted += Show;
+        _director.BeatEnded += Hide;
     }
 
     private void OnDisable()
     {
         _director.BeatStarted -= Show;
+        _director.BeatEnded -= Hide;
     }
 
     private void Update()
@@ -33,6 +35,11 @@ public class BeatView : MonoBehaviour
     private void Show()
     {
         _root.SetActive(true);
+    }
+
+    private void Hide()
+    {
+        _root.SetActive(false);
     }
 
     // 판정할 박자가 없으면 원을 고정 원에 겹쳐 둔다.

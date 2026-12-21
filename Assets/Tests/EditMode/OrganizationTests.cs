@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 
 // 정산과 영입이 기획서 v1.7의 돈 규칙을 지키는지 확인한다.
@@ -410,6 +411,170 @@ public class OrganizationTests
         Assert.AreEqual(CommandFailure.NotRallied, failure);
         Assert.AreEqual(balanceBefore, organization.Balance.Amount);
         Assert.IsFalse(organization.IsBodySold);
+    }
+
+    [Test]
+    public void 본체를_판_뒤_전환하면_다음_단계가_되고_집결과_판매_상태가_풀린다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+        organization.SellBodyOnce(out _);
+
+        CommandFailure failure = organization.AdvanceStage();
+
+        Assert.AreEqual(CommandFailure.None, failure);
+        Assert.AreEqual(1, organization.StageIndex);
+        Assert.IsFalse(organization.IsRallied);
+        Assert.IsFalse(organization.IsBodySold);
+    }
+
+    [Test]
+    public void 전환해도_잔액과_매출과_조와_영입_횟수와_도움_납품은_그대로다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        SettleAssisted(organization, 1);
+        organization.Rally();
+        organization.SellBodyOnce(out _);
+        ProgressSnapshot before = organization.CreateSnapshot();
+        decimal strengthBefore = organization.TotalStrength;
+        int assistedBefore = organization.AssistedDeliveryCount;
+
+        organization.AdvanceStage();
+        ProgressSnapshot after = organization.CreateSnapshot();
+
+        Assert.AreEqual(before.Balance.Amount, after.Balance.Amount);
+        Assert.AreEqual(before.Revenue.Amount, after.Revenue.Amount);
+        Assert.AreEqual(before.HireCount, after.HireCount);
+        Assert.AreEqual(before.Squads.Count, after.Squads.Count);
+        Assert.AreEqual(strengthBefore, organization.TotalStrength);
+        Assert.AreEqual(assistedBefore, organization.AssistedDeliveryCount);
+    }
+
+    [Test]
+    public void 전환하면_근력_기준과_영입가와_짐_단가가_새_단계_값으로_바뀐다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+        organization.SellBodyOnce(out _);
+        organization.AdvanceStage();
+
+        Assert.AreEqual(18m, organization.RequiredStrength);
+        Assert.AreEqual(2m * (1 + (3.25m * 0.81m * 5)), organization.HireCost.Amount);
+
+        organization.SettleOnce(1000, FirstSquadId, out Delivery delivery);
+
+        Assert.AreEqual(2m, delivery.Amount.Amount);
+    }
+
+    [Test]
+    public void 전환한_뒤에는_새_단계에서_다시_집결과_판매를_한다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+        organization.SellBodyOnce(out _);
+        organization.AdvanceStage();
+
+        Assert.IsFalse(organization.CanRally);
+        Assert.AreEqual(CommandFailure.NotRallied, organization.SellBodyOnce(out _));
+
+        Earn(organization, 1000, -1000);
+        for (int i = 0; i < 13; i++)
+        {
+            organization.Hire(AntKind.Carrier, out _);
+        }
+
+        Assert.AreEqual(CommandFailure.None, organization.Rally());
+        Assert.AreEqual(CommandFailure.None, organization.SellBodyOnce(out Delivery delivery));
+        Assert.AreEqual(360m, delivery.Amount.Amount);
+    }
+
+    [Test]
+    public void 본체를_팔기_전에는_전환하지_못한다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+
+        CommandFailure failure = organization.AdvanceStage();
+
+        Assert.AreEqual(CommandFailure.BodyNotSold, failure);
+        Assert.AreEqual(0, organization.StageIndex);
+        Assert.IsTrue(organization.IsRallied);
+    }
+
+    [Test]
+    public void 전환을_두_번_불러도_한_단계만_넘어간다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+        organization.SellBodyOnce(out _);
+        organization.AdvanceStage();
+
+        CommandFailure failure = organization.AdvanceStage();
+
+        Assert.AreEqual(CommandFailure.BodyNotSold, failure);
+        Assert.AreEqual(1, organization.StageIndex);
+    }
+
+    [Test]
+    public void 마지막_단계의_본체를_팔아도_전환하지_않고_멈춘다()
+    {
+        var snapshot = new ProgressSnapshot(new Money(500m), new Money(500m), 139, CreateSquads(139), 4);
+        var organization = new Organization(CreateRules(), new FixedRandom(0), snapshot);
+        organization.Rally();
+        organization.SellBodyOnce(out _);
+
+        CommandFailure failure = organization.AdvanceStage();
+
+        Assert.AreEqual(CommandFailure.FinalStage, failure);
+        Assert.AreEqual(4, organization.StageIndex);
+        Assert.IsTrue(organization.IsFinalStage);
+        Assert.IsTrue(organization.IsRallied);
+        Assert.IsTrue(organization.IsBodySold);
+    }
+
+    [Test]
+    public void 스냅샷에_단계_번호가_담기고_그_단계로_복원된다()
+    {
+        Organization organization = CreateOrganization(0);
+        HireCarriers(organization, 4);
+        organization.Rally();
+        organization.SellBodyOnce(out _);
+        organization.AdvanceStage();
+
+        ProgressSnapshot snapshot = organization.CreateSnapshot();
+        var restored = new Organization(CreateRules(), new FixedRandom(0), snapshot);
+
+        Assert.AreEqual(1, snapshot.StageIndex);
+        Assert.AreEqual(1, restored.StageIndex);
+        Assert.IsFalse(restored.IsRallied);
+        Assert.AreEqual(18m, restored.RequiredStrength);
+    }
+
+    [TestCase(-1)]
+    [TestCase(5)]
+    public void 기획표에_없는_단계_번호로는_복원하지_못한다(int stageIndex)
+    {
+        var snapshot = new ProgressSnapshot(new Money(1m), new Money(1m), 1, CreateSquads(1), stageIndex);
+
+        Assert.Throws<InvalidDataException>(() => new Organization(CreateRules(), new FixedRandom(0), snapshot));
+    }
+
+    private static List<Squad> CreateSquads(int count)
+    {
+        var squads = new List<Squad>();
+
+        for (int i = 1; i <= count; i++)
+        {
+            squads.Add(new Squad(i, AntKind.Carrier, AntGrade.Common));
+        }
+
+        return squads;
     }
 
     private static void SettleAssisted(Organization organization, int cargoId)

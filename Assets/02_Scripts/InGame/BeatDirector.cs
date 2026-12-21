@@ -15,6 +15,7 @@ public class BeatDirector : MonoBehaviour
 
     public event Action BeatStarted;
     public event Action Arrived;
+    public event Action BeatEnded;
 
     public bool IsActive => _judge != null;
     public int Cells => _judge.Cells;
@@ -24,11 +25,13 @@ public class BeatDirector : MonoBehaviour
     private void OnEnable()
     {
         _runDirector.RallyStarted += BeginBeat;
+        _runDirector.StageChanged += EndBeat;
     }
 
     private void OnDisable()
     {
         _runDirector.RallyStarted -= BeginBeat;
+        _runDirector.StageChanged -= EndBeat;
     }
 
     private void Update()
@@ -50,6 +53,13 @@ public class BeatDirector : MonoBehaviour
     {
         _judge = new BeatJudge();
         BeatStarted?.Invoke();
+    }
+
+    // 단계가 넘어가면 박자와 도착 판정을 끝낸다. 새 단계에서 다시 집결해야 시작된다.
+    private void EndBeat()
+    {
+        _judge = null;
+        BeatEnded?.Invoke();
     }
 
     private void Apply(BeatResult result)
