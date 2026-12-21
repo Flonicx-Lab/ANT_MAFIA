@@ -49,7 +49,12 @@ public class ProgressSaver : MonoBehaviour
     private void OnBalanceChanged()
     {
         _hasUnsavedChange = true;
-        SetStatus(SaveStatus.Unsaved);
+
+        // 보내는 중이거나 실패 표시 중이면 그 표시를 지우지 않는다.
+        if (!_isSaving && Status != SaveStatus.Failed)
+        {
+            SetStatus(SaveStatus.Unsaved);
+        }
     }
 
     private async void SaveAsync()
@@ -68,9 +73,9 @@ public class ProgressSaver : MonoBehaviour
         {
             return;
         }
-        catch (ServerException exception)
+        catch (Exception exception)
         {
-            // 보낸 내용이 서버에 남았는지 모르므로 다시 보낼 대상으로 되돌린다.
+            // 보낸 내용이 서버에 남았는지 모르므로 어떤 실패든 다시 보낼 대상으로 되돌린다.
             Debug.LogWarning($"진행 저장에 실패했습니다. 다음 주기에 다시 보냅니다. {exception.Message}", this);
             _hasUnsavedChange = true;
             SetStatus(SaveStatus.Failed);
