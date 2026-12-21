@@ -8,6 +8,7 @@
 - Unity 6000.3.22f1, URP 2D Renderer, 직교 카메라, PC Web
 - 규칙서 예외: 2.11 네임스페이스를 쓰지 않는다. 10.2 커밋 종류에 asset, build, ci, revert 추가
 - 학습 목표: 서버와 네트워크에 관한 기술 판단
+- 서버: Supabase (2026-12-21 개발자 결정)
 
 ## 2. 모듈 경계
 
@@ -17,7 +18,7 @@
 | --- | --- |
 | InGame | RunDirector, StageController, AntMotor, CargoCarrier, 입력, 자동화 |
 | OutGame/Domain | Organization, Squad, Money, RunRecord |
-| Presentation | 카메라, StageView, AntView, HudView |
+| Presentation | 카메라, StageView, DeliveryPointView, AntView, HudView |
 | Infrastructure | 인증, 기획표 조회, 저장 어댑터, 요청 대기열 |
 
 - 테스트 어셈블리는 기본 어셈블리를 참조할 수 없다. 그래서 OutGame/Domain에 별도 asmdef(엔진 참조 없음)를 두고 EditMode 테스트가 참조한다. 이 항목은 원본에 없는 설계 제안이다.
@@ -76,6 +77,8 @@ sequenceDiagram
 - 카메라 크기 = 최초 크기 ÷ 단계 배율. AntMotor는 진행률로 관리해 화면 거리와 분리한다.
 - 단일 씬. 서버 기획표는 검증 후 판별 불변 값으로 전달한다. 고정값 주입은 테스트만.
 
+- 납품구(DeliveryPointView): 도착이 성공한 순간 보상을 확정하고, 짐이 지하로 떨어지는 연출은 따로 실행한다. 연출이 끝나도 지급을 다시 부르지 않는다. 줌 전환과 재접속 때 남은 연출을 지운다.
+
 ## 5. 서버 계약
 
 | 호출 | 내용 | 실패 시 |
@@ -108,7 +111,6 @@ sequenceDiagram
 
 | 질문 | 대안 |
 | --- | --- |
-| 서버 | 수업 서버 확장 / 관리형 서비스 |
 | 경제 결과 확정 | 클라이언트 계산 후 서버 검증 / 서버 계산 |
 | 저장 시점 | 납품마다 / 묶음 + 단계 전환 |
 | 실패 판별 | 요청 전 단절, 저장 후 응답 유실, 탭 충돌 |
