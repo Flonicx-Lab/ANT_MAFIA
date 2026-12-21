@@ -7,6 +7,7 @@ using System.Linq;
 public class Organization
 {
     private const int PercentRange = 100;
+    private const int UpgradeUnlockStageIndex = 1;
     private const int RequiredAssistedDeliveries = 3;
     private const int MergeUnlockStageIndex = 2;
     private const decimal MergeGrowthSeconds = 30m;
@@ -45,6 +46,10 @@ public class Organization
     public bool IsMergeUnlocked => _stageIndex >= MergeUnlockStageIndex;
     public bool IsGrowthPaused { get; private set; }
     public bool CanMerge => TryFindMergeCandidate(out _);
+    public bool IsUpgradeUnlocked => _stageIndex >= UpgradeUnlockStageIndex;
+
+    // 단계를 올리는 일은 돈을 받는 Upgrade만 한다. 바깥은 단계와 효과를 읽기만 한다.
+    public CommandLevels CommandLevels { get; }
 
     // 단계가 넘어간 직후 고를 수 있는 카드다. 고르거나 고를 카드가 없으면 비어 있다.
     public IReadOnlyList<Card> PendingCards => _cards.PendingCards;
@@ -54,6 +59,7 @@ public class Organization
         _rules = rules;
         _random = random;
         _cards = new CardDeck(random, Array.Empty<Card>());
+        CommandLevels = new CommandLevels(rules, CommandLevels.StartingPowerLevel, CommandLevels.StartingRangeLevel);
         _stageIndex = 0;
 
         RegisterHire(AntKind.Carrier, AntGrade.Common);
@@ -85,6 +91,7 @@ public class Organization
         }
 
         _cards = new CardDeck(random, snapshot.Cards);
+        CommandLevels = new CommandLevels(rules, snapshot.CommandPowerLevel, snapshot.CommandRangeLevel);
     }
 
     public Squad GetSquad(int squadId) => _squadsById[squadId];
@@ -97,7 +104,35 @@ public class Organization
             _hireCount,
             _squadsById.Values.ToList(),
             _stageIndex,
-            _cards.CreatePickedCards());
+            _cards.CreatePickedCards(),
+            CommandLevels.PowerLevel,
+            CommandLevels.RangeLevel);
+    }
+
+    public bool TryGetUpgradeCost(CommandUpgrade upgrade, out Money cost) =>
+        CommandLevels.TryGetCost(upgrade, _stageIndex, out cost);
+
+    public CommandFailure Upgrade(CommandUpgrade upgrade)
+    {
+        if (!IsUpgradeUnlocked)
+        {
+            return CommandFailure.UpgradeLocked;
+        }
+
+        if (!TryGetUpgradeCost(upgrade, out Money cost))
+        {
+            return CommandFailure.UpgradeMaxed;
+        }
+
+        if (!Balance.CanAfford(cost))
+        {
+            return CommandFailure.InsufficientBalance;
+        }
+
+        Balance = Balance.Subtract(cost);
+        CommandLevels.Raise(upgrade);
+
+        return CommandFailure.None;
     }
 
     // 도착보다 먼저 불러야 같은 틱의 도착이 도움 납품으로 센다.

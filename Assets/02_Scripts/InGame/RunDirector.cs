@@ -32,6 +32,7 @@ public class RunDirector : MonoBehaviour
     private readonly AssistInputReader _assistInput = new(HoldIntervalSeconds);
     private readonly MergeQueue _mergeQueue = new();
     private readonly List<MergePair> _readyMerges = new();
+    private readonly List<CargoCarrier> _commandTargets = new();
     private readonly TimeScalePause _freezePause = new();
     private readonly TimeScalePause _zoomPause = new();
     private readonly TimeScalePause _cardPause = new();
@@ -56,6 +57,7 @@ public class RunDirector : MonoBehaviour
     public decimal RequiredStrength => _organization.RequiredStrength;
     public bool CanRally => _organization.CanRally;
     public bool CanMerge => _organization.CanMerge;
+    public bool IsUpgradeUnlocked => _organization.IsUpgradeUnlocked;
     public bool IsRallied => _organization.IsRallied;
     public int StageIndex => _organization.StageIndex;
     public AutoMerge AutoMerge { get; } = new();
@@ -194,6 +196,22 @@ public class RunDirector : MonoBehaviour
         BalanceChanged?.Invoke();
     }
 
+    public int GetUpgradeLevel(CommandUpgrade upgrade) => _organization.CommandLevels.GetLevel(upgrade);
+
+    public bool TryGetUpgradeCost(CommandUpgrade upgrade, out Money cost) =>
+        _organization.TryGetUpgradeCost(upgrade, out cost);
+
+    // 영입과 같이 카드 선택과 줌 동안에는 받지 않는다. 잔액 변경으로 화면과 저장이 함께 갱신된다.
+    public void Upgrade(CommandUpgrade upgrade)
+    {
+        if (IsChoosingCard || IsZooming || _organization.Upgrade(upgrade) != CommandFailure.None)
+        {
+            return;
+        }
+
+        BalanceChanged?.Invoke();
+    }
+
     // 집결이 받아들여진 순간 남은 짐을 정산하고, 모든 개미가 본체로 향하게 한다.
     public void Rally()
     {
@@ -324,22 +342,23 @@ public class RunDirector : MonoBehaviour
         }
     }
 
+    // 한 번의 지휘는 고른 개미마다 한 번씩만 적용된다.
     private void AssistAt(Vector2 screenPosition)
     {
-        CargoCarrier carrier = _assistTargets.Find(screenPosition);
+        int targetCount = _organization.CommandLevels.CalculateTargetCount(_assistTargets.CountMoving());
+        _assistTargets.FindTargets(screenPosition, targetCount, _commandTargets);
+        float seconds = AssistSeconds + (float)_organization.CommandLevels.BonusSeconds;
 
-        if (carrier == null)
+        foreach (CargoCarrier carrier in _commandTargets)
         {
-            return;
-        }
+            if (carrier.IsCarrying)
+            {
+                _organization.MarkAssisted(carrier.CargoId);
+                CargoAssisted?.Invoke(carrier);
+            }
 
-        if (carrier.IsCarrying)
-        {
-            _organization.MarkAssisted(carrier.CargoId);
-            CargoAssisted?.Invoke(carrier);
+            Advance(carrier, seconds);
         }
-
-        Advance(carrier, AssistSeconds);
     }
 
     // 클릭과 시간 진행이 같은 도착 처리를 지나 정산이 한 번만 일어난다.
