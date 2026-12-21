@@ -63,6 +63,14 @@ public class ProgressRepository
             SegmentReward segments = ParseSegments(progress["segments"], stageIndex);
             segments.SetPolicy(ParseName<HirePolicy>((string)progress["policy"] ?? nameof(HirePolicy.Balance)));
 
+            // 결산 값 기록이 없는 옛 기록은 0으로 읽는다. 최대 군단 규모는 Organization이 지금 조 수로 올린다.
+            int peakSquadCount = (int?)progress["peakSquadCount"] ?? 0;
+            int maturityCount = (int?)progress["maturityCount"] ?? 0;
+            if (peakSquadCount < 0 || maturityCount < 0)
+            {
+                throw new InvalidDataException("저장된 최대 군단 규모나 성숙 횟수가 음수입니다.");
+            }
+
             return new ProgressSnapshot(
                 new Money((decimal)progress["balance"]),
                 new Money((decimal)progress["revenue"]),
@@ -74,7 +82,9 @@ public class ProgressRepository
                 // 강화 기록이 없는 옛 기록은 강화를 사지 않은 상태로 읽는다. 단계 범위는 Organization이 확인한다.
                 (int?)progress["commandPowerLevel"] ?? CommandLevels.StartingPowerLevel,
                 (int?)progress["commandRangeLevel"] ?? CommandLevels.StartingRangeLevel,
-                segments);
+                segments,
+                peakSquadCount,
+                maturityCount);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
             or InvalidCastException or FormatException)
@@ -187,6 +197,8 @@ public class ProgressRepository
             stageIndex = snapshot.StageIndex,
             commandPowerLevel = snapshot.CommandPowerLevel,
             commandRangeLevel = snapshot.CommandRangeLevel,
+            peakSquadCount = snapshot.PeakSquadCount,
+            maturityCount = snapshot.MaturityCount,
             policy = snapshot.Segments.Policy.ToString(),
             segments = snapshot.Segments.IsStarted
                 ? new

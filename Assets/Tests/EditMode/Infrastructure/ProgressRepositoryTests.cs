@@ -241,6 +241,38 @@ public class ProgressRepositoryTests
     }
 
     [Test]
+    public void Parse_NoResultCounts_ReadsAsZero()
+    {
+        ProgressSnapshot snapshot = ProgressRepository.Parse(ValidJson);
+
+        Assert.AreEqual(0, snapshot.PeakSquadCount);
+        Assert.AreEqual(0, snapshot.MaturityCount);
+    }
+
+    [Test]
+    public void CreateProgressJson_ResultCounts_RoundTrip()
+    {
+        var squads = new[] { new Squad(1, AntKind.Carrier, AntGrade.Common) };
+        var saved = new ProgressSnapshot(
+            new Money(0m), new Money(0m), 1, squads, peakSquadCount: 12, maturityCount: 4);
+
+        string progressJson = ProgressRepository.CreateProgressJson(saved);
+        ProgressSnapshot loaded = ProgressRepository.Parse(@"[{""progress"":" + progressJson + "}]");
+
+        Assert.AreEqual(12, loaded.PeakSquadCount);
+        Assert.AreEqual(4, loaded.MaturityCount);
+    }
+
+    [TestCase(@"""peakSquadCount"":-1,")]
+    [TestCase(@"""maturityCount"":-1,")]
+    public void Parse_NegativeResultCount_Throws(string countField)
+    {
+        string json = ValidJson.Replace(@"""hireCount"":3,", @"""hireCount"":3," + countField);
+
+        Assert.Throws<InvalidDataException>(() => ProgressRepository.Parse(json));
+    }
+
+    [Test]
     public void Parse_NoRow_ReturnsNull()
     {
         Assert.IsNull(ProgressRepository.Parse("[]"));

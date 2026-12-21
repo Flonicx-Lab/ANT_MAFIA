@@ -17,11 +17,15 @@ public class ProgressSaver : MonoBehaviour
 
     public SaveStatus Status { get; private set; }
 
+    // 보내는 중도 아니고 보낼 변경도 없을 때 참이다. 판 끝을 서버에 알리기 전에 확인한다.
+    public bool IsSettled => !_isSaving && !_hasUnsavedChange;
+
     private void OnEnable()
     {
         _director.BalanceChanged += OnBalanceChanged;
         _director.StageChanged += OnImmediateSaveNeeded;
         _director.MergeCompleted += OnImmediateSaveNeeded;
+        _director.RunFinished += OnImmediateSaveNeeded;
     }
 
     private void Update()
@@ -43,11 +47,18 @@ public class ProgressSaver : MonoBehaviour
         _director.BalanceChanged -= OnBalanceChanged;
         _director.StageChanged -= OnImmediateSaveNeeded;
         _director.MergeCompleted -= OnImmediateSaveNeeded;
+        _director.RunFinished -= OnImmediateSaveNeeded;
     }
 
     public void Begin(ProgressRepository repository)
     {
         _repository = repository;
+    }
+
+    // 판이 끝나 서버가 진행을 지운 뒤에 다시 저장하면 끝난 판이 되살아나므로 이후 저장을 막는다.
+    public void Stop()
+    {
+        _repository = null;
     }
 
     private void OnBalanceChanged()

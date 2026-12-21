@@ -59,13 +59,14 @@ public class AuthSession
         return await SendAsync(request, cancellationToken);
     }
 
-    // 같은 키가 이미 있으면 덮어쓰는 저장 요청이다. 서버가 처리했다는 응답이 오면 끝난다.
-    // 로그인 정보가 만료됐으면 저장해 둔 갱신 정보로 한 번 새로 받고 다시 보낸다.
-    public async Awaitable PostAsync(string path, string jsonBody, string preferHeader, CancellationToken cancellationToken)
+    // 저장 요청과 서버 함수 호출에 쓴다. 서버가 처리했다는 응답이 오면 응답 본문을 돌려준다.
+    // 로그인 정보가 만료됐으면 저장해 둔 갱신 정보로 한 번 새로 받고 다시 보낸다. preferHeader가 null이면 보내지 않는다.
+    public async Awaitable<string> PostAsync(
+        string path, string jsonBody, string preferHeader, CancellationToken cancellationToken)
     {
         try
         {
-            await SendPostAsync(path, jsonBody, preferHeader, cancellationToken);
+            return await SendPostAsync(path, jsonBody, preferHeader, cancellationToken);
         }
         catch (ServerException exception) when (exception.Code == ExpiredTokenCode)
         {
@@ -73,19 +74,24 @@ public class AuthSession
                 "token?grant_type=refresh_token",
                 new { refresh_token = PlayerPrefs.GetString(RefreshTokenKey) },
                 cancellationToken);
-            await SendPostAsync(path, jsonBody, preferHeader, cancellationToken);
+            return await SendPostAsync(path, jsonBody, preferHeader, cancellationToken);
         }
     }
 
-    private async Awaitable SendPostAsync(string path, string jsonBody, string preferHeader, CancellationToken cancellationToken)
+    private async Awaitable<string> SendPostAsync(
+        string path, string jsonBody, string preferHeader, CancellationToken cancellationToken)
     {
         using var request = new UnityWebRequest($"{ServerUrl}/rest/v1/{path}", UnityWebRequest.kHttpVerbPOST);
         request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(jsonBody));
         request.downloadHandler = new DownloadHandlerBuffer();
         request.SetRequestHeader("Authorization", $"Bearer {_accessToken}");
         request.SetRequestHeader("Content-Type", "application/json");
-        request.SetRequestHeader("Prefer", preferHeader);
-        await SendAsync(request, cancellationToken);
+        if (preferHeader != null)
+        {
+            request.SetRequestHeader("Prefer", preferHeader);
+        }
+
+        return await SendAsync(request, cancellationToken);
     }
 
     private async Awaitable AuthenticateAsync(string path, object body, CancellationToken cancellationToken)

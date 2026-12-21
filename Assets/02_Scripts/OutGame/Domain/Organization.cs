@@ -36,6 +36,11 @@ public class Organization
     public decimal TotalStrength => (_baseStrength * (1m + GetCardRate(CardAbility.Might))) + Segments.StrengthBonus;
     public bool IsRallied { get; private set; }
     public bool IsBodySold { get; private set; }
+
+    // 마지막 단계의 본체를 팔면 판이 끝난다. 다음 단계가 없으므로 판매 상태가 다시 풀리지 않는다.
+    public bool IsCleared => IsBodySold && IsFinalStage;
+    public int PeakSquadCount { get; private set; }
+    public int MaturityCount { get; private set; }
     public int AssistedDeliveryCount { get; private set; }
     public int StageIndex => _stageIndex;
     public bool IsFinalStage => _stageIndex == _rules.StageCount - 1;
@@ -93,6 +98,8 @@ public class Organization
 
         _cards = new CardDeck(random, snapshot.Cards);
         CommandLevels = new CommandLevels(rules, snapshot.CommandPowerLevel, snapshot.CommandRangeLevel);
+        PeakSquadCount = Math.Max(snapshot.PeakSquadCount, _squadsById.Count);
+        MaturityCount = snapshot.MaturityCount;
     }
 
     public Squad GetSquad(int squadId) => _squadsById[squadId];
@@ -108,7 +115,9 @@ public class Organization
             _cards.CreatePickedCards(),
             CommandLevels.PowerLevel,
             CommandLevels.RangeLevel,
-            Segments.Copy());
+            Segments.Copy(),
+            PeakSquadCount,
+            MaturityCount);
     }
 
     public bool TryGetUpgradeCost(CommandUpgrade upgrade, out Money cost) =>
@@ -407,6 +416,7 @@ public class Organization
             if (squad.AdvanceGrowth(seconds))
             {
                 _baseStrength += _rules.CalculateStrength(squad) - strengthBefore;
+                MaturityCount++;
                 hasMatured = true;
             }
         }
@@ -437,6 +447,7 @@ public class Organization
         var squad = new Squad(_lastSquadId, kind, grade);
         _squadsById.Add(_lastSquadId, squad);
         _baseStrength += _rules.CalculateStrength(squad);
+        PeakSquadCount = Math.Max(PeakSquadCount, _squadsById.Count);
 
         return _lastSquadId;
     }

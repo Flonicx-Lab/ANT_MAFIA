@@ -38,6 +38,7 @@ public class RunDirector : MonoBehaviour
     public event Action MergeCompleted;
     public event Action CardOfferChanged;
     public event Action SegmentLifted;
+    public event Action RunFinished;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
     public event Action<CargoCarrier> SquadCommanded;
@@ -325,11 +326,16 @@ public class RunDirector : MonoBehaviour
         BalanceChanged?.Invoke();
     }
 
-    // 멈춤이 끝난 뒤에만 부른다. 마지막 단계에서는 도메인이 거절해 아무것도 바뀌지 않는다.
+    // 멈춤이 끝난 뒤에만 부른다. 마지막 단계에서는 도메인이 거절하고, 판매 뒤의 멈춤은 한 번뿐이라 판 끝도 한 번만 알린다.
     private void AdvanceStage()
     {
         if (_organization.AdvanceStage() != CommandFailure.None)
         {
+            if (_organization.IsCleared)
+            {
+                RunFinished?.Invoke();
+            }
+
             return;
         }
 
