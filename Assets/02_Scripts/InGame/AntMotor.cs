@@ -58,6 +58,13 @@ public class AntMotor : MonoBehaviour
         IsGathering = true;
     }
 
+    // 실패하면 모이기 시작했던 자리로 곧바로 돌아가 합류를 처음부터 다시 한다.
+    public void RestartGather()
+    {
+        _gatherProgress = 0f;
+        transform.position = _gatherStart;
+    }
+
     public void Gather(float seconds)
     {
         _gatherProgress = Mathf.Min(1f, _gatherProgress + (seconds / _gatherDuration));
