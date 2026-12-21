@@ -72,10 +72,14 @@ public class AutoHireTests
     [Test]
     public void 돈이_모자라_기다리다가_잔액이_차면_바로_영입한다()
     {
+        Organization organization = CreateOrganization(MelonStageIndex, 10m);
         var autoHire = new AutoHire();
-        autoHire.TryAdvance(CreateOrganization(MelonStageIndex, 0m), 2m, out _);
+        Assert.IsFalse(autoHire.TryAdvance(organization, 2m, out _));
+        organization.SettleOnce(1, 1, out _);
 
-        Assert.IsTrue(autoHire.TryAdvance(CreateOrganization(MelonStageIndex, 1000m), 0m, out _));
+        Assert.IsTrue(organization.Balance.CanAfford(organization.HireCost));
+        Assert.IsTrue(autoHire.TryAdvance(organization, 0m, out _));
+        Assert.AreEqual(AntKind.Soldier, autoHire.NextKind);
     }
 
     [Test]
