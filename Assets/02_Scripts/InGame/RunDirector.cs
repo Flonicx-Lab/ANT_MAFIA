@@ -33,16 +33,19 @@ public class RunDirector : MonoBehaviour
     private readonly AssistInputReader _assistInput = new(HoldIntervalSeconds);
     private readonly MergeQueue _mergeQueue = new();
     private readonly List<MergePair> _readyMerges = new();
+    private readonly TimeScalePause _freezePause = new();
+    private readonly TimeScalePause _zoomPause = new();
+    private readonly TimeScalePause _cardPause = new();
     private Organization _organization;
     private int _lastCargoId;
-    private float _freezeEndRealTime;
-    private float _timeScaleBeforeFreeze = 1f;
 
+    public event Action RunBegan;
     public event Action BalanceChanged;
     public event Action RallyStarted;
     public event Action StageChanged;
     public event Action SquadsChanged;
     public event Action MergeCompleted;
+    public event Action CardOfferChanged;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
 
@@ -57,13 +60,30 @@ public class RunDirector : MonoBehaviour
     public int StageIndex => _organization.StageIndex;
 
     // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
-    public bool IsFrozen { get; private set; }
+    public bool IsFrozen => _freezePause.IsPaused;
+
+    // 줌아웃이 진행되는 동안 참이다. 이 동안 시계와 입력이 멈춰 있다.
+    public bool IsZooming => _zoomPause.IsPaused;
+
+    // 고를 카드가 떠 있는 동안 참이다. 이 동안 게임은 멈춰 있다.
+    public bool IsChoosingCard => IsRunning && _organization.PendingCards.Count > 0;
+
+    public IReadOnlyList<Card> PendingCards => _organization.PendingCards;
 
     private void OnDisable()
     {
         if (IsFrozen)
         {
-            Unfreeze();
+            _freezePause.Resume();
+        }
+        else if (IsZooming)
+        {
+            _zoomPause.Resume();
+        }
+        else if (IsChoosingCard)
+        {
+            _cardPause.Resume();
+            SetGrowthPaused(false);
         }
     }
 
@@ -75,10 +95,21 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        if (IsFrozen && Time.unscaledTime >= _freezeEndRealTime)
+        if (_freezePause.HasEnded)
         {
-            Unfreeze();
+            _freezePause.Resume();
             AdvanceStage();
+        }
+
+        if (_zoomPause.HasEnded)
+        {
+            _zoomPause.Resume();
+        }
+
+        // 카드를 고르기 전과 줌이 끝나기 전에는 클릭 지원도 개미 이동도 하지 않는다.
+        if (IsChoosingCard || IsZooming)
+        {
+            return;
         }
 
         if (_organization.IsRallied)
@@ -120,10 +151,27 @@ public class RunDirector : MonoBehaviour
         }
 
         BalanceChanged?.Invoke();
+        RunBegan?.Invoke();
+    }
+
+    // 줌이 도는 동안 운반과 성숙 시계를 멈춘다. 카드 정지와 같은 timeScale 방식이라 멈춘 동안은 실제 시간으로 잰다.
+    public void PauseForZoom(float seconds)
+    {
+        if (IsZooming)
+        {
+            return;
+        }
+
+        _zoomPause.Pause(seconds);
     }
 
     public void Hire()
     {
+        if (IsChoosingCard || IsZooming)
+        {
+            return;
+        }
+
         CommandFailure failure = _organization.Hire(AntKind.Carrier, out Recruitment recruitment);
 
         if (failure != CommandFailure.None)
@@ -138,7 +186,7 @@ public class RunDirector : MonoBehaviour
     // 집결이 받아들여진 순간 남은 짐을 정산하고, 모든 개미가 본체로 향하게 한다.
     public void Rally()
     {
-        if (_organization.Rally() != CommandFailure.None)
+        if (IsChoosingCard || IsZooming || _organization.Rally() != CommandFailure.None)
         {
             return;
         }
@@ -171,7 +219,7 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        Freeze();
+        _freezePause.Pause(FreezeDurationSeconds);
         BalanceChanged?.Invoke();
     }
 
@@ -197,6 +245,22 @@ public class RunDirector : MonoBehaviour
         _organization.SetGrowthPaused(isPaused);
     }
 
+    // 연타해도 도메인이 둘째부터 거절하므로 카드 효과는 한 번만 반영된다.
+    public void PickCard(int index)
+    {
+        if (_organization.PickCard(index) != CommandFailure.None)
+        {
+            return;
+        }
+
+        _cardPause.Resume();
+        SetGrowthPaused(false);
+        CardOfferChanged?.Invoke();
+
+        // 근력과 저장할 진행이 바뀌었으므로 잔액 변경과 같은 갱신 경로를 쓴다.
+        BalanceChanged?.Invoke();
+    }
+
     // 멈춤이 끝난 뒤에만 부른다. 마지막 단계에서는 도메인이 거절해 아무것도 바뀌지 않는다.
     private void AdvanceStage()
     {
@@ -211,20 +275,14 @@ public class RunDirector : MonoBehaviour
         }
 
         StageChanged?.Invoke();
-    }
 
-    private void Freeze()
-    {
-        _timeScaleBeforeFreeze = Time.timeScale;
-        Time.timeScale = 0f;
-        _freezeEndRealTime = Time.unscaledTime + FreezeDurationSeconds;
-        IsFrozen = true;
-    }
-
-    private void Unfreeze()
-    {
-        Time.timeScale = _timeScaleBeforeFreeze;
-        IsFrozen = false;
+        // 고를 카드가 없으면 멈추지 않고 이어 간다.
+        if (IsChoosingCard)
+        {
+            _cardPause.Pause(float.PositiveInfinity);
+            SetGrowthPaused(true);
+            CardOfferChanged?.Invoke();
+        }
     }
 
     private void SpawnAnt(int squadId, float progress)

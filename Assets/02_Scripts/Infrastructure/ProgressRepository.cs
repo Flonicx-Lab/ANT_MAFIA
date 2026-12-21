@@ -64,13 +64,39 @@ public class ProgressRepository
                 new Money((decimal)progress["revenue"]),
                 hireCount,
                 squads,
-                stageIndex);
+                stageIndex,
+                ParseCards(progress["cards"]));
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
             or InvalidCastException or FormatException)
         {
             throw new InvalidDataException("저장된 진행에 빠졌거나 형식이 틀린 값이 있습니다.", exception);
         }
+    }
+
+    // 카드 기록이 없는 옛 저장은 카드 없음으로 읽는다. 같은 능력이 두 번 있으면 온전하지 않은 기록이다.
+    private static List<Card> ParseCards(JToken token)
+    {
+        var cards = new List<Card>();
+
+        if (token == null || token.Type == JTokenType.Null)
+        {
+            return cards;
+        }
+
+        foreach (JToken card in token)
+        {
+            cards.Add(new Card(
+                ParseName<CardAbility>((string)card["ability"]),
+                ParseName<AntGrade>((string)card["grade"])));
+        }
+
+        if (cards.Select(card => card.Ability).Distinct().Count() != cards.Count)
+        {
+            throw new InvalidDataException("저장된 카드의 능력이 겹칩니다.");
+        }
+
+        return cards;
     }
 
     // 숫자나 쉼표 목록은 정의되지 않은 값이 될 수 있어 이름만 받는다.
@@ -105,6 +131,11 @@ public class ProgressRepository
             revenue = snapshot.Revenue.Amount,
             hireCount = snapshot.HireCount,
             stageIndex = snapshot.StageIndex,
+            cards = snapshot.Cards.Select(card => new
+            {
+                ability = card.Ability.ToString(),
+                grade = card.Grade.ToString(),
+            }),
             squads = snapshot.Squads.Select(squad => new
             {
                 id = squad.Id,
