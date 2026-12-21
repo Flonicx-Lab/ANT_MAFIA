@@ -11,6 +11,10 @@ public class RunDirector : MonoBehaviour
     private const float HoldIntervalSeconds = 0.5f;
     private const float SelectionRadiusPixels = 18f;
 
+    // 기획서 3장 원칙 3 「큰 순간에는 다른 알림을 멈춘다」의 구현이다. 아트 바이블 「판매 강조 0.5초에 정적 0.15초 포함」,
+    // 사운드 「매각 정적 유지」가 근거다. 히트스톱이 아니므로 게임 시계와 입력은 멈추지 않는다.
+    private const float QuietDurationSeconds = 0.15f;
+
     // 영입한 개미는 표적 바로 옆에 내려 곧 조각을 집는다.
     private const float HiredStartProgress = 0.9f;
     private const float LaneSpacing = 0.45f;
@@ -32,6 +36,7 @@ public class RunDirector : MonoBehaviour
     private Organization _organization;
     private int _lastCargoId;
     private bool _isHolding;
+    private float _quietEndTime;
 
     public event Action BalanceChanged;
     public event Action RallyStarted;
@@ -45,6 +50,9 @@ public class RunDirector : MonoBehaviour
     public decimal RequiredStrength => _organization.RequiredStrength;
     public bool CanRally => _organization.CanRally;
     public bool IsRallied => _organization.IsRallied;
+
+    // 본체 판매 지급 직후의 조용한 구간이다. 금액 표시와 소리 같은 다른 알림은 이 값이 참인 동안 내지 않는다.
+    public bool IsQuiet => Time.time < _quietEndTime;
 
     // 서버 기획표를 받은 뒤에야 판이 시작된다. 집결한 뒤에는 모이는 이동만 한다.
     private void Update()
@@ -123,6 +131,18 @@ public class RunDirector : MonoBehaviour
         {
             carrier.Motor.RestartGather();
         }
+    }
+
+    // 지급이 실제로 일어난 때만 정적을 시작하므로 도착 알림이 겹쳐도 정적이 다시 늘어나지 않는다.
+    public void SellBody()
+    {
+        if (_organization.SellBodyOnce(out _) != CommandFailure.None)
+        {
+            return;
+        }
+
+        _quietEndTime = Time.time + QuietDurationSeconds;
+        BalanceChanged?.Invoke();
     }
 
     private void SpawnAnt(int squadId, float progress)

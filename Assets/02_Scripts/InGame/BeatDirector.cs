@@ -60,6 +60,8 @@ public class BeatDirector : MonoBehaviour
                 _runDirector.RestartGather();
                 break;
             case BeatResult.Arrived:
+                // 판매를 먼저 해야 도착 알림을 받는 쪽이 이미 정적 구간임을 본다.
+                _runDirector.SellBody();
                 Arrived?.Invoke();
                 break;
         }

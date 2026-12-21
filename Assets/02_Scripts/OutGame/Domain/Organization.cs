@@ -23,6 +23,7 @@ public class Organization
     public Money Revenue { get; private set; }
     public decimal TotalStrength { get; private set; }
     public bool IsRallied { get; private set; }
+    public bool IsBodySold { get; private set; }
     public int AssistedDeliveryCount { get; private set; }
     public int SquadCount => _squadsById.Count;
     public Money HireCost => _rules.CalculateHireCost(_stageIndex, _hireCount);
@@ -136,6 +137,31 @@ public class Organization
         }
 
         IsRallied = true;
+
+        return CommandFailure.None;
+    }
+
+    // 도착 알림이 두 번 와도 본체 판매액은 한 번만 지급한다. 집결하지 않은 본체는 팔 수 없다.
+    public CommandFailure SellBodyOnce(out Delivery delivery)
+    {
+        delivery = default;
+
+        if (!IsRallied)
+        {
+            return CommandFailure.NotRallied;
+        }
+
+        if (IsBodySold)
+        {
+            return CommandFailure.BodyAlreadySold;
+        }
+
+        Money amount = _rules.GetBodyPrice(_stageIndex);
+
+        IsBodySold = true;
+        Balance = Balance.Add(amount);
+        Revenue = Revenue.Add(amount);
+        delivery = new Delivery(amount, Balance);
 
         return CommandFailure.None;
     }

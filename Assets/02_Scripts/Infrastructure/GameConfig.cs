@@ -70,7 +70,8 @@ public class GameConfig
             stageRules.Add(new StageRule(
                 (decimal)Stages[i].PiecePrice,
                 (decimal)Math.Round(hireCostGrowth, HireCostDigits),
-                (decimal)Stages[i].RequiredStrength));
+                (decimal)Stages[i].RequiredStrength,
+                (decimal)Stages[i].BodyPrice));
         }
 
         var kindRulesByKind = new Dictionary<AntKind, AntKindRule>
