@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 
 // 최종 결산 확정 스펙의 판 끝 판정, 최대 군단 규모, 성숙 횟수, 복원을 확인한다.
@@ -33,6 +34,31 @@ public class FinalResultTests
         organization.SellBodyOnce(out _);
 
         Assert.IsFalse(organization.IsCleared);
+    }
+
+    [Test]
+    public void 확정_전에_꺼진_끝난_판을_열면_끝난_채로_열려_지구_본체를_다시_팔_수_없다()
+    {
+        Organization cleared = CreateOrganization(EarthStageIndex, CreateCommonSquads(139));
+        cleared.Rally();
+        cleared.SellBodyOnce(out _);
+        ProgressSnapshot snapshot = cleared.CreateSnapshot();
+
+        var restored = new Organization(CreateRules(), new Random(0), snapshot);
+
+        Assert.IsTrue(snapshot.IsCleared);
+        Assert.IsTrue(restored.IsCleared);
+        Assert.AreEqual(CommandFailure.BodyAlreadySold, restored.SellBodyOnce(out _));
+        Assert.AreEqual(cleared.Balance.Amount, restored.Balance.Amount);
+    }
+
+    [Test]
+    public void 마지막_단계가_아닌데_끝난_판으로_저장돼_있으면_열지_않는다()
+    {
+        var snapshot = new ProgressSnapshot(
+            new Money(0m), new Money(0m), 1, CreateCommonSquads(1), MelonStageIndex, isCleared: true);
+
+        Assert.Throws<InvalidDataException>(() => new Organization(CreateRules(), new Random(0), snapshot));
     }
 
     [Test]

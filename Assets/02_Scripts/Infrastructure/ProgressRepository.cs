@@ -84,7 +84,10 @@ public class ProgressRepository
                 (int?)progress["commandRangeLevel"] ?? CommandLevels.StartingRangeLevel,
                 segments,
                 peakSquadCount,
-                maturityCount);
+                maturityCount,
+
+                // 끝난 판 기록이 없는 옛 기록은 진행 중으로 읽는다. 단계와 맞는지는 Organization이 확인한다.
+                (bool?)progress["isCleared"] ?? false);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
             or InvalidCastException or FormatException)
@@ -199,6 +202,7 @@ public class ProgressRepository
             commandRangeLevel = snapshot.CommandRangeLevel,
             peakSquadCount = snapshot.PeakSquadCount,
             maturityCount = snapshot.MaturityCount,
+            isCleared = snapshot.IsCleared,
             policy = snapshot.Segments.Policy.ToString(),
             segments = snapshot.Segments.IsStarted
                 ? new

@@ -111,8 +111,8 @@ public class RunDirector : MonoBehaviour
             _zoomPause.Resume();
         }
 
-        // 카드를 고르기 전과 줌이 끝나기 전에는 클릭 지원도 개미 이동도 하지 않는다.
-        if (IsChoosingCard || IsZooming)
+        // 카드를 고르기 전과 줌이 끝나기 전, 판이 끝난 뒤에는 클릭 지원도 개미 이동도 하지 않는다.
+        if (IsChoosingCard || IsZooming || _organization.IsCleared)
         {
             return;
         }
@@ -180,6 +180,12 @@ public class RunDirector : MonoBehaviour
 
         BalanceChanged?.Invoke();
         RunBegan?.Invoke();
+
+        // 서버가 기록을 확정하기 전에 꺼진 판이면 들어오자마자 다시 확정한다. 지구 본체를 다시 팔지 않는다.
+        if (_organization.IsCleared)
+        {
+            RunFinished?.Invoke();
+        }
     }
 
     // 줌이 도는 동안 운반과 성숙 시계를 멈춘다. 카드 정지와 같은 timeScale 방식이라 멈춘 동안은 실제 시간으로 잰다.

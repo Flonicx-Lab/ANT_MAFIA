@@ -34,6 +34,7 @@ public class RunRecordRepositoryTests
     }
 
     [TestCase("[]")]
+    [TestCase("[null]")]
     [TestCase("not json")]
     [TestCase(@"[{""clear_seconds"":""abc"",""best_seconds"":1}]")]
     public void ParseRecord_UnusableValue_Throws(string json)

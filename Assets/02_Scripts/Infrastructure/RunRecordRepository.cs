@@ -70,7 +70,7 @@ public class RunRecordRepository
             return new RunRecord((decimal?)rows[0]["clear_seconds"], (decimal?)rows[0]["best_seconds"]);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidCastException
-            or FormatException)
+            or FormatException or InvalidOperationException or NullReferenceException)
         {
             throw new InvalidDataException("기록 확정 응답의 형식이 틀립니다.", exception);
         }

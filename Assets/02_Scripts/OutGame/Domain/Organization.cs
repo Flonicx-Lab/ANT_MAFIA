@@ -100,6 +100,15 @@ public class Organization
         CommandLevels = new CommandLevels(rules, snapshot.CommandPowerLevel, snapshot.CommandRangeLevel);
         PeakSquadCount = Math.Max(snapshot.PeakSquadCount, _squadsById.Count);
         MaturityCount = snapshot.MaturityCount;
+
+        // 끝난 판을 판매 전으로 열면 마지막 본체를 다시 팔아 판매액을 두 번 받는다.
+        if (snapshot.IsCleared && !IsFinalStage)
+        {
+            throw new InvalidDataException("마지막 단계가 아닌데 끝난 판으로 저장돼 있습니다.");
+        }
+
+        IsRallied = snapshot.IsCleared;
+        IsBodySold = snapshot.IsCleared;
     }
 
     public Squad GetSquad(int squadId) => _squadsById[squadId];
@@ -117,7 +126,8 @@ public class Organization
             CommandLevels.RangeLevel,
             Segments.Copy(),
             PeakSquadCount,
-            MaturityCount);
+            MaturityCount,
+            IsCleared);
     }
 
     public bool TryGetUpgradeCost(CommandUpgrade upgrade, out Money cost) =>

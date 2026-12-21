@@ -32,6 +32,7 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private GameObject _nicknameGroup;
     [SerializeField] private TMP_InputField _nicknameInput;
     [SerializeField] private Button _nicknameButton;
+    [SerializeField] private TMP_Text _nicknameMessageLabel; // 랭킹을 덮지 않도록 닉네임 오류는 따로 보인다
     [SerializeField] private TMP_Text _rankingLabel;
 
     private RunRecordRepository _repository;
@@ -132,12 +133,12 @@ public class ResultPanel : MonoBehaviour
         }
         catch (ServerException exception) when (exception.Code == InvalidNicknameCode)
         {
-            _rankingLabel.text = "닉네임은 앞뒤 공백 없이 1~12자로 적으세요.";
+            _nicknameMessageLabel.text = "닉네임은 1~12자로 적으세요.";
         }
         catch (Exception exception)
         {
             Debug.LogWarning($"닉네임을 남기지 못했습니다. 다시 누르세요. {exception.Message}", this);
-            _rankingLabel.text = "닉네임을 남기지 못했습니다. 다시 누르세요.";
+            _nicknameMessageLabel.text = "닉네임을 남기지 못했습니다. 다시 누르세요.";
         }
 
         _nicknameButton.interactable = true;
@@ -197,9 +198,11 @@ public class ResultPanel : MonoBehaviour
         return text.ToString();
     }
 
+    // 먼저 0.1초로 반올림해야 59.97초가 「60.0초」로 보이지 않는다.
     private static string FormatSeconds(decimal seconds)
     {
-        int minutes = (int)(seconds / SecondsPerMinute);
-        return $"{minutes}분 {seconds - (minutes * SecondsPerMinute):0.0}초";
+        decimal rounded = Math.Round(seconds, 1, MidpointRounding.AwayFromZero);
+        int minutes = (int)(rounded / SecondsPerMinute);
+        return $"{minutes}분 {rounded - (minutes * SecondsPerMinute):0.0}초";
     }
 }

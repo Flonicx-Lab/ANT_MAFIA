@@ -54,12 +54,17 @@ public class RunFinisher : MonoBehaviour
         try
         {
             // 서버는 마지막 단계까지 저장된 진행에만 기록을 남긴다. 저장 실패는 ProgressSaver가 주기마다 다시 보낸다.
-            while (!_saver.IsSettled)
+            // 다시 보낼 때는 이미 닫혀 있어 기다리지 않는다.
+            if (!_saver.IsClosed)
+            {
+                _saver.Close();
+            }
+
+            while (!_saver.IsClosed)
             {
                 await Awaitable.NextFrameAsync(destroyCancellationToken);
             }
 
-            _saver.Stop();
             Record = await _repository.FinishAsync(destroyCancellationToken);
             SetStatus(FinishStatus.Finished);
         }

@@ -126,10 +126,11 @@ public class LoginPanel : MonoBehaviour
             await _recordRepository.BeginAsync(destroyCancellationToken);
         }
 
-        _director.Begin(config, snapshot);
+        // 끝난 판을 불러오면 Begin 안에서 바로 판 끝을 알리므로, 저장과 기록 창구를 먼저 넘긴다.
         _saver.Begin(_progressRepository);
         _finisher.Begin(_recordRepository);
         _resultPanel.Begin(_recordRepository);
+        _director.Begin(config, snapshot);
         gameObject.SetActive(false);
     }
 

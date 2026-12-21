@@ -263,6 +263,19 @@ public class ProgressRepositoryTests
         Assert.AreEqual(4, loaded.MaturityCount);
     }
 
+    [Test]
+    public void CreateProgressJson_Cleared_RoundTripsAndOldRecordIsNotCleared()
+    {
+        var squads = new[] { new Squad(1, AntKind.Carrier, AntGrade.Common) };
+        var saved = new ProgressSnapshot(new Money(0m), new Money(0m), 1, squads, 4, isCleared: true);
+
+        string progressJson = ProgressRepository.CreateProgressJson(saved);
+        ProgressSnapshot loaded = ProgressRepository.Parse(@"[{""progress"":" + progressJson + "}]");
+
+        Assert.IsTrue(loaded.IsCleared);
+        Assert.IsFalse(ProgressRepository.Parse(ValidJson).IsCleared);
+    }
+
     [TestCase(@"""peakSquadCount"":-1,")]
     [TestCase(@"""maturityCount"":-1,")]
     public void Parse_NegativeResultCount_Throws(string countField)
