@@ -11,17 +11,22 @@ public class ProgressSnapshot
     // 서버 기획표 Stages 순서의 단계 번호로 0부터 시작한다.
     public int StageIndex { get; }
 
+    // 고른 카드다. 카드 기록이 없는 옛 저장은 비어 있다.
+    public IReadOnlyList<Card> Cards { get; }
+
     public ProgressSnapshot(
         Money balance,
         Money revenue,
         int hireCount,
         IReadOnlyList<Squad> squads,
-        int stageIndex = 0)
+        int stageIndex = 0,
+        IReadOnlyList<Card> cards = null)
     {
         StageIndex = stageIndex;
         Balance = balance;
         Revenue = revenue;
         HireCount = hireCount;
         Squads = squads;
+        Cards = cards ?? new List<Card>();
     }
 }

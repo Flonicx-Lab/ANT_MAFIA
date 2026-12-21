@@ -11,4 +11,6 @@ public enum CommandFailure
     NotRallied = 7,
     BodyNotSold = 8,
     FinalStage = 9,
+    NoCardOffer = 10,
+    CardNotOffered = 11,
 }
