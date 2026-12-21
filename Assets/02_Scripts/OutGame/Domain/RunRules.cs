@@ -3,6 +3,9 @@ using System.Collections.Generic;
 // 한 판 동안 바뀌지 않는 규칙으로 가격, 근력, 등급을 계산한다.
 public class RunRules
 {
+    private const decimal MergedPairCount = 2m;
+    private const decimal ImmatureLoadRatio = 0.90m;
+
     private readonly List<StageRule> _stages;
     private readonly Dictionary<AntKind, AntKindRule> _kindRulesByKind;
     private readonly Dictionary<AntGrade, GradeRule> _gradeRulesByGrade;
@@ -29,14 +32,24 @@ public class RunRules
 
     public Money CalculateSaleAmount(int stageIndex, Squad squad)
     {
-        decimal load = _kindRulesByKind[squad.Kind].Load * _gradeRulesByGrade[squad.Grade].LoadMultiplier;
+        decimal baseLoad = _kindRulesByKind[squad.Kind].Load;
+        decimal load = squad.IsMature
+            ? baseLoad * _gradeRulesByGrade[squad.Grade].LoadMultiplier
+            : baseLoad * _gradeRulesByGrade[squad.Grade - 1].LoadMultiplier * MergedPairCount * ImmatureLoadRatio;
 
         return new Money(_stages[stageIndex].PiecePrice * load);
     }
 
     public decimal CalculateStrength(Squad squad)
     {
-        return _kindRulesByKind[squad.Kind].Strength * _gradeRulesByGrade[squad.Grade].StrengthMultiplier;
+        decimal baseStrength = _kindRulesByKind[squad.Kind].Strength;
+
+        if (squad.IsMature)
+        {
+            return baseStrength * _gradeRulesByGrade[squad.Grade].StrengthMultiplier;
+        }
+
+        return baseStrength * _gradeRulesByGrade[squad.Grade - 1].StrengthMultiplier * MergedPairCount;
     }
 
     public decimal GetRequiredStrength(int stageIndex) => _stages[stageIndex].RequiredStrength;

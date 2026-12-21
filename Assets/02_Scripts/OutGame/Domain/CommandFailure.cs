@@ -11,4 +11,8 @@ public enum CommandFailure
     NotRallied = 7,
     BodyNotSold = 8,
     FinalStage = 9,
+    MergeLocked = 10,
+    InvalidMergePair = 11,
+    MergeAlreadyReserved = 12,
+    MergeNotReserved = 13,
 }

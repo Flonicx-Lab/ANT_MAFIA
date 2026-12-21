@@ -33,6 +33,8 @@ public class RunDirector : MonoBehaviour
 
     private readonly List<CargoCarrier> _carriers = new();
     private readonly HoldCommand _holdCommand = new(HoldIntervalSeconds);
+    private readonly MergeQueue _mergeQueue = new();
+    private readonly List<MergePair> _readyMerges = new();
     private Organization _organization;
     private int _lastCargoId;
     private bool _isHolding;
@@ -42,6 +44,8 @@ public class RunDirector : MonoBehaviour
     public event Action BalanceChanged;
     public event Action RallyStarted;
     public event Action StageChanged;
+    public event Action SquadsChanged;
+    public event Action MergeCompleted;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
 
@@ -51,6 +55,7 @@ public class RunDirector : MonoBehaviour
     public decimal TotalStrength => _organization.TotalStrength;
     public decimal RequiredStrength => _organization.RequiredStrength;
     public bool CanRally => _organization.CanRally;
+    public bool CanMerge => _organization.CanMerge;
     public bool IsRallied => _organization.IsRallied;
     public int StageIndex => _organization.StageIndex;
 
@@ -85,13 +90,21 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
+        if (_organization.AdvanceGrowth((decimal)Time.deltaTime))
+        {
+            SquadsChanged?.Invoke();
+        }
+
         // 지원 클릭을 도착보다 먼저 반영한다.
         AssistOnPress();
+        FlushReadyMerges();
 
         foreach (CargoCarrier carrier in _carriers)
         {
             Advance(carrier, Time.deltaTime);
         }
+
+        FlushReadyMerges();
     }
 
     public ProgressSnapshot CreateSnapshot() => _organization.CreateSnapshot();
@@ -133,6 +146,9 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
+        _mergeQueue.Clear();
+        _readyMerges.Clear();
+
         for (int i = 0; i < _carriers.Count; i++)
         {
             SettleCargo(_carriers[i]);
@@ -160,6 +176,28 @@ public class RunDirector : MonoBehaviour
 
         Freeze();
         BalanceChanged?.Invoke();
+    }
+
+    public bool TryFindMergeCandidate(out MergePair pair) => _organization.TryFindMergeCandidate(out pair);
+
+    public CommandFailure ReserveMerge(MergePair pair)
+    {
+        CommandFailure failure = _organization.ReserveMerge(pair);
+
+        if (failure != CommandFailure.None)
+        {
+            return failure;
+        }
+
+        _mergeQueue.Enqueue(pair);
+        SquadsChanged?.Invoke();
+
+        return CommandFailure.None;
+    }
+
+    public void SetGrowthPaused(bool isPaused)
+    {
+        _organization.SetGrowthPaused(isPaused);
     }
 
     // 멈춤이 끝난 뒤에만 부른다. 마지막 단계에서는 도메인이 거절해 아무것도 바뀌지 않는다.
@@ -273,6 +311,11 @@ public class RunDirector : MonoBehaviour
 
         foreach (CargoCarrier carrier in _carriers)
         {
+            if (_mergeQueue.IsWaitingAtBurrow(carrier.SquadId))
+            {
+                continue;
+            }
+
             float distance = Vector2.Distance(point, carrier.transform.position);
             bool isInRange = distance <= Mathf.Max(screenRadius, carrier.Motor.SelectionRadius);
 
@@ -299,7 +342,7 @@ public class RunDirector : MonoBehaviour
     // 클릭과 시간 진행이 같은 도착 처리를 지나 정산이 한 번만 일어난다.
     private void Advance(CargoCarrier carrier, float seconds)
     {
-        if (!carrier.Motor.Advance(seconds))
+        if (_mergeQueue.IsWaitingAtBurrow(carrier.SquadId) || !carrier.Motor.Advance(seconds))
         {
             return;
         }
@@ -314,6 +357,70 @@ public class RunDirector : MonoBehaviour
         }
 
         SettleCargo(carrier);
+        HandleBurrowArrival(carrier);
+    }
+
+    private void HandleBurrowArrival(CargoCarrier carrier)
+    {
+        if (!_organization.IsMergeReserved(carrier.SquadId))
+        {
+            return;
+        }
+
+        carrier.Motor.ResetToStart();
+
+        if (_mergeQueue.TryArriveAtBurrow(carrier.SquadId, out MergePair readyPair))
+        {
+            _readyMerges.Add(readyPair);
+        }
+    }
+
+    private void FlushReadyMerges()
+    {
+        if (_readyMerges.Count == 0)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _readyMerges.Count; i++)
+        {
+            CompleteMerge(_readyMerges[i]);
+        }
+
+        _readyMerges.Clear();
+    }
+
+    private void CompleteMerge(MergePair pair)
+    {
+        _mergeQueue.ClearWaiting(pair);
+
+        if (_organization.CompleteMerge(pair.FirstSquadId, pair.SecondSquadId, out int mergedSquadId)
+            != CommandFailure.None)
+        {
+            return;
+        }
+
+        RemoveCarrier(pair.FirstSquadId);
+        RemoveCarrier(pair.SecondSquadId);
+        SpawnAnt(mergedSquadId, 0f);
+        SquadsChanged?.Invoke();
+        MergeCompleted?.Invoke();
+    }
+
+    private void RemoveCarrier(int squadId)
+    {
+        for (int i = 0; i < _carriers.Count; i++)
+        {
+            if (_carriers[i].SquadId != squadId)
+            {
+                continue;
+            }
+
+            CargoCarrier carrier = _carriers[i];
+            _carriers.RemoveAt(i);
+            Destroy(carrier.gameObject);
+            return;
+        }
     }
 
     // 짐 번호로 한 번만 지급되므로 도착과 집결이 겹쳐도 같은 짐이 두 번 들어오지 않는다.

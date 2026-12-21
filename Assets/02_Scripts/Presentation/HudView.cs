@@ -23,6 +23,7 @@ public class HudView : MonoBehaviour
         _director.BalanceChanged += Refresh;
         _director.RallyStarted += Refresh;
         _director.StageChanged += Refresh;
+        _director.SquadsChanged += Refresh;
         _saver.StatusChanged += RefreshSaveLabel;
         _hireButton.onClick.AddListener(_director.Hire);
         _rallyButton.onClick.AddListener(_director.Rally);
@@ -38,6 +39,7 @@ public class HudView : MonoBehaviour
         _director.BalanceChanged -= Refresh;
         _director.RallyStarted -= Refresh;
         _director.StageChanged -= Refresh;
+        _director.SquadsChanged -= Refresh;
         _saver.StatusChanged -= RefreshSaveLabel;
         _hireButton.onClick.RemoveListener(_director.Hire);
         _rallyButton.onClick.RemoveListener(_director.Rally);
