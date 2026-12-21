@@ -93,6 +93,12 @@ public class LoginPanel : MonoBehaviour
             _messageLabel.text = "가격표에 문제가 있어 입장할 수 없습니다.";
             _retryButton.gameObject.SetActive(true);
         }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            Debug.LogError($"입장 중 예상하지 못한 오류가 났습니다. {exception}", this);
+            _messageLabel.text = "예상하지 못한 오류가 났습니다. 다시 시도하세요.";
+            _retryButton.gameObject.SetActive(true);
+        }
 
         ApplyBusy(false);
     }
@@ -101,8 +107,8 @@ public class LoginPanel : MonoBehaviour
     {
         _messageLabel.text = "가격표를 불러오는 중…";
         GameConfig config = await _configRepository.LoadLatestAsync(destroyCancellationToken);
-        gameObject.SetActive(false);
         _director.Begin(config);
+        gameObject.SetActive(false);
     }
 
     private void ApplyBusy(bool isBusy)

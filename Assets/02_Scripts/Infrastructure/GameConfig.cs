@@ -101,6 +101,12 @@ public class GameConfig
 
     private void Validate()
     {
+        bool hasAllLists = Hire != null && Stages != null && Ants != null && Grades != null && UpgradePriceMultipliers != null;
+        if (!hasAllLists)
+        {
+            throw new InvalidDataException("기획표에 비어 있는 항목이 있습니다.");
+        }
+
         bool hasAllRows = Stages.Count == StageCount && Ants.Count == AntCount
             && Grades.Count == GradeCount && UpgradePriceMultipliers.Count == UpgradeCount;
         if (!hasAllRows)
@@ -117,9 +123,10 @@ public class GameConfig
             throw new InvalidDataException("기획표에 게임이 쓰는 개미나 등급이 없습니다.");
         }
 
-        if (Math.Abs(Grades.Sum(grade => grade.Chance) - 1) > ChanceSumTolerance)
+        bool isWholePercent = Grades.All(grade => Math.Abs(grade.Chance * PercentScale - Math.Round(grade.Chance * PercentScale)) < ChanceSumTolerance * PercentScale);
+        if (!isWholePercent || Math.Abs(Grades.Sum(grade => grade.Chance) - 1) > ChanceSumTolerance)
         {
-            throw new InvalidDataException("기획표의 등급 확률 합이 1이 아닙니다.");
+            throw new InvalidDataException("기획표의 등급 확률이 정수 퍼센트가 아니거나 합이 1이 아닙니다.");
         }
 
         IEnumerable<double> numbers = new[] { Version, Hire.CostIncrease, Hire.StageDecay }
