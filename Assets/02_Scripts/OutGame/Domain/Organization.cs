@@ -17,7 +17,8 @@ public class Organization
 
     private readonly RunRules _rules;
     private readonly Random _random;
-    private readonly Dictionary<int, Squad> _squadsById = new();
+    // 번호 순서로 돌아야 명단에서 먼저 짝이 맞는 조부터 합성 후보가 된다.
+    private readonly SortedDictionary<int, Squad> _squadsById = new();
     private readonly HashSet<int> _settledCargoIds = new();
     private readonly HashSet<int> _assistedCargoIds = new();
     private readonly List<MergePair> _pendingMerges = new();
@@ -260,7 +261,10 @@ public class Organization
         IsGrowthPaused = isPaused;
     }
 
-    public bool TryFindMergeCandidate(out MergePair pair)
+    public bool TryFindMergeCandidate(out MergePair pair) => TryFindMergeCandidate(AntGrade.Legendary, out pair);
+
+    // 결과 등급이 상한을 넘는 쌍은 후보로 고르지 않는다.
+    public bool TryFindMergeCandidate(AntGrade maxResultGrade, out MergePair pair)
     {
         pair = default;
 
@@ -271,7 +275,7 @@ public class Organization
 
         foreach (Squad first in _squadsById.Values)
         {
-            if (!CanMergeSquad(first))
+            if (first.Grade >= maxResultGrade || !CanMergeSquad(first))
             {
                 continue;
             }

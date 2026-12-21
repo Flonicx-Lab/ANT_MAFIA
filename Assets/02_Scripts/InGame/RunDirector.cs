@@ -58,6 +58,7 @@ public class RunDirector : MonoBehaviour
     public bool CanMerge => _organization.CanMerge;
     public bool IsRallied => _organization.IsRallied;
     public int StageIndex => _organization.StageIndex;
+    public AutoMerge AutoMerge { get; } = new();
 
     // 본체 판매 지급 직후 게임이 멈춰 있는 동안 참이다.
     public bool IsFrozen => _freezePause.IsPaused;
@@ -121,6 +122,11 @@ public class RunDirector : MonoBehaviour
         if (_organization.AdvanceGrowth((decimal)Time.deltaTime))
         {
             SquadsChanged?.Invoke();
+        }
+
+        if (AutoMerge.TryAdvance(_organization, (decimal)Time.deltaTime, out MergePair autoPair))
+        {
+            ReserveMerge(autoPair);
         }
 
         // 지원 클릭을 도착보다 먼저 반영한다.
