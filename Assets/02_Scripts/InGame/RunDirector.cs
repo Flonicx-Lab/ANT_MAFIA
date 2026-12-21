@@ -39,6 +39,7 @@ public class RunDirector : MonoBehaviour
     private float _freezeEndRealTime;
     private float _timeScaleBeforeFreeze = 1f;
 
+    public event Action RunBegan;
     public event Action BalanceChanged;
     public event Action RallyStarted;
     public event Action StageChanged;
@@ -126,6 +127,7 @@ public class RunDirector : MonoBehaviour
         }
 
         BalanceChanged?.Invoke();
+        RunBegan?.Invoke();
     }
 
     public void Hire()
