@@ -14,6 +14,10 @@ public class ProgressSnapshot
     // 고른 카드다. 카드 기록이 없는 옛 저장은 비어 있다.
     public IReadOnlyList<Card> Cards { get; }
 
+    // 강화 기록이 없는 옛 저장은 산 강화가 없는 상태, 곧 지휘력 0단계와 지휘 범위 1단계다.
+    public int CommandPowerLevel { get; }
+    public int CommandRangeLevel { get; }
+
     // 자동차와 지구의 구간 진행이다. 구간 기록이 없는 옛 저장은 시작 전이다.
     public SegmentReward Segments { get; }
 
@@ -24,8 +28,12 @@ public class ProgressSnapshot
         IReadOnlyList<Squad> squads,
         int stageIndex = 0,
         IReadOnlyList<Card> cards = null,
+        int commandPowerLevel = CommandLevels.StartingPowerLevel,
+        int commandRangeLevel = CommandLevels.StartingRangeLevel,
         SegmentReward segments = null)
     {
+        CommandPowerLevel = commandPowerLevel;
+        CommandRangeLevel = commandRangeLevel;
         StageIndex = stageIndex;
         Balance = balance;
         Revenue = revenue;

@@ -66,6 +66,10 @@ public class ProgressRepository
                 squads,
                 stageIndex,
                 ParseCards(progress["cards"]),
+
+                // 강화 기록이 없는 옛 기록은 강화를 사지 않은 상태로 읽는다. 단계 범위는 Organization이 확인한다.
+                (int?)progress["commandPowerLevel"] ?? CommandLevels.StartingPowerLevel,
+                (int?)progress["commandRangeLevel"] ?? CommandLevels.StartingRangeLevel,
                 ParseSegments(progress["segments"]));
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
@@ -154,6 +158,8 @@ public class ProgressRepository
             revenue = snapshot.Revenue.Amount,
             hireCount = snapshot.HireCount,
             stageIndex = snapshot.StageIndex,
+            commandPowerLevel = snapshot.CommandPowerLevel,
+            commandRangeLevel = snapshot.CommandRangeLevel,
             segments = snapshot.Segments.IsStarted
                 ? new
                 {
