@@ -59,6 +59,10 @@ public class ProgressRepository
                 throw new InvalidDataException("저장된 진행의 개미 조, 영입 횟수, 단계 번호가 맞지 않습니다.");
             }
 
+            // 방침 기록이 없는 옛 기록은 기본 방침인 균형으로 읽는다.
+            SegmentReward segments = ParseSegments(progress["segments"], stageIndex);
+            segments.SetPolicy(ParseName<HirePolicy>((string)progress["policy"] ?? nameof(HirePolicy.Balance)));
+
             return new ProgressSnapshot(
                 new Money((decimal)progress["balance"]),
                 new Money((decimal)progress["revenue"]),
@@ -70,7 +74,7 @@ public class ProgressRepository
                 // 강화 기록이 없는 옛 기록은 강화를 사지 않은 상태로 읽는다. 단계 범위는 Organization이 확인한다.
                 (int?)progress["commandPowerLevel"] ?? CommandLevels.StartingPowerLevel,
                 (int?)progress["commandRangeLevel"] ?? CommandLevels.StartingRangeLevel,
-                ParseSegments(progress["segments"], stageIndex));
+                segments);
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
             or InvalidCastException or FormatException)
@@ -167,6 +171,7 @@ public class ProgressRepository
             stageIndex = snapshot.StageIndex,
             commandPowerLevel = snapshot.CommandPowerLevel,
             commandRangeLevel = snapshot.CommandRangeLevel,
+            policy = snapshot.Segments.Policy.ToString(),
             segments = snapshot.Segments.IsStarted
                 ? new
                 {

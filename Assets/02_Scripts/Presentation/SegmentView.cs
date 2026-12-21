@@ -3,7 +3,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-// 자동차와 지구에서 다음 구간에 받을 효과를 크게, 남은 근력을 작게 보여 주고, 구간을 넘은 순간을 크게 알린다.
+// 자동차와 지구에서 다음 구간에 받을 효과를 크게, 최근 10초 매출과 남은 근력을 작게 보여 주고, 구간을 넘은 순간을 크게 알린다.
 public class SegmentView : MonoBehaviour
 {
     private const int CarStageIndex = 3;
@@ -14,17 +14,19 @@ public class SegmentView : MonoBehaviour
     [SerializeField] private GameObject _panel; // 이 컴포넌트와 다른 오브젝트여야 숨긴 동안에도 이벤트를 받는다
     [SerializeField] private TMP_Text _nextEffectLabel;
     [SerializeField] private TMP_Text _remainingLabel;
+    [SerializeField] private TMP_Text _recentRevenueLabel;
     [SerializeField] private TMP_Text _noticeLabel;
     [SerializeField] private float _noticeDuration = 1.5f;
     [SerializeField] private string[] _supportNames = { "각설탕", "도넛", "수박", "자동차" }; // 지구 지원 합류 순서
 
+    private readonly RecentRevenue _recentRevenue = new();
     private Coroutine _noticeRoutine;
     private bool _isLastWheelLifted;
 
     private void OnEnable()
     {
         _director.BalanceChanged += Refresh;
-        _director.StageChanged += Refresh;
+        _director.StageChanged += OnStageChanged;
         _director.SquadsChanged += Refresh;
         _director.CardOfferChanged += Refresh;
         _director.SegmentLifted += OnSegmentLifted;
@@ -36,18 +38,40 @@ public class SegmentView : MonoBehaviour
         Refresh();
     }
 
+    // 납품이 없어도 10초가 지난 매출은 빠져야 하므로 매 프레임 확인한다.
+    private void Update()
+    {
+        if (_recentRevenue.Advance((decimal)Time.deltaTime))
+        {
+            RefreshRecentRevenue();
+        }
+    }
+
     private void OnDisable()
     {
         _director.BalanceChanged -= Refresh;
-        _director.StageChanged -= Refresh;
+        _director.StageChanged -= OnStageChanged;
         _director.SquadsChanged -= Refresh;
         _director.CardOfferChanged -= Refresh;
         _director.SegmentLifted -= OnSegmentLifted;
     }
 
+    // 앞 단계의 본체 판매액이 새 단계의 방침 판단을 흐리지 않게 매출을 새로 센다.
+    private void OnStageChanged()
+    {
+        _recentRevenue.Clear();
+        Refresh();
+    }
+
     // 카드를 고르고 줌이 끝나 진입 근력을 잰 뒤에만 보인다.
     private void Refresh()
     {
+        if (_director.IsRunning)
+        {
+            _recentRevenue.Record(_director.Revenue);
+            RefreshRecentRevenue();
+        }
+
         bool isShown = _director.IsRunning && SegmentReward.CountSegments(_director.StageIndex) > 0
             && _director.Segments.IsStarted;
         _panel.SetActive(isShown);
@@ -62,6 +86,12 @@ public class SegmentView : MonoBehaviour
         decimal remaining = Math.Max(0m, _director.RequiredStrength - _director.TotalStrength);
         _remainingLabel.text = $"남은 근력 {decimal.Ceiling(remaining * CentsPerUnit) / CentsPerUnit:0.##}";
         NotifyLastWheel();
+    }
+
+    private void RefreshRecentRevenue()
+    {
+        decimal shown = decimal.Floor(_recentRevenue.Amount * CentsPerUnit) / CentsPerUnit;
+        _recentRevenueLabel.text = $"최근 {RecentRevenue.WindowSeconds}초 매출 ${shown:0.##}";
     }
 
     private string CreateNextEffectText()

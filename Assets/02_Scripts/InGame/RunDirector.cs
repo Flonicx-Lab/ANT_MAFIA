@@ -46,6 +46,7 @@ public class RunDirector : MonoBehaviour
 
     public bool IsRunning => _organization != null;
     public Money Balance => _organization.Balance;
+    public Money Revenue => _organization.Revenue;
     public Money HireCost => _organization.HireCost;
     public decimal TotalStrength => _organization.TotalStrength;
     public decimal RequiredStrength => _organization.RequiredStrength;
@@ -215,6 +216,13 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
+        BalanceChanged?.Invoke();
+    }
+
+    // 돈은 그대로지만 다음 영입 종류와 다음 효과와 저장할 진행이 바뀌므로 잔액 변경과 같은 갱신 경로를 쓴다.
+    public void SetPolicy(HirePolicy policy)
+    {
+        Segments.SetPolicy(policy);
         BalanceChanged?.Invoke();
     }
 

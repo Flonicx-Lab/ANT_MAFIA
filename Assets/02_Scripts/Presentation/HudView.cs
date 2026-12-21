@@ -92,7 +92,7 @@ public class HudView : MonoBehaviour
     private void RefreshAutoHire()
     {
         AutoHire autoHire = _director.AutoHire;
-        string kindName = autoHire.NextKind == AntKind.Soldier ? "장수개미" : "운반개미";
+        string kindName = autoHire.GetNextKind(_director.Segments.Policy) == AntKind.Soldier ? "장수개미" : "운반개미";
         _autoHireLabel.text = autoHire.IsPaused ? "자동 영입 멈춤" : "자동 영입 켜짐";
         _autoHireCostLabel.text = $"다음 {kindName} ${_director.HireCost.Amount:0.##}";
     }
