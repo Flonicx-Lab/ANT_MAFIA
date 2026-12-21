@@ -69,13 +69,14 @@ public class GameConfig
             double hireCostGrowth = Hire.CostIncrease * Math.Pow(Hire.StageDecay, i);
             stageRules.Add(new StageRule(
                 (decimal)Stages[i].PiecePrice,
-                (decimal)Math.Round(hireCostGrowth, HireCostDigits)));
+                (decimal)Math.Round(hireCostGrowth, HireCostDigits),
+                (decimal)Stages[i].RequiredStrength));
         }
 
-        var loadsByKind = new Dictionary<AntKind, decimal>
+        var kindRulesByKind = new Dictionary<AntKind, AntKindRule>
         {
-            [AntKind.Carrier] = (decimal)FindAnt(CarrierId).Cargo,
-            [AntKind.Soldier] = (decimal)FindAnt(SoldierId).Cargo,
+            [AntKind.Carrier] = CreateKindRule(CarrierId),
+            [AntKind.Soldier] = CreateKindRule(SoldierId),
         };
         var gradeRulesByGrade = new Dictionary<AntGrade, GradeRule>
         {
@@ -84,14 +85,24 @@ public class GameConfig
             [AntGrade.Legendary] = CreateGradeRule(LegendaryId),
         };
 
-        return new RunRules(stageRules, loadsByKind, gradeRulesByGrade);
+        return new RunRules(stageRules, kindRulesByKind, gradeRulesByGrade);
     }
 
     private GradeRule CreateGradeRule(string id)
     {
         Grade grade = Grades.First(candidate => candidate.Id == id);
 
-        return new GradeRule((int)Math.Round(grade.Chance * PercentScale), (decimal)grade.CargoMultiplier);
+        return new GradeRule(
+            (int)Math.Round(grade.Chance * PercentScale),
+            (decimal)grade.CargoMultiplier,
+            (decimal)grade.StrengthMultiplier);
+    }
+
+    private AntKindRule CreateKindRule(string id)
+    {
+        Ant ant = FindAnt(id);
+
+        return new AntKindRule((decimal)ant.Cargo, (decimal)ant.Strength);
     }
 
     private Ant FindAnt(string id)

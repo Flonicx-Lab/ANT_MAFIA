@@ -14,7 +14,7 @@ public class AntView : MonoBehaviour
 
     private void LateUpdate()
     {
-        _facing.localScale = new Vector3(_motor.IsReturning ? -1f : 1f, 1f, 1f);
+        _facing.localScale = new Vector3(_motor.IsFacingLeft ? -1f : 1f, 1f, 1f);
         _cargo.SetActive(_carrier.IsCarrying);
         _sortingGroup.sortingOrder = Mathf.RoundToInt(-transform.position.y * SortingOrdersPerUnit);
     }

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// 클릭 지원과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾼다.
+// 클릭 지원과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾸고, 집결이면 개미를 본체로 모은다.
 public class RunDirector : MonoBehaviour
 {
     private const float AssistSeconds = 0.35f;
@@ -15,28 +15,45 @@ public class RunDirector : MonoBehaviour
     private const float LaneSpacing = 0.45f;
     private const int LaneCount = 5;
 
+    // 모일 자리는 본체를 둘러싼 고리다. 한 고리가 차면 바깥에 새 고리를 만든다.
+    private const int SlotsPerRing = 8;
+    private const float RingAngle = 2f * Mathf.PI / SlotsPerRing;
+    private const float RingSpacing = 0.6f;
+
     [SerializeField] private CargoCarrier _antPrefab;
     [SerializeField] private Transform _market;
     [SerializeField] private Transform _target;
     [SerializeField] private Camera _camera;
+    [SerializeField] private float _gatherRadius = 1.5f; // 본체 중심에서 첫 고리까지의 거리
 
     private readonly List<CargoCarrier> _carriers = new();
     private Organization _organization;
     private int _lastCargoId;
 
     public event Action BalanceChanged;
+    public event Action RallyStarted;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
 
     public bool IsRunning => _organization != null;
     public Money Balance => _organization.Balance;
     public Money HireCost => _organization.HireCost;
+    public decimal TotalStrength => _organization.TotalStrength;
+    public decimal RequiredStrength => _organization.RequiredStrength;
+    public bool CanRally => _organization.CanRally;
+    public bool IsRallied => _organization.IsRallied;
 
-    // 서버 기획표를 받은 뒤에야 판이 시작된다.
+    // 서버 기획표를 받은 뒤에야 판이 시작된다. 집결한 뒤에는 모이는 이동만 한다.
     private void Update()
     {
         if (!IsRunning)
         {
+            return;
+        }
+
+        if (_organization.IsRallied)
+        {
+            Gather(Time.deltaTime);
             return;
         }
 
@@ -78,6 +95,23 @@ public class RunDirector : MonoBehaviour
 
         SpawnAnt(recruitment.SquadId, HiredStartProgress);
         BalanceChanged?.Invoke();
+    }
+
+    // 집결이 받아들여진 순간 남은 짐을 정산하고, 모든 개미가 본체로 향하게 한다.
+    public void Rally()
+    {
+        if (_organization.Rally() != CommandFailure.None)
+        {
+            return;
+        }
+
+        for (int i = 0; i < _carriers.Count; i++)
+        {
+            SettleCargo(_carriers[i]);
+            _carriers[i].Motor.BeginGather(CalculateGatherSlot(i));
+        }
+
+        RallyStarted?.Invoke();
     }
 
     private void SpawnAnt(int squadId, float progress)
@@ -166,12 +200,40 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
+        SettleCargo(carrier);
+    }
+
+    // 짐 번호로 한 번만 지급되므로 도착과 집결이 겹쳐도 같은 짐이 두 번 들어오지 않는다.
+    private void SettleCargo(CargoCarrier carrier)
+    {
+        if (!carrier.IsCarrying)
+        {
+            return;
+        }
+
         CommandFailure failure = _organization.SettleOnce(carrier.CargoId, carrier.SquadId, out _);
         carrier.Unload();
 
         if (failure == CommandFailure.None)
         {
             BalanceChanged?.Invoke();
+        }
+    }
+
+    private Vector3 CalculateGatherSlot(int index)
+    {
+        int ring = index / SlotsPerRing;
+        float angle = (index % SlotsPerRing) * RingAngle;
+        var direction = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
+
+        return _target.position + (direction * (_gatherRadius + (ring * RingSpacing)));
+    }
+
+    private void Gather(float seconds)
+    {
+        foreach (CargoCarrier carrier in _carriers)
+        {
+            carrier.Motor.Gather(seconds);
         }
     }
 }

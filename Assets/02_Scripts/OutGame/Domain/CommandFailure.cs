@@ -4,4 +4,7 @@ public enum CommandFailure
     None = 0,
     AlreadySettled = 1,
     InsufficientBalance = 2,
+    InsufficientStrength = 3,
+    AlreadyRallied = 4,
+    RallyInProgress = 5,
 }

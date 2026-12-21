@@ -19,8 +19,12 @@ public class Organization
 
     public Money Balance { get; private set; }
     public Money Revenue { get; private set; }
+    public decimal TotalStrength { get; private set; }
+    public bool IsRallied { get; private set; }
     public int SquadCount => _squadsById.Count;
     public Money HireCost => _rules.CalculateHireCost(_stageIndex, _hireCount);
+    public decimal RequiredStrength => _rules.GetRequiredStrength(_stageIndex);
+    public bool CanRally => !IsRallied && TotalStrength >= RequiredStrength;
 
     public Organization(RunRules rules, Random random)
     {
@@ -78,6 +82,12 @@ public class Organization
     public CommandFailure Hire(AntKind kind, out Recruitment recruitment)
     {
         recruitment = default;
+
+        if (IsRallied)
+        {
+            return CommandFailure.RallyInProgress;
+        }
+
         Money cost = HireCost;
 
         if (!Balance.CanAfford(cost))
@@ -93,11 +103,31 @@ public class Organization
         return CommandFailure.None;
     }
 
+    // 집결을 시작하면 되돌리지 않는다. 남은 짐 정산은 집결 뒤에도 같은 정산 창구를 쓴다.
+    public CommandFailure Rally()
+    {
+        if (IsRallied)
+        {
+            return CommandFailure.AlreadyRallied;
+        }
+
+        if (TotalStrength < RequiredStrength)
+        {
+            return CommandFailure.InsufficientStrength;
+        }
+
+        IsRallied = true;
+
+        return CommandFailure.None;
+    }
+
     private int RegisterHire(AntKind kind, AntGrade grade)
     {
         _lastSquadId++;
         _hireCount++;
-        _squadsById.Add(_lastSquadId, new Squad(_lastSquadId, kind, grade));
+        var squad = new Squad(_lastSquadId, kind, grade);
+        _squadsById.Add(_lastSquadId, squad);
+        TotalStrength += _rules.CalculateStrength(squad);
 
         return _lastSquadId;
     }
