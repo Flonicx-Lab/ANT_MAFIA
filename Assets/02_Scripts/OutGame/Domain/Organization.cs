@@ -6,12 +6,14 @@ using System.Linq;
 public class Organization
 {
     private const int PercentRange = 100;
+    private const int RequiredAssistedDeliveries = 3;
 
     private readonly RunRules _rules;
     private readonly Random _random;
     private readonly int _stageIndex;
     private readonly Dictionary<int, Squad> _squadsById = new();
     private readonly HashSet<int> _settledCargoIds = new();
+    private readonly HashSet<int> _assistedCargoIds = new();
     private int _lastSquadId;
 
     // 합성으로 조가 줄어도 영입가는 내려가지 않으므로 조 개수와 따로 센다.
@@ -21,10 +23,12 @@ public class Organization
     public Money Revenue { get; private set; }
     public decimal TotalStrength { get; private set; }
     public bool IsRallied { get; private set; }
+    public int AssistedDeliveryCount { get; private set; }
     public int SquadCount => _squadsById.Count;
     public Money HireCost => _rules.CalculateHireCost(_stageIndex, _hireCount);
     public decimal RequiredStrength => _rules.GetRequiredStrength(_stageIndex);
     public bool CanRally => !IsRallied && TotalStrength >= RequiredStrength;
+    public bool CanHoldCommand => AssistedDeliveryCount >= RequiredAssistedDeliveries;
 
     public Organization(RunRules rules, Random random)
     {
@@ -59,6 +63,15 @@ public class Organization
         return new ProgressSnapshot(Balance, Revenue, _hireCount, _squadsById.Values.ToList());
     }
 
+    // 도착보다 먼저 불러야 같은 틱의 도착이 도움 납품으로 센다.
+    public void MarkAssisted(int cargoId)
+    {
+        if (!_settledCargoIds.Contains(cargoId))
+        {
+            _assistedCargoIds.Add(cargoId);
+        }
+    }
+
     public CommandFailure SettleOnce(int cargoId, int squadId, out Delivery delivery)
     {
         delivery = default;
@@ -75,6 +88,11 @@ public class Organization
         Balance = Balance.Add(amount);
         Revenue = Revenue.Add(amount);
         delivery = new Delivery(amount, Balance);
+
+        if (_assistedCargoIds.Remove(cargoId) && AssistedDeliveryCount < RequiredAssistedDeliveries)
+        {
+            AssistedDeliveryCount++;
+        }
 
         return CommandFailure.None;
     }

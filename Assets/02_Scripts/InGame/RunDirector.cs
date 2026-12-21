@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 public class RunDirector : MonoBehaviour
 {
     private const float AssistSeconds = 0.35f;
+    private const float HoldIntervalSeconds = 0.5f;
     private const float SelectionRadiusPixels = 18f;
 
     // 영입한 개미는 표적 바로 옆에 내려 곧 조각을 집는다.
@@ -27,8 +28,10 @@ public class RunDirector : MonoBehaviour
     [SerializeField] private float _gatherRadius = 1.5f; // 본체 중심에서 첫 고리까지의 거리
 
     private readonly List<CargoCarrier> _carriers = new();
+    private readonly HoldCommand _holdCommand = new(HoldIntervalSeconds);
     private Organization _organization;
     private int _lastCargoId;
+    private bool _isHolding;
 
     public event Action BalanceChanged;
     public event Action RallyStarted;
@@ -125,17 +128,51 @@ public class RunDirector : MonoBehaviour
         _carriers.Add(carrier);
     }
 
-    // 누르고 있어도 처음 누른 순간 한 번만 지원한다.
+    // 처음 누른 순간 한 번 지원한다. 길게 누르기가 열린 뒤에는 누르는 동안 0.5초마다 다시 지원한다.
     private void AssistOnPress()
     {
         Pointer pointer = Pointer.current;
 
-        if (pointer == null || !pointer.press.wasPressedThisFrame || EventSystem.current.IsPointerOverGameObject())
+        if (pointer == null)
         {
+            _isHolding = false;
             return;
         }
 
-        CargoCarrier carrier = FindAssistTarget(pointer.position.ReadValue());
+        if (pointer.press.wasPressedThisFrame)
+        {
+            bool isOverUi = EventSystem.current.IsPointerOverGameObject();
+
+            // UI 위에서 시작한 누르기는 지휘하지 않는다.
+            _isHolding = !isOverUi && _organization.CanHoldCommand;
+            _holdCommand.Reset();
+
+            if (isOverUi)
+            {
+                return;
+            }
+
+            AssistAt(pointer.position.ReadValue());
+            return;
+        }
+
+        if (!_isHolding || !pointer.press.isPressed)
+        {
+            _isHolding = false;
+            return;
+        }
+
+        int commandCount = _holdCommand.Advance(Time.deltaTime);
+
+        for (int i = 0; i < commandCount; i++)
+        {
+            AssistAt(pointer.position.ReadValue());
+        }
+    }
+
+    private void AssistAt(Vector2 screenPosition)
+    {
+        CargoCarrier carrier = FindAssistTarget(screenPosition);
 
         if (carrier == null)
         {
@@ -144,6 +181,7 @@ public class RunDirector : MonoBehaviour
 
         if (carrier.IsCarrying)
         {
+            _organization.MarkAssisted(carrier.CargoId);
             CargoAssisted?.Invoke(carrier);
         }
 
