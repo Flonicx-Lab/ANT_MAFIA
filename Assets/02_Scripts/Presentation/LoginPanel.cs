@@ -18,11 +18,13 @@ public class LoginPanel : MonoBehaviour
 
     private AuthSession _session;
     private GameConfigRepository _configRepository;
+    private ProgressRepository _progressRepository;
 
     private void Awake()
     {
         _session = new AuthSession();
         _configRepository = new GameConfigRepository(_session);
+        _progressRepository = new ProgressRepository(_session);
     }
 
     private void OnEnable()
@@ -90,8 +92,8 @@ public class LoginPanel : MonoBehaviour
         }
         catch (InvalidDataException exception)
         {
-            Debug.LogError($"기획표를 쓸 수 없습니다. 서버의 최신 기획표를 확인하세요. {exception.Message}", this);
-            _messageLabel.text = "가격표에 문제가 있어 입장할 수 없습니다.";
+            Debug.LogError($"서버 자료를 쓸 수 없습니다. 기획표와 저장된 진행을 확인하세요. {exception.Message}", this);
+            _messageLabel.text = "서버 자료에 문제가 있어 입장할 수 없습니다.";
             _retryButton.gameObject.SetActive(true);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
@@ -108,8 +110,12 @@ public class LoginPanel : MonoBehaviour
     {
         _messageLabel.text = "가격표를 불러오는 중…";
         GameConfig config = await _configRepository.LoadLatestAsync(destroyCancellationToken);
-        _director.Begin(config);
-        _saver.Begin(new ProgressRepository(_session));
+
+        // 진행을 못 불러오면 빈 판으로 시작하지 않는다. 새 판의 저장이 기존 기록을 덮기 때문이다.
+        _messageLabel.text = "저장된 진행을 불러오는 중…";
+        ProgressSnapshot snapshot = await _progressRepository.LoadAsync(destroyCancellationToken);
+        _director.Begin(config, snapshot);
+        _saver.Begin(_progressRepository);
         gameObject.SetActive(false);
     }
 

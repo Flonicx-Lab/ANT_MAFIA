@@ -156,6 +156,26 @@ public class OrganizationTests
         Assert.AreEqual(2, snapshot.Squads.Count);
     }
 
+    [Test]
+    public void 저장된_진행에서_이어_가면_잔액과_영입가와_다음_조_번호가_이어진다()
+    {
+        var squads = new List<Squad>
+        {
+            new Squad(1, AntKind.Carrier, AntGrade.Common),
+            new Squad(2, AntKind.Carrier, AntGrade.Rare),
+        };
+        var snapshot = new ProgressSnapshot(new Money(10m), new Money(9m), 2, squads);
+        var organization = new Organization(CreateRules(), new FixedRandom(0), snapshot);
+
+        organization.Hire(AntKind.Carrier, out Recruitment recruitment);
+
+        Assert.AreEqual(3, recruitment.SquadId);
+        Assert.AreEqual(7.5m, recruitment.Cost.Amount);
+        Assert.AreEqual(2.5m, organization.Balance.Amount);
+        Assert.AreEqual(9m, organization.Revenue.Amount);
+        Assert.AreEqual(AntGrade.Rare, organization.GetSquad(2).Grade);
+    }
+
     private static Organization CreateOrganization(int percentRoll) =>
         new Organization(CreateRules(), new FixedRandom(percentRoll));
 

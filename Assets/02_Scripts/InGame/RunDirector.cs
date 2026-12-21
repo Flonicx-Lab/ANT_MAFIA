@@ -7,7 +7,6 @@ using UnityEngine.InputSystem;
 // 클릭 지원과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾼다.
 public class RunDirector : MonoBehaviour
 {
-    private const int FirstSquadId = 1;
     private const float AssistSeconds = 0.35f;
     private const float SelectionRadiusPixels = 18f;
 
@@ -52,10 +51,19 @@ public class RunDirector : MonoBehaviour
 
     public ProgressSnapshot CreateSnapshot() => _organization.CreateSnapshot();
 
-    public void Begin(GameConfig config)
+    // 저장된 진행이 있으면 그 상태에서 이어 가고, 없으면 새 판을 시작한다.
+    public void Begin(GameConfig config, ProgressSnapshot snapshot)
     {
-        _organization = new Organization(config.CreateRunRules(), new System.Random());
-        SpawnAnt(FirstSquadId, 0f);
+        RunRules rules = config.CreateRunRules();
+        _organization = snapshot == null
+            ? new Organization(rules, new System.Random())
+            : new Organization(rules, new System.Random(), snapshot);
+
+        foreach (Squad squad in _organization.CreateSnapshot().Squads)
+        {
+            SpawnAnt(squad.Id, 0f);
+        }
+
         BalanceChanged?.Invoke();
     }
 
