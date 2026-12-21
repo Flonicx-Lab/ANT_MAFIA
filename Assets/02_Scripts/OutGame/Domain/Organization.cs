@@ -31,6 +31,23 @@ public class Organization
         RegisterHire(AntKind.Carrier, AntGrade.Common);
     }
 
+    // 저장된 진행 상태에서 판을 이어 간다. 처음 한 조를 새로 등록하지 않는다.
+    public Organization(RunRules rules, Random random, ProgressSnapshot snapshot)
+    {
+        _rules = rules;
+        _random = random;
+        _stageIndex = 0;
+        Balance = snapshot.Balance;
+        Revenue = snapshot.Revenue;
+        _hireCount = snapshot.HireCount;
+
+        foreach (Squad squad in snapshot.Squads)
+        {
+            _squadsById.Add(squad.Id, squad);
+            _lastSquadId = Math.Max(_lastSquadId, squad.Id);
+        }
+    }
+
     public Squad GetSquad(int squadId) => _squadsById[squadId];
 
     public ProgressSnapshot CreateSnapshot()
