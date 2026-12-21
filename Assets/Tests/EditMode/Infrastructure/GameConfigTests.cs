@@ -69,6 +69,14 @@ public class GameConfigTests
         Assert.AreEqual(expected, (double)rules.CalculateHireCost(stageIndex, hireCount).Amount, HireCostTolerance);
     }
 
+    [Test]
+    public void CreateRunRules_StageCount_MatchesZoomRule()
+    {
+        RunRules rules = GameConfig.Parse(ValidJson).CreateRunRules();
+
+        Assert.AreEqual(rules.StageCount, ZoomRule.StageCount);
+    }
+
     [TestCase(0, 50)]
     [TestCase(1, 360)]
     [TestCase(4, 22240)]
