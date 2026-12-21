@@ -17,4 +17,6 @@ public enum CommandFailure
     InvalidMergePair = 13,
     MergeAlreadyReserved = 14,
     MergeNotReserved = 15,
+    UpgradeLocked = 16,
+    UpgradeMaxed = 17,
 }

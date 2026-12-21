@@ -7,7 +7,6 @@ public class RunDirector : MonoBehaviour
 {
     private const float AssistSeconds = 0.35f;
     private const float HoldIntervalSeconds = 0.5f;
-    private const float SelectionRadiusPixels = 18f;
 
     // 본체를 팔면 다음 단계로 넘어가므로, 지급 직후 게임이 이 시간만큼 멈춘다(사령관 결정 2026-12-21).
     // 아트 바이블 「판매 강조 0.5초에 정적 0.15초 포함」의 정적이다. 멈춘 동안은 실제 시간으로 잰다.
@@ -33,9 +32,11 @@ public class RunDirector : MonoBehaviour
     private readonly AssistInputReader _assistInput = new(HoldIntervalSeconds);
     private readonly MergeQueue _mergeQueue = new();
     private readonly List<MergePair> _readyMerges = new();
+    private readonly List<CargoCarrier> _commandTargets = new();
     private readonly TimeScalePause _freezePause = new();
     private readonly TimeScalePause _zoomPause = new();
     private readonly TimeScalePause _cardPause = new();
+    private AssistTargetFinder _assistTargets;
     private Organization _organization;
     private int _lastCargoId;
 
@@ -56,6 +57,7 @@ public class RunDirector : MonoBehaviour
     public decimal RequiredStrength => _organization.RequiredStrength;
     public bool CanRally => _organization.CanRally;
     public bool CanMerge => _organization.CanMerge;
+    public bool IsUpgradeUnlocked => _organization.IsUpgradeUnlocked;
     public bool IsRallied => _organization.IsRallied;
     public int StageIndex => _organization.StageIndex;
     public AutoMerge AutoMerge { get; } = new();
@@ -71,6 +73,11 @@ public class RunDirector : MonoBehaviour
     public bool IsChoosingCard => IsRunning && _organization.PendingCards.Count > 0;
 
     public IReadOnlyList<Card> PendingCards => _organization.PendingCards;
+
+    private void Awake()
+    {
+        _assistTargets = new AssistTargetFinder(_camera, _carriers, _mergeQueue);
+    }
 
     private void OnDisable()
     {
@@ -186,6 +193,22 @@ public class RunDirector : MonoBehaviour
         }
 
         SpawnHired(recruitment);
+    }
+
+    public int GetUpgradeLevel(CommandUpgrade upgrade) => _organization.CommandLevels.GetLevel(upgrade);
+
+    public bool TryGetUpgradeCost(CommandUpgrade upgrade, out Money cost) =>
+        _organization.TryGetUpgradeCost(upgrade, out cost);
+
+    // 영입과 같이 카드 선택과 줌 동안에는 받지 않는다. 잔액 변경으로 화면과 저장이 함께 갱신된다.
+    public void Upgrade(CommandUpgrade upgrade)
+    {
+        if (IsChoosingCard || IsZooming || _organization.Upgrade(upgrade) != CommandFailure.None)
+        {
+            return;
+        }
+
+        BalanceChanged?.Invoke();
     }
 
     // 집결이 받아들여진 순간 남은 짐을 정산하고, 모든 개미가 본체로 향하게 한다.
@@ -324,60 +347,23 @@ public class RunDirector : MonoBehaviour
         }
     }
 
+    // 한 번의 지휘는 고른 개미마다 한 번씩만 적용된다.
     private void AssistAt(Vector2 screenPosition)
     {
-        CargoCarrier carrier = FindAssistTarget(screenPosition);
+        int targetCount = _organization.CommandLevels.CalculateTargetCount(_assistTargets.CountMoving());
+        _assistTargets.FindTargets(screenPosition, targetCount, _commandTargets);
+        float seconds = AssistSeconds + (float)_organization.CommandLevels.BonusSeconds;
 
-        if (carrier == null)
+        foreach (CargoCarrier carrier in _commandTargets)
         {
-            return;
-        }
-
-        if (carrier.IsCarrying)
-        {
-            _organization.MarkAssisted(carrier.CargoId);
-            CargoAssisted?.Invoke(carrier);
-        }
-
-        Advance(carrier, AssistSeconds);
-    }
-
-    // 범위 안에서는 짐 든 개미를 먼저, 그다음 가까운 개미를 고른다.
-    private CargoCarrier FindAssistTarget(Vector2 screenPosition)
-    {
-        Vector2 point = _camera.ScreenToWorldPoint(screenPosition);
-        float screenRadius = SelectionRadiusPixels * 2f * _camera.orthographicSize / _camera.pixelHeight;
-        CargoCarrier best = null;
-        float bestDistance = float.MaxValue;
-
-        foreach (CargoCarrier carrier in _carriers)
-        {
-            if (_mergeQueue.IsWaitingAtBurrow(carrier.SquadId))
+            if (carrier.IsCarrying)
             {
-                continue;
+                _organization.MarkAssisted(carrier.CargoId);
+                CargoAssisted?.Invoke(carrier);
             }
 
-            float distance = Vector2.Distance(point, carrier.transform.position);
-            bool isInRange = distance <= Mathf.Max(screenRadius, carrier.Motor.SelectionRadius);
-
-            if (isInRange && IsBetterTarget(carrier, distance, best, bestDistance))
-            {
-                best = carrier;
-                bestDistance = distance;
-            }
+            Advance(carrier, seconds);
         }
-
-        return best;
-    }
-
-    private bool IsBetterTarget(CargoCarrier carrier, float distance, CargoCarrier best, float bestDistance)
-    {
-        if (best == null || carrier.IsCarrying == best.IsCarrying)
-        {
-            return distance < bestDistance;
-        }
-
-        return carrier.IsCarrying;
     }
 
     // 클릭과 시간 진행이 같은 도착 처리를 지나 정산이 한 번만 일어난다.

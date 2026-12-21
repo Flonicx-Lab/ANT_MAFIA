@@ -103,6 +103,28 @@ public class ProgressRepositoryTests
     }
 
     [Test]
+    public void Parse_NoCommandUpgrades_ReadsAsNothingBought()
+    {
+        ProgressSnapshot snapshot = ProgressRepository.Parse(ValidJson);
+
+        Assert.AreEqual(0, snapshot.CommandPowerLevel);
+        Assert.AreEqual(1, snapshot.CommandRangeLevel);
+    }
+
+    [Test]
+    public void CreateProgressJson_CommandUpgrades_RoundTrip()
+    {
+        var squads = new[] { new Squad(1, AntKind.Carrier, AntGrade.Common) };
+        var saved = new ProgressSnapshot(new Money(1m), new Money(1m), 1, squads, 1, null, 2, 3);
+
+        string progressJson = ProgressRepository.CreateProgressJson(saved);
+        ProgressSnapshot loaded = ProgressRepository.Parse(@"[{""progress"":" + progressJson + "}]");
+
+        Assert.AreEqual(2, loaded.CommandPowerLevel);
+        Assert.AreEqual(3, loaded.CommandRangeLevel);
+    }
+
+    [Test]
     public void Parse_NoRow_ReturnsNull()
     {
         Assert.IsNull(ProgressRepository.Parse("[]"));

@@ -86,7 +86,11 @@ public class GameConfig
             [AntGrade.Legendary] = CreateGradeRule(LegendaryId),
         };
 
-        return new RunRules(stageRules, kindRulesByKind, gradeRulesByGrade);
+        return new RunRules(
+            stageRules,
+            kindRulesByKind,
+            gradeRulesByGrade,
+            UpgradePriceMultipliers.Select(multiplier => (decimal)multiplier));
     }
 
     private GradeRule CreateGradeRule(string id)
