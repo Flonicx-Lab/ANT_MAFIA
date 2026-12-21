@@ -6,11 +6,19 @@ using UnityEngine.InputSystem;
 public class AssistInputReader
 {
     private readonly HoldCommand _holdCommand;
-    private bool _isHolding;
+
+    // 새로 누른 뒤 손을 떼지 않아 지휘가 되풀이되는 동안 참이다.
+    public bool IsHolding { get; private set; }
 
     public AssistInputReader(float holdIntervalSeconds)
     {
         _holdCommand = new HoldCommand(holdIntervalSeconds);
+    }
+
+    // 다시 새로 눌러야 되풀이된다.
+    public void StopHolding()
+    {
+        IsHolding = false;
     }
 
     // 처음 누른 순간 한 번 지원한다. 길게 누르기가 열린 뒤에는 누르는 동안 간격마다 다시 지원한다.
@@ -18,10 +26,11 @@ public class AssistInputReader
     {
         Pointer pointer = Pointer.current;
 
-        if (pointer == null)
+        // 창이 포커스를 잃으면 되풀이를 멈춘다.
+        if (pointer == null || !Application.isFocused)
         {
             screenPosition = Vector2.zero;
-            _isHolding = false;
+            IsHolding = false;
             return 0;
         }
 
@@ -32,15 +41,15 @@ public class AssistInputReader
             bool isOverUi = EventSystem.current.IsPointerOverGameObject();
 
             // UI 위에서 시작한 누르기는 지휘하지 않는다.
-            _isHolding = !isOverUi && canHold;
+            IsHolding = !isOverUi && canHold;
             _holdCommand.Reset();
 
             return isOverUi ? 0 : 1;
         }
 
-        if (!_isHolding || !pointer.press.isPressed)
+        if (!IsHolding || !pointer.press.isPressed)
         {
-            _isHolding = false;
+            IsHolding = false;
             return 0;
         }
 

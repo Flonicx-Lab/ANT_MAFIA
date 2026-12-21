@@ -2,11 +2,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 클릭 지원과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾸고, 집결이면 개미를 본체로 모은다.
+// 지휘 파동과 도착을 정해진 순서로 처리해 개미의 왕복을 돈으로 바꾸고, 집결이면 개미를 본체로 모은다.
 public class RunDirector : MonoBehaviour
 {
     private const float AssistSeconds = 0.35f;
-    private const float HoldIntervalSeconds = 0.5f;
 
     // 본체를 팔면 다음 단계로 넘어가므로, 지급 직후 게임이 이 시간만큼 멈춘다(사령관 결정 2026-12-21).
     // 아트 바이블 「판매 강조 0.5초에 정적 0.15초 포함」의 정적이다. 멈춘 동안은 실제 시간으로 잰다.
@@ -29,14 +28,12 @@ public class RunDirector : MonoBehaviour
     [SerializeField] private float _gatherRadius = 1.5f; // 본체 중심에서 첫 고리까지의 거리
 
     private readonly List<CargoCarrier> _carriers = new();
-    private readonly AssistInputReader _assistInput = new(HoldIntervalSeconds);
     private readonly MergeQueue _mergeQueue = new();
     private readonly List<MergePair> _readyMerges = new();
-    private readonly List<CargoCarrier> _commandTargets = new();
     private readonly TimeScalePause _freezePause = new();
     private readonly TimeScalePause _zoomPause = new();
     private readonly TimeScalePause _cardPause = new();
-    private AssistTargetFinder _assistTargets;
+    private CommandWaves _commandWaves;
     private Organization _organization;
     private int _lastCargoId;
 
@@ -49,6 +46,7 @@ public class RunDirector : MonoBehaviour
     public event Action CardOfferChanged;
     public event Action<CargoCarrier> CargoLoaded;
     public event Action<CargoCarrier> CargoAssisted;
+    public event Action<CargoCarrier> SquadCommanded;
 
     public bool IsRunning => _organization != null;
     public Money Balance => _organization.Balance;
@@ -76,7 +74,7 @@ public class RunDirector : MonoBehaviour
 
     private void Awake()
     {
-        _assistTargets = new AssistTargetFinder(_camera, _carriers, _mergeQueue);
+        _commandWaves = new CommandWaves(new AssistTargetFinder(_camera, _carriers, _mergeQueue), _market);
     }
 
     private void OnDisable()
@@ -142,8 +140,8 @@ public class RunDirector : MonoBehaviour
             SpawnHired(autoRecruitment);
         }
 
-        // 지원 클릭을 도착보다 먼저 반영한다.
-        AssistOnPress();
+        // 지휘를 도착보다 먼저 반영한다.
+        SendWaves();
         FlushReadyMerges();
 
         foreach (CargoCarrier carrier in _carriers)
@@ -192,6 +190,7 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
+        _commandWaves.StopHolding();
         SpawnHired(recruitment);
     }
 
@@ -219,6 +218,7 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
+        _commandWaves.StopHolding();
         _mergeQueue.Clear();
         _readyMerges.Clear();
 
@@ -336,27 +336,26 @@ public class RunDirector : MonoBehaviour
         BalanceChanged?.Invoke();
     }
 
-    private void AssistOnPress()
+    private void SendWaves()
     {
-        int assistCount = _assistInput.ReadAssistCount(
-            _organization.CanHoldCommand, Time.deltaTime, out Vector2 screenPosition);
+        int waveCount = _commandWaves.ReadWaveCount(_organization, Time.deltaTime);
 
-        for (int i = 0; i < assistCount; i++)
+        for (int i = 0; i < waveCount; i++)
         {
-            AssistAt(screenPosition);
+            SendWave();
         }
     }
 
     // 한 번의 지휘는 고른 개미마다 한 번씩만 적용된다.
-    private void AssistAt(Vector2 screenPosition)
+    private void SendWave()
     {
-        int targetCount = _organization.CommandLevels.CalculateTargetCount(_assistTargets.CountMoving());
-        _assistTargets.FindTargets(screenPosition, targetCount, _commandTargets);
         float seconds = AssistSeconds + (float)_organization.CommandLevels.BonusSeconds;
 
-        foreach (CargoCarrier carrier in _commandTargets)
+        foreach (CargoCarrier carrier in _commandWaves.PickTargets(_organization))
         {
-            if (carrier.IsCarrying)
+            SquadCommanded?.Invoke(carrier);
+
+            if (_commandWaves.IsDirect && carrier.IsCarrying)
             {
                 _organization.MarkAssisted(carrier.CargoId);
                 CargoAssisted?.Invoke(carrier);
