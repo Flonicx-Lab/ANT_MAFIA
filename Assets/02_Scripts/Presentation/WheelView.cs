@@ -36,6 +36,12 @@ public class WheelView : MonoBehaviour
     // 차체 그림이 바뀐 프레임에 바퀴도 함께 켜지고 꺼지도록 LateUpdate에서 맞춘다.
     private void LateUpdate()
     {
+        // 카드를 고르는 동안에는 도메인만 다음 단계이므로 화면을 그대로 둔다.
+        if (_director.IsChoosingCard)
+        {
+            return;
+        }
+
         if (!_director.IsRunning || _director.StageIndex != CarStageIndex)
         {
             _root.SetActive(false);

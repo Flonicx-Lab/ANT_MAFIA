@@ -328,8 +328,8 @@ public class RunDirector : MonoBehaviour
         _cardPause.Resume();
         SetGrowthPaused(false);
         CardOfferChanged?.Invoke();
-
-        // 근력과 저장할 진행이 바뀌었으므로 잔액 변경과 같은 갱신 경로를 쓴다.
+        StageChanged?.Invoke();
+        // 새 단계는 고른 뒤에야 알린다. 근력과 저장할 진행도 바뀌므로 잔액 변경과 같은 갱신 경로를 쓴다.
         BalanceChanged?.Invoke();
     }
 
@@ -351,15 +351,15 @@ public class RunDirector : MonoBehaviour
             _roster.Carriers[i].Motor.ResetToStart();
         }
 
-        StageChanged?.Invoke();
-
-        // 고를 카드가 없으면 멈추지 않고 이어 간다.
         if (IsChoosingCard)
         {
             _cardPause.Pause(float.PositiveInfinity);
             SetGrowthPaused(true);
             CardOfferChanged?.Invoke();
+            return;
         }
+
+        StageChanged?.Invoke();
     }
 
     private void SpawnAnt(int squadId, float progress)

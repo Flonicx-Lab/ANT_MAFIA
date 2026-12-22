@@ -26,6 +26,7 @@ public class ProgressSaver : MonoBehaviour
         _director.BalanceChanged += OnProgressChanged;
         _director.StageChanged += OnProgressChanged;
         _director.MergeCompleted += OnProgressChanged;
+        _director.CardOfferChanged += OnProgressChanged;
     }
 
     private void Update()
@@ -47,6 +48,7 @@ public class ProgressSaver : MonoBehaviour
         _director.BalanceChanged -= OnProgressChanged;
         _director.StageChanged -= OnProgressChanged;
         _director.MergeCompleted -= OnProgressChanged;
+        _director.CardOfferChanged -= OnProgressChanged;
     }
 
     public void Begin(ProgressRepository repository)
