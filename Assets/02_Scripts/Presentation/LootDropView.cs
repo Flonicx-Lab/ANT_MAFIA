@@ -30,13 +30,13 @@ public class LootDropView : MonoBehaviour
         _art.sortingOrder = RestingOrder;
     }
 
-    public void Drop()
+    public void Drop(System.Action onLanded)
     {
         IsLanded = false;
-        StartCoroutine(DropRoutine());
+        StartCoroutine(DropRoutine(onLanded));
     }
 
-    private IEnumerator DropRoutine()
+    private IEnumerator DropRoutine(System.Action onLanded)
     {
         Color shadowColor = _shadow.color;
         Vector3 shadowScale = _shadow.transform.localScale;
@@ -56,6 +56,7 @@ public class LootDropView : MonoBehaviour
         _shadow.transform.localScale = shadowScale;
         Rest();
         IsLanded = true;
+        onLanded();
 
         for (float elapsed = 0f; elapsed < _squashSeconds; elapsed += Time.deltaTime)
         {

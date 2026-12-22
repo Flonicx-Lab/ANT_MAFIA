@@ -12,9 +12,16 @@ public class PassageView : MonoBehaviour
     private const float SquashRatio = 0.16f;
     private const float NodDegrees = 11f;
     private const float NodDrop = 0.05f;
-    private const float ThumpStrength = 2.2f; // 통째로 든 장물이 조각보다 크게 누르는 정도다
+    private const float ThumpStrength = 1.7f; // 각설탕을 통째로 떨어뜨렸을 때 조각보다 크게 누르는 정도다
+    private const float DeepestNod = 2.4f; // 상인이 넘어져 보이지 않는 끝이다
+    private const float GreetSeconds = 0.8f;
+    private const float GreetDegrees = 30f;
+    private const float GreetHoldRatio = 0.3f;
     private const float DustSeconds = 0.4f;
     private const float DustStartSize = 0.45f;
+    private const float DustSize = 0.75f; // 눌리는 상자를 가리지 않는 크기다
+    // 원래 장물의 LootKind 순서다. 드문 장물일수록 크게 떨어진다.
+    private static readonly float[] s_weightRatios = { 1f, 1.15f, 1.35f, 1.6f, 2f };
     // 통로의 위 끝에서 잰 자리다. 시작은 마스크에 가려진 곳이다.
     private static readonly Vector2 s_topOffset = new(0f, 0.25f);
     private static readonly Vector2 s_bottomOffset = new(0f, -2f);
@@ -38,11 +45,15 @@ public class PassageView : MonoBehaviour
     private float _pressStrength;
     private Vector3 _dustScale;
     private float _dustAge = DustSeconds;
+    private float _dustRatio = 1f;
+    private float _greetAge = GreetSeconds;
+    private bool _isLuckTaken;
 
     private struct Piece
     {
         public SpriteRenderer Renderer;
         public decimal Amount;
+        public BiteLuck Luck;
         public float Age;
     }
 
@@ -50,7 +61,7 @@ public class PassageView : MonoBehaviour
     {
         public LootLiftView View;
         public decimal Amount;
-        public float Age;
+        public float Age; // 달은 밟아 넣는 동안 0보다 작다
     }
 
     public decimal FallingAmount
@@ -102,11 +113,24 @@ public class PassageView : MonoBehaviour
     // 그 종류의 장물이 아직 받침에 닿지 않았다.
     public bool IsDropping(LootKind kind) => _loots.Exists(loot => loot.View.Kind == kind);
 
-    public void Drop(decimal amount, Sprite art)
+    public bool TryTakeLuck()
+    {
+        bool isFree = !_isLuckTaken;
+        _isLuckTaken = true;
+
+        return isFree;
+    }
+
+    public void ReleaseLuck() => _isLuckTaken = false;
+
+    public void Drop(decimal amount, Sprite art, BiteLuck luck)
     {
         int index = FindIdle();
         Piece piece = _pieces[index];
         piece.Amount = amount;
+        piece.Luck = luck;
+        piece.Renderer.transform.localScale = Vector3.one
+            * (_pieceScale * (luck.HasFlag(BiteLuck.Big) ? AntCargo.BigSize : 1f));
         piece.Renderer.sprite = art;
         piece.Age = 0f;
         piece.Renderer.enabled = true;
@@ -117,7 +141,8 @@ public class PassageView : MonoBehaviour
     // 받은 장물은 받침에 닿을 때 여기서 치운다.
     public void DropLoot(LootLiftView view, decimal amount)
     {
-        _loots.Add(new FallingLoot { View = view, Amount = amount });
+        float age = view.Kind == LootKind.Moon ? -LootLiftView.TrampleSeconds : 0f;
+        _loots.Add(new FallingLoot { View = view, Amount = amount, Age = age });
         AdvanceLoot(_loots.Count - 1, 0f);
     }
 
@@ -133,7 +158,6 @@ public class PassageView : MonoBehaviour
 
         SpriteRenderer renderer = new GameObject("RollingPiece").AddComponent<SpriteRenderer>();
         renderer.transform.SetParent(transform);
-        renderer.transform.localScale = Vector3.one * _pieceScale;
         renderer.sortingOrder = _pieceOrder;
         renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         _pieces.Add(new Piece { Renderer = renderer });
@@ -160,7 +184,7 @@ public class PassageView : MonoBehaviour
 
         if (progress >= 1f)
         {
-            _coins.Launch(piece.Amount, position);
+            Pay(piece, position);
             piece.Amount = 0m;
             piece.Renderer.enabled = false;
             Press(1f);
@@ -169,10 +193,32 @@ public class PassageView : MonoBehaviour
         _pieces[index] = piece;
     }
 
+    // 금빛 조각에만 상인이 인사한다. 행운의 돈이 나왔으니 다음 개미가 행운을 보일 수 있다.
+    private void Pay(Piece piece, Vector2 position)
+    {
+        _coins.Launch(piece.Amount, position, piece.Luck != BiteLuck.None);
+
+        if (piece.Luck == BiteLuck.None)
+        {
+            return;
+        }
+
+        ReleaseLuck();
+        _greetAge = piece.Luck.HasFlag(BiteLuck.Golden) ? 0f : _greetAge;
+    }
+
     private void AdvanceLoot(int index, float deltaSeconds)
     {
         FallingLoot loot = _loots[index];
         loot.Age += deltaSeconds;
+
+        if (loot.Age < 0f)
+        {
+            loot.View.Trample(1f + (loot.Age / LootLiftView.TrampleSeconds));
+            _loots[index] = loot;
+            return;
+        }
+
         float progress = Mathf.Clamp01(loot.Age / FallSeconds);
         float passageRatio = transform.lossyScale.x;
         Vector2 landing = transform.TransformPoint(Vector2.Lerp(s_topOffset, s_bottomOffset, progress * progress));
@@ -187,8 +233,10 @@ public class PassageView : MonoBehaviour
 
         _loots.RemoveAt(index);
         Destroy(loot.View.gameObject);
-        _coins.LaunchBundle(loot.Amount, landing);
-        Press(ThumpStrength);
+        float weightRatio = s_weightRatios[(int)SideLoot.GetHome(loot.View.Kind)];
+        _coins.LaunchBundle(loot.Amount, landing, weightRatio);
+        Press(ThumpStrength * weightRatio);
+        _dustRatio = weightRatio;
         _dustAge = 0f;
     }
 
@@ -204,7 +252,7 @@ public class PassageView : MonoBehaviour
         float progress = Mathf.Clamp01(_dustAge / DustSeconds);
         _dust.enabled = progress < 1f;
         _dust.color = new Color(1f, 1f, 1f, 1f - (progress * progress));
-        _dust.transform.localScale = _dustScale * Mathf.Lerp(DustStartSize, 1f, Mathf.Sqrt(progress));
+        _dust.transform.localScale = _dustScale * (_dustRatio * DustSize) * Mathf.Lerp(DustStartSize, 1f, Mathf.Sqrt(progress));
     }
 
     // 조각이 몰려도 떨리지 않게 처음 자세로 돌아가지 않고 지금 눌린 데서 다시 누른다.
@@ -218,7 +266,19 @@ public class PassageView : MonoBehaviour
         float squash = SquashRatio * press;
         _receiver.localPosition = _receiverPosition + (Vector3.down * (_receiverHalfHeight * squash));
         _receiver.localScale = Vector3.Scale(_receiverScale, new Vector3(1f + (squash * 0.4f), 1f - squash, 1f));
-        _merchant.localPosition = _merchantPosition + (Vector3.down * (NodDrop * press));
-        _merchant.localRotation = _merchantRotation * Quaternion.Euler(0f, 0f, NodDegrees * press);
+        float nod = Mathf.Min(press, DeepestNod);
+        float degrees = Mathf.Max(NodDegrees * nod, GreetDegrees * CalculateGreeting(deltaSeconds));
+        _merchant.localPosition = _merchantPosition + (Vector3.down * (NodDrop * nod));
+        _merchant.localRotation = _merchantRotation * Quaternion.Euler(0f, 0f, degrees);
+    }
+
+    // 고개를 깊이 숙여 잠깐 머물렀다 든다.
+    private float CalculateGreeting(float deltaSeconds)
+    {
+        _greetAge += deltaSeconds;
+        float fold = (1f - GreetHoldRatio) * 0.5f;
+        float progress = Mathf.Clamp01(_greetAge / GreetSeconds);
+
+        return Mathf.SmoothStep(0f, 1f, Mathf.Min(progress, 1f - progress) / fold);
     }
 }

@@ -131,7 +131,7 @@ public class HeistCapoTests
         ColonyAnt capo = new(ColonyAntKind.Worker, 0d);
         capo.Promote();
 
-        Assert.That(stats.RollBiteAmount(capo), Is.EqualTo(stats.RollBiteAmount(worker) * 6));
+        Assert.That(stats.RollBiteAmount(capo, out _), Is.EqualTo(stats.RollBiteAmount(worker, out _) * 6));
         Assert.That(stats.CalculateLiftStrength(capo), Is.EqualTo(stats.CalculateLiftStrength(worker) * 6));
     }
 

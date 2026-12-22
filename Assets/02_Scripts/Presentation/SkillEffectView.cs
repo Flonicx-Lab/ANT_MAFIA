@@ -94,7 +94,7 @@ public class SkillEffectView : MonoBehaviour
 
     private void OnSkillsArrived(decimal amount, int pieces)
     {
-        _coins.Launch(amount * _game.Cards.Loadout.PriceRatio, _hole.position);
+        _coins.Launch(amount * _game.Cards.Loadout.PriceRatio, _hole.position, false);
     }
 
     private void OnSkillsSwept() => _coins.RequestSweep();

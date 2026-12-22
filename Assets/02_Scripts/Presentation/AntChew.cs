@@ -11,6 +11,9 @@ public class AntChew
     private double _biteSeconds;
     private int _pullTurns;
 
+    // 장물을 미는 힘이다. 박으면 1까지 밀고, 당기면 -1까지 끌어온다.
+    public float Push { get; private set; }
+
     public AntChew(AntBodyView body, CrumbView crumbs)
     {
         _body = body;
@@ -31,6 +34,7 @@ public class AntChew
 
         float progress = Mathf.Clamp01(1f - (float)(remainingSeconds / _biteSeconds));
         _body.Bite(progress);
+        Push = AntBodyView.CalculateBitePush(progress);
         int turns = _body.CountPullTurns(progress);
 
         if (turns > _pullTurns)

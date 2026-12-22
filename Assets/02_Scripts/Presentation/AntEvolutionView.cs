@@ -4,10 +4,12 @@ using UnityEngine;
 // 개미 한 마리가 진화할 때 훔친 장물을 몸에 걸치고, 걸친 채 일하는 모습을 보인다.
 public class AntEvolutionView : MonoBehaviour
 {
-    private const float LongestSeconds = 0.6f;
-    private const float LongestTimeRatio = 0.4f; // 다음 일까지 남은 시간에서 걸치는 데 쓰는 몫이다
+    private const float LongestSeconds = 1f;
+    private const float LongestTimeRatio = 0.45f; // 다음 일까지 남은 시간에서 걸치는 데 쓰는 몫이다
+    private const float WearTimeRatio = 0.6f; // 다 걸친 뒤 남은 시간에는 발을 구른다
     private const float PieceTimeRatio = 0.5f; // 나머지 시간만큼 조각마다 늦게 출발한다
-    private const float BowTimeRatio = 0.55f;
+    private const float BowTimeRatio = 0.35f;
+    private const int StompCount = 2;
     private const float TossHeight = 0.18f;
     private const float StartSize = 0.45f;
     private const float GrowSpeed = 1.5f;
@@ -45,7 +47,7 @@ public class AntEvolutionView : MonoBehaviour
         Show(evolution, Mathf.Min(LongestSeconds, (float)remainingSeconds * LongestTimeRatio));
     }
 
-    // 고개를 숙여 장물을 꺼내고, 걸친 뒤 몸을 편다.
+    // 고개를 숙여 장물을 꺼내고, 걸친 뒤 발을 두 번 구른다.
     public void Pose()
     {
         if (_wornSeconds < _duration * BowTimeRatio)
@@ -54,7 +56,8 @@ public class AntEvolutionView : MonoBehaviour
             return;
         }
 
-        _body.Heave(1f);
+        float stomp = Mathf.InverseLerp(WearTimeRatio, 1f, _wornSeconds / _duration);
+        _body.Heave(Mathf.Abs(Mathf.Cos(stomp * StompCount * Mathf.PI)));
     }
 
     // 몸의 자세가 정해진 뒤에 부른다.
@@ -102,7 +105,7 @@ public class AntEvolutionView : MonoBehaviour
     // 조각은 입에서 나와 하나씩 제자리에 얹힌다. 제자리는 걷는 몸을 따라 움직인다.
     private void PlacePieces()
     {
-        float progress = IsPuttingOn ? _wornSeconds / _duration : 1f;
+        float progress = IsPuttingOn ? Mathf.Clamp01(_wornSeconds / (_duration * WearTimeRatio)) : 1f;
 
         for (int i = 0; i < Pieces.Count; i++)
         {

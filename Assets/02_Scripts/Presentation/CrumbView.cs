@@ -10,6 +10,8 @@ public class CrumbView : MonoBehaviour
     private const int FlyingOrder = 2000;
     private const int OrderPerUnit = 100;
     private const int LandedOrderDrop = 30;
+    private const int TearCount = 4;
+    private const float TearSize = 2f;
 
     [SerializeField] private Sprite[] _sprites;
     [SerializeField] private float _size = 0.065f;
@@ -37,21 +39,35 @@ public class CrumbView : MonoBehaviour
     {
         for (int i = 0; i < count; i++)
         {
-            int index = FindIdle();
-            Crumb crumb = _crumbs[index];
-            crumb.Age = 0f;
-            crumb.GroundY = groundY + Random.Range(-0.15f, 0.15f);
-            crumb.Velocity = new Vector2(Random.Range(-1.3f, 1.3f), Random.Range(0.8f, 2.6f));
-            crumb.Renderer.sprite = _sprites[Random.Range(0, _sprites.Length)];
-            crumb.Renderer.transform.position = position;
-            float scale = _size * Random.Range(0.6f, 1.3f) / crumb.Renderer.sprite.bounds.size.x;
-            crumb.Renderer.transform.localScale = new Vector3(scale, scale, 1f);
-            crumb.Color = tint;
-            crumb.Renderer.color = tint;
-            crumb.Renderer.sortingOrder = FlyingOrder;
-            crumb.Renderer.enabled = true;
-            _crumbs[index] = crumb;
+            Throw(position, groundY, _size, tint);
         }
+    }
+
+    // 뜯기는 순간에는 적고 큰 부스러기가 튄다.
+    public void Tear(Vector2 position, float groundY, Color tint)
+    {
+        for (int i = 0; i < TearCount; i++)
+        {
+            Throw(position, groundY, _size * TearSize, tint);
+        }
+    }
+
+    private void Throw(Vector2 position, float groundY, float size, Color tint)
+    {
+        int index = FindIdle();
+        Crumb crumb = _crumbs[index];
+        crumb.Age = 0f;
+        crumb.GroundY = groundY + Random.Range(-0.15f, 0.15f);
+        crumb.Velocity = new Vector2(Random.Range(-1.3f, 1.3f), Random.Range(0.8f, 2.6f));
+        crumb.Renderer.sprite = _sprites[Random.Range(0, _sprites.Length)];
+        crumb.Renderer.transform.position = position;
+        float scale = size * Random.Range(0.6f, 1.3f) / crumb.Renderer.sprite.bounds.size.x;
+        crumb.Renderer.transform.localScale = new Vector3(scale, scale, 1f);
+        crumb.Color = tint;
+        crumb.Renderer.color = tint;
+        crumb.Renderer.sortingOrder = FlyingOrder;
+        crumb.Renderer.enabled = true;
+        _crumbs[index] = crumb;
     }
 
     private int FindIdle()

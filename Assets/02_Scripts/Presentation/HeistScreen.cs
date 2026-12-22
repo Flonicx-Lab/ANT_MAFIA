@@ -12,6 +12,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HeistAntView[] _antPrefabs; // ColonyAntKind 순서다
     [SerializeField] private HelperCrew _helpers;
     [SerializeField] private CrumbView _crumbs;
+    [SerializeField] private GroundDustView _dust;
     [SerializeField] private HoleView _hole;
     [SerializeField] private ZoneView _zone;
     [SerializeField] private CoinFieldView _coins;
@@ -113,7 +114,7 @@ public class HeistScreen : MonoBehaviour
         _antTip.Follow(Ants, _helpers);
         _hideout.Follow(Time.deltaTime);
         _effects.Follow(Time.deltaTime, Ants);
-        _beat.Draw(beatLoot);
+        _beat.Draw(beatLoot, Time.deltaTime);
     }
 
     private void OnDisable()
@@ -206,13 +207,14 @@ public class HeistScreen : MonoBehaviour
 
     private void OnCoinsFinalBundlePicked() => ShowResult();
 
-    // 상점, 가격표, 카드 칸, 멈춤 단추는 결산보다 앞에 그려지므로 함께 치운다. 저장 실패 알림은 남긴다.
+    // 상점, 가격표, 카드 칸, 멈춤 단추, 개미 설명은 결산보다 앞에 그려지므로 함께 치운다. 저장 실패 알림은 남긴다.
     private void ShowResult()
     {
         _shopPanel.gameObject.SetActive(false);
         _priceTags.SetActive(false);
         _cards.HideSlots();
         _pause.gameObject.SetActive(false);
+        _antTip.enabled = false;
         _result.Show(_game.Ants);
     }
 
@@ -260,13 +262,19 @@ public class HeistScreen : MonoBehaviour
             }
             else if (isDropping)
             {
-                view.Drop();
+                view.Drop(OnLootLanded);
             }
             else
             {
                 view.Rest();
             }
         }
+    }
+
+    private void OnLootLanded(LootBiteView view)
+    {
+        _dust.ShowLanding(view.transform.position, view.WholeSize.x);
+        _traffic.Startle(view.transform.position);
     }
 
     // 이어 연 판의 다리는 이미 다 이어져 있다.
@@ -303,8 +311,7 @@ public class HeistScreen : MonoBehaviour
             // 열린 가방은 돈을 쏟는 모습을 마저 보여 준 뒤 스스로 없어진다.
             if (view.Lock != null)
             {
-                _coins.Burst(view.Loot.PaidAmount, view.Center);
-                view.Lock.BreakOpen();
+                view.Lock.BreakOpen(_dust, _coins);
                 continue;
             }
 
@@ -313,7 +320,12 @@ public class HeistScreen : MonoBehaviour
         }
     }
 
-    private void FollowMark(LootBiteView view) => view.Mark.Follow(Time.deltaTime, _game.CanLift(view.Loot));
+    // 눌러서 훔칠 수 있는 것만 빛난다. 저절로 드는 장물까지 빛나면 어느 것을 누를지 모른다.
+    private void FollowMark(LootBiteView view)
+    {
+        bool isPressable = view.Loot.IsTreasure || view.Loot.Kind == LootKind.Moon;
+        view.Mark.Follow(Time.deltaTime, isPressable && !_game.IsFinished && _game.CanLift(view.Loot));
+    }
 
     // 구멍에 놓였지만 아직 동전이 되지 않은 돈이다.
     private decimal CalculateArrivingAmount()
@@ -398,6 +410,7 @@ public class HeistScreen : MonoBehaviour
             view.Gear.Wear(_game.Market.FindEquipment(view.Ant.Kind));
             view.ObserveState();
             ChooseSpot(view);
+            view.Watched = FindWatched();
             view.Follow(Time.deltaTime);
         }
 
@@ -407,6 +420,17 @@ public class HeistScreen : MonoBehaviour
         {
             view.Present(Time.deltaTime);
         }
+    }
+
+    // 달의 마지막 박자에는 달을, 달이 들어간 뒤에는 구멍을 모두 바라본다.
+    private Vector2? FindWatched()
+    {
+        if (_game.IsFinished)
+        {
+            return _hole.transform.position;
+        }
+
+        return _game.IsCrewWatching && _game.BeatLoot != null ? FindView(_game.BeatLoot).RemainingCenter : null;
     }
 
     // 깨무는 개미는 엔진이 정한 장물로, 돌아오는 개미는 엔진이 고를 것으로 보이는 장물로 보낸다.

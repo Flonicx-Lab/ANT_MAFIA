@@ -46,5 +46,14 @@ public class ExtraAnt
         _body.Advance(Time.deltaTime, Transform.InverseTransformVector(moved));
     }
 
+    // 달리는 것에 매달려 다리를 버둥거린다.
+    public void ClingTo(Vector2 position, float degrees)
+    {
+        Transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, degrees));
+        _body.Stand();
+        _body.Idle(Time.time * 3f);
+        _body.Advance(Time.deltaTime, Vector2.zero);
+    }
+
     public void Remove() => Object.Destroy(_body.gameObject);
 }

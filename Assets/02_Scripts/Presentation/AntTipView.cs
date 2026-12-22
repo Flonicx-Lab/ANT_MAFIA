@@ -54,12 +54,12 @@ public class AntTipView : MonoBehaviour
         Hide();
     }
 
-    // 개미를 모두 옮긴 뒤에 부른다.
+    // 개미를 모두 옮긴 뒤에 부른다. 꺼져 있으면 결산이 떠 있어 보이지 않는다.
     public void Follow(IReadOnlyList<HeistAntView> ants, HelperCrew helpers)
     {
         Pointer pointer = Pointer.current;
 
-        if (pointer == null)
+        if (pointer == null || !enabled)
         {
             Hide();
             return;
@@ -183,7 +183,7 @@ public class AntTipView : MonoBehaviour
 
         if (view is HeistAntView worker)
         {
-            ant.Type = worker.Type;
+            ant.Type = AntGuide.FindType(worker.Ant.Kind);
             ant.Evolution = worker.ShownEvolution;
             ant.IsCapo = worker.IsCapo;
             ant.Lift = worker.BodyLift;

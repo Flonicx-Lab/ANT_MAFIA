@@ -50,6 +50,13 @@ public class HeistGame
     // 통째로 든 장물이 첫 구멍을 지나는 중이다.
     public bool IsHoleBlocked => _crew.IsHoleBlocked;
 
+    // 달의 마지막 박자 동안 달을 들지 않는 개미가 멈춰 달을 본다. 박자를 입력받는 화면이 정한다.
+    public bool IsCrewWatching
+    {
+        get => _crew.IsWatching;
+        set => _crew.IsWatching = value;
+    }
+
     public LootAura Aura => _crew.Aura;
     public decimal CollectorAllowance => _allowance.Amount;
 

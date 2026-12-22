@@ -34,6 +34,9 @@ public class ColonyAnt
     // 문 짐을 구멍이 아니라 미끄럼틀 위 끝에 내려놓으러 간다.
     public bool IsBoundForSlide { get; private set; }
 
+    // 구멍까지 물고 걷는 짐에 난 행운이다. 저장하지 않아 이어 연 판에서는 보통 조각으로 보인다.
+    public BiteLuck Luck { get; private set; }
+
     // 장물을 떠나며 꿀을 밟았다. 다음 장물을 깨물 때까지 빠르게 걷는다.
     public bool IsHoneyed { get; private set; }
 
@@ -112,6 +115,7 @@ public class ColonyAnt
     public void Carry(int pieces, decimal cargoAmount, double walkSeconds)
     {
         IsBoundForSlide = false;
+        Luck = BiteLuck.None;
         _cargoKind = Target.Kind;
         ReleaseTarget();
         CargoPieces = pieces;
@@ -119,6 +123,8 @@ public class ColonyAnt
         State = AntState.Carrying;
         RemainingSeconds = walkSeconds;
     }
+
+    public void Mark(BiteLuck luck) => Luck = luck;
 
     public void Queue() => State = AntState.Queuing;
 
