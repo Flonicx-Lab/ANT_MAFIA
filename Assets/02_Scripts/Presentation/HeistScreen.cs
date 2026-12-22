@@ -7,6 +7,7 @@ public class HeistScreen : MonoBehaviour
     private const int GoneCrumbs = 16;
 
     [SerializeField] private ShopPanel _shopPanel;
+    [SerializeField] private GameObject _priceTags; // 값표는 스스로 다시 켜지므로 묶음째 끈다
     [SerializeField] private LootBiteView[] _lootPrefabs; // LootKind 순서다
     [SerializeField] private HeistAntView[] _antPrefabs; // ColonyAntKind 순서다
     [SerializeField] private HelperCrew _helpers;
@@ -156,10 +157,11 @@ public class HeistScreen : MonoBehaviour
 
     private void OnCoinsFinalBundlePicked() => ShowResult();
 
-    // 상점은 결산보다 앞에 그려지므로 함께 치운다.
+    // 상점과 가격표는 결산보다 앞에 그려지므로 함께 치운다. 저장 실패 알림은 남긴다.
     private void ShowResult()
     {
         _shopPanel.gameObject.SetActive(false);
+        _priceTags.SetActive(false);
         _result.Show(_game.Ants);
     }
 
@@ -279,6 +281,8 @@ public class HeistScreen : MonoBehaviour
 
         if (_game.Market.GetCount(ShopItem.HoneyRoad) > 0)
         {
+            _traffic.HoleTrail.Pack();
+            _traffic.SlideTrail.Pack();
             _honeyRoad.Follow(_traffic, _lootViews, Time.deltaTime);
         }
     }
