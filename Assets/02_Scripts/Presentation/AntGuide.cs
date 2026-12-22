@@ -1,6 +1,7 @@
 // 개미 유형과 직원, 진화 재주를 처음 하는 사람도 알아듣는 말로 만든다. 상점과 놀이판이 함께 쓴다.
 public static class AntGuide
 {
+    public const string CapoName = "간부";
     private const double PercentScale = 100d;
 
     // 개미가 아닌 상점 항목은 null이다.
@@ -43,6 +44,12 @@ public static class AntGuide
             ColonyAntKind.Winged => FindName(HeistPurchase.Winged),
             _ => null
         };
+    }
+
+    public static string DescribeCapo(HeistTuning tuning)
+    {
+        return $"모자를 쓰고 일개미 {tuning.CapoWorkRatio}마리 몫을 나른다\n"
+            + $"함께 뜯는 개미가 {tuning.CapoNearBiteRatio:0.##}배 빨라진다";
     }
 
     // 무엇이 답답할 때 사면 좋은지다.

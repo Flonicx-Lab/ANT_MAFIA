@@ -92,6 +92,41 @@ public class HeistProgressRepositoryTests
     }
 
     [Test]
+    public void CapoSurvivesReopenAndIsMissingInOldRecord()
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 7).ToArray();
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        game.MergeCapo();
+
+        Assert.That(Reopen(game).Capos.Count, Is.EqualTo(1));
+
+        JObject old = JObject.Parse(Save(game));
+
+        foreach (JToken ant in old["heist"]["ants"])
+        {
+            ((JObject)ant).Remove("isCapo");
+        }
+
+        (HeistSnapshot reopened, _) = HeistProgressRepository.Parse(WrapRow(old.ToString()));
+        Assert.That(reopened.Ants.Any(ant => ant.IsCapo), Is.False);
+    }
+
+    // 큰 손바닥을 가진 채 저장한 판은 뭉칫돈을 가진 판으로 열린다.
+    [Test]
+    public void SavedBigPalmOpensAsBundle()
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.Cards.Cards = new[] { CardKind.Broom, CardKind.Bundle };
+        string saved = HeistProgressRepository.CreateProgressJson(snapshot, ConfigVersion);
+
+        Assert.That(saved, Does.Contain("BigPalm"));
+
+        (HeistSnapshot reopened, _) = HeistProgressRepository.Parse(WrapRow(saved));
+        Assert.That(reopened.Cards.Cards, Is.EqualTo(new[] { CardKind.Broom, CardKind.Bundle }));
+    }
+
+    [Test]
     public void ReopenedAntsStartSpreadOnWayToLoot()
     {
         HeistGame reopened = Reopen(PlayMidRun());

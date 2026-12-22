@@ -42,6 +42,7 @@ public class HeistGame
     public HeistCards Cards { get; }
     public BlackMarket Market { get; }
     public TributeSafe Safe { get; }
+    public CapoRanks Capos { get; }
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
@@ -85,6 +86,7 @@ public class HeistGame
         _stats = new CrewStats(prices, Levels, Market, random, new CardLoadout(prices.Tuning));
         _table = new LootTable(prices.Loots);
         _crew = new AntCrew(prices, _stats, _table);
+        Capos = new CapoRanks(prices.Tuning, _crew, _purse);
         _goldenOrder = new GoldenOrder(prices.Tuning.TheftsToGold);
         _lifts = new LiftYard(prices, _stats, _crew, _table, Levels, OnLootArrived);
         _table.Emptied += CountTheft;
@@ -165,6 +167,8 @@ public class HeistGame
     public HeistFailure SeizeStage() => IsFinished ? HeistFailure.RunFinished : _turf.Seize(_crew, _purse);
 
     public bool CanSeizeStage() => !IsFinished && _turf.CheckSeize(_crew) == HeistFailure.None;
+
+    public HeistFailure MergeCapo() => IsFinished ? HeistFailure.RunFinished : Capos.Merge();
 
     public HeistFailure UnlockNextLoot()
     {
@@ -330,17 +334,10 @@ public class HeistGame
 
     public void RestartBeat() => _lifts.RestartBeat();
 
-    // 금고의 상납금과 이자를 모두 꺼낸다. 외상이 있으면 그것부터 줄어든다.
-    public Money EmptySafe()
-    {
-        Money amount = IsFinished ? new Money(0m) : Safe.Empty();
-        _purse.Receive(amount);
+    public Money EmptySafe() => IsFinished ? new Money(0m) : Safe.EmptyInto(_purse);
 
-        return amount;
-    }
-
-    // 바닥에 있는 만큼만 줍고 주운 값을 돌려준다. 외상이 있으면 그것부터 줄어든다.
-    public decimal Collect(decimal amount) => _purse.PickUp(amount);
+    // 바닥에 있는 만큼만 줍고 바닥에서 줄어든 값을 돌려준다. 외상이 있으면 그것부터 줄어든다.
+    public decimal Collect(decimal amount) => _purse.PickUp(amount, Cards.Loadout.PickupMoneyRatio);
 
     // 수금개미가 동전에 닿았을 때 부른다. 쌓인 몫과 바닥 돈을 넘지 않는다.
     public decimal CollectByCollector(decimal amount)

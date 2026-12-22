@@ -314,19 +314,18 @@ public class CoinFieldView : MonoBehaviour
 
     private void Sweep(Vector2 from, Vector2 to)
     {
-        float reach = ViewRatio * (float)_game.Cards.Loadout.PickupRadiusRatio;
-
         for (int i = _lying.Count - 1; i >= 0; i--)
         {
             CoinView coin = _lying[i];
 
-            if (CalculateDistance(coin.Landing, from, to) > coin.PickDistance * reach)
+            if (CalculateDistance(coin.Landing, from, to) > coin.PickDistance * ViewRatio)
             {
                 continue;
             }
 
             _lying.RemoveAt(i);
-            _amounts.Show(coin.Landing, _game.Collect(coin.Amount), coin.LabelSize);
+            decimal received = _game.Collect(coin.Amount) * _game.Cards.Loadout.PickupMoneyRatio;
+            _amounts.Show(coin.Landing, received, coin.LabelSize);
             coin.Leave(Vector2.MoveTowards(coin.Landing, to, PullDistance * ViewRatio));
             _hint.Hide();
 

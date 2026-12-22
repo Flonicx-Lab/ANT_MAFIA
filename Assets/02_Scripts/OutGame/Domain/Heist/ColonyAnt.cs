@@ -1,6 +1,7 @@
 using System;
+using System.Linq;
 
-// 개미 한 마리의 상태와 문 짐, 진화를 담는다.
+// 개미 한 마리의 상태와 문 짐, 진화, 계급을 담는다.
 public class ColonyAnt
 {
     private readonly int[] _carryCountsByLoot = new int[(int)LootKind.Moon];
@@ -9,6 +10,15 @@ public class ColonyAnt
     public ColonyAntKind Kind { get; }
     public AntState State { get; private set; }
     public AntEvolution Evolution { get; private set; }
+
+    // 일개미 여러 마리가 합쳐진 간부다.
+    public bool IsCapo { get; private set; }
+
+    // 이 개미가 합쳐져 사라진 간부다. 그렇게 사라진 개미만 있고 나머지는 null이다.
+    public ColonyAnt Leader { get; private set; }
+
+    // 지금까지 나른 횟수다. 진화한 뒤에는 세지 않는다.
+    public int CarryCount => _carryCountsByLoot.Sum();
     public double RemainingSeconds { get; private set; }
     public Loot Target { get; private set; }
     public Loot LiftedLoot { get; private set; }
@@ -36,6 +46,7 @@ public class ColonyAnt
         {
             Kind = Kind,
             Evolution = Evolution,
+            IsCapo = IsCapo,
             CarryCounts = (int[])_carryCountsByLoot.Clone()
         };
     }
@@ -43,12 +54,22 @@ public class ColonyAnt
     public void Restore(HeistAntSnapshot snapshot)
     {
         Evolution = snapshot.Evolution;
+        IsCapo = snapshot.IsCapo;
 
         for (int i = 0; i < Math.Min(_carryCountsByLoot.Length, snapshot.CarryCounts.Count); i++)
         {
             _carryCountsByLoot[i] = snapshot.CarryCounts[i];
         }
     }
+
+    // 뜯던 장물이 있으면 그 자리에서 바로 곁의 개미를 재촉한다.
+    public void Promote()
+    {
+        IsCapo = true;
+        Target?.AddCapo();
+    }
+
+    public void Follow(ColonyAnt leader) => Leader = leader;
 
     // 이번에 남은 시간이 다 됐으면 참이다.
     public bool Elapse(double seconds)
@@ -69,6 +90,12 @@ public class ColonyAnt
         Target = loot;
         LastSpotIndex = loot.SpotIndex;
         loot.AddBiter();
+
+        if (IsCapo)
+        {
+            loot.AddCapo();
+        }
+
         State = AntState.Biting;
         RemainingSeconds = seconds;
     }
@@ -124,6 +151,12 @@ public class ColonyAnt
     private void ReleaseTarget()
     {
         Target?.RemoveBiter();
+
+        if (IsCapo)
+        {
+            Target?.RemoveCapo();
+        }
+
         Target = null;
     }
 }

@@ -35,12 +35,12 @@ public class HeistPurse
 
     public void DropToGround(Money amount) => GroundMoney = GroundMoney.Add(amount);
 
-    // 바닥에 있는 만큼만 줍고 주운 값을 돌려준다. 외상을 갚은 몫도 주운 값에 든다.
-    public decimal PickUp(decimal amount)
+    // 바닥에 있는 만큼만 줍고 바닥에서 줄어든 값을 돌려준다. 들어오는 돈은 거기에 moneyRatio를 곱한 값이다.
+    public decimal PickUp(decimal amount, decimal moneyRatio)
     {
         Money collected = new(Math.Min(amount, GroundMoney.Amount));
         GroundMoney = GroundMoney.Subtract(collected);
-        Receive(collected);
+        Receive(new Money(collected.Amount * moneyRatio));
 
         return collected.Amount;
     }

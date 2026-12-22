@@ -1,6 +1,6 @@
 using System;
 
-// 산 강화, 암시장 물건, 진화로 개미와 구멍의 수치를 계산한다.
+// 산 강화, 암시장 물건, 진화, 계급으로 개미와 구멍의 수치를 계산한다.
 public class CrewStats
 {
     private readonly HeistTuning _tuning;
@@ -63,6 +63,14 @@ public class CrewStats
         return ant.Evolution == AntEvolution.IronJaw ? seconds * _tuning.IronJawBiteTimeRatio : seconds;
     }
 
+    // 깨무는 시간이 평소의 몇 배로 흐르는지다. 간부가 곁에서 뜯으면 빨라지고, 여럿이어도 겹치지 않는다.
+    public double CalculateBitePace(ColonyAnt ant)
+    {
+        bool isUrged = !ant.IsCapo && ant.Target.HasCapo;
+
+        return isUrged ? Cards.BitePace * _tuning.CapoNearBiteRatio : Cards.BitePace;
+    }
+
     // 급소 물기를 추첨하므로 깨물기가 끝날 때 한 번만 부른다.
     public int RollBiteAmount(ColonyAnt ant)
     {
@@ -86,6 +94,11 @@ public class CrewStats
         if (_market.HasEquipment(ant.Kind, ShopItem.SteelTeeth))
         {
             amount += _tuning.SteelTeethBiteAmount;
+        }
+
+        if (ant.IsCapo)
+        {
+            amount *= _tuning.CapoWorkRatio;
         }
 
         double critChance = _tuning.CritChancePerLevel * _levels.GetCount(HeistPurchase.Crit);
@@ -135,6 +148,7 @@ public class CrewStats
         double strength = ant.Kind == ColonyAntKind.Soldier ? _tuning.SoldierLiftStrength : 1d;
         strength *= 1d + (_tuning.LiftStrengthPerMouth * _levels.GetCount(HeistPurchase.Mouth));
         strength *= _tuning.LiftStrength * Cards.LiftStrengthRatio;
+        strength *= ant.IsCapo ? _tuning.CapoWorkRatio : 1d;
 
         return ant.Evolution == AntEvolution.Merchant ? strength * _tuning.MerchantLiftRatio : strength;
     }
