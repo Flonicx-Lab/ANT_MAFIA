@@ -1082,7 +1082,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBE44\uBC00\uBC88\uD638"
+  m_text: "\uBE44\uBC00\uBC88\uD638 6\uC790 \uC774\uC0C1"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0141c73d092c7b54a9aea8650753dd2d, type: 2}
   m_sharedMaterial: {fileID: -4752427512335747896, guid: 0141c73d092c7b54a9aea8650753dd2d, type: 2}

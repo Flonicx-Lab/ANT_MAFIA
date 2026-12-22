@@ -52,6 +52,14 @@ public class AuthSession
         }
     }
 
+    // 이 기기의 로그인 정보만 지운다. 다음 입장은 이메일과 비밀번호를 다시 묻는다.
+    public void SignOut()
+    {
+        _accessToken = null;
+        PlayerPrefs.DeleteKey(RefreshTokenKey);
+        PlayerPrefs.Save();
+    }
+
     public async Awaitable<string> GetAsync(string path, CancellationToken cancellationToken)
     {
         using var request = UnityWebRequest.Get($"{ServerUrl}/rest/v1/{path}");

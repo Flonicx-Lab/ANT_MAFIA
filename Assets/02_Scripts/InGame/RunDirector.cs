@@ -210,7 +210,7 @@ public class RunDirector : MonoBehaviour
         SpawnHired(recruitment);
     }
 
-    public int GetUpgradeLevel(CommandUpgrade upgrade) => _organization.CommandLevels.GetLevel(upgrade);
+    public CommandLevels CommandLevels => _organization.CommandLevels;
 
     public bool TryGetUpgradeCost(CommandUpgrade upgrade, out Money cost) =>
         _organization.TryGetUpgradeCost(upgrade, out cost);

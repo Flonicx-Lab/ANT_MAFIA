@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 잔액, 근력, 영입·자동 영입·집결·지휘 강화 버튼을 보여 주고 영입, 자동 영입 일시정지, 집결, 강화 요청을 전한다.
+// 잔액, 근력, 영입·자동 영입·집결 버튼, 저장 실패를 보여 주고 영입, 자동 영입 일시정지, 집결 요청을 전한다.
 public class HudView : MonoBehaviour
 {
     private const int CentsPerUnit = 100;
@@ -17,13 +17,15 @@ public class HudView : MonoBehaviour
     [SerializeField] private Button _rallyButton;
     [SerializeField] private TMP_Text _strengthLabel;
     [SerializeField] private ProgressSaver _saver;
-    [SerializeField] private TMP_Text _saveLabel;
-    [SerializeField] private TMP_Text _targetNameLabel; // 본체 위 표적 이름 글자
-    [SerializeField] private string[] _targetNames = { "각설탕", "도넛", "수박", "자동차", "지구" }; // 서버 기획표 단계 순서
-    [SerializeField] private Button _powerButton;
-    [SerializeField] private TMP_Text _powerLabel;
-    [SerializeField] private Button _rangeButton;
-    [SerializeField] private TMP_Text _rangeLabel;
+    [SerializeField] private GameObject _saveNotice; // 저장에 실패한 동안만 보인다
+
+    [Header("자동 영입 켜짐과 꺼짐")]
+    [SerializeField] private Sprite _autoHireOnPlate;
+    [SerializeField] private Sprite _autoHireOffPlate;
+    [SerializeField] private Color _autoHireOnTextColor = Color.white;
+    [SerializeField] private Color _autoHireOffTextColor = Color.black;
+
+    private bool _hasSaveFailed;
 
     private void OnEnable()
     {
@@ -31,12 +33,11 @@ public class HudView : MonoBehaviour
         _director.RallyStarted += Refresh;
         _director.StageChanged += Refresh;
         _director.SquadsChanged += Refresh;
+        _director.CardOfferChanged += RefreshSaveLabel;
         _saver.StatusChanged += RefreshSaveLabel;
         _hireButton.onClick.AddListener(_director.Hire);
         _autoHireButton.onClick.AddListener(ToggleAutoHire);
         _rallyButton.onClick.AddListener(_director.Rally);
-        _powerButton.onClick.AddListener(UpgradePower);
-        _rangeButton.onClick.AddListener(UpgradeRange);
     }
 
     private void Start()
@@ -50,12 +51,11 @@ public class HudView : MonoBehaviour
         _director.RallyStarted -= Refresh;
         _director.StageChanged -= Refresh;
         _director.SquadsChanged -= Refresh;
+        _director.CardOfferChanged -= RefreshSaveLabel;
         _saver.StatusChanged -= RefreshSaveLabel;
         _hireButton.onClick.RemoveListener(_director.Hire);
         _autoHireButton.onClick.RemoveListener(ToggleAutoHire);
         _rallyButton.onClick.RemoveListener(_director.Rally);
-        _powerButton.onClick.RemoveListener(UpgradePower);
-        _rangeButton.onClick.RemoveListener(UpgradeRange);
     }
 
     // 모자란 값이 필요한 값과 같아 보이지 않도록 잔액과 근력은 반올림하지 않고 버린다.
@@ -69,8 +69,6 @@ public class HudView : MonoBehaviour
         {
             _hireButton.interactable = false;
             _rallyButton.interactable = false;
-            _powerButton.gameObject.SetActive(false);
-            _rangeButton.gameObject.SetActive(false);
             return;
         }
 
@@ -83,9 +81,6 @@ public class HudView : MonoBehaviour
 
         _strengthLabel.text = $"근력 {Truncate(_director.TotalStrength):0.##}/{_director.RequiredStrength:0.##}";
         _rallyButton.interactable = _director.CanRally;
-        _targetNameLabel.text = _targetNames[_director.StageIndex];
-        RefreshUpgrade(_powerButton, _powerLabel, CommandUpgrade.Power, "지휘력");
-        RefreshUpgrade(_rangeButton, _rangeLabel, CommandUpgrade.Range, "지휘 범위");
     }
 
     // 자동 영입은 영입가 바탕이 같아 수동 영입 가격을 그대로 보여 준다.
@@ -93,7 +88,9 @@ public class HudView : MonoBehaviour
     {
         AutoHire autoHire = _director.AutoHire;
         string kindName = autoHire.GetNextKind(_director.Segments.Policy) == AntKind.Soldier ? "장수개미" : "운반개미";
-        _autoHireLabel.text = autoHire.IsPaused ? "자동 영입 멈춤" : "자동 영입 켜짐";
+        _autoHireLabel.text = autoHire.IsPaused ? "자동 영입 꺼짐" : "자동 영입 켜짐";
+        _autoHireLabel.color = autoHire.IsPaused ? _autoHireOffTextColor : _autoHireOnTextColor;
+        _autoHireButton.image.sprite = autoHire.IsPaused ? _autoHireOffPlate : _autoHireOnPlate;
         _autoHireCostLabel.text = $"다음 {kindName} ${_director.HireCost.Amount:0.##}";
     }
 
@@ -105,35 +102,18 @@ public class HudView : MonoBehaviour
 
     private static decimal Truncate(decimal amount) => decimal.Floor(amount * CentsPerUnit) / CentsPerUnit;
 
-    // 강화는 도넛부터 열리므로 그 전에는 버튼을 숨긴다.
-    private void RefreshUpgrade(Button button, TMP_Text label, CommandUpgrade upgrade, string upgradeName)
-    {
-        button.gameObject.SetActive(_director.IsUpgradeUnlocked);
-        int level = _director.GetUpgradeLevel(upgrade);
-
-        if (!_director.TryGetUpgradeCost(upgrade, out Money cost))
-        {
-            label.text = $"{upgradeName}\n{level}단계 최대";
-            button.interactable = false;
-            return;
-        }
-
-        label.text = $"{upgradeName}\n{level}→{level + 1}단계 ${cost.Amount:0.##}";
-        button.interactable = _director.Balance.CanAfford(cost);
-    }
-
-    private void UpgradePower() => _director.Upgrade(CommandUpgrade.Power);
-
-    private void UpgradeRange() => _director.Upgrade(CommandUpgrade.Range);
-
+    // 다시 보내는 중에도 실패 표시를 남기고, 서버가 받은 뒤에만 지운다. 카드를 고르는 동안에는 가린다.
     private void RefreshSaveLabel()
     {
-        _saveLabel.text = _saver.Status switch
+        if (_saver.Status == SaveStatus.Failed)
         {
-            SaveStatus.Saving => "저장 중…",
-            SaveStatus.Saved => "저장됨",
-            SaveStatus.Failed => "저장 실패, 다시 시도합니다",
-            _ => "저장 전",
-        };
+            _hasSaveFailed = true;
+        }
+        else if (_saver.Status == SaveStatus.Saved)
+        {
+            _hasSaveFailed = false;
+        }
+
+        _saveNotice.SetActive(_hasSaveFailed && !_director.IsChoosingCard);
     }
 }

@@ -4,9 +4,10 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 판이 끝나면 첫 개미와 군단, 다섯 표적, 결산 값, 서버 기록과 랭킹을 보여 주고, 닉네임 입력과 다시 보내기 요청을 전한다.
+// 판이 끝나면 첫 개미와 군단, 다섯 표적, 결산 값, 서버 기록과 랭킹을 보여 주고, 닉네임 입력, 다시 보내기, 새 판, 로그아웃 요청을 전한다.
 public class ResultPanel : MonoBehaviour
 {
     private const float StampIntervalSeconds = 0.3f;
@@ -27,6 +28,8 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private TMP_Text _maturityLabel;
     [SerializeField] private TMP_Text _clearTimeLabel;
     [SerializeField] private Button _retryButton;
+    [SerializeField] private Button _newRunButton;
+    [SerializeField] private Button _signOutButton;
 
     [Header("랭킹")]
     [SerializeField] private GameObject _nicknameGroup;
@@ -36,6 +39,7 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private TMP_Text _rankingLabel;
 
     private RunRecordRepository _repository;
+    private AuthSession _session;
 
     private void OnEnable()
     {
@@ -43,6 +47,8 @@ public class ResultPanel : MonoBehaviour
         _finisher.StatusChanged += RefreshRecord;
         _retryButton.onClick.AddListener(_finisher.Retry);
         _nicknameButton.onClick.AddListener(OnNicknameClicked);
+        _newRunButton.onClick.AddListener(Reenter);
+        _signOutButton.onClick.AddListener(OnSignOutClicked);
     }
 
     private void OnDisable()
@@ -51,11 +57,14 @@ public class ResultPanel : MonoBehaviour
         _finisher.StatusChanged -= RefreshRecord;
         _retryButton.onClick.RemoveListener(_finisher.Retry);
         _nicknameButton.onClick.RemoveListener(OnNicknameClicked);
+        _newRunButton.onClick.RemoveListener(Reenter);
+        _signOutButton.onClick.RemoveListener(OnSignOutClicked);
     }
 
-    public void Begin(RunRecordRepository repository)
+    public void Begin(RunRecordRepository repository, AuthSession session)
     {
         _repository = repository;
+        _session = session;
     }
 
     private void Show()
@@ -104,6 +113,8 @@ public class ResultPanel : MonoBehaviour
     private void RefreshRecord()
     {
         _retryButton.gameObject.SetActive(_finisher.Status == FinishStatus.Failed);
+        // 기록이 확정되기 전에는 서버에 끝난 진행이 남아 있어, 다시 들어가도 새 판이 아니라 이 결산이 열린다.
+        _newRunButton.gameObject.SetActive(_finisher.Status == FinishStatus.Finished);
         _clearTimeLabel.text = _finisher.Status switch
         {
             FinishStatus.Finished => FormatRecord(_finisher.Record),
@@ -115,6 +126,20 @@ public class ResultPanel : MonoBehaviour
         {
             LoadRankingAsync(true);
         }
+    }
+
+    private void OnSignOutClicked()
+    {
+        _session.SignOut();
+        Reenter();
+    }
+
+    // 장면을 다시 열면 입장 절차가 처음부터 돈다. 진행이 지워진 계정은 새 판이 되고, 로그아웃했으면 출입증 화면이 남는다.
+    private void Reenter()
+    {
+        _newRunButton.interactable = false;
+        _signOutButton.interactable = false;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     private async void OnNicknameClicked()

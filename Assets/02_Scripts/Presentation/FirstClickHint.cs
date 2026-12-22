@@ -32,6 +32,8 @@ public class FirstClickHint : MonoBehaviour
             return;
         }
 
+        // 카드 화면 제목 뒤로 안내가 겹치지 않게 고르는 동안에는 가린다.
+        SetVisible(!_director.IsChoosingCard);
         _marker.position = _carrier.transform.position + _markerOffset;
     }
 
