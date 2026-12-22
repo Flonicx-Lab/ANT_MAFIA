@@ -34,6 +34,7 @@ public class HoleView : MonoBehaviour
     private readonly List<Piece> _pieces = new();
     private readonly HeistAntView[] _droppers = new HeistAntView[2]; // 줄 맨 앞, 구멍 뒤쪽 순서다
     private int _emergeCount;
+    private float _sizeRatio = 1f;
 
     private struct Piece
     {
@@ -47,6 +48,9 @@ public class HoleView : MonoBehaviour
 
     private Vector2 Center => transform.position;
 
+    // 구멍이 커지면 줄의 첫자리와 줄이 그만큼 함께 밀린다.
+    private Vector2 QueueHead => Center + (s_headOffset * _sizeRatio);
+
     private void Update()
     {
         for (int i = 0; i < _pieces.Count; i++)
@@ -55,12 +59,19 @@ public class HoleView : MonoBehaviour
         }
     }
 
+    // 처음 크기에 대한 비율이다.
+    public void Resize(float ratio)
+    {
+        _sizeRatio = ratio;
+        transform.localScale = new Vector3(ratio, ratio, 1f);
+    }
+
     // 잇달아 나오는 개미가 포개지지 않게 좌우로 번갈아 나온다.
     public Vector2 PickEmergePoint()
     {
         float side = _emergeCount++ % 2 == 0 ? 1f : -1f;
 
-        return Center + new Vector2(s_emergeOffset.x * side, s_emergeOffset.y);
+        return Center + (new Vector2(s_emergeOffset.x * side, s_emergeOffset.y) * _sizeRatio);
     }
 
     // 줄은 구멍에서 오른쪽으로 뻗고 위로 꺾인다. 구멍보다 위로 올라간 줄은 왼쪽 끝까지 쓴다.
@@ -73,7 +84,7 @@ public class HoleView : MonoBehaviour
         int firstColumn = isShort ? 0 : LongFirstColumn;
         int column = firstColumn + (IsLeftward(row) ? columns - 1 - step : step);
 
-        return Center + s_headOffset + new Vector2(column * ColumnGap, row * RowGap);
+        return QueueHead + new Vector2(column * ColumnGap, row * RowGap);
     }
 
     public float FindQueueFacing(int index) => IsLeftward(FindRow(index)) ? 1f : -1f;
@@ -87,7 +98,7 @@ public class HoleView : MonoBehaviour
         if (IsLeftward(row))
         {
             float laneY = goal.y + RowGap;
-            float entryX = Center.x + QueueEntryX;
+            float entryX = QueueHead.x + (QueueEntryX - s_headOffset.x);
 
             if (from.x > entryX + SameColumn)
             {
@@ -103,12 +114,12 @@ public class HoleView : MonoBehaviour
         path.Add(goal);
     }
 
-    public bool IsNear(Vector2 point) => Vector2.Distance(point, Center + s_headOffset) < NearDistance;
+    public bool IsNear(Vector2 point) => Vector2.Distance(point, QueueHead) < NearDistance * _sizeRatio;
 
     // 나가는 개미는 줄 아래로 비켜 간다. 위쪽 장물에는 줄의 오른쪽 끝을 돌아서 간다.
     public void AddExitPath(List<Vector2> path, Vector2 goal)
     {
-        Vector2 exit = Center + s_exitOffset;
+        Vector2 exit = Center + (s_exitOffset * _sizeRatio);
         path.Add(exit);
 
         if (goal.y < exit.y)
@@ -116,7 +127,7 @@ public class HoleView : MonoBehaviour
             return;
         }
 
-        Vector2 turn = Center + s_exitTurnOffset;
+        Vector2 turn = QueueHead + (s_exitTurnOffset - s_headOffset);
         path.Add(turn);
 
         if (goal.x < turn.x)
@@ -135,7 +146,7 @@ public class HoleView : MonoBehaviour
             place = System.Array.IndexOf(_droppers, null);
         }
 
-        point = place == 1 ? Center + s_backDropOffset : FindQueuePoint(0);
+        point = place == 1 ? Center + (s_backDropOffset * _sizeRatio) : FindQueuePoint(0);
 
         if (place < 0)
         {
@@ -188,7 +199,8 @@ public class HoleView : MonoBehaviour
         }
 
         SpriteRenderer renderer = new GameObject("FallingPiece").AddComponent<SpriteRenderer>();
-        renderer.transform.SetParent(transform);
+        // 구멍이 커져도 조각은 커지지 않게 구멍 밖에 둔다.
+        renderer.transform.SetParent(transform.parent);
         renderer.sprite = _pieceArt;
         _pieces.Add(new Piece { Renderer = renderer });
 
@@ -210,8 +222,9 @@ public class HoleView : MonoBehaviour
         bool isInside = piece.Age >= EnterSeconds;
         float enter = Mathf.Clamp01(piece.Age / EnterSeconds);
         float sink = Mathf.Clamp01((piece.Age - EnterSeconds) / SinkSeconds);
-        var inside = Vector2.Lerp(Center + s_enterOffset, Center + s_sinkOffset, sink * sink);
-        Vector2 position = isInside ? inside : Vector2.Lerp(piece.From, Center + s_enterOffset, enter);
+        Vector2 entrance = Center + (s_enterOffset * _sizeRatio);
+        var inside = Vector2.Lerp(entrance, Center + (s_sinkOffset * _sizeRatio), sink * sink);
+        Vector2 position = isInside ? inside : Vector2.Lerp(piece.From, entrance, enter);
 
         piece.Renderer.transform.position = position;
         piece.Renderer.transform.localScale = Vector3.one * (_pieceScale * Mathf.Lerp(1f, 0.7f, sink));
