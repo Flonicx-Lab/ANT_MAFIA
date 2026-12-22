@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 개미 한 마리가 나르는 짐의 번호를 들고 있다.
+// 개미 한 마리의 조 번호, 종류, 등급과 나르는 짐의 번호를 들고 있다.
 [RequireComponent(typeof(AntMotor))]
 public class CargoCarrier : MonoBehaviour
 {
@@ -10,6 +10,7 @@ public class CargoCarrier : MonoBehaviour
 
     public int SquadId { get; private set; }
     public AntKind Kind { get; private set; }
+    public AntGrade Grade { get; private set; }
     public int CargoId { get; private set; }
     public bool IsCarrying => CargoId != NoCargoId;
     public AntMotor Motor => _motor;
@@ -19,10 +20,11 @@ public class CargoCarrier : MonoBehaviour
         _motor = GetComponent<AntMotor>();
     }
 
-    public void Initialize(int squadId, AntKind kind)
+    public void Initialize(Squad squad)
     {
-        SquadId = squadId;
-        Kind = kind;
+        SquadId = squad.Id;
+        Kind = squad.Kind;
+        Grade = squad.Grade;
     }
 
     public void Load(int cargoId)

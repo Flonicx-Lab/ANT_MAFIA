@@ -91,7 +91,8 @@ public class RingPulseView : MonoBehaviour
     {
         float ratio = Mathf.Clamp01(_elapsed / _duration);
         float diameter = Mathf.Lerp(_startDiameter, _endDiameter, ratio);
-        _ring.transform.localScale = new Vector3(diameter, diameter, 1f);
+        float anchorScale = _anchor.localScale.x; // 본체는 줌아웃만큼 커진다
+        _ring.transform.localScale = new Vector3(diameter * anchorScale, diameter * anchorScale, 1f);
 
         Color color = _ring.color;
         color.a = _startAlpha * (1f - ratio);
