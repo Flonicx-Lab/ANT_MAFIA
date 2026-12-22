@@ -5,14 +5,12 @@ using UnityEngine;
 public class HeistScreen : MonoBehaviour
 {
     private const int GoneCrumbs = 16;
-    private const int WaitRows = 6;
-    private const float WaitRowGap = 0.6f;
-    private static readonly Vector2 s_waitOffset = new(-1.8f, -1.5f);
 
     [SerializeField] private ShopPanel _shopPanel;
     [SerializeField] private LootBiteView _sugarPrefab;
     [SerializeField] private HeistAntView _antPrefab;
     [SerializeField] private CrumbView _crumbs;
+    [SerializeField] private HoleView _hole;
     [SerializeField] private Transform[] _spots; // 배열 순서대로 채운다
 
     private readonly List<LootBiteView> _lootViews = new();
@@ -101,7 +99,7 @@ public class HeistScreen : MonoBehaviour
         while (_antViews.Count < _game.Ants.Count)
         {
             HeistAntView view = Instantiate(_antPrefab, transform);
-            view.Begin(_game.Ants[_antViews.Count], _crumbs, _spots[0].position.y);
+            view.Begin(_game.Ants[_antViews.Count], _crumbs, _hole);
             _antViews.Add(view);
         }
 
@@ -109,7 +107,7 @@ public class HeistScreen : MonoBehaviour
         {
             view.ObserveState();
             ChooseSpot(view);
-            view.Follow(Time.deltaTime);
+            view.Follow(Time.deltaTime, CalculateQueueIndex(view.Ant) + _hole.QueueShift);
         }
     }
 
@@ -129,7 +127,9 @@ public class HeistScreen : MonoBehaviour
             return;
         }
 
-        if (ant.State == AntState.Returning && (view.Spot == null || view.Spot.Loot.RemainingPieces == 0))
+        bool isReturning = ant.State == AntState.Returning && !view.IsDropping;
+
+        if (isReturning && (view.Spot == null || view.Spot.Loot.RemainingPieces == 0))
         {
             ClaimExpectedSpot(view);
         }
@@ -151,16 +151,40 @@ public class HeistScreen : MonoBehaviour
             }
         }
 
-        view.HeadTo(CalculateWaitPoint(_antViews.IndexOf(view)));
+        // 기다리는 개미는 줄의 맨 뒤 칸부터 하나씩 차지해 서로도, 짐을 문 줄과도 포개지지 않는다.
+        int antIndex = _antViews.IndexOf(view) % HoleView.QueueCapacity;
+        view.HeadTo(_hole.FindQueuePoint(HoleView.QueueCapacity - 1 - antIndex));
     }
 
-    // 기다리는 개미끼리 포개지지 않게 줄을 나눠 선다.
-    private Vector2 CalculateWaitPoint(int antIndex)
+    // 나르는 개미는 줄 끝에 먼저 닿을 순서대로 선다.
+    private int CalculateQueueIndex(ColonyAnt ant)
     {
-        Vector2 row = Vector2.up * (antIndex % WaitRows * WaitRowGap);
-        Vector2 column = Vector2.left * (antIndex / WaitRows);
+        int index = 0;
 
-        return (Vector2)_spots[0].position + s_waitOffset + row + column;
+        foreach (ColonyAnt queued in _game.HoleQueue)
+        {
+            if (queued == ant)
+            {
+                return index;
+            }
+
+            index++;
+        }
+
+        bool isListedBefore = true;
+
+        foreach (ColonyAnt other in _game.Ants)
+        {
+            isListedBefore &= other != ant;
+            double gap = other.RemainingSeconds - ant.RemainingSeconds;
+
+            if (other.State == AntState.Carrying && other != ant && (gap < 0d || (gap == 0d && isListedBefore)))
+            {
+                index++;
+            }
+        }
+
+        return index;
     }
 
     private LootBiteView FindView(Loot loot)

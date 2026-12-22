@@ -7,10 +7,16 @@ public class AntBodyView : MonoBehaviour
     private const float TearStartRatio = 0.85f;
     private const float PullCycles = 2.5f;
     private const float FollowLag = 0.8f;
-    private const float BobHeight = 0.035f;
-    private const float BobsPerSecond = 5f;
+    private const float BobHeight = 0.03f;
+    private const float FootLift = 0.06f;
+    private const float ShortStep = 0.16f;
+    private const float LongStep = 0.28f;
+    private const float LongStepSpeed = 5f;
+    private const float SettleSpeed = 1.5f;
+    private const float PieceSway = 9f;
     private const float MoveSpeed = 1.2f;
     private const float TurnSpeed = 120f;
+    private const float BowTurnSpeed = 320f;
 
     [SerializeField] private Transform _head;
     [SerializeField] private Transform _thorax;
@@ -24,6 +30,12 @@ public class AntBodyView : MonoBehaviour
 
     private Vector3[] _legScales;
     private Quaternion[] _legRotations;
+    private Vector2[] _footHomes;
+    private Vector2[] _footOffsets;
+    private Vector2[] _swingStarts;
+    private float[] _footLifts;
+    private int _swingGroup;
+    private float _stepRatio;
     private Vector2 _headHome;
     private Vector2 _thoraxHome;
     private Vector2 _abdomenHome;
@@ -35,6 +47,7 @@ public class AntBodyView : MonoBehaviour
     private Vector2 _abdomenGoal;
     private float _angle;
     private float _angleGoal;
+    private float _turnSpeed = TurnSpeed;
 
     private void Awake()
     {
@@ -43,19 +56,43 @@ public class AntBodyView : MonoBehaviour
         _abdomenHome = _abdomen.localPosition;
         _legScales = System.Array.ConvertAll(_legs, leg => leg.localScale);
         _legRotations = System.Array.ConvertAll(_legs, leg => leg.localRotation);
+        _footHomes = System.Array.ConvertAll(_legs, leg => (Vector2)leg.localPosition);
+        _footOffsets = new Vector2[_legs.Length];
+        _swingStarts = new Vector2[_legs.Length];
+        _footLifts = new float[_legs.Length];
     }
 
     public void Stand()
     {
         _headGoal = _thoraxGoal = _abdomenGoal = Vector2.zero;
         _angleGoal = 0f;
+        _turnSpeed = TurnSpeed;
     }
 
     public void Walk()
     {
-        float lift = Mathf.Abs(Mathf.Sin(Time.time * BobsPerSecond * Mathf.PI)) * BobHeight;
+        float lift = Mathf.Sin(_stepRatio * Mathf.PI) * BobHeight;
         _headGoal = _thoraxGoal = _abdomenGoal = Vector2.up * lift;
         _angleGoal = 0f;
+    }
+
+    public void Bow()
+    {
+        _headGoal = new Vector2(0.05f, -0.1f);
+        _thoraxGoal = new Vector2(0.03f, -0.04f);
+        _abdomenGoal = new Vector2(0.01f, 0.02f);
+        _angleGoal = -28f;
+        _turnSpeed = BowTurnSpeed;
+    }
+
+    // 몸이 좌우로 뒤집혀도 딛고 있던 발의 자리를 지킨다.
+    public void Turn()
+    {
+        for (int i = 0; i < _legs.Length; i++)
+        {
+            _footOffsets[i].x = -_footOffsets[i].x;
+            _swingStarts[i].x = -_swingStarts[i].x;
+        }
     }
 
     // 앞은 입을 벌려 머리를 박고, 가운데는 다문 채 당기고, 끝은 젖혀 뜯는다.
@@ -89,21 +126,84 @@ public class AntBodyView : MonoBehaviour
 
     public void SetPieceShown(bool isShown) => _piece.SetActive(isShown);
 
-    public void Advance(float deltaSeconds)
+    // 이번에 몸이 나아간 만큼만 다리를 움직인다. 걸음을 시간으로 돌리면 발이 미끄러진다.
+    public void Advance(float deltaSeconds, Vector2 movement)
     {
+        if (movement.sqrMagnitude > 0.000001f)
+        {
+            StepLegs(movement, movement.magnitude / deltaSeconds);
+        }
+        else
+        {
+            SettleLegs(SettleSpeed * deltaSeconds);
+        }
+
         float step = MoveSpeed * deltaSeconds;
         _headOffset = Vector2.MoveTowards(_headOffset, _headGoal, step);
         _thoraxOffset = Vector2.MoveTowards(_thoraxOffset, _thoraxGoal, step);
         _abdomenOffset = Vector2.MoveTowards(_abdomenOffset, _abdomenGoal, step);
-        _angle = Mathf.MoveTowards(_angle, _angleGoal, TurnSpeed * deltaSeconds);
+        _angle = Mathf.MoveTowards(_angle, _angleGoal, _turnSpeed * deltaSeconds);
         _head.localPosition = _headHome + _headOffset;
         _head.localRotation = Quaternion.Euler(0f, 0f, _angle);
         _thorax.localPosition = _thoraxHome + _thoraxOffset;
         _abdomen.localPosition = _abdomenHome + _abdomenOffset;
 
+        float sway = Mathf.Sin((_stepRatio + _swingGroup) * Mathf.PI) * PieceSway;
+        _piece.transform.localRotation = Quaternion.Euler(0f, 0f, sway);
+
         for (int i = 0; i < _legs.Length; i++)
         {
             StretchLeg(i);
+        }
+    }
+
+    // 다리 순서는 뒤쪽 셋, 앞쪽 셋이다. 이웃하고 마주 보는 다리가 서로 다른 조가 된다.
+    private static int FindGroup(int index) => ((index % 3) + (index / 3)) % 2;
+
+    private void StepLegs(Vector2 movement, float speed)
+    {
+        float stepLength = Mathf.Lerp(ShortStep, LongStep, speed / LongStepSpeed);
+        Vector2 direction = movement.normalized;
+        float remaining = movement.magnitude;
+
+        while (remaining > 0.0001f)
+        {
+            float part = Mathf.Min(remaining, (1f - _stepRatio) * stepLength);
+            remaining -= part;
+            _stepRatio += part / stepLength;
+            MoveFeet(direction * part, direction * (stepLength * 0.5f));
+
+            if (_stepRatio > 0.999f)
+            {
+                _stepRatio = 0f;
+                _swingGroup = 1 - _swingGroup;
+                System.Array.Copy(_footOffsets, _swingStarts, _footOffsets.Length);
+            }
+        }
+    }
+
+    // 디딘 발은 몸이 나아간 만큼 뒤로 남고, 든 발은 앞으로 옮긴다.
+    private void MoveFeet(Vector2 movement, Vector2 landing)
+    {
+        for (int i = 0; i < _legs.Length; i++)
+        {
+            bool isSwinging = FindGroup(i) == _swingGroup;
+            _footOffsets[i] = isSwinging
+                ? Vector2.Lerp(_swingStarts[i], landing, Mathf.SmoothStep(0f, 1f, _stepRatio))
+                : _footOffsets[i] - movement;
+            _footLifts[i] = isSwinging ? Mathf.Sin(_stepRatio * Mathf.PI) * FootLift : 0f;
+        }
+    }
+
+    private void SettleLegs(float step)
+    {
+        _stepRatio = 0f;
+
+        for (int i = 0; i < _legs.Length; i++)
+        {
+            _footOffsets[i] = Vector2.MoveTowards(_footOffsets[i], Vector2.zero, step);
+            _footLifts[i] = Mathf.MoveTowards(_footLifts[i], 0f, step);
+            _swingStarts[i] = _footOffsets[i];
         }
     }
 
@@ -143,11 +243,13 @@ public class AntBodyView : MonoBehaviour
         _angleGoal = 18f * ratio;
     }
 
-    // 발은 그대로 두고 윗끝만 몸을 따라가게 다리를 돌리고 늘인다.
+    // 발은 딛는 자리에 두고 윗끝만 몸을 따라가게 다리를 돌리고 늘인다.
     private void StretchLeg(int index)
     {
-        Vector2 rest = _hips[index] - (Vector2)_legs[index].localPosition;
-        Vector2 moved = rest + _thoraxOffset;
+        Vector2 foot = _footHomes[index] + _footOffsets[index] + (Vector2.up * _footLifts[index]);
+        Vector2 rest = _hips[index] - _footHomes[index];
+        Vector2 moved = _hips[index] + _thoraxOffset - foot;
+        _legs[index].localPosition = foot;
         _legs[index].localRotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(rest, moved)) * _legRotations[index];
         _legs[index].localScale = _legScales[index] * (moved.magnitude / rest.magnitude);
     }

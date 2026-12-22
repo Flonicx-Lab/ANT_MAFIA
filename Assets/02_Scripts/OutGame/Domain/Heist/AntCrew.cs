@@ -8,9 +8,13 @@ public class AntCrew
     private readonly CrewStats _stats;
     private readonly LootTable _table;
     private readonly List<ColonyAnt> _ants = new();
+    private readonly List<ColonyAnt> _holeQueue = new();
     private double _holeBacklog;
 
     public IReadOnlyList<ColonyAnt> Ants => _ants;
+
+    // 먼저 온 개미가 앞이다.
+    public IReadOnlyList<ColonyAnt> HoleQueue => _holeQueue;
 
     public AntCrew(HeistPriceTable prices, CrewStats stats, LootTable table)
     {
@@ -32,21 +36,13 @@ public class AntCrew
         _holeBacklog = Math.Min(
             _prices.Tuning.HoleBacklogLimit,
             _holeBacklog + (_stats.CalculateHoleRate() * seconds));
-        decimal delivered = 0m;
 
         foreach (ColonyAnt ant in _ants)
         {
             AdvanceAnt(ant, seconds, stage);
-
-            if (ant.State == AntState.Queuing && _holeBacklog >= 1d)
-            {
-                _holeBacklog -= 1d;
-                delivered += ant.Deliver(_prices.Tuning.CarriesToEvolve);
-                ant.Return(_stats.CalculateWalkSeconds(ant, stage));
-            }
         }
 
-        return delivered;
+        return DeliverQueue(stage);
     }
 
     // 짐을 물었거나 이미 드는 개미는 힘을 보태지 못한다.
@@ -107,6 +103,22 @@ public class AntCrew
         return ant.State is AntState.Returning or AntState.Waiting or AntState.Biting;
     }
 
+    private decimal DeliverQueue(StageSpec stage)
+    {
+        decimal delivered = 0m;
+
+        while (_holeQueue.Count > 0 && _holeBacklog >= 1d)
+        {
+            ColonyAnt ant = _holeQueue[0];
+            _holeQueue.RemoveAt(0);
+            _holeBacklog -= 1d;
+            delivered += ant.Deliver(_prices.Tuning.CarriesToEvolve);
+            ant.Return(_stats.CalculateWalkSeconds(ant, stage));
+        }
+
+        return delivered;
+    }
+
     private void AdvanceAnt(ColonyAnt ant, double seconds, StageSpec stage)
     {
         switch (ant.State)
@@ -122,6 +134,7 @@ public class AntCrew
                 break;
             case AntState.Carrying when ant.Elapse(seconds):
                 ant.Queue();
+                _holeQueue.Add(ant);
                 break;
             case AntState.Lifting when ant.Elapse(seconds):
                 ant.Return(_stats.CalculateWalkSeconds(ant, stage));
