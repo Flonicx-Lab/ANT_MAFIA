@@ -139,15 +139,29 @@ public class CardSkillsTests
     }
 
     [Test]
-    public void GoldPieceAndBigPalmFollowLoadout()
+    public void GoldPieceFollowsLoadout()
     {
         _prices.Tuning.CardGoldChance = 1d;
         CardLoadout cards = new(_prices.Tuning);
         cards.Add(CardKind.GoldPiece);
-        cards.Add(CardKind.BigPalm);
 
         Assert.That(CreateStats(cards).CalculatePieceAmount(10, new Loot(new HeistLootSnapshot { Kind = LootKind.Donut, RemainingPieces = 60 }, 0), _prices.Loots[1]), Is.EqualTo(60m));
-        Assert.That(cards.PickupRadiusRatio, Is.EqualTo(1.5));
+    }
+
+    // 바닥에서 줄어드는 돈은 그대로고 들어오는 돈만 는다. 외상도 늘어난 돈으로 갚는다.
+    [Test]
+    public void BundleRaisesMoneyWhoeverPicksUp()
+    {
+        HeistPurse purse = new();
+        purse.Borrow(new Money(15m));
+        purse.DropToGround(new Money(200m));
+        CardLoadout cards = new(_prices.Tuning);
+        cards.Add(CardKind.Bundle);
+
+        Assert.That(purse.PickUp(100m, cards.PickupMoneyRatio), Is.EqualTo(100m));
+        Assert.That(purse.GroundMoney.Amount, Is.EqualTo(100m));
+        Assert.That(purse.Debt.Amount, Is.Zero);
+        Assert.That(purse.Balance.Amount, Is.EqualTo(100m));
     }
 
     [Test]

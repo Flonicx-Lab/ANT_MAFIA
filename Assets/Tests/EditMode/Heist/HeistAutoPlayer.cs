@@ -184,6 +184,12 @@ public class HeistAutoPlayer
         }
 
         string bottleneck = FindBottleneck();
+
+        if (_style == HeistPlayStyle.Merges && bottleneck == "구멍" && _game.MergeCapo() == HeistFailure.None)
+        {
+            return;
+        }
+
         HeistWish? wish = Choose(bottleneck);
         bool isSaving = goal.HasValue && _game.Balance.Amount > goal.Value * 0.6m;
 

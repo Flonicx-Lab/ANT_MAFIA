@@ -32,25 +32,27 @@ public class ArmyView : MonoBehaviour
         {
             var position = new Vector2(army.xMin + (cell.x * ((i % Columns) + 0.5f)),
                 army.yMax - (cell.y * ((i / Columns) + 1f - FootRatio)));
-            Spawn(ants[i].Kind, ants[i].Evolution, position, scale);
+            Spawn(ants[i], position, scale);
         }
 
         Rect first = FindWorldRect(_firstSlot);
-        Spawn(ColonyAntKind.Worker, AntEvolution.None, new Vector2(first.center.x, first.center.y), scale);
+        Spawn(new ColonyAnt(ColonyAntKind.Worker, 0d), new Vector2(first.center.x, first.center.y), scale);
     }
 
-    private void Spawn(ColonyAntKind kind, AntEvolution evolution, Vector2 position, float scale)
+    private void Spawn(ColonyAnt member, Vector2 position, float scale)
     {
         // 캔버스의 자식으로 두면 캔버스 배율만큼 작아진다.
-        HeistAntView ant = Instantiate(_antPrefabs[(int)kind]);
+        HeistAntView ant = Instantiate(_antPrefabs[(int)member.Kind]);
         ant.enabled = false;
         ant.GetComponentInChildren<AntBodyView>().ShowPieces(0);
         ant.transform.position = position;
-        ant.transform.localScale *= scale;
+        AntCapoView capo = ant.GetComponentInChildren<AntCapoView>();
+        capo.Restore(member.IsCapo);
+        ant.transform.localScale *= scale * capo.SizeRatio;
         SortingGroup group = ant.gameObject.AddComponent<SortingGroup>();
         group.sortingOrder = AntOrder;
         AntEvolutionView look = ant.GetComponentInChildren<AntEvolutionView>();
-        look.Restore(evolution);
+        look.Restore(member.Evolution);
         look.Follow(0f, AntState.Waiting, false);
     }
 

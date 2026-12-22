@@ -47,9 +47,11 @@ public class TributeSafe
         }
     }
 
-    public Money Empty()
+    // 모두 꺼내 지갑에 넣고 꺼낸 값을 돌려준다. 외상이 있으면 그것부터 줄어든다.
+    public Money EmptyInto(HeistPurse purse)
     {
         Money amount = Amount;
+        purse.Receive(amount);
         Tribute = new Money(0m);
         Interest = new Money(0m);
 

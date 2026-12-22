@@ -33,12 +33,14 @@ public class ShopPanel : MonoBehaviour
     private decimal _shownDebt;
     private int _shownFreeCells;
     private int _shownStageIndex;
+    private int _shownAntCount;
     private bool _isShownFinished;
 
     private bool IsOutdated => _shownBalance != _game.Balance.Amount
         || _shownDebt != _game.Debt.Amount
         || _shownFreeCells != _game.FreeCells
         || _shownStageIndex != _game.StageIndex
+        || _shownAntCount != _game.Ants.Count
         || _isShownFinished != _game.IsFinished;
 
     private void OnEnable()
@@ -109,6 +111,7 @@ public class ShopPanel : MonoBehaviour
         _shownDebt = _game.Debt.Amount;
         _shownFreeCells = _game.FreeCells;
         _shownStageIndex = _game.StageIndex;
+        _shownAntCount = _game.Ants.Count;
         _isShownFinished = _game.IsFinished;
 
         // 모자란 돈이 넉넉해 보이지 않게 센트 아래를 버린다.

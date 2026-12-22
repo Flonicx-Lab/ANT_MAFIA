@@ -58,6 +58,14 @@ public class HeistTuning
     // 상납이 들어올 때마다 금고에 남아 있던 상납금에 붙는다.
     public decimal SafeInterestRatio { get; set; }
 
+    // 간부 한 마리가 되는 일개미 수다.
+    public int CapoMergeCount { get; set; }
+    public int CapoLimit { get; set; }
+
+    // 간부 한 마리가 물고 드는 몫이다. 일개미가 1이다.
+    public int CapoWorkRatio { get; set; }
+    public double CapoNearBiteRatio { get; set; }
+
     // 아래는 카드의 값이다.
     public int CardFirstPieces { get; set; }
     public double CardPieceGrowth { get; set; }
@@ -80,7 +88,7 @@ public class HeistTuning
     public double CardGoldChance { get; set; }
     public int CardGoldMultiplier { get; set; }
     public double ShovelPerSecond { get; set; }
-    public double BigPalmRadiusRatio { get; set; }
+    public decimal BundleMoneyRatio { get; set; }
     public double MightLiftRatio { get; set; }
     public int SynergyAntCount { get; set; }
     public double RushExtendSeconds { get; set; }

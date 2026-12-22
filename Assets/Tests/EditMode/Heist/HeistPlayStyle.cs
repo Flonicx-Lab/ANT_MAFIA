@@ -9,5 +9,7 @@ public enum HeistPlayStyle
     // 막힌 곳을 뚫되, 구역은 할 수 있는 순간마다 힘으로 빼앗는다.
     Seizes,
     // 막힌 곳을 뚫되, 구역마다 더 있는 물건도 열고 없을 때마다 놓는다.
-    UsesSideLoots
+    UsesSideLoots,
+    // 막힌 곳을 뚫으며, 구멍이 막히면 일개미를 간부로 합친다.
+    Merges
 }

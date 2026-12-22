@@ -11,7 +11,7 @@ public enum CardKind
     Jaws,
     GoldPiece,
     Shovel,
-    BigPalm,
+    Bundle,
     Might,
     EndlessMarch,
     AntRain,

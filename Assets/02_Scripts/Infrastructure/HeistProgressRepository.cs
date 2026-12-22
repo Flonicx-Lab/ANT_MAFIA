@@ -17,6 +17,9 @@ public class HeistProgressRepository
     // 이미 저장된 판이 달을 이 이름으로 적고 있어, 코드 이름과 달라도 그대로 읽고 쓴다.
     private const string SavedMoonName = "Earth";
 
+    // 큰 손바닥을 뭉칫돈으로 바꾸기 전에 저장한 판이 있어 옛 이름으로 읽고 쓴다.
+    private const string SavedBundleName = "BigPalm";
+
     private readonly AuthSession _session;
 
     public HeistProgressRepository(AuthSession session)
@@ -72,6 +75,7 @@ public class HeistProgressRepository
                 {
                     kind = ant.Kind.ToString(),
                     evolution = ant.Evolution.ToString(),
+                    isCapo = ant.IsCapo,
                     carries = ant.CarryCounts,
                 }),
                 loots = snapshot.Loots.Select(loot => new
@@ -95,9 +99,9 @@ public class HeistProgressRepository
                 {
                     barPieces = snapshot.Cards.BarPieces,
                     pickCount = snapshot.Cards.PickCount,
-                    owned = snapshot.Cards.Cards.Select(card => card.ToString()),
+                    owned = snapshot.Cards.Cards.Select(ToSavedName),
                     synergies = snapshot.Cards.Synergies.Select(synergy => synergy.ToString()),
-                    offer = snapshot.Cards.Offer.Select(card => card.ToString()),
+                    offer = snapshot.Cards.Offer.Select(ToSavedName),
                     isRerollUsed = snapshot.Cards.IsRerollUsed,
                 },
             },
@@ -208,9 +212,9 @@ public class HeistProgressRepository
         {
             BarPieces = (int)cards["barPieces"],
             PickCount = (int)cards["pickCount"],
-            Cards = ((JArray)cards["owned"]).Select(name => ParseName<CardKind>((string)name)).ToArray(),
+            Cards = ((JArray)cards["owned"]).Select(name => ParseCardKind((string)name)).ToArray(),
             Synergies = ((JArray)cards["synergies"]).Select(name => ParseName<SynergyKind>((string)name)).ToArray(),
-            Offer = ((JArray)cards["offer"]).Select(name => ParseName<CardKind>((string)name)).ToArray(),
+            Offer = ((JArray)cards["offer"]).Select(name => ParseCardKind((string)name)).ToArray(),
             IsRerollUsed = (bool)cards["isRerollUsed"]
         };
     }
@@ -221,6 +225,9 @@ public class HeistProgressRepository
         {
             Kind = ParseName<ColonyAntKind>((string)ant["kind"]),
             Evolution = ParseName<AntEvolution>((string)ant["evolution"]),
+
+            // 간부가 생기기 전에 저장한 기록에는 없다.
+            IsCapo = (bool?)ant["isCapo"] ?? false,
             CarryCounts = ((JArray)ant["carries"]).Select(count => (int)count).ToArray()
         };
     }
@@ -263,6 +270,13 @@ public class HeistProgressRepository
     }
 
     private static string ToSavedName(LootKind kind) => kind == LootKind.Moon ? SavedMoonName : kind.ToString();
+
+    private static string ToSavedName(CardKind kind) => kind == CardKind.Bundle ? SavedBundleName : kind.ToString();
+
+    private static CardKind ParseCardKind(string name)
+    {
+        return name == SavedBundleName ? CardKind.Bundle : ParseName<CardKind>(name);
+    }
 
     private static LootKind ParseLootKind(string name)
     {

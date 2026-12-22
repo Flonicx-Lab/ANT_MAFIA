@@ -113,8 +113,18 @@ public class AntCrew
         return Math.Min(spare, _ants.Count(IsExpendable));
     }
 
+    // 잃을 수 있는 개미 가운데 가장 오래 일한 개미다. 진화한 개미가 먼저고, 같으면 먼저 온 개미다.
+    public ColonyAnt FindVeteran()
+    {
+        return _ants.Where(IsExpendable)
+            .OrderBy(ant => ant.Evolution == AntEvolution.None)
+            .ThenByDescending(ant => ant.CarryCount)
+            .First();
+    }
+
     // 진화하지 않은 개미부터, 그중에서는 나중에 온 개미부터 잃는다. 물고 있던 짐의 값을 돌려준다.
-    public decimal Lose(int count)
+    // 간부에게 합쳐지는 것이 아니면 leader는 null이다.
+    public decimal Lose(int count, ColonyAnt leader = null)
     {
         var lost = Enumerable.Reverse(_ants)
             .Where(IsExpendable)
@@ -130,6 +140,7 @@ public class AntCrew
             }
 
             ant.Wait();
+            ant.Follow(leader);
             _ants.Remove(ant);
         }
 
@@ -211,7 +222,7 @@ public class AntCrew
 
     private static bool IsExpendable(ColonyAnt ant)
     {
-        return ant.Kind == ColonyAntKind.Worker && ant.State != AntState.Lifting;
+        return ant.Kind == ColonyAntKind.Worker && !ant.IsCapo && ant.State != AntState.Lifting;
     }
 
     private static bool IsFree(ColonyAnt ant)
@@ -270,7 +281,7 @@ public class AntCrew
             case AntState.Waiting:
                 StartBite(ant);
                 break;
-            case AntState.Biting when ant.Elapse(seconds * _stats.Cards.BitePace):
+            case AntState.Biting when ant.Elapse(seconds * _stats.CalculateBitePace(ant)):
                 FinishBite(ant, stage);
                 break;
             case AntState.Carrying when ant.IsBoundForSlide && ant.Elapse(seconds * CalculateWalkPace(ant)):
