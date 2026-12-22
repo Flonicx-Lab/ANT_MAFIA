@@ -12,5 +12,6 @@ public enum HeistFailure
     NotOffered,
     NotEquipped,
     PlacingClosed,
-    NotEnoughAnts
+    NotEnoughAnts,
+    AlreadyPlaced
 }

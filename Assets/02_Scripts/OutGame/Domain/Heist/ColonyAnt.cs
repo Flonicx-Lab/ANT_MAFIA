@@ -24,6 +24,9 @@ public class ColonyAnt
     // 문 짐을 구멍이 아니라 미끄럼틀 위 끝에 내려놓으러 간다.
     public bool IsBoundForSlide { get; private set; }
 
+    // 장물을 떠나며 꿀을 밟았다. 다음 장물을 깨물 때까지 빠르게 걷는다.
+    public bool IsHoneyed { get; private set; }
+
     public ColonyAnt(ColonyAntKind kind, double walkSeconds)
     {
         Kind = kind;
@@ -64,8 +67,11 @@ public class ColonyAnt
         State = AntState.Waiting;
     }
 
+    public void StepOnHoney() => IsHoneyed = true;
+
     public void Bite(Loot loot, double seconds)
     {
+        IsHoneyed = false;
         Target = loot;
         LastSpotIndex = loot.SpotIndex;
         loot.AddBiter();
@@ -89,14 +95,14 @@ public class ColonyAnt
 
     public void Queue() => State = AntState.Queuing;
 
-    // 달은 진화를 만들지 않고, 한 번 진화한 개미는 다시 바뀌지 않는다.
+    // 달과 특수한 물건은 진화를 만들지 않고, 한 번 진화한 개미는 다시 바뀌지 않는다.
     public decimal Deliver(int carriesToEvolve, decimal priceRatio = 1m)
     {
         PaidAmount = CargoAmount * priceRatio;
         CargoAmount = 0m;
         CargoPieces = 0;
         int lootIndex = (int)_cargoKind;
-        bool canEvolve = Evolution == AntEvolution.None && _cargoKind != LootKind.Moon;
+        bool canEvolve = Evolution == AntEvolution.None && _cargoKind < LootKind.Moon;
 
         if (canEvolve && ++_carryCountsByLoot[lootIndex] >= carriesToEvolve)
         {

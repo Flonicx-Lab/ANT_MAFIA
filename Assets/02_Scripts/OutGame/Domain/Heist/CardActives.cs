@@ -100,7 +100,8 @@ public class CardActives
 
         foreach (Loot loot in _table.Loots)
         {
-            bool isTarget = !loot.IsBeingLifted && !loot.IsKept && loot.RemainingPieces > 0;
+            bool isTarget = !loot.IsBeingLifted && !loot.IsKept && loot.RemainingPieces > 0
+                && !SideLoot.IsSealed(loot.Kind);
 
             if (isTarget && (largest == null || loot.RemainingPieces > largest.RemainingPieces))
             {

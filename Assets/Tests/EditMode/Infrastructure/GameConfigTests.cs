@@ -30,6 +30,12 @@ public class GameConfigTests
             {""openCost"": 3000, ""placeCost"": 2000, ""cells"": 8, ""pieces"": 1200, ""piecePrice"": 18, ""biteSeconds"": 4.8, ""biteSpots"": 16, ""liftWeightRatio"": 1.5, ""pieceWeightRatio"": 1.6, ""holeBlockSeconds"": 2, ""autoLiftStageIndex"": null},
             {""openCost"": 10000, ""placeCost"": 0, ""cells"": 16, ""pieces"": 8000, ""piecePrice"": 30, ""biteSeconds"": 7.0, ""biteSpots"": 30, ""liftWeightRatio"": 2, ""pieceWeightRatio"": 1.8, ""holeBlockSeconds"": 0, ""autoLiftStageIndex"": null}
           ],
+          ""sideLoots"": [
+            {""openCost"":8,""placeCost"":5,""cells"":1,""pieces"":24,""piecePrice"":1,""biteSeconds"":2,""biteSpots"":3,""liftWeightRatio"":1,""pieceWeightRatio"":1,""holeBlockSeconds"":0.2},
+            {""openCost"":60,""placeCost"":40,""cells"":2,""pieces"":60,""piecePrice"":4,""biteSeconds"":1,""biteSpots"":1,""liftWeightRatio"":1.3,""pieceWeightRatio"":1,""holeBlockSeconds"":0.6},
+            {""openCost"":500,""placeCost"":250,""cells"":3,""pieces"":240,""piecePrice"":7,""biteSeconds"":3,""biteSpots"":8,""liftWeightRatio"":1.25,""pieceWeightRatio"":1.2,""holeBlockSeconds"":0.8},
+            {""openCost"":5000,""placeCost"":1500,""cells"":4,""pieces"":600,""piecePrice"":12,""biteSeconds"":4.8,""biteSpots"":12,""liftWeightRatio"":1,""pieceWeightRatio"":1,""holeBlockSeconds"":0}
+          ],
           ""purchases"": {
             ""Worker"": {""firstCost"": 4, ""costGrowth"": 1.2, ""maxCount"": 28, ""stageIndex"": 0},
             ""Collector"": {""firstCost"": 130, ""costGrowth"": 2.5, ""maxCount"": 5, ""stageIndex"": 1},
@@ -57,6 +63,11 @@ public class GameConfigTests
             {""item"": ""BottomDeal"", ""category"": ""Rule"", ""firstCost"": 5000, ""costGrowth"": 1, ""maxCount"": 1}
           ],
           ""tuning"": {
+            ""aromaRadius"": 3,
+            ""aromaSpeedRatio"": 1.6,
+            ""honeyRadius"": 3,
+            ""honeySeconds"": 8,
+            ""honeySpeedRatio"": 1.5,
             ""startingWorkerCount"": 2,
             ""tributePeriodSeconds"": 30,
             ""tributeCostRatio"": 0.05,

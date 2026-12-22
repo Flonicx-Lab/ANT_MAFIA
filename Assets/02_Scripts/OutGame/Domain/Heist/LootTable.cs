@@ -66,7 +66,8 @@ public class LootTable
 
         foreach (Loot loot in _loots)
         {
-            bool isCandidate = !loot.IsBeingLifted && !loot.IsKept && loot.RemainingPieces > 0 && hasRoom(loot);
+            bool isCandidate = !loot.IsBeingLifted && !loot.IsKept && loot.RemainingPieces > 0
+                && !SideLoot.IsWholeOnly(loot.Kind) && hasRoom(loot);
 
             if (isCandidate && (target == null || IsPreferred(antKind, loot, target)))
             {
@@ -92,12 +93,15 @@ public class LootTable
 
     private void Add(HeistLootSnapshot snapshot) => _loots.Add(new Loot(snapshot, FindFreeSpotIndex()));
 
-    // 일개미는 가까운 장물을, 장수개미는 많이 남은 장물을, 날개개미는 비싼 종류 가운데 먼 장물을 먼저 고른다.
+    // 일개미는 가까운 장물을, 장수개미는 많이 남은 장물을, 날개개미는 뒤 구역의 종류 가운데 먼 장물을 먼저 고른다.
     private static bool IsPreferred(ColonyAntKind antKind, Loot loot, Loot other)
     {
         if (antKind == ColonyAntKind.Winged)
         {
-            return loot.Kind == other.Kind ? loot.SpotIndex > other.SpotIndex : loot.Kind > other.Kind;
+            LootKind home = SideLoot.GetHome(loot.Kind);
+            LootKind otherHome = SideLoot.GetHome(other.Kind);
+
+            return home == otherHome ? loot.SpotIndex > other.SpotIndex : home > otherHome;
         }
 
         if (antKind == ColonyAntKind.Soldier && loot.RemainingPieces != other.RemainingPieces)

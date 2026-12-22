@@ -61,6 +61,7 @@ public class HeistProgressRepository
                     interest = snapshot.SafeInterest.Amount,
                 },
                 unlockedLoot = ToSavedName(snapshot.UnlockedLoot),
+                openedSideLoots = snapshot.OpenedSideLoots?.Select(ToSavedName),
                 errandLoot = snapshot.ErrandLoot.HasValue ? ToSavedName(snapshot.ErrandLoot.Value) : null,
                 owedLoot = snapshot.OwedLoot.HasValue ? ToSavedName(snapshot.OwedLoot.Value) : null,
                 isFinished = snapshot.IsFinished,
@@ -160,6 +161,10 @@ public class HeistProgressRepository
             SafeTribute = new Money((decimal?)heist["safe"]?["tribute"] ?? 0m),
             SafeInterest = new Money((decimal?)heist["safe"]?["interest"] ?? 0m),
             UnlockedLoot = ParseLootKind((string)heist["unlockedLoot"]),
+            // 특수한 물건이 생기기 전에 저장한 기록에는 없다.
+            OpenedSideLoots = heist["openedSideLoots"] is JArray opened
+                ? opened.Select(name => ParseLootKind((string)name)).ToArray()
+                : Array.Empty<LootKind>(),
             ErrandLoot = ParseOptionalLootKind(heist["errandLoot"]),
             // 첫 하나를 거저 놓기 전에 저장한 기록에는 없다.
             OwedLoot = heist["owedLoot"] is JToken owed ? ParseOptionalLootKind(owed) : null,
@@ -239,7 +244,9 @@ public class HeistProgressRepository
     {
         bool hasUsableStage = snapshot.StageIndex >= 0 && snapshot.StageIndex <= (int)LootKind.Moon
             && (int)snapshot.UnlockedLoot <= snapshot.StageIndex
-            && (snapshot.OwedLoot == null || snapshot.OwedLoot <= snapshot.UnlockedLoot);
+            && (snapshot.OwedLoot == null || snapshot.OwedLoot <= snapshot.UnlockedLoot)
+            && snapshot.OpenedSideLoots.All(kind =>
+                SideLoot.IsSide(kind) && SideLoot.GetHome(kind) <= snapshot.UnlockedLoot);
         bool hasUsableAnts = snapshot.Ants.Count > 0 && snapshot.Ants.All(ant =>
             ant.CarryCounts.Count == (int)LootKind.Moon && ant.CarryCounts.All(count => count >= 0));
         IEnumerable<int> counts = snapshot.CountsByPurchase.Values

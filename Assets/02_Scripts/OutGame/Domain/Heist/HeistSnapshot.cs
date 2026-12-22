@@ -16,6 +16,9 @@ public class HeistSnapshot
     public Money SafeTribute { get; set; }
     public Money SafeInterest { get; set; }
     public LootKind UnlockedLoot { get; set; }
+
+    // 구역마다 더 있는 물건 가운데 연 것이다.
+    public IReadOnlyList<LootKind> OpenedSideLoots { get; set; }
     public LootKind? ErrandLoot { get; set; }
 
     // 열었지만 자리가 없어 아직 놓지 못한 첫 장물이다. 없으면 null이다.

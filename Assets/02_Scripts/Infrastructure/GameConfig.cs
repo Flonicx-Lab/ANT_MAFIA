@@ -11,6 +11,7 @@ public class GameConfig
 {
     private const int StageCount = 5;
     private const int LootCount = 5;
+    private const int SideLootCount = 4;
     private const int PurchaseCount = 12;
     private const int ShopItemCount = 10;
 
@@ -69,12 +70,12 @@ public class GameConfig
 
     private void ValidateHeist()
     {
-        bool hasAllRows = Heist.Loots.Length == LootCount && Heist.ShopItems.Length == ShopItemCount
+        bool hasAllRows = Heist.Loots.Length == LootCount && Heist.SideLoots.Length == SideLootCount && Heist.ShopItems.Length == ShopItemCount
             && Heist.Purchases.Count == PurchaseCount
             && Enum.GetValues(typeof(HeistPurchase)).Cast<HeistPurchase>().All(Heist.Purchases.ContainsKey)
             && Enum.GetValues(typeof(ShopItem)).Cast<ShopItem>()
                 .All(item => Heist.ShopItems.Any(spec => spec != null && spec.Item == item));
-        if (!hasAllRows || Heist.Loots.Any(loot => loot == null) || Heist.Purchases.Values.Any(spec => spec == null))
+        if (!hasAllRows || Heist.Loots.Concat(Heist.SideLoots).Any(loot => loot == null) || Heist.Purchases.Values.Any(spec => spec == null))
         {
             throw new InvalidDataException("기획표의 새 항목 수가 게임과 다릅니다.");
         }
@@ -92,7 +93,7 @@ public class GameConfig
         bool hasUnknownStage = Heist.Purchases.Values.Select(spec => (int?)spec.StageIndex)
             .Any(stageIndex => stageIndex < 0 || stageIndex >= StageCount);
         // 구멍을 막지 않는 장물(달)이 있어 0을 받는다.
-        bool hasNegativeBlock = Heist.Loots.Any(loot => loot.HoleBlockSeconds < 0);
+        bool hasNegativeBlock = Heist.Loots.Concat(Heist.SideLoots).Any(loot => loot.HoleBlockSeconds < 0);
         if (freeCosts.Any(cost => cost < 0) || hasUnknownStage || hasNegativeBlock)
         {
             throw new InvalidDataException("기획표의 새 값이 범위를 벗어났습니다.");
@@ -104,14 +105,15 @@ public class GameConfig
         IEnumerable<double> stageNumbers = Stages
             .SelectMany(stage => new[] { stage.Cells, stage.WalkSeconds })
             .Concat(Stages.Skip(1).SelectMany(stage => new[] { (double)stage.ExpandCost, stage.SeizeAntCount }));
-        IEnumerable<double> lootNumbers = Heist.Loots
+        IEnumerable<double> lootNumbers = Heist.Loots.Concat(Heist.SideLoots)
             .SelectMany(loot => new[]
             {
                 loot.Cells, loot.Pieces, (double)loot.PiecePrice, loot.BiteSeconds, loot.BiteSpots,
                 loot.LiftWeightRatio, loot.PieceWeightRatio
             })
             .Concat(Heist.Loots.Skip(1).Select(loot => (double)loot.OpenCost))
-            .Concat(Heist.Loots.Skip(1).Take(LootCount - 2).Select(loot => (double)loot.PlaceCost));
+            .Concat(Heist.Loots.Skip(1).Take(LootCount - 2).Select(loot => (double)loot.PlaceCost))
+            .Concat(Heist.SideLoots.SelectMany(loot => new[] { (double)loot.OpenCost, (double)loot.PlaceCost }));
         IEnumerable<double> purchaseNumbers = Heist.Purchases.Values
             .SelectMany(spec => new[] { (double)spec.FirstCost, (double)spec.CostGrowth, spec.MaxCount });
         IEnumerable<double> shopNumbers = Heist.ShopItems
@@ -135,7 +137,7 @@ public class GameConfig
                     WalkSeconds = stage.WalkSeconds
                 })
                 .ToArray(),
-            Loots = Heist.Loots,
+            Loots = Heist.Loots.Concat(Heist.SideLoots).ToArray(),
             Purchases = Heist.Purchases,
             ShopItems = Heist.ShopItems,
             Tuning = Heist.Tuning
@@ -167,6 +169,10 @@ public class GameConfig
     {
         [JsonProperty("loots", Required = Required.Always)]
         public LootSpec[] Loots { get; private set; }
+
+        // 옛 게임은 loots의 길이가 다르면 가격표를 거절하므로 따로 둔다.
+        [JsonProperty("sideLoots", Required = Required.Always)]
+        public LootSpec[] SideLoots { get; private set; }
 
         [JsonProperty("purchases", Required = Required.Always)]
         public Dictionary<HeistPurchase, PurchaseSpec> Purchases { get; private set; }

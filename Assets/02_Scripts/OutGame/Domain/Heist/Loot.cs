@@ -33,8 +33,13 @@ public class Loot
     // 플레이어가 훔치라고 눌렀다. 드는 도중에 저장해도 명령이 남게 들기 시작해도 지우지 않는다.
     public bool IsMarked { get; private set; }
 
+    // 땅에 놓인 자리다. 화면이 정해 주기 전에는 자리 번호만큼 늘어선 것으로 본다.
+    public double X { get; private set; }
+    public double Y { get; private set; }
+
     public Loot(HeistLootSnapshot snapshot, int spotIndex)
     {
+        X = spotIndex;
         Kind = snapshot.Kind;
         SpotIndex = spotIndex;
         RemainingPieces = snapshot.RemainingPieces;
@@ -53,6 +58,20 @@ public class Loot
             IsGolden = IsGolden,
             IsTreasure = IsTreasure
         };
+    }
+
+    public void StandAt(double x, double y)
+    {
+        X = x;
+        Y = y;
+    }
+
+    public bool IsNear(Loot other, double distance)
+    {
+        double gapX = X - other.X;
+        double gapY = Y - other.Y;
+
+        return (gapX * gapX) + (gapY * gapY) <= distance * distance;
     }
 
     public void AddBiter() => BiterCount++;

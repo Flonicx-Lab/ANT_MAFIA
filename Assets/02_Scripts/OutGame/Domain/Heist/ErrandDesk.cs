@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 // 심부름꾼이 놓을 장물을 기억하고, 유저의 손이 먼저 놓도록 차례를 양보한다.
 public class ErrandDesk
 {
@@ -18,17 +20,11 @@ public class ErrandDesk
         Loot = unlockedLoot == LootKind.Moon ? LootKind.Car : unlockedLoot;
     }
 
-    // 연 장물을 차례로 고르고 끝에서 쉰 뒤 처음으로 돌아간다.
-    public void SelectNext(LootKind unlockedLoot)
+    // 놓을 수 있는 장물을 차례로 고르고 끝에서 쉰 뒤 처음으로 돌아간다.
+    public void SelectNext(List<LootKind> kinds)
     {
-        if (Loot == null)
-        {
-            Loot = LootKind.Sugar;
-            return;
-        }
-
-        bool isLast = Loot >= unlockedLoot || Loot == LootKind.Car;
-        Loot = isLast ? null : Loot + 1;
+        int next = Loot == null ? 0 : kinds.IndexOf(Loot.Value) + 1;
+        Loot = next < kinds.Count ? kinds[next] : null;
     }
 
     // 손이 자리나 간격 때문에 놓지 못했으면 다음 차례를 손에 넘긴다.
