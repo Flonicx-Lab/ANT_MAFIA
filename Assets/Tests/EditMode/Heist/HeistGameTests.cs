@@ -243,7 +243,7 @@ public class HeistGameTests
         levels.Add(HeistPurchase.HoneyPot);
         levels.Add(HeistPurchase.HoleWidth);
 
-        Assert.That(stats.CalculateHoneyPotShare(false), Is.EqualTo(0.6 / 2.3).Within(0.0001));
+        Assert.That(stats.CalculateHoneyPotShare(false), Is.EqualTo(0.6 / 2.6).Within(0.0001));
         Assert.That(stats.CalculateHoneyPotShare(true), Is.EqualTo(1d));
     }
 
@@ -477,6 +477,7 @@ public class HeistGameTests
     [Test]
     public void StolenKindsAreLiftedByThemselvesWhenStrongEnough()
     {
+        _prices.Tuning.BossDelaySeconds = 0.2;
         HeistSnapshot snapshot = CreateGame().CreateSnapshot();
         snapshot.LiftedKinds = new[] { LootKind.Sugar, LootKind.Car };
         snapshot.Loots = Enum.GetValues(typeof(LootKind)).Cast<LootKind>().Where(kind => !SideLoot.IsSide(kind))
@@ -534,8 +535,8 @@ public class HeistGameTests
 
         game.Advance(0.1);
 
-        Assert.That(game.Loots[0].LiftRemainingSeconds, Is.EqualTo(1.2 + (1.4 * 1.5)).Within(0.001));
-        Assert.That(game.Loots[1].LiftRemainingSeconds, Is.EqualTo(1.2 + (1.4 * 1.5 * 1.5)).Within(0.001));
+        Assert.That(game.Loots[0].LiftRemainingSeconds, Is.EqualTo(1.2 + (1.4 * 1.5 * 0.6)).Within(0.001));
+        Assert.That(game.Loots[1].LiftRemainingSeconds, Is.EqualTo(1.2 + (1.4 * 1.5 * 3.5)).Within(0.001));
     }
 
     [Test]

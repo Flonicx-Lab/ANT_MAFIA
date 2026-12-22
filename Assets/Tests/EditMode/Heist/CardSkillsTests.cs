@@ -14,6 +14,12 @@ public class CardSkillsTests
     {
         _prices = HeistTestPrices.Create();
         _prices.Tuning.CardFirstPieces = 1000000; // 효과만 보려고 카드 화면을 띄우지 않는다
+
+        // 떼는 양을 세는 시험이 판 길이를 맞출 때마다 깨지지 않게 여기서 정한다.
+        _prices.Tuning.RaidPieceRatio = 0.05;
+        _prices.Tuning.ShotPieceRatio = 0.03;
+        _prices.Tuning.DominoPieceRatio = 0.25;
+        _prices.Tuning.QuakePieceRatio = 0.15;
     }
 
     [Test]
