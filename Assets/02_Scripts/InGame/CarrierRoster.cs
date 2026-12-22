@@ -20,12 +20,12 @@ public class CarrierRoster
     }
 
     // 가운데 줄부터 위아래로 번갈아 채워 개미가 겹쳐 보이지 않게 한다. 왕복 시작은 받은 쪽이 정한다.
-    public CargoCarrier Spawn(int squadId, AntKind kind, out float laneOffset)
+    public CargoCarrier Spawn(Squad squad, out float laneOffset)
     {
         int lane = _carriers.Count % LaneCount;
         laneOffset = (lane + 1) / 2 * (lane % 2 == 0 ? -LaneSpacing : LaneSpacing);
         CargoCarrier carrier = Object.Instantiate(_prefab, _parent);
-        carrier.Initialize(squadId, kind);
+        carrier.Initialize(squad);
         _carriers.Add(carrier);
 
         return carrier;

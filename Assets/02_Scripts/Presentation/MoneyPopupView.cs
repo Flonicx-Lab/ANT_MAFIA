@@ -14,6 +14,7 @@ public class MoneyPopupView : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private TMP_Text _deliveryLabel;
     [SerializeField] private TMP_Text _saleLabel; // 본체 판정 반지름 바깥 위쪽에 둔다
+    [SerializeField] private Transform _body;
 
     private Vector3 _deliveryOrigin;
     private Vector3 _saleOrigin;
@@ -50,7 +51,7 @@ public class MoneyPopupView : MonoBehaviour
         if (_saleLabel.gameObject.activeSelf)
         {
             _saleElapsed += Time.unscaledDeltaTime;
-            RefreshLabel(_saleLabel, _saleOrigin, _saleElapsed - SaleHoldSeconds);
+            RefreshLabel(_saleLabel, CalculateSaleOrigin(), _saleElapsed - SaleHoldSeconds);
         }
     }
 
@@ -116,8 +117,11 @@ public class MoneyPopupView : MonoBehaviour
         _saleElapsed = 0f;
         _saleLabel.gameObject.SetActive(true);
         SetAmount(_saleLabel, amount);
-        RefreshLabel(_saleLabel, _saleOrigin, -SaleHoldSeconds);
+        RefreshLabel(_saleLabel, CalculateSaleOrigin(), -SaleHoldSeconds);
     }
+
+    // 본체는 줌아웃만큼 커지므로 본체에서 떨어진 거리도 같이 키워야 글자가 그림에 묻히지 않는다.
+    private Vector3 CalculateSaleOrigin() => _body.position + ((_saleOrigin - _body.position) * _body.localScale.x);
 
     // 잔액 표시와 같은 서식이며 반올림하지 않고 버린다.
     private void SetAmount(TMP_Text label, decimal amount)

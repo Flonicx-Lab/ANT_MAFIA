@@ -1,0 +1,923 @@
+fileFormatVersion: 2
+guid: 3a18b3f3b6c58d44aa00a77bd8d9d442
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5029067797455355767
+    second: Target_Earth_0
+  - first:
+      213: 7062120009076167821
+    second: Target_Earth_1
+  - first:
+      213: -620409783012597187
+    second: Target_Earth_2
+  - first:
+      213: 8771719413382779155
+    second: Target_Earth_3
+  - first:
+      213: -799422650903290438
+    second: Target_Earth_4
+  - first:
+      213: 5729155660618180501
+    second: Target_Earth_5
+  - first:
+      213: 1173043590104886179
+    second: Target_Earth_6
+  - first:
+      213: -7990422274403498846
+    second: Target_Earth_7
+  - first:
+      213: 6635724316022228069
+    second: Target_Earth_8
+  - first:
+      213: -2267817071100650693
+    second: Target_Earth_9
+  - first:
+      213: 209948131759039734
+    second: Target_Earth_10
+  - first:
+      213: -3697875767727405103
+    second: Target_Earth_11
+  - first:
+      213: -1294069763676044124
+    second: Target_Earth_12
+  - first:
+      213: 603492380876142498
+    second: Target_Earth_13
+  - first:
+      213: -4333138122859689529
+    second: Target_Earth_14
+  - first:
+      213: 6117679074927089160
+    second: Target_Earth_15
+  - first:
+      213: 615977381715717146
+    second: Target_Earth_16
+  - first:
+      213: -7093982775108332554
+    second: Target_Earth_17
+  - first:
+      213: 7407649580212269460
+    second: Target_Earth_18
+  - first:
+      213: -6738911410374374651
+    second: Target_Earth_19
+  - first:
+      213: 3753426703266350004
+    second: Target_Earth_20
+  - first:
+      213: -8105904165964022223
+    second: Target_Earth_21
+  - first:
+      213: -2480334311748730770
+    second: Target_Earth_22
+  - first:
+      213: -3989793637247091911
+    second: Target_Earth_23
+  - first:
+      213: 8955099999960522236
+    second: Target_Earth_24
+  - first:
+      213: -5567073795367608264
+    second: Target_Earth_25
+  - first:
+      213: 8925022528444966459
+    second: Target_Earth_26
+  - first:
+      213: -8337232004969324647
+    second: Target_Earth_27
+  - first:
+      213: -4751801155833804418
+    second: Target_Earth_28
+  - first:
+      213: -3497920763493746829
+    second: Target_Earth_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Target_Earth_0
+      rect:
+        serializedVersion: 2
+        x: 729
+        y: 1237
+        width: 44
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77fbea24486dac540800000000000000
+      internalID: 5029067797455355767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1236
+        height: 1233
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d84d9264bb0b10260800000000000000
+      internalID: 7062120009076167821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_2
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 955
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d326b54e69cd367f0800000000000000
+      internalID: -620409783012597187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_3
+      rect:
+        serializedVersion: 2
+        x: 1085
+        y: 933
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3111418f4586bb970800000000000000
+      internalID: 8771719413382779155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_4
+      rect:
+        serializedVersion: 2
+        x: 1085
+        y: 905
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abd1283a551e7e4f0800000000000000
+      internalID: -799422650903290438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_5
+      rect:
+        serializedVersion: 2
+        x: 1101
+        y: 904
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 597a01e08bc028f40800000000000000
+      internalID: 5729155660618180501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 757
+        width: 5
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ab204e1eec774010800000000000000
+      internalID: 1173043590104886179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_7
+      rect:
+        serializedVersion: 2
+        x: 1125
+        y: 773
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a48fc8c6415c1190800000000000000
+      internalID: -7990422274403498846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_8
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 391
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5644deb9b14d61c50800000000000000
+      internalID: 6635724316022228069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_9
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 377
+        width: 16
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3b9a75a3681780e0800000000000000
+      internalID: -2267817071100650693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_10
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 363
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f421c6a6b2e9e200800000000000000
+      internalID: 209948131759039734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_11
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 290
+        width: 45
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d74519d4918eacc0800000000000000
+      internalID: -3697875767727405103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_12
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 321
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a4048df76a8a0ee0800000000000000
+      internalID: -1294069763676044124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_13
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 256
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a7f6ca7f19006800800000000000000
+      internalID: 603492380876142498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_14
+      rect:
+        serializedVersion: 2
+        x: 1137
+        y: 264
+        width: 20
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c9ce30d5d99dd3c0800000000000000
+      internalID: -4333138122859689529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_15
+      rect:
+        serializedVersion: 2
+        x: 1093
+        y: 244
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8069edea4bc56e450800000000000000
+      internalID: 6117679074927089160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_16
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 224
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1c27d24a246c8800800000000000000
+      internalID: 615977381715717146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_17
+      rect:
+        serializedVersion: 2
+        x: 1079
+        y: 224
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f39de6604c1d8d90800000000000000
+      internalID: -7093982775108332554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_18
+      rect:
+        serializedVersion: 2
+        x: 317
+        y: 152
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 491bf19bb024dc660800000000000000
+      internalID: 7407649580212269460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_19
+      rect:
+        serializedVersion: 2
+        x: 1013
+        y: 138
+        width: 31
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50b0fcbc6c39a72a0800000000000000
+      internalID: -6738911410374374651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_20
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 120
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b308aa33b9d61430800000000000000
+      internalID: 3753426703266350004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_21
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 111
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13efa54ab1b028f80800000000000000
+      internalID: -8105904165964022223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_22
+      rect:
+        serializedVersion: 2
+        x: 983
+        y: 120
+        width: 37
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e600108b515149dd0800000000000000
+      internalID: -2480334311748730770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_23
+      rect:
+        serializedVersion: 2
+        x: 932
+        y: 77
+        width: 14
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93bf5c463d761a8c0800000000000000
+      internalID: -3989793637247091911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_24
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 61
+        width: 39
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfd5fb9f008e64c70800000000000000
+      internalID: 8955099999960522236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_25
+      rect:
+        serializedVersion: 2
+        x: 305
+        y: 55
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8306ab4f0e7cdb2b0800000000000000
+      internalID: -5567073795367608264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_26
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 33
+        width: 34
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b36225ce3bc0cdb70800000000000000
+      internalID: 8925022528444966459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_27
+      rect:
+        serializedVersion: 2
+        x: 890
+        y: 47
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99f19cdf9a33c4c80800000000000000
+      internalID: -8337232004969324647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_28
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 15
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e794c3f56063e0eb0800000000000000
+      internalID: -4751801155833804418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Earth_29
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 18
+        width: 29
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 377fd7f2993e47fc0800000000000000
+      internalID: -3497920763493746829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Target_Earth_0: 5029067797455355767
+      Target_Earth_1: 7062120009076167821
+      Target_Earth_10: 209948131759039734
+      Target_Earth_11: -3697875767727405103
+      Target_Earth_12: -1294069763676044124
+      Target_Earth_13: 603492380876142498
+      Target_Earth_14: -4333138122859689529
+      Target_Earth_15: 6117679074927089160
+      Target_Earth_16: 615977381715717146
+      Target_Earth_17: -7093982775108332554
+      Target_Earth_18: 7407649580212269460
+      Target_Earth_19: -6738911410374374651
+      Target_Earth_2: -620409783012597187
+      Target_Earth_20: 3753426703266350004
+      Target_Earth_21: -8105904165964022223
+      Target_Earth_22: -2480334311748730770
+      Target_Earth_23: -3989793637247091911
+      Target_Earth_24: 8955099999960522236
+      Target_Earth_25: -5567073795367608264
+      Target_Earth_26: 8925022528444966459
+      Target_Earth_27: -8337232004969324647
+      Target_Earth_28: -4751801155833804418
+      Target_Earth_29: -3497920763493746829
+      Target_Earth_3: 8771719413382779155
+      Target_Earth_4: -799422650903290438
+      Target_Earth_5: 5729155660618180501
+      Target_Earth_6: 1173043590104886179
+      Target_Earth_7: -7990422274403498846
+      Target_Earth_8: 6635724316022228069
+      Target_Earth_9: -2267817071100650693
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

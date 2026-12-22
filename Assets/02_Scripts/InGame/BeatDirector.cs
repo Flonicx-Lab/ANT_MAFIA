@@ -9,7 +9,7 @@ public class BeatDirector : MonoBehaviour
     [SerializeField] private RunDirector _runDirector;
     [SerializeField] private Transform _body;
     [SerializeField] private Camera _camera;
-    [SerializeField] private float _bodyRadius = 1f; // 본체 클릭을 받는 반지름
+    [SerializeField] private float _bodyRadius = 1f; // 본체 클릭을 받는 반지름. 본체 스케일을 곱해 쓴다
 
     private BeatJudge _judge;
 
@@ -93,6 +93,6 @@ public class BeatDirector : MonoBehaviour
 
         Vector2 point = _camera.ScreenToWorldPoint(pointer.position.ReadValue());
 
-        return Vector2.Distance(point, _body.position) <= _bodyRadius;
+        return Vector2.Distance(point, _body.position) <= _bodyRadius * _body.localScale.x;
     }
 }

@@ -265,7 +265,8 @@ public class RunDirector : MonoBehaviour
         for (int i = 0; i < _roster.Carriers.Count; i++)
         {
             SettleCargo(_roster.Carriers[i]);
-            _roster.Carriers[i].Motor.BeginGather(GatherRing.CalculateSlot(_target.position, _gatherRadius, i));
+            _roster.Carriers[i].Motor.BeginGather(GatherRing.CalculateSlot(
+                _target.position, _gatherRadius * _target.localScale.x, i));
         }
 
         RallyStarted?.Invoke();
@@ -363,7 +364,7 @@ public class RunDirector : MonoBehaviour
 
     private void SpawnAnt(int squadId, float progress)
     {
-        CargoCarrier carrier = _roster.Spawn(squadId, _organization.GetSquad(squadId).Kind, out float laneOffset);
+        CargoCarrier carrier = _roster.Spawn(_organization.GetSquad(squadId), out float laneOffset);
         carrier.Motor.Initialize(_market.position, _target.position, laneOffset, progress);
     }
 
