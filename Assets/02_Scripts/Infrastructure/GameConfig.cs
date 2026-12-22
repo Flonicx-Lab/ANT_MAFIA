@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 
 // 한 판 동안 바뀌지 않는 서버 기획표를 담고 게임 규칙으로 옮긴다.
 public class GameConfig
@@ -19,6 +21,14 @@ public class GameConfig
     private const string CommonId = "common";
     private const string RareId = "rare";
     private const string LegendaryId = "legendary";
+    private const int LootCount = 5;
+    private const int PurchaseCount = 12;
+    private const int ShopItemCount = 10;
+
+    private static readonly JsonSerializerSettings s_settings = new JsonSerializerSettings
+    {
+        ContractResolver = new RequiredDomainResolver()
+    };
 
     [JsonProperty("version", Required = Required.Always)]
     public int Version { get; private set; }
@@ -38,13 +48,18 @@ public class GameConfig
     [JsonProperty("upgradePriceMultipliers", Required = Required.Always)]
     public IReadOnlyList<double> UpgradePriceMultipliers { get; private set; }
 
+    public HeistPriceTable HeistPrices { get; private set; }
+
+    [JsonProperty("heist", Required = Required.Always)]
+    private HeistValues Heist { get; set; }
+
     // 서버 응답은 최신 버전 한 행만 든 배열이다. 값이 하나라도 빠지거나 0 이하면 InvalidDataException을 던진다.
     public static GameConfig Parse(string json)
     {
         GameConfig[] configs;
         try
         {
-            configs = JsonConvert.DeserializeObject<GameConfig[]>(json);
+            configs = JsonConvert.DeserializeObject<GameConfig[]>(json, s_settings);
         }
         catch (JsonException exception)
         {
@@ -57,6 +72,8 @@ public class GameConfig
         }
 
         configs[0].Validate();
+        configs[0].ValidateHeist();
+        configs[0].HeistPrices = configs[0].CreateHeistPrices();
         return configs[0];
     }
 
@@ -159,6 +176,76 @@ public class GameConfig
         }
     }
 
+    private void ValidateHeist()
+    {
+        bool hasAllRows = Heist.Loots.Length == LootCount && Heist.ShopItems.Length == ShopItemCount
+            && Heist.Purchases.Count == PurchaseCount
+            && Enum.GetValues(typeof(HeistPurchase)).Cast<HeistPurchase>().All(Heist.Purchases.ContainsKey)
+            && Enum.GetValues(typeof(ShopItem)).Cast<ShopItem>()
+                .All(item => Heist.ShopItems.Any(spec => spec != null && spec.Item == item));
+        if (!hasAllRows || Heist.Loots.Any(loot => loot == null) || Heist.Purchases.Values.Any(spec => spec == null))
+        {
+            throw new InvalidDataException("기획표의 새 항목 수가 게임과 다릅니다.");
+        }
+
+        if (ListPositiveHeistNumbers().Any(number => number <= 0))
+        {
+            throw new InvalidDataException("기획표의 새 값에 0 이하의 값이 있습니다.");
+        }
+
+        // 처음 구역, 처음 장물, 마지막 장물(지구)은 내지 않는 값이 있어 0을 받는다.
+        decimal[] freeCosts =
+        {
+            Stages[0].ExpandCost, Heist.Loots[0].OpenCost, Heist.Loots[0].PlaceCost, Heist.Loots[LootCount - 1].PlaceCost
+        };
+        bool hasUnknownStage = Heist.Purchases.Values.Any(spec => spec.StageIndex < 0 || spec.StageIndex >= StageCount);
+        if (freeCosts.Any(cost => cost < 0) || hasUnknownStage)
+        {
+            throw new InvalidDataException("기획표의 새 값이 범위를 벗어났습니다.");
+        }
+    }
+
+    private IEnumerable<double> ListPositiveHeistNumbers()
+    {
+        IEnumerable<double> stageNumbers = Stages
+            .SelectMany(stage => new[] { stage.Cells, stage.WalkSeconds })
+            .Concat(Stages.Skip(1).Select(stage => (double)stage.ExpandCost));
+        IEnumerable<double> lootNumbers = Heist.Loots
+            .SelectMany(loot => new[]
+            {
+                loot.Cells, loot.Pieces, (double)loot.PiecePrice, loot.BiteSeconds, loot.BiteSpots
+            })
+            .Concat(Heist.Loots.Skip(1).Select(loot => (double)loot.OpenCost))
+            .Concat(Heist.Loots.Skip(1).Take(LootCount - 2).Select(loot => (double)loot.PlaceCost));
+        IEnumerable<double> purchaseNumbers = Heist.Purchases.Values
+            .SelectMany(spec => new[] { (double)spec.FirstCost, (double)spec.CostGrowth, spec.MaxCount });
+        IEnumerable<double> shopNumbers = Heist.ShopItems
+            .SelectMany(spec => new[] { (double)spec.FirstCost, (double)spec.CostGrowth, spec.MaxCount });
+        IEnumerable<double> tuningNumbers = typeof(HeistTuning).GetProperties()
+            .Select(property => Convert.ToDouble(property.GetValue(Heist.Tuning)));
+
+        return stageNumbers.Concat(lootNumbers).Concat(purchaseNumbers).Concat(shopNumbers).Concat(tuningNumbers);
+    }
+
+    private HeistPriceTable CreateHeistPrices()
+    {
+        return new HeistPriceTable
+        {
+            Stages = Stages
+                .Select(stage => new StageSpec
+                {
+                    ExpandCost = stage.ExpandCost,
+                    Cells = stage.Cells,
+                    WalkSeconds = stage.WalkSeconds
+                })
+                .ToArray(),
+            Loots = Heist.Loots,
+            Purchases = Heist.Purchases,
+            ShopItems = Heist.ShopItems,
+            Tuning = Heist.Tuning
+        };
+    }
+
     // 영입가를 정하는 계수를 담는다.
     public class HireRule
     {
@@ -183,6 +270,15 @@ public class GameConfig
 
         [JsonProperty("bodyPrice", Required = Required.Always)]
         public double BodyPrice { get; private set; }
+
+        [JsonProperty("expandCost", Required = Required.Always)]
+        public decimal ExpandCost { get; private set; }
+
+        [JsonProperty("cells", Required = Required.Always)]
+        public int Cells { get; private set; }
+
+        [JsonProperty("walkSeconds", Required = Required.Always)]
+        public double WalkSeconds { get; private set; }
     }
 
     // 개미 종류 하나의 기본 능력치를 담는다.
@@ -212,5 +308,36 @@ public class GameConfig
 
         [JsonProperty("strengthMultiplier", Required = Required.Always)]
         public double StrengthMultiplier { get; private set; }
+    }
+
+    // 새 엔진의 값을 서버 모양 그대로 담는다.
+    private class HeistValues
+    {
+        [JsonProperty("loots", Required = Required.Always)]
+        public LootSpec[] Loots { get; private set; }
+
+        [JsonProperty("purchases", Required = Required.Always)]
+        public Dictionary<HeistPurchase, PurchaseSpec> Purchases { get; private set; }
+
+        [JsonProperty("shopItems", Required = Required.Always)]
+        public ShopItemSpec[] ShopItems { get; private set; }
+
+        [JsonProperty("tuning", Required = Required.Always)]
+        public HeistTuning Tuning { get; private set; }
+    }
+
+    // 도메인 형식에는 JSON 표시를 달 수 없어, 값이 빠지면 거절하는 조건을 여기서 건다.
+    private class RequiredDomainResolver : DefaultContractResolver
+    {
+        protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
+        {
+            JsonProperty property = base.CreateProperty(member, memberSerialization);
+            if (member.DeclaringType.Assembly == typeof(HeistPriceTable).Assembly)
+            {
+                property.Required = Required.Always;
+            }
+
+            return property;
+        }
     }
 }

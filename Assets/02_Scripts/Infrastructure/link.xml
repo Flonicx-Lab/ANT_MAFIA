@@ -1,4 +1,5 @@
 <linker>
     <!-- JSON 읽기가 이름으로 속성을 찾으므로 Web 빌드가 이 어셈블리의 멤버를 지우지 못하게 한다. -->
     <assembly fullname="Game.Infrastructure" preserve="all" />
+    <assembly fullname="Game.Domain" preserve="all" />
 </linker>
