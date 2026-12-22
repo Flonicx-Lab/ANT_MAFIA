@@ -74,12 +74,12 @@ public class HoleView : MonoBehaviour
     // 맨 앞자리에서 놓는 개미가 비킬 때까지 줄은 한 칸 뒤에 선다.
     public int QueueShift => _droppers[0] == null ? 0 : 1;
 
-    // 구멍에 놓였지만 아직 동전이 되지 않은 돈이다.
-    public decimal ArrivingAmount
+    // 이 구멍 속으로 떨어지는 중인 돈이다. 통로는 두 구멍이 함께 써서 넣지 않는다.
+    public decimal SinkingAmount
     {
         get
         {
-            decimal amount = _passage.FallingAmount;
+            decimal amount = 0m;
 
             foreach (Piece piece in _pieces)
             {
@@ -89,6 +89,9 @@ public class HoleView : MonoBehaviour
             return amount;
         }
     }
+
+    // 통로에서 받침으로 떨어지는 중인 돈이다.
+    public decimal FallingAmount => _passage.FallingAmount;
 
     // 장물의 처진 끝이 들어서는 곳이다.
     public Vector2 EntryPoint => Center + (new Vector2(0.15f, -0.1f) * _sizeRatio);
