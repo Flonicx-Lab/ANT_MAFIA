@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -44,7 +45,7 @@ public class HeistProgressRepositoryTests
     public void ReopenedRunKeepsSavedState()
     {
         HeistGame game = PlayMidRun();
-        decimal cargo = game.Ants.Sum(ant => ant.CargoAmount);
+        decimal cargo = game.Ants.Sum(ant => ant.CargoAmount) + game.SlideCargos.Sum(slid => slid.Amount);
 
         HeistGame reopened = Reopen(game);
 
@@ -103,6 +104,31 @@ public class HeistProgressRepositoryTests
         Assert.That(oldSnapshot.Loots.Single().IsMarked, Is.False);
     }
 
+    // 외상, 훔친 횟수, 황금은 저장되고, 그것이 없던 때의 기록은 없는 것으로 읽는다.
+    [Test]
+    public void MarketGoodsSurviveReopenAndAreMissingInOldRecord()
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.Debt = new Money(12m);
+        snapshot.TheftsByLoot = new Dictionary<LootKind, int> { { LootKind.Donut, 2 } };
+        snapshot.Loots.Single().IsGolden = true;
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        JObject oldRecord = JObject.Parse(Save(game));
+        oldRecord.SelectToken("heist.debt").Parent.Remove();
+        oldRecord.SelectToken("heist.market.thefts").Parent.Remove();
+        oldRecord.SelectToken("heist.loots[0].isGolden").Parent.Remove();
+
+        HeistSnapshot reopened = Reopen(game).CreateSnapshot();
+        (HeistSnapshot old, _) = HeistProgressRepository.Parse(WrapRow(oldRecord.ToString()));
+
+        Assert.That(reopened.Debt.Amount, Is.EqualTo(12m));
+        Assert.That(reopened.TheftsByLoot[LootKind.Donut], Is.EqualTo(2));
+        Assert.That(reopened.Loots.Single().IsGolden, Is.True);
+        Assert.That(old.Debt.Amount, Is.Zero);
+        Assert.That(old.TheftsByLoot, Is.Empty);
+        Assert.That(old.Loots.Single().IsGolden, Is.False);
+    }
+
     [Test]
     public void ReopenedRunCanBeFinished()
     {
@@ -158,6 +184,7 @@ public class HeistProgressRepositoryTests
     [TestCase("heist.balance", null)]
     [TestCase("heist.balance", "-1")]
     [TestCase("heist.groundMoney", "-1")]
+    [TestCase("heist.debt", "-1")]
     [TestCase("heist.unlockedLoot", "\"Moon\"")]
     [TestCase("heist.unlockedLoot", "\"Donut\"")]
     [TestCase("heist.errandLoot", null)]

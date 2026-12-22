@@ -220,7 +220,7 @@ public class HeistGameTests
     public void HoneyPotShareFollowsHoleRate()
     {
         CrewLevels levels = new(_prices.Purchases);
-        CrewStats stats = new(_prices.Tuning, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
+        CrewStats stats = new(_prices, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
 
         Assert.That(stats.CalculateHoneyPotShare(false), Is.Zero);
 

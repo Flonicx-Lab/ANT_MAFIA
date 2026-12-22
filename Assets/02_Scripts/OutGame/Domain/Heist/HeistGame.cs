@@ -9,13 +9,14 @@ public class HeistGame
     private readonly LootTable _table;
     private readonly AntCrew _crew;
     private readonly CollectorAllowance _allowance = new();
+    private readonly HeistPurse _purse = new();
+    private readonly GoldenOrder _goldenOrder;
     private readonly LiftYard _lifts;
     private double _placeWaitSeconds;
 
-    public Money Balance { get; private set; }
-
-    // 구멍에 들어갔지만 아직 줍지 않은 돈이다.
-    public Money GroundMoney { get; private set; }
+    public Money Balance => _purse.Balance;
+    public Money GroundMoney => _purse.GroundMoney;
+    public Money Debt => _purse.Debt;
     public int StageIndex { get; private set; }
     public LootKind UnlockedLoot { get; private set; }
     public LootKind? ErrandLoot { get; private set; }
@@ -31,6 +32,7 @@ public class HeistGame
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
+    public IReadOnlyList<SlideCargo> SlideCargos => _crew.SlideCargos;
     public double HoneyPotShare => _stats.CalculateHoneyPotShare(IsHoleBlocked);
 
     // 통째로 든 장물이 첫 구멍을 지나는 중이다.
@@ -59,12 +61,12 @@ public class HeistGame
         _prices = prices;
         Levels = new CrewLevels(prices.Purchases);
         Market = new BlackMarket(prices.ShopItems, random);
-        _stats = new CrewStats(prices.Tuning, Levels, Market, random);
+        _stats = new CrewStats(prices, Levels, Market, random);
         _table = new LootTable(prices.Loots);
         _crew = new AntCrew(prices, _stats, _table);
+        _goldenOrder = new GoldenOrder(prices.Tuning.TheftsToGold);
         _lifts = new LiftYard(prices, _stats, _crew, _table, Levels, OnLootArrived);
-        Balance = new Money(0m);
-        GroundMoney = new Money(0m);
+        _table.Emptied += CountTheft;
         _table.Place(LootKind.Sugar);
 
         for (int i = 0; i < prices.Tuning.StartingWorkerCount; i++)
@@ -73,7 +75,7 @@ public class HeistGame
         }
     }
 
-    // 저장한 판을 되살린다. 개미가 물고 있던 짐은 이미 바닥 돈에 들어 있고, 들던 장물은 내려놓은 상태가 된다.
+    // 저장한 판을 되살린다. 개미가 물고 있던 짐과 미끄럼틀 위의 짐은 이미 바닥 돈에 들어 있고, 들던 장물은 내려놓은 상태가 된다.
     public static HeistGame Restore(HeistPriceTable prices, Random random, HeistSnapshot snapshot)
     {
         HeistGame game = new(prices, random);
@@ -82,30 +84,12 @@ public class HeistGame
         return game;
     }
 
-    // 물고 있는 짐은 바닥 돈에 더해 담고, 이 판의 바닥 돈은 바꾸지 않는다.
+    // 물고 있는 짐과 미끄럼틀 위의 짐은 바닥 돈에 더해 담고, 이 판의 바닥 돈은 바꾸지 않는다.
     public HeistSnapshot CreateSnapshot()
     {
-        Dictionary<HeistPurchase, int> countsByPurchase = new();
-        Dictionary<ShopItem, int> countsByItem = new();
         List<HeistAntSnapshot> ants = new();
         List<HeistLootSnapshot> loots = new();
         Money groundMoney = GroundMoney;
-
-        foreach (HeistPurchase purchase in Enum.GetValues(typeof(HeistPurchase)))
-        {
-            if (Levels.GetCount(purchase) > 0)
-            {
-                countsByPurchase.Add(purchase, Levels.GetCount(purchase));
-            }
-        }
-
-        foreach (ShopItem item in Enum.GetValues(typeof(ShopItem)))
-        {
-            if (Market.GetCount(item) > 0)
-            {
-                countsByItem.Add(item, Market.GetCount(item));
-            }
-        }
 
         foreach (ColonyAnt ant in _crew.Ants)
         {
@@ -115,12 +99,12 @@ public class HeistGame
 
         foreach (Loot loot in _table.Loots)
         {
-            loots.Add(new HeistLootSnapshot
-            {
-                Kind = loot.Kind,
-                RemainingPieces = loot.RemainingPieces,
-                IsMarked = loot.IsMarked
-            });
+            loots.Add(loot.CreateSnapshot());
+        }
+
+        foreach (SlideCargo cargo in _crew.SlideCargos)
+        {
+            groundMoney = groundMoney.Add(new Money(cargo.Amount));
         }
 
         return new HeistSnapshot
@@ -128,15 +112,17 @@ public class HeistGame
             StageIndex = StageIndex,
             Balance = Balance,
             GroundMoney = groundMoney,
+            Debt = Debt,
             UnlockedLoot = UnlockedLoot,
             ErrandLoot = ErrandLoot,
             IsFinished = IsFinished,
             LiftedKinds = new List<LootKind>(_lifts.LiftedKinds),
-            CountsByPurchase = countsByPurchase,
+            CountsByPurchase = Levels.CopyCounts(),
             Ants = ants,
             Loots = loots,
-            CountsByItem = countsByItem,
+            CountsByItem = Market.CopyCounts(),
             EquipmentByKind = new Dictionary<ColonyAntKind, ShopItem>(Market.EquipmentByKind),
+            TheftsByLoot = new Dictionary<LootKind, int>(_goldenOrder.TheftsByLoot),
             RuleOffer = Market.FindOffer(ShopCategory.Rule)
         };
     }
@@ -152,7 +138,7 @@ public class HeistGame
         PlaceMoon();
         RunErrand();
         _lifts.Step(seconds);
-        GroundMoney = GroundMoney.Add(new Money(_crew.Advance(seconds, Stage)));
+        _purse.DropToGround(new Money(_crew.Advance(seconds, Stage)));
         _lifts.Advance(seconds, StageIndex);
         _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
     }
@@ -210,43 +196,23 @@ public class HeistGame
     // 화면이 오는 개미를 미리 보낼 때도 엔진과 같은 순서로 고른다.
     public Loot FindBiteTarget(ColonyAntKind antKind, Predicate<Loot> hasRoom) => _table.FindBiteTarget(antKind, hasRoom);
 
+    public bool IsSlideLoot(Loot loot) => _stats.IsSlideLoot(loot);
+
+    public decimal GetPiecePrice(Loot loot) => _stats.CalculatePiecePrice(loot, _prices.Loots[(int)loot.Kind]);
+
     public bool CanPay(Money cost) => !IsFinished && Balance.CanAfford(cost);
 
     public bool HasRoom(LootKind kind) => !IsMoonPending && _prices.Loots[(int)kind].Cells <= FreeCells;
 
-    // 달은 열면 저절로 놓이므로 여기서 놓지 않는다. 달이 칸을 기다리는 동안은 다른 장물도 받지 않는다.
-    public HeistFailure PlaceLoot(LootKind kind)
+    // 돈이 모자랄 때 외상으로 하나 놓을 수 있다. 갚기 전에는 또 놓지 못한다.
+    public bool CanPlaceOnCredit(LootKind kind)
     {
-        if (IsFinished)
-        {
-            return HeistFailure.RunFinished;
-        }
-
-        if (kind > UnlockedLoot || kind == LootKind.Moon)
-        {
-            return HeistFailure.NotUnlocked;
-        }
-
-        if (_placeWaitSeconds > 0d)
-        {
-            return HeistFailure.PlacingTooSoon;
-        }
-
-        if (!HasRoom(kind))
-        {
-            return HeistFailure.NotEnoughSpace;
-        }
-
-        HeistFailure failure = Pay(new Money(_prices.Loots[(int)kind].PlaceCost));
-
-        if (failure == HeistFailure.None)
-        {
-            _table.Place(kind);
-            _placeWaitSeconds = _prices.Tuning.PlaceIntervalSeconds;
-        }
-
-        return failure;
+        return !IsFinished && Market.GetCount(ShopItem.Ledger) > 0 && !_purse.HasDebt
+            && !Balance.CanAfford(new Money(_prices.Loots[(int)kind].PlaceCost));
     }
+
+    // 달은 열면 저절로 놓이므로 여기서 놓지 않는다. 달이 칸을 기다리는 동안은 다른 장물도 받지 않는다.
+    public HeistFailure PlaceLoot(LootKind kind) => Place(kind, CanPlaceOnCredit(kind));
 
     public HeistFailure Buy(HeistPurchase purchase)
     {
@@ -295,6 +261,17 @@ public class HeistGame
         return failure;
     }
 
+    // 그 유형이 찬 장비를 다음 유형으로 옮긴다. 값은 없다.
+    public HeistFailure MoveEquipment(ColonyAntKind from)
+    {
+        if (IsFinished)
+        {
+            return HeistFailure.RunFinished;
+        }
+
+        return Market.TryMoveEquipment(from) ? HeistFailure.None : HeistFailure.NotEquipped;
+    }
+
     // null이면 심부름꾼이 아무것도 놓지 않는다.
     public void SelectErrandLoot(LootKind? kind) => ErrandLoot = kind;
 
@@ -338,15 +315,8 @@ public class HeistGame
 
     public void RestartBeat() => _lifts.RestartBeat();
 
-    // 바닥에 있는 만큼만 잔액으로 옮기고 옮긴 값을 돌려준다.
-    public decimal Collect(decimal amount)
-    {
-        Money collected = new(Math.Min(amount, GroundMoney.Amount));
-        GroundMoney = GroundMoney.Subtract(collected);
-        Balance = Balance.Add(collected);
-
-        return collected.Amount;
-    }
+    // 바닥에 있는 만큼만 줍고 주운 값을 돌려준다. 외상이 있으면 그것부터 줄어든다.
+    public decimal Collect(decimal amount) => _purse.PickUp(amount);
 
     // 수금개미가 동전에 닿았을 때 부른다. 쌓인 몫과 바닥 돈을 넘지 않는다.
     public decimal CollectByCollector(decimal amount)
@@ -366,22 +336,15 @@ public class HeistGame
     // 개미의 걷는 시간이 강화와 암시장 물건에 달려 있어 개미를 마지막에 되살린다.
     private void Apply(HeistSnapshot snapshot)
     {
-        Balance = snapshot.Balance;
-        GroundMoney = snapshot.GroundMoney;
+        _purse.Restore(snapshot);
+        _goldenOrder.Restore(snapshot.TheftsByLoot);
         StageIndex = snapshot.StageIndex;
         UnlockedLoot = snapshot.UnlockedLoot;
         ErrandLoot = snapshot.ErrandLoot;
         IsFinished = snapshot.IsFinished;
         _lifts.Restore(snapshot.LiftedKinds);
 
-        foreach (KeyValuePair<HeistPurchase, int> pair in snapshot.CountsByPurchase)
-        {
-            for (int i = 0; i < pair.Value; i++)
-            {
-                Levels.Add(pair.Key);
-            }
-        }
-
+        Levels.Restore(snapshot.CountsByPurchase);
         Market.Restore(snapshot);
         _table.Restore(snapshot.Loots);
         _crew.Restore(snapshot.Ants, Stage);
@@ -389,12 +352,44 @@ public class HeistGame
 
     private HeistFailure Pay(Money cost)
     {
-        if (!Balance.CanAfford(cost))
+        return _purse.TryPay(cost) ? HeistFailure.None : HeistFailure.NotEnoughMoney;
+    }
+
+    private HeistFailure Place(LootKind kind, bool isOnCredit)
+    {
+        if (IsFinished)
+        {
+            return HeistFailure.RunFinished;
+        }
+
+        if (kind > UnlockedLoot || kind == LootKind.Moon)
+        {
+            return HeistFailure.NotUnlocked;
+        }
+
+        if (_placeWaitSeconds > 0d)
+        {
+            return HeistFailure.PlacingTooSoon;
+        }
+
+        if (!HasRoom(kind))
+        {
+            return HeistFailure.NotEnoughSpace;
+        }
+
+        Money cost = new(_prices.Loots[(int)kind].PlaceCost);
+
+        if (isOnCredit)
+        {
+            _purse.Borrow(cost);
+        }
+        else if (!_purse.TryPay(cost))
         {
             return HeistFailure.NotEnoughMoney;
         }
 
-        Balance = Balance.Subtract(cost);
+        _table.Place(kind, _goldenOrder.TryTakeGold(kind));
+        _placeWaitSeconds = _prices.Tuning.PlaceIntervalSeconds;
 
         return HeistFailure.None;
     }
@@ -415,25 +410,6 @@ public class HeistGame
         }
     }
 
-    private HeistFailure StartLift(Loot loot)
-    {
-        if (IsFinished)
-        {
-            return HeistFailure.RunFinished;
-        }
-
-        if (!CanLift(loot))
-        {
-            return HeistFailure.NotLiftable;
-        }
-
-        double liftSeconds = _stats.CalculateLiftSeconds(Stage, _prices.Loots[(int)loot.Kind]);
-        loot.StartLift(liftSeconds);
-        _crew.Rally(loot, liftSeconds);
-
-        return HeistFailure.None;
-    }
-
     private void PlaceMoon()
     {
         if (IsMoonPending && _prices.Loots[(int)LootKind.Moon].Cells <= FreeCells)
@@ -446,20 +422,29 @@ public class HeistGame
     {
         if (ErrandLoot.HasValue && Levels.GetCount(HeistPurchase.Errand) > 0)
         {
-            PlaceLoot(ErrandLoot.Value);
+            // 빚은 유저가 눌러서만 생긴다.
+            Place(ErrandLoot.Value, false);
+        }
+    }
+
+    // 뜯어 없애도 통째로 들어도 센다.
+    private void CountTheft(LootKind kind)
+    {
+        if (kind != LootKind.Moon && Market.GetCount(ShopItem.GoldenOrder) > 0)
+        {
+            _goldenOrder.AddTheft(kind);
         }
     }
 
     // 통째로 든 값은 바닥 돈이 되어 주워야 한다. 달이 들어가면 판이 끝난다.
     private void OnLootArrived(Loot loot, int pieces)
     {
-        LootSpec spec = _prices.Loots[(int)loot.Kind];
-        Money amount = new(pieces * spec.PiecePrice);
-        GroundMoney = GroundMoney.Add(amount);
+        Money amount = new(pieces * GetPiecePrice(loot));
+        _purse.DropToGround(amount);
 
         if (loot.Kind != LootKind.Moon)
         {
-            _crew.BlockHole(spec.HoleBlockSeconds);
+            _crew.BlockHole(_prices.Loots[(int)loot.Kind].HoleBlockSeconds);
             return;
         }
 

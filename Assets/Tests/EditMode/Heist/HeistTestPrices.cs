@@ -79,7 +79,9 @@ public static class HeistTestPrices
             CritChancePerLevel = 0.05, CritMultiplier = 3, SoldierBiteAmount = 4, SoldierBiteTimeRatio = 1.6,
             WingedWalkTimeRatio = 0.4, HoneyRoadSpeedRatio = 1.25, HolePerSecond = 1.3, HoleWidthRate = 0.7,
             HoneyPotRate = 0.6, SecondHoleRate = 1.5, HoleBacklogLimit = 3, CollectorPiecesPerSecond = 4.8m,
-            BargainRatePerCount = 0.1m, BagBiteAmount = 1, CarriesToEvolve = 5, SugarWalkSpeedRatio = 1.3,
+            BargainRatePerCount = 0.1m, BagBiteAmount = 1, SteelTeethBiteAmount = 1,
+            WheelShoesWalkTimeRatio = 0.5, SlideWalkRatio = 0.5, SlideRollSeconds = 1.2, TheftsToGold = 3,
+            GoldenPriceRatio = 3m, CarriesToEvolve = 5, SugarWalkSpeedRatio = 1.3,
             StickyBiteAmount = 1, MerchantLiftRatio = 3, IronJawBiteTimeRatio = 0.5, LiftStrength = 2,
             SoldierLiftStrength = 4, LiftStrengthPerMouth = 0.5, LiftStartSeconds = 1.2, LiftWalkRatio = 1.5,
             BossDelaySeconds = 0.2

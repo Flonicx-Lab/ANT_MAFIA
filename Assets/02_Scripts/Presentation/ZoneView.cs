@@ -22,6 +22,7 @@ public class ZoneView : MonoBehaviour
     [SerializeField] private ClickArea _holeArea;
     [SerializeField] private Transform _underground; // 구멍 자리에 둔다. 아래 것들은 화면이 멀어져도 그대로 보인다
     [SerializeField] private CrateRowView[] _rows; // 구역을 여는 순서다
+    [SerializeField] private MapGoodsView _goods;
     [SerializeField] private FogCover _fog;
     [SerializeField] private GameObject _antPrefab;
     [SerializeField] private PriceTagView _zoneTag;
@@ -88,6 +89,7 @@ public class ZoneView : MonoBehaviour
         _game = game;
         _prices = prices;
         _isOpening = false;
+        _goods.Begin(game);
         StopAllCoroutines();
 
         for (int i = 0; i < _rows.Length; i++)
@@ -215,7 +217,9 @@ public class ZoneView : MonoBehaviour
         int count = _game.Levels.GetCount(HeistPurchase.HoleWidth);
         float growth = 1f + (HoleGrowthRatio * count / HoleMaxCount);
         float ratio = growth * Mathf.Max(_zoom, HoleMinRatio) / _zoom;
-        _hole.Resize(ratio, FindAntArea());
+        Rect antArea = FindAntArea();
+        _hole.Resize(ratio, antArea);
+        _goods.Place(_zoom, ratio, antArea);
 
         if (_game.IsFinished || _game.Levels.CheckOffer(HeistPurchase.HoleWidth, _game.StageIndex) != HeistFailure.None)
         {
