@@ -11,6 +11,7 @@ public class LootTable
     public event Action<LootKind> Emptied;
 
     public IReadOnlyList<Loot> Loots => _loots;
+    public TreasureDraw Treasures { get; }
 
     public int UsedCells
     {
@@ -27,9 +28,10 @@ public class LootTable
         }
     }
 
-    public LootTable(IReadOnlyList<LootSpec> specs)
+    public LootTable(IReadOnlyList<LootSpec> specs, Random random)
     {
         _specs = specs;
+        Treasures = new TreasureDraw(random);
     }
 
     public void Place(LootKind kind, bool isGolden = false)
@@ -38,16 +40,18 @@ public class LootTable
         {
             Kind = kind,
             RemainingPieces = _specs[(int)kind].Pieces,
-            IsGolden = isGolden
+            IsGolden = isGolden,
+            IsTreasure = Treasures.Draw(kind, _loots.Exists(loot => loot.Kind == kind && loot.IsTreasure))
         });
     }
 
-    public void Restore(IReadOnlyList<HeistLootSnapshot> snapshots)
+    public void Restore(HeistSnapshot game)
     {
+        Treasures.Restore(game.PlacedCounts);
         _loots.Clear();
 
         // 자리 번호는 저장하지 않으므로 저장 순서대로 앞 번호부터 놓는다.
-        foreach (HeistLootSnapshot snapshot in snapshots)
+        foreach (HeistLootSnapshot snapshot in game.Loots)
         {
             Add(snapshot);
         }

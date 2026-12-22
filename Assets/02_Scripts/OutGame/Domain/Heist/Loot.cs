@@ -6,6 +6,9 @@ public class Loot
     // 비어 있던 놓는 자리 가운데 가장 앞 번호다. 작을수록 구멍에서 가깝다.
     public int SpotIndex { get; }
     public bool IsGolden { get; }
+
+    // 구역에서 플레이어가 눌러 훔칠 단 하나다.
+    public bool IsTreasure { get; }
     public int RemainingPieces { get; private set; }
     public int BiterCount { get; private set; }
 
@@ -22,7 +25,7 @@ public class Loot
     // 이번 프레임에 드는 시간이 흐른 만큼이다. 장물과 드는 개미가 같은 값을 쓴다.
     public double StepSeconds { get; private set; }
 
-    // 달이 마지막 몫이 되어 개미가 더 뜯지 않는다.
+    // 플레이어가 눌러 주기를 기다리느라 개미가 더 뜯지 않는다. 달과 드러난 진짜 장물이다.
     public bool IsKept { get; private set; }
 
     // 통째로 든 값에 웃돈까지 붙은 값이다. 구멍에 들어가기 전에는 0이다.
@@ -31,7 +34,7 @@ public class Loot
     private double _grantedSeconds;
     private int _capoCount;
 
-    // 플레이어가 들라고 지정했다. 드는 도중에 저장해도 명령이 남게 들기 시작해도 지우지 않는다.
+    // 플레이어가 훔치라고 눌렀다. 드는 도중에 저장해도 명령이 남게 들기 시작해도 지우지 않는다.
     public bool IsMarked { get; private set; }
 
     public Loot(HeistLootSnapshot snapshot, int spotIndex)
@@ -41,6 +44,7 @@ public class Loot
         RemainingPieces = snapshot.RemainingPieces;
         IsMarked = snapshot.IsMarked;
         IsGolden = snapshot.IsGolden;
+        IsTreasure = snapshot.IsTreasure;
     }
 
     public HeistLootSnapshot CreateSnapshot()
@@ -50,7 +54,8 @@ public class Loot
             Kind = Kind,
             RemainingPieces = RemainingPieces,
             IsMarked = IsMarked,
-            IsGolden = IsGolden
+            IsGolden = IsGolden,
+            IsTreasure = IsTreasure
         };
     }
 
@@ -62,7 +67,7 @@ public class Loot
 
     public void RemoveCapo() => _capoCount--;
 
-    public void ToggleMark() => IsMarked = !IsMarked;
+    public void Mark() => IsMarked = true;
 
     public int TakePieces(int amount)
     {

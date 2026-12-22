@@ -32,6 +32,8 @@ public class OwnerView : MonoBehaviour
 
     public Vector2 Position => transform.position;
 
+    public Vector2 HeadPoint => new(_art.bounds.center.x, _art.bounds.max.y);
+
     private void Awake()
     {
         _home = transform.position;

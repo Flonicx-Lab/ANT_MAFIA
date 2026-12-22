@@ -3,6 +3,9 @@ using System;
 // 산 강화, 암시장 물건, 진화, 계급으로 개미와 구멍의 수치를 계산한다.
 public class CrewStats
 {
+    // 부두목이 지휘하면 함께 드는 힘에 곱한다.
+    public const double BossLiftRatio = 1.5d;
+
     private readonly HeistTuning _tuning;
     private readonly int _firstStageCells;
     private readonly CrewLevels _levels;
@@ -149,6 +152,7 @@ public class CrewStats
         strength *= 1d + (_tuning.LiftStrengthPerMouth * _levels.GetCount(HeistPurchase.Mouth));
         strength *= _tuning.LiftStrength * Cards.LiftStrengthRatio;
         strength *= ant.IsCapo ? _tuning.CapoWorkRatio : 1d;
+        strength *= _levels.GetCount(HeistPurchase.Boss) > 0 ? BossLiftRatio : 1d;
 
         return ant.Evolution == AntEvolution.Merchant ? strength * _tuning.MerchantLiftRatio : strength;
     }

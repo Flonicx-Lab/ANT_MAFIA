@@ -84,11 +84,11 @@ public class HeistGame
         Levels = new CrewLevels(prices.Purchases);
         Market = new BlackMarket(prices.ShopItems, random);
         _stats = new CrewStats(prices, Levels, Market, random, new CardLoadout(prices.Tuning));
-        _table = new LootTable(prices.Loots);
+        _table = new LootTable(prices.Loots, random);
         _crew = new AntCrew(prices, _stats, _table);
         Capos = new CapoRanks(prices.Tuning, _crew, _purse);
         _goldenOrder = new GoldenOrder(prices.Tuning.TheftsToGold);
-        _lifts = new LiftYard(prices, _stats, _crew, _table, Levels, OnLootArrived);
+        _lifts = new LiftYard(prices, _stats, _crew, _table, OnLootArrived);
         _table.Emptied += CountTheft;
         Cards = new HeistCards(prices, _stats, _crew, _table, _lifts, _purse, random);
         _table.Place(LootKind.Sugar);
@@ -125,6 +125,7 @@ public class HeistGame
             OwedLoot = _freeLoot.Owed,
             IsFinished = IsFinished,
             LiftedKinds = new List<LootKind>(_lifts.LiftedKinds),
+            PlacedCounts = _table.Treasures.CopyCounts(),
             CountsByPurchase = Levels.CopyCounts(),
             Ants = _crew.Ants.Select(ant => ant.CreateSnapshot()).ToArray(),
             Loots = _table.Loots.Select(loot => loot.CreateSnapshot()).ToArray(),
@@ -296,20 +297,20 @@ public class HeistGame
 
     public bool CanLift(Loot loot) => _lifts.CanLift(loot);
 
-    // 지정하면 들 수 있게 되는 순간 들고, 다시 부르면 지정을 거둔다. 이미 들 수 있으면 바로 든다.
-    public HeistFailure ToggleMark(Loot loot)
+    // 드러난 진짜 장물만 훔친다. 개미가 모자라면 모이는 순간 든다.
+    public HeistFailure Steal(Loot loot)
     {
         if (IsFinished)
         {
             return HeistFailure.RunFinished;
         }
 
-        if (loot.Kind == LootKind.Moon || loot.IsBeingLifted || loot.RemainingPieces == 0)
+        if (!loot.IsTreasure || !loot.IsKept || loot.IsBeingLifted)
         {
             return HeistFailure.NotLiftable;
         }
 
-        loot.ToggleMark();
+        loot.Mark();
         _lifts.LiftIfReady(loot, StageIndex);
 
         return HeistFailure.None;
@@ -366,10 +367,9 @@ public class HeistGame
         _freeLoot.Restore(snapshot.OwedLoot);
         IsFinished = snapshot.IsFinished;
         _lifts.Restore(snapshot.LiftedKinds);
-
         Levels.Restore(snapshot.CountsByPurchase);
         Market.Restore(snapshot);
-        _table.Restore(snapshot.Loots);
+        _table.Restore(snapshot);
         _crew.Restore(snapshot.Ants, _turf.Current);
         Cards.Deck.Restore(snapshot.Cards ?? new CardSnapshot());
     }

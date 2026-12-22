@@ -33,6 +33,9 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private MoonBridgeView _moonBridge;
     [SerializeField] private CapoOfferView _capoOffer;
     [SerializeField] private CapoMergeView _capoMerge;
+    [SerializeField] private StealCallView _stealCall;
+    [SerializeField] private UpgradeCallView _upgradeCall;
+    [SerializeField] private OwnerCryView _ownerCry;
 
     private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
@@ -97,12 +100,18 @@ public class HeistScreen : MonoBehaviour
         _helpers.Follow(Time.deltaTime);
         _lootViews.ForEach(view => view.ApplyBites());
         _lootViews.ForEach(FollowMark);
+        _ownerCry.Follow(_lootViews, Time.deltaTime);
         RemoveGoneLoots();
+        _stealCall.Follow(_lootViews);
+        LootBiteView beatLoot = _game.BeatLoot == null ? null : FindView(_game.BeatLoot);
+        LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
+        _zone.KeepClear(pressable);
+        _upgradeCall.Follow(pressable != null, Time.deltaTime);
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(Ants, _helpers);
         _hideout.Follow(Time.deltaTime);
         _effects.Follow(Time.deltaTime, Ants);
-        _beat.Draw(_game.BeatLoot == null ? null : FindView(_game.BeatLoot));
+        _beat.Draw(beatLoot);
     }
 
     private void OnDisable()
@@ -156,6 +165,8 @@ public class HeistScreen : MonoBehaviour
         AvoidLoots();
         gameObject.SetActive(true);
         _zone.Begin(_game, prices);
+        _stealCall.Begin(game);
+        _upgradeCall.Begin(game);
         _helpers.Begin(game);
         _antTip.Begin(prices.Tuning);
         _hideout.Begin(game, prices);
@@ -220,7 +231,7 @@ public class HeistScreen : MonoBehaviour
         }
         else
         {
-            _game.ToggleMark(pressed.Loot);
+            _game.Steal(pressed.Loot);
         }
     }
 

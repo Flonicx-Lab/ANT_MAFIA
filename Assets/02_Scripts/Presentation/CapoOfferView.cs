@@ -6,7 +6,7 @@ using UnityEngine.UI;
 public class CapoOfferView : MonoBehaviour
 {
     private const float BaseScreenHeight = 720f;
-    private static readonly Vector2 s_gapPixels = new(182f, -26f); // 구멍의 아래 테두리 가운데부터 단추 가운데까지다
+    private static readonly Vector2 s_gapPixels = new(188f, -26f); // 구멍의 아래 테두리 가운데부터 단추 가운데까지다
 
     [SerializeField] private Camera _camera;
     [SerializeField] private HoleView _hole;

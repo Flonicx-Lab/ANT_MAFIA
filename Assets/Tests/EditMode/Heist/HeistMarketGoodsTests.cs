@@ -108,7 +108,7 @@ public class HeistMarketGoodsTests
     [Test]
     public void NearLootAndWingedAntDoNotUseSlide()
     {
-        LootTable table = new(_prices.Loots);
+        LootTable table = new(_prices.Loots, new Random(1));
         ColonyAnt worker = new(ColonyAntKind.Worker, 0d);
         ColonyAnt winged = new(ColonyAntKind.Winged, 0d);
 
@@ -196,7 +196,13 @@ public class HeistMarketGoodsTests
     [Test]
     public void ThirdTheftMakesNextLootGoldenOnce()
     {
-        HeistGame game = Open(snapshot => snapshot.Loots = Array.Empty<HeistLootSnapshot>(), ShopItem.GoldenOrder);
+        HeistGame game = Open(
+            snapshot =>
+            {
+                snapshot.Loots = Array.Empty<HeistLootSnapshot>();
+                snapshot.LiftedKinds = new[] { LootKind.Sugar };
+            },
+            ShopItem.GoldenOrder);
         List<bool> golden = new();
 
         for (int i = 0; i < 8; i++)
@@ -216,7 +222,7 @@ public class HeistMarketGoodsTests
         RunUntil(game, () => game.GroundMoney.Amount > 0m);
         Assert.That(game.GroundMoney.Amount, Is.EqualTo(3m));
 
-        LootTable table = new(_prices.Loots);
+        LootTable table = new(_prices.Loots, new Random(1));
         table.Place(LootKind.Car, true);
         Assert.That(_stats.CalculatePiecePrice(table.Loots[0], _prices.Loots[3]), Is.EqualTo(54m));
     }

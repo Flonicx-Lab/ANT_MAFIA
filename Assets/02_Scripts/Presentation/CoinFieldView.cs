@@ -37,7 +37,6 @@ public class CoinFieldView : MonoBehaviour
     private bool _hasLastPointer;
     private bool _isHintPending;
     private CoinView _finalBundle;
-    private float _homeSize;
     private float _keptRatio = 1f;
     private bool _isSweepRequested;
     // 엔진이 이미 쓸어 갔지만 아직 동전이 되지 않은 돈이다. 뒤늦게 온 동전에서 뺀다.
@@ -46,15 +45,11 @@ public class CoinFieldView : MonoBehaviour
     public event System.Action FinalBundlePicked;
 
     // 처음 화면보다 몇 배 넓게 보고 있는지다. 화면에서의 크기와 거리를 지킬 때 곱한다.
-    public float ViewRatio => _camera.orthographicSize / _homeSize;
+    // 장물로 살짝 다가가는 화면은 넣지 않아, 누운 동전이 움직이지 않는다.
+    public float ViewRatio => transform.lossyScale.x;
 
     // 동전이 눕는 땅의 왼쪽 끝이다.
     public float LeftEdge => _hole.position.x + ((_ground.xMin - _hole.position.x) * ViewRatio);
-
-    private void Awake()
-    {
-        _homeSize = _camera.orthographicSize;
-    }
 
     public void Begin(HeistGame game, bool isNewRun)
     {

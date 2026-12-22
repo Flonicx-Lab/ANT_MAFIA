@@ -53,7 +53,7 @@ public class HeistBlockTests
         CrewLevels levels = new(_prices.Purchases);
         levels.Add(purchase);
         CrewStats stats = new(_prices, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
-        LootTable table = new(_prices.Loots);
+        LootTable table = new(_prices.Loots, new Random(1));
         table.Place(LootKind.Sugar);
         AntCrew crew = new(_prices, stats, table);
         crew.Add(ColonyAntKind.Worker, _prices.Stages[0]);
@@ -79,11 +79,16 @@ public class HeistBlockTests
     [Test]
     public void LiftedLootBlocksHoleAndPaysWhole()
     {
-        _prices.Loots[0].Pieces = 4;
         _prices.Loots[0].HoleBlockSeconds = 10;
         _prices.Tuning.LiftStrength = 2;
-        HeistGame game = new(_prices, new Random(1));
-        game.ToggleMark(game.Loots[0]);
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.Loots = new[]
+        {
+            new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 4, IsTreasure = true }
+        };
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        game.Advance(0.1);
+        game.Steal(game.Loots[0]);
 
         for (int i = 0; i < 70; i++)
         {

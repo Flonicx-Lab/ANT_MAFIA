@@ -30,7 +30,7 @@ public static class AntGuide
             HeistPurchase.HoneyPot => "구멍 옆에서 조각을 받아 한꺼번에 넣는다",
             HeistPurchase.Winged => "날아서 빠르게 오간다",
             HeistPurchase.Errand => "빈자리에 고른 장물을 놓는다",
-            HeistPurchase.Boss => "붉게 빛나면 바로 집결시킨다",
+            HeistPurchase.Boss => $"함께 들 때 모두의 힘이 {CrewStats.BossLiftRatio:0.##}배가 된다",
             _ => null
         };
     }

@@ -90,7 +90,6 @@ public class GameConfig
             Stages[0].ExpandCost, Heist.Loots[0].OpenCost, Heist.Loots[0].PlaceCost, Heist.Loots[LootCount - 1].PlaceCost
         };
         bool hasUnknownStage = Heist.Purchases.Values.Select(spec => (int?)spec.StageIndex)
-            .Concat(Heist.Loots.Select(loot => loot.AutoLiftStageIndex))
             .Any(stageIndex => stageIndex < 0 || stageIndex >= StageCount);
         // 구멍을 막지 않는 장물(달)이 있어 0을 받는다.
         bool hasNegativeBlock = Heist.Loots.Any(loot => loot.HoleBlockSeconds < 0);

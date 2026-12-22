@@ -154,10 +154,8 @@ public class AntCrew
     }
 
     // 유형을 가리지 않고 가까운 개미부터 필요한 만큼만 부른다. 남은 깨물던 개미는 자리를 비운다.
-    public void Rally(Loot loot, double liftSeconds)
+    public void Rally(Loot loot, double needed, double liftSeconds)
     {
-        double needed = loot.RemainingPieces;
-
         var nearestAnts = _ants
             .Where(IsFree)
             .OrderBy(ant => CalculateDistance(ant, loot))
