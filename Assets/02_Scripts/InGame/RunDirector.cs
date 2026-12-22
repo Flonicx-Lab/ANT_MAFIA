@@ -363,7 +363,7 @@ public class RunDirector : MonoBehaviour
 
     private void SpawnAnt(int squadId, float progress)
     {
-        CargoCarrier carrier = _roster.Spawn(squadId, out float laneOffset);
+        CargoCarrier carrier = _roster.Spawn(squadId, _organization.GetSquad(squadId).Kind, out float laneOffset);
         carrier.Motor.Initialize(_market.position, _target.position, laneOffset, progress);
     }
 

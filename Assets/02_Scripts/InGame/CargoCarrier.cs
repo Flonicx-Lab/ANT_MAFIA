@@ -9,6 +9,7 @@ public class CargoCarrier : MonoBehaviour
     private AntMotor _motor;
 
     public int SquadId { get; private set; }
+    public AntKind Kind { get; private set; }
     public int CargoId { get; private set; }
     public bool IsCarrying => CargoId != NoCargoId;
     public AntMotor Motor => _motor;
@@ -18,9 +19,10 @@ public class CargoCarrier : MonoBehaviour
         _motor = GetComponent<AntMotor>();
     }
 
-    public void Initialize(int squadId)
+    public void Initialize(int squadId, AntKind kind)
     {
         SquadId = squadId;
+        Kind = kind;
     }
 
     public void Load(int cargoId)
