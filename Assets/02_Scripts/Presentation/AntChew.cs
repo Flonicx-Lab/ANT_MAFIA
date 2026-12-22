@@ -20,13 +20,13 @@ public class AntChew
     // 다음 깨물기를 처음부터 센다.
     public void Reset() => _biteSeconds = 0d;
 
-    public void Advance(double remainingSeconds, Vector2 mouth, float footY)
+    public void Advance(double remainingSeconds, Vector2 mouth, float footY, Color crumbColor)
     {
         if (_biteSeconds <= 0d)
         {
             _biteSeconds = System.Math.Max(remainingSeconds, 0.01d);
             _pullTurns = 0;
-            _crumbs.Burst(mouth, footY, RamCrumbs);
+            _crumbs.Burst(mouth, footY, RamCrumbs, crumbColor);
         }
 
         float progress = Mathf.Clamp01(1f - (float)(remainingSeconds / _biteSeconds));
@@ -36,7 +36,7 @@ public class AntChew
         if (turns > _pullTurns)
         {
             _pullTurns = turns;
-            _crumbs.Burst(mouth, footY, PullCrumbs);
+            _crumbs.Burst(mouth, footY, PullCrumbs, crumbColor);
         }
     }
 }

@@ -7,7 +7,7 @@ public class HeistScreen : MonoBehaviour
     private const int GoneCrumbs = 16;
 
     [SerializeField] private ShopPanel _shopPanel;
-    [SerializeField] private LootBiteView _sugarPrefab;
+    [SerializeField] private LootBiteView[] _lootPrefabs; // LootKind 순서다
     [SerializeField] private HeistAntView[] _antPrefabs; // ColonyAntKind 순서다
     [SerializeField] private HelperCrew _helpers;
     [SerializeField] private CrumbView _crumbs;
@@ -134,8 +134,8 @@ public class HeistScreen : MonoBehaviour
             }
 
             Vector3 position = _spots[loot.SpotIndex].position;
-            LootBiteView view = Instantiate(_sugarPrefab, position, Quaternion.identity, transform);
-            view.Show(loot, _prices.Loots[(int)loot.Kind].Pieces, _hole);
+            LootBiteView view = Instantiate(_lootPrefabs[(int)loot.Kind], position, Quaternion.identity, transform);
+            view.Show(loot, _prices.Loots[(int)loot.Kind], _hole);
             _lootViews.Add(view);
 
             if (isDropping)
@@ -170,7 +170,7 @@ public class HeistScreen : MonoBehaviour
                 continue;
             }
 
-            _crumbs.Burst(view.Center, view.transform.position.y, GoneCrumbs);
+            _crumbs.Burst(view.Center, view.transform.position.y, GoneCrumbs, view.CrumbColor);
             Destroy(view.gameObject);
         }
     }

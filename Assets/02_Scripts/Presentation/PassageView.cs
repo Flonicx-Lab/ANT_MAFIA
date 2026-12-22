@@ -20,7 +20,6 @@ public class PassageView : MonoBehaviour
     private static readonly Vector2 s_bottomOffset = new(0f, -2f);
 
     [SerializeField] private CoinFieldView _coins;
-    [SerializeField] private Sprite _pieceArt;
     [SerializeField] private float _pieceScale = 0.055f;
     [SerializeField] private int _pieceOrder = -1865; // 받침보다 앞이고 통로 마스크가 자르는 순서다
     [SerializeField] private Transform _receiver;
@@ -100,11 +99,12 @@ public class PassageView : MonoBehaviour
         AdvanceDust(Time.deltaTime);
     }
 
-    public void Drop(decimal amount)
+    public void Drop(decimal amount, Sprite art)
     {
         int index = FindIdle();
         Piece piece = _pieces[index];
         piece.Amount = amount;
+        piece.Renderer.sprite = art;
         piece.Age = 0f;
         piece.Renderer.enabled = true;
         _pieces[index] = piece;
@@ -131,7 +131,6 @@ public class PassageView : MonoBehaviour
         SpriteRenderer renderer = new GameObject("RollingPiece").AddComponent<SpriteRenderer>();
         renderer.transform.SetParent(transform);
         renderer.transform.localScale = Vector3.one * _pieceScale;
-        renderer.sprite = _pieceArt;
         renderer.sortingOrder = _pieceOrder;
         renderer.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         _pieces.Add(new Piece { Renderer = renderer });

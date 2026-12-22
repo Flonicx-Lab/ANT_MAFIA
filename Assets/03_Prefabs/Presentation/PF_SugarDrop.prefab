@@ -471,6 +471,11 @@ MonoBehaviour:
   _mark: {fileID: 4719633634114572835}
   _art: {fileID: 8661975803620144305}
   _shadow: {fileID: 8805440143902062149}
+  _width: 1.02
+  _innerArt: {fileID: 0}
+  _cargoArt: {fileID: 21300000, guid: 0dc7ea66a7192ba4292dd13eded72d5f, type: 3}
+  _crumbColor: {r: 1, g: 0.87, b: 0.64, a: 1}
+  _wheels: []
 --- !u!114 &279844698842300524
 MonoBehaviour:
   m_ObjectHideFlags: 0

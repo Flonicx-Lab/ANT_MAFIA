@@ -12,11 +12,9 @@ public class HeistAntView : MonoBehaviour
     private const float DropTimeRatio = 0.35f;
     private const float EmergeSeconds = 0.3f;
     private const float EmergeSize = 0.25f;
-    private const int RightSlot = 1;
     private const int OrderPerUnit = 100;
     private const int TearCrumbs = 9;
     private const int FlyingOrderBoost = 1500; // 걷는 개미와 장물보다 앞에 그린다
-    private static readonly int[] s_slotOrders = { 2, 2, 3 };
 
     [SerializeField] private AntBodyView _body;
     [SerializeField] private SortingGroup _sorting;
@@ -36,6 +34,7 @@ public class HeistAntView : MonoBehaviour
     private float _dropDuration;
     private bool _isHolding;
     private decimal _cargoAmount;
+    private Sprite _cargoArt;
     private int _slot;
     private AntState _shownState;
     private AntChew _chew;
@@ -62,7 +61,7 @@ public class HeistAntView : MonoBehaviour
 
     private Vector2 MouthPosition => transform.TransformPoint(_mouthOffset);
 
-    private float Facing => _slot == RightSlot ? -1f : 1f;
+    private float Facing => Spot != null && Spot.IsRightSide(_slot) ? -1f : 1f;
 
     // 새 개미는 구멍 속에서 작게 시작해 걸어 나온다.
     public void Begin(ColonyAnt ant, CrumbView crumbs, HoleView hole)
@@ -241,15 +240,24 @@ public class HeistAntView : MonoBehaviour
         _body.ShowPieces(Ant.CargoPieces);
         _isHolding = true;
         _cargoAmount = Ant.CargoAmount;
-        _crumbs.Burst(mouth, Position.y, TearCrumbs);
+        Vector2? rightSlotLoot = null;
+        float halfWidth = 0f;
 
         if (Spot != null)
         {
+            _cargoArt = Spot.CargoArt;
+            _body.SetPieceArt(_cargoArt);
+            _crumbs.Burst(mouth, Position.y, TearCrumbs, Spot.CrumbColor);
             Spot.AddBite(mouth);
+            halfWidth = Spot.WholeHalfWidth;
+
+            if (Spot.IsRightSide(_slot))
+            {
+                rightSlotLoot = Spot.transform.position;
+            }
         }
 
-        Vector2? rightSlotLoot = Spot != null && _slot == RightSlot ? Spot.transform.position : null;
-        _planner.PlanExit(Position, rightSlotLoot);
+        _planner.PlanExit(Position, rightSlotLoot, halfWidth);
         ReleaseSpot();
     }
 
@@ -283,11 +291,11 @@ public class HeistAntView : MonoBehaviour
 
         if (_receiver == null)
         {
-            _hole.Drop(MouthPosition, _cargoAmount);
+            _hole.Drop(MouthPosition, _cargoAmount, _cargoArt);
             return;
         }
 
-        _receiver.Catch(MouthPosition, _cargoAmount);
+        _receiver.Catch(MouthPosition, _cargoAmount, _cargoArt);
     }
 
     private void ReleaseSpot()
@@ -302,7 +310,7 @@ public class HeistAntView : MonoBehaviour
 
     private void PlanApproach()
     {
-        _planner.PlanApproach(Position, Spot.transform.position, _slot == RightSlot);
+        _planner.PlanApproach(Position, Spot.transform.position, Spot.IsRightSide(_slot), Spot.WholeHalfWidth);
         _route.Points.Add(CalculateStandPoint());
     }
 
@@ -416,7 +424,7 @@ public class HeistAntView : MonoBehaviour
 
         if (Spot.IsLanded)
         {
-            _chew.Advance(Ant.RemainingSeconds, MouthPosition, Position.y);
+            _chew.Advance(Ant.RemainingSeconds, MouthPosition, Position.y, Spot.CrumbColor);
         }
     }
 
@@ -457,7 +465,7 @@ public class HeistAntView : MonoBehaviour
         bool isAttached = Spot != null && _route.Points.Count == 0;
         float footY = transform.position.y;
         _sorting.sortingOrder = isAttached
-            ? Spot.SortingOrder + s_slotOrders[_slot]
+            ? Spot.SortingOrder + Spot.FindSlotOrder(_slot)
             : (IsFlying ? FlyingOrderBoost : 0) - Mathf.RoundToInt(footY * OrderPerUnit);
     }
 }

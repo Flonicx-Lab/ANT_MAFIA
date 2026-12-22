@@ -23,7 +23,7 @@ public class AntPathPlanner
     }
 
     // 붙어 설 자리까지의 마지막 한 점은 부르는 쪽이 더한다.
-    public void PlanApproach(Vector2 from, Vector2 loot, bool isRightSlot)
+    public void PlanApproach(Vector2 from, Vector2 loot, bool isRightSlot, float halfWidth)
     {
         _route.Clear();
 
@@ -40,12 +40,12 @@ public class AntPathPlanner
 
         if (isRightSlot && from.x < loot.x)
         {
-            _route.AddFrontDetour(loot, true);
+            _route.AddFrontDetour(loot, halfWidth, true);
         }
     }
 
     // 장물 앞을 돌아 나올 필요가 없으면 rightSlotLoot는 null이다.
-    public void PlanExit(Vector2 from, Vector2? rightSlotLoot)
+    public void PlanExit(Vector2 from, Vector2? rightSlotLoot, float halfWidth)
     {
         _route.Clear();
 
@@ -56,7 +56,7 @@ public class AntPathPlanner
 
         if (rightSlotLoot.HasValue)
         {
-            _route.AddFrontDetour(rightSlotLoot.Value, false);
+            _route.AddFrontDetour(rightSlotLoot.Value, halfWidth, false);
         }
 
         _trail.AddInbound(_route.Points, _route.FindEnd(from), _lane);

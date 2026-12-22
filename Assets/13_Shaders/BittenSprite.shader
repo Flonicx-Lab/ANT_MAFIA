@@ -1,4 +1,5 @@
-// 뜯긴 부분은 버리고, 뜯긴 가장자리에는 속 그림이나 어둡게 한 겉 그림을 단면으로 보여 준다.
+// 뜯긴 부분은 버리고 뜯긴 가장자리는 어둡게 한다. 속 그림이 있으면 겉이 뜯긴 자리에 속을 보여 준다.
+// 마스크는 빨강이 남은 겉, 초록이 겉의 단면, 파랑이 남은 속, 알파가 속의 단면이다.
 Shader "AntMafia/BittenSprite"
 {
     Properties
@@ -6,8 +7,7 @@ Shader "AntMafia/BittenSprite"
         [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
         [PerRendererData] _BiteMask ("Bite Mask", 2D) = "white" {}
         [PerRendererData] _Shade ("Shade", Range(0, 1)) = 0
-        _InnerTex ("Inner Sprite", 2D) = "white" {}
-        [Toggle] _HasInner ("Has Inner Sprite", Float) = 0
+        [PerRendererData] _InnerTex ("Inner Sprite", 2D) = "white" {}
         _InnerTint ("Inner Tint", Color) = (0.74, 0.57, 0.47, 1)
     }
 
@@ -34,7 +34,6 @@ Shader "AntMafia/BittenSprite"
             TEXTURE2D(_InnerTex);
             SAMPLER(sampler_InnerTex);
             float _Shade;
-            float _HasInner;
             half4 _InnerTint;
 
             struct Attributes
@@ -60,13 +59,15 @@ Shader "AntMafia/BittenSprite"
             half4 Frag(Varyings input) : SV_Target
             {
                 half4 mask = SAMPLE_TEXTURE2D(_BiteMask, sampler_BiteMask, input.uv);
-                clip(mask.r - 0.5);
+                clip(max(mask.r, mask.b) - 0.5);
                 half4 outer = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                 half4 inner = SAMPLE_TEXTURE2D(_InnerTex, sampler_InnerTex, input.uv);
-                half3 section = lerp(outer.rgb, inner.rgb, _HasInner) * _InnerTint.rgb;
-                outer.rgb = lerp(outer.rgb, section, smoothstep(0.35, 0.65, mask.g));
-                outer.rgb *= lerp(1.0, half3(0.35, 0.25, 0.2), _Shade);
-                return outer;
+                bool isOuter = mask.r >= 0.5;
+                half4 color = isOuter ? outer : inner;
+                half rim = isOuter ? mask.g : mask.a;
+                color.rgb = lerp(color.rgb, color.rgb * _InnerTint.rgb, smoothstep(0.35, 0.65, rim));
+                color.rgb *= lerp(1.0, half3(0.35, 0.25, 0.2), _Shade);
+                return color;
             }
             ENDHLSL
         }

@@ -38,6 +38,7 @@ public class HoneyPotAntView : MonoBehaviour
     {
         public Vector2 From;
         public decimal Amount;
+        public Sprite Art;
         public float Age;
     }
 
@@ -88,10 +89,10 @@ public class HoneyPotAntView : MonoBehaviour
     public void Reserve() => _reservedCount++;
 
     // 자리를 맡아 둔 짐을 받는다. 조각은 건넨 개미의 입에서 날아온다.
-    public void Catch(Vector2 from, decimal amount)
+    public void Catch(Vector2 from, decimal amount, Sprite art)
     {
         _reservedCount--;
-        _loads.Add(new Load { From = from, Amount = amount });
+        _loads.Add(new Load { From = from, Amount = amount, Art = art });
     }
 
     public void Follow(float deltaSeconds)
@@ -142,6 +143,7 @@ public class HoneyPotAntView : MonoBehaviour
             var position = Vector2.Lerp(load.From, MouthPosition, progress);
             position.y += CatchHeight * 4f * progress * (1f - progress);
             _caughtPieces[i].transform.position = position;
+            _caughtPieces[i].sprite = load.Art;
             isCatching = true;
         }
 
@@ -173,7 +175,7 @@ public class HoneyPotAntView : MonoBehaviour
         if (_pourSeconds >= PourGapSeconds)
         {
             _pourSeconds = 0f;
-            _hole.Drop(MouthPosition, _loads[^1].Amount);
+            _hole.Drop(MouthPosition, _loads[^1].Amount, _loads[^1].Art);
             _loads.RemoveAt(_loads.Count - 1);
         }
     }

@@ -1846,7 +1846,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PassageView
   _coins: {fileID: 109165599}
-  _pieceArt: {fileID: 21300000, guid: 0dc7ea66a7192ba4292dd13eded72d5f, type: 3}
   _pieceScale: 0.055
   _pieceOrder: -1865
   _receiver: {fileID: 1252354052}
@@ -3789,7 +3788,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HoleView
   _passage: {fileID: 220801680}
-  _pieceArt: {fileID: 21300000, guid: 0dc7ea66a7192ba4292dd13eded72d5f, type: 3}
   _pieceScale: 0.044
   _insideOrder: -1005
   _openingParts:
@@ -9233,7 +9231,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 3de14f3321b2042409ac71eac31a7818, type: 3}
   - {fileID: 21300000, guid: a79dac3197233d4499b71128deae0906, type: 3}
   - {fileID: 21300000, guid: f884d0d6ec1bf544ab9146582fa8b31b, type: 3}
-  _color: {r: 1, g: 0.87, b: 0.64, a: 1}
   _size: 0.065
 --- !u!4 &1003136306
 Transform:
@@ -15960,7 +15957,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeistScreen
   _shopPanel: {fileID: 1886620180}
-  _sugarPrefab: {fileID: 7488920856392609358, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
+  _lootPrefabs:
+  - {fileID: 7488920856392609358, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
+  - {fileID: 3435715428835985180, guid: 94d89c82659a7be47ad02350bc555c1b, type: 3}
+  - {fileID: 3611663547518782347, guid: 0df492fd19b01214cb3c57f0772a82c3, type: 3}
+  - {fileID: 3600738649662778300, guid: 0a680bec4a902904dad0b07d0ed54740, type: 3}
+  - {fileID: 3981310982959081161, guid: ccece939f6d5804499feff18b12487bf, type: 3}
   _antPrefabs:
   - {fileID: 8585366090120305122, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
   - {fileID: 657452424181327160, guid: 1efadde187ef7c94996ce0dcaf2e10ff, type: 3}
