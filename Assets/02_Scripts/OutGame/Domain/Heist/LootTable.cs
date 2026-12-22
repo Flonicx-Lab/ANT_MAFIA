@@ -7,6 +7,9 @@ public class LootTable
     private readonly IReadOnlyList<LootSpec> _specs;
     private readonly List<Loot> _loots = new();
 
+    // 다 뜯기거나 통째로 옮겨져 없어질 때마다 부른다.
+    public event Action<LootKind> Emptied;
+
     public IReadOnlyList<Loot> Loots => _loots;
 
     public int UsedCells
@@ -59,7 +62,7 @@ public class LootTable
 
         foreach (Loot loot in _loots)
         {
-            bool isCandidate = !loot.IsBeingLifted && loot.RemainingPieces > 0 && hasRoom(loot);
+            bool isCandidate = !loot.IsBeingLifted && !loot.IsKept && loot.RemainingPieces > 0 && hasRoom(loot);
 
             if (isCandidate && (target == null || IsPreferred(antKind, loot, target)))
             {
@@ -70,7 +73,18 @@ public class LootTable
         return target;
     }
 
-    public void RemoveEmpty() => _loots.RemoveAll(loot => loot.RemainingPieces == 0);
+    public void RemoveEmpty()
+    {
+        for (int i = _loots.Count - 1; i >= 0; i--)
+        {
+            if (_loots[i].RemainingPieces == 0)
+            {
+                LootKind kind = _loots[i].Kind;
+                _loots.RemoveAt(i);
+                Emptied?.Invoke(kind);
+            }
+        }
+    }
 
     private void Add(HeistLootSnapshot snapshot) => _loots.Add(new Loot(snapshot, FindFreeSpotIndex()));
 

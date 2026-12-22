@@ -9,12 +9,15 @@ public class HeistSaver : MonoBehaviour
     private HeistProgressRepository _repository;
     private HeistGame _game;
     private int _configVersion;
-    private (decimal, decimal, int, int, int, LootKind?) _seenState;
+    private (decimal, decimal, int, int, int, LootKind?, bool) _seenState;
     private bool _hasUnsavedChange;
     private bool _isSaving;
     private float _secondsSinceFailure;
 
     public event Action StatusChanged;
+
+    // 끝난 판이 서버에 남았다. 이 뒤로는 저장하지 않는다.
+    public event Action FinishedRunSaved;
 
     public SaveStatus Status { get; private set; }
 
@@ -48,7 +51,7 @@ public class HeistSaver : MonoBehaviour
             return;
         }
 
-        (decimal, decimal, int, int, int, LootKind?) state = ReadState();
+        (decimal, decimal, int, int, int, LootKind?, bool) state = ReadState();
 
         if (state != _seenState)
         {
@@ -65,10 +68,10 @@ public class HeistSaver : MonoBehaviour
         _seenState = ReadState();
     }
 
-    private (decimal, decimal, int, int, int, LootKind?) ReadState()
+    private (decimal, decimal, int, int, int, LootKind?, bool) ReadState()
     {
         return (_game.Balance.Amount, _game.GroundMoney.Amount, _game.StageIndex, _game.Loots.Count,
-            CountMarkedLoots(), _game.ErrandLoot);
+            CountMarkedLoots(), _game.ErrandLoot, _game.IsFinished);
     }
 
     private int CountMarkedLoots()
@@ -93,8 +96,15 @@ public class HeistSaver : MonoBehaviour
 
         try
         {
-            await _repository.SaveAsync(_game.CreateSnapshot(), _configVersion, destroyCancellationToken);
+            HeistSnapshot snapshot = _game.CreateSnapshot();
+            await _repository.SaveAsync(snapshot, _configVersion, destroyCancellationToken);
             SetStatus(SaveStatus.Saved);
+
+            if (snapshot.IsFinished)
+            {
+                _game = null;
+                FinishedRunSaved?.Invoke();
+            }
         }
         catch (OperationCanceledException)
         {

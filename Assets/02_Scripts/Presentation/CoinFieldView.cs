@@ -36,8 +36,11 @@ public class CoinFieldView : MonoBehaviour
     private Vector2 _lastPointer;
     private bool _hasLastPointer;
     private bool _isHintPending;
+    private CoinView _finalBundle;
     private float _homeSize;
     private float _keptRatio = 1f;
+
+    public event System.Action FinalBundlePicked;
 
     // 처음 화면보다 몇 배 넓게 보고 있는지다. 화면에서의 크기와 거리를 지킬 때 곱한다.
     public float ViewRatio => _camera.orthographicSize / _homeSize;
@@ -69,6 +72,12 @@ public class CoinFieldView : MonoBehaviour
         bundle.ViewRatio = ViewRatio;
         bundle.Launch(amount, from, PickEmptiest(BundleMargin));
         _coins.Add(bundle);
+
+        // 달이 들어가기 전에 떨어지던 장물의 돈다발은 마지막 돈다발이 아니다.
+        if (_game.IsFinished && amount == _game.FinalAmount)
+        {
+            _finalBundle = bundle;
+        }
     }
 
     // 엔진과 개미가 이번 프레임을 마친 뒤 부른다. 아직 동전이 되지 않은 돈을 받아 바닥 돈과 견준다.
@@ -252,11 +261,6 @@ public class CoinFieldView : MonoBehaviour
 
     private void Sweep(Vector2 from, Vector2 to)
     {
-        if (_game.IsFinished)
-        {
-            return;
-        }
-
         for (int i = _lying.Count - 1; i >= 0; i--)
         {
             CoinView coin = _lying[i];
@@ -270,6 +274,12 @@ public class CoinFieldView : MonoBehaviour
             _amounts.Show(coin.Landing, _game.Collect(coin.Amount), coin.LabelSize);
             coin.Leave(Vector2.MoveTowards(coin.Landing, to, PullDistance * ViewRatio));
             _hint.Hide();
+
+            if (coin == _finalBundle)
+            {
+                _finalBundle = null;
+                FinalBundlePicked?.Invoke();
+            }
         }
     }
 

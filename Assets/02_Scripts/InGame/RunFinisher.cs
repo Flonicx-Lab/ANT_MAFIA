@@ -22,7 +22,8 @@ public class RunFinisher : MonoBehaviour
     // 마지막 저장이 서버에 남고 저장이 멈춘 뒤에 불러야 한다. 먼저 부르면 거절되고, 늦은 저장이 끝난 판을 덮는다.
     public void Finish()
     {
-        if (Status != FinishStatus.None)
+        // 로그인 없이 연 판은 남길 곳이 없다.
+        if (Status != FinishStatus.None || _repository == null)
         {
             return;
         }

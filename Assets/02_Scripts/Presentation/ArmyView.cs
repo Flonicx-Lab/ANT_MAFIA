@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+// 결산에서 첫 개미와 지금 군단을 놀이 화면의 개미 모습 그대로 같은 배율로 늘어놓는다.
+public class ArmyView : MonoBehaviour
+{
+    private const int Columns = 12;
+    private const float FootRatio = 0.2f; // 개미의 원점은 발이라 칸의 아래쪽에 둔다
+    private const float FillRatio = 0.9f;
+    private const float AntWidth = 1f;
+    private const int AntOrder = 3001; // 결산 바탕보다 앞이다
+
+    [SerializeField] private Camera _camera;
+    [SerializeField] private HeistAntView[] _antPrefabs; // ColonyAntKind 순서다
+    [SerializeField] private RectTransform _firstSlot;
+    [SerializeField] private RectTransform _armySlot;
+
+    private readonly Vector3[] _corners = new Vector3[4];
+
+    // 캔버스가 자리를 잡은 뒤에 불러야 칸의 크기가 맞다.
+    public void Show(IReadOnlyList<ColonyAnt> ants)
+    {
+        Canvas.ForceUpdateCanvases();
+        Rect army = FindWorldRect(_armySlot);
+        int rows = Mathf.Max(1, Mathf.CeilToInt(ants.Count / (float)Columns));
+        var cell = new Vector2(army.width / Columns, army.height / rows);
+        float scale = Mathf.Min(cell.x, cell.y) * FillRatio / AntWidth;
+
+        for (int i = 0; i < ants.Count; i++)
+        {
+            var position = new Vector2(army.xMin + (cell.x * ((i % Columns) + 0.5f)),
+                army.yMax - (cell.y * ((i / Columns) + 1f - FootRatio)));
+            Spawn(ants[i].Kind, ants[i].Evolution, position, scale);
+        }
+
+        Rect first = FindWorldRect(_firstSlot);
+        Spawn(ColonyAntKind.Worker, AntEvolution.None, new Vector2(first.center.x, first.center.y), scale);
+    }
+
+    private void Spawn(ColonyAntKind kind, AntEvolution evolution, Vector2 position, float scale)
+    {
+        // 캔버스의 자식으로 두면 캔버스 배율만큼 작아진다.
+        HeistAntView ant = Instantiate(_antPrefabs[(int)kind]);
+        ant.enabled = false;
+        ant.GetComponentInChildren<AntBodyView>().ShowPieces(0);
+        ant.transform.position = position;
+        ant.transform.localScale *= scale;
+        SortingGroup group = ant.gameObject.AddComponent<SortingGroup>();
+        group.sortingOrder = AntOrder;
+        AntEvolutionView look = ant.GetComponentInChildren<AntEvolutionView>();
+        look.Restore(evolution);
+        look.Follow(0f, AntState.Waiting, false);
+    }
+
+    private Rect FindWorldRect(RectTransform slot)
+    {
+        slot.GetWorldCorners(_corners);
+        Vector2 min = _camera.ScreenToWorldPoint(RectTransformUtility.WorldToScreenPoint(_camera, _corners[0]));
+        Vector2 max = _camera.ScreenToWorldPoint(RectTransformUtility.WorldToScreenPoint(_camera, _corners[2]));
+
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+}

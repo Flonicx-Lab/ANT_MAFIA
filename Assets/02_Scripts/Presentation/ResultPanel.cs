@@ -17,8 +17,7 @@ public class ResultPanel : MonoBehaviour
     [Header("화면")]
     [SerializeField] private RunFinisher _finisher;
     [SerializeField] private GameObject _panel; // 이 컴포넌트와 다른 오브젝트여야 숨긴 동안에도 이벤트를 받는다
-    [SerializeField] private Image _firstAnt;
-    [SerializeField] private GridLayoutGroup _armyGrid;
+    [SerializeField] private ArmyView _army;
     [SerializeField] private GameObject[] _targetStamps; // 서버 기획표 단계 순서
 
     [Header("결산 값")]
@@ -61,7 +60,7 @@ public class ResultPanel : MonoBehaviour
         _session = session;
     }
 
-    public void Show(int antCount)
+    public void Show(IReadOnlyList<ColonyAnt> ants)
     {
         // 두 번 열면 군단이 겹쳐 그려진다.
         if (_panel.activeSelf)
@@ -73,20 +72,9 @@ public class ResultPanel : MonoBehaviour
         _rankingLabel.text = string.Empty;
         _panel.SetActive(true);
 
-        BuildArmy(antCount);
+        _army.Show(ants);
         RefreshRecord();
         StartCoroutine(StampTargetsRoutine());
-    }
-
-    // 군단 개미는 첫 개미를 그대로 복제하고 격자 칸을 첫 개미 크기에 맞춰, 둘이 같은 배율로 보인다.
-    private void BuildArmy(int antCount)
-    {
-        _armyGrid.cellSize = _firstAnt.rectTransform.sizeDelta;
-
-        for (int i = 0; i < antCount; i++)
-        {
-            Instantiate(_firstAnt, _armyGrid.transform);
-        }
     }
 
     // 게임 시간이 멈춰 있어도 찍히도록 실제 시간으로 기다린다.
