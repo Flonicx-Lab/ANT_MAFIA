@@ -54,6 +54,8 @@ public class LootLiftView : MonoBehaviour
     private Quaternion _restRotation;
     private Vector3 _restScale;
 
+    public LootKind Kind => _loot.Loot.Kind;
+
     // 개미가 모두 모여 들어 올리기 시작했다.
     public bool HasGathered => _elapsed >= GatherSeconds;
 

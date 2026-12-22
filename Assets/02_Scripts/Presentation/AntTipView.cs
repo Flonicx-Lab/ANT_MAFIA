@@ -17,7 +17,6 @@ public class AntTipView : MonoBehaviour
     private const float BodyHeight = 0.3f;
     private const float GapPixels = 6f;
     private const int OrderPerUnit = 100;
-    private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차" }; // 진화 순서다
 
     [SerializeField] private Camera _camera;
     [SerializeField] private Canvas _canvas;
@@ -218,7 +217,7 @@ public class AntTipView : MonoBehaviour
         if (ant.Evolution != AntEvolution.None)
         {
             string skill = AntGuide.DescribeSkill(ant.Evolution, _tuning);
-            text += $"\n{s_lootNames[(int)ant.Evolution - 1]}에 물든 {skill}";
+            text += $"\n{LootShopRow.FindName((LootKind)((int)ant.Evolution - 1))}에 물든 {skill}";
         }
 
         _label.text = text;

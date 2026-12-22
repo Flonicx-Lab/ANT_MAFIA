@@ -26,6 +26,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private BeatLiftView _beat;
     [SerializeField] private RunFinisher _finisher;
     [SerializeField] private ResultPanel _result;
+    [SerializeField] private HideoutView _hideout;
 
     private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
@@ -69,6 +70,7 @@ public class HeistScreen : MonoBehaviour
         RemoveGoneLoots();
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(Ants, _helpers);
+        _hideout.Follow(Time.deltaTime);
         _beat.Draw(_game.BeatLoot == null ? null : FindView(_game.BeatLoot));
     }
 
@@ -125,6 +127,7 @@ public class HeistScreen : MonoBehaviour
         _zone.Begin(_game, prices);
         _helpers.Begin(game);
         _antTip.Begin(prices.Tuning);
+        _hideout.Begin(game, prices);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
         SpawnNewLoots(false);

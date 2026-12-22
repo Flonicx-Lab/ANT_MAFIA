@@ -11,6 +11,7 @@ public class HeistGame
     private readonly CollectorAllowance _allowance = new();
     private readonly HeistPurse _purse = new();
     private readonly GoldenOrder _goldenOrder;
+    private readonly ErrandDesk _errand = new();
     private readonly LiftYard _lifts;
     private double _placeWaitSeconds;
 
@@ -19,7 +20,11 @@ public class HeistGame
     public Money Debt => _purse.Debt;
     public int StageIndex { get; private set; }
     public LootKind UnlockedLoot { get; private set; }
-    public LootKind? ErrandLoot { get; private set; }
+    public LootKind? ErrandLoot => _errand.Loot;
+
+    // 화면은 아래 두 횟수가 늘면 직원을 움직인다. 저장하지 않는다.
+    public int ErrandPlacedCount => _errand.PlacedCount;
+    public int AutoLiftCount => _lifts.AutoLiftCount;
     public bool IsFinished { get; private set; }
 
     // 달이 들어가며 바닥에 생긴 마지막 돈다발의 값이다. 이어 연 판에서는 0이다.
@@ -212,7 +217,14 @@ public class HeistGame
     }
 
     // 달은 열면 저절로 놓이므로 여기서 놓지 않는다. 달이 칸을 기다리는 동안은 다른 장물도 받지 않는다.
-    public HeistFailure PlaceLoot(LootKind kind) => Place(kind, CanPlaceOnCredit(kind));
+    public HeistFailure PlaceLoot(LootKind kind)
+    {
+        bool isTooSoon = _placeWaitSeconds > 0d && !_errand.HasPlacedLast;
+        HeistFailure failure = Place(kind, CanPlaceOnCredit(kind), isTooSoon);
+        _errand.FollowHand(failure);
+
+        return failure;
+    }
 
     public HeistFailure Buy(HeistPurchase purchase)
     {
@@ -234,7 +246,7 @@ public class HeistGame
         }
 
         Levels.Add(purchase);
-        AddAnt(purchase);
+        ApplyPurchase(purchase);
 
         return HeistFailure.None;
     }
@@ -273,7 +285,13 @@ public class HeistGame
     }
 
     // null이면 심부름꾼이 아무것도 놓지 않는다.
-    public void SelectErrandLoot(LootKind? kind) => ErrandLoot = kind;
+    public void SelectErrandLoot(LootKind? kind) => _errand.Select(kind);
+
+    // 놓을 수 있는 다음 장물로 바꾼다. 끝에는 쉬기가 있다.
+    public void SelectNextErrandLoot() => _errand.SelectNext(UnlockedLoot);
+
+    // 통째로 훔친 적이 있는 종류다.
+    public bool HasLifted(LootKind kind) => _lifts.HasLifted(kind);
 
     public bool CanLift(Loot loot) => _lifts.CanLift(loot);
 
@@ -340,7 +358,7 @@ public class HeistGame
         _goldenOrder.Restore(snapshot.TheftsByLoot);
         StageIndex = snapshot.StageIndex;
         UnlockedLoot = snapshot.UnlockedLoot;
-        ErrandLoot = snapshot.ErrandLoot;
+        _errand.Select(snapshot.ErrandLoot);
         IsFinished = snapshot.IsFinished;
         _lifts.Restore(snapshot.LiftedKinds);
 
@@ -355,7 +373,7 @@ public class HeistGame
         return _purse.TryPay(cost) ? HeistFailure.None : HeistFailure.NotEnoughMoney;
     }
 
-    private HeistFailure Place(LootKind kind, bool isOnCredit)
+    private HeistFailure Place(LootKind kind, bool isOnCredit, bool isTooSoon)
     {
         if (IsFinished)
         {
@@ -367,7 +385,7 @@ public class HeistGame
             return HeistFailure.NotUnlocked;
         }
 
-        if (_placeWaitSeconds > 0d)
+        if (isTooSoon)
         {
             return HeistFailure.PlacingTooSoon;
         }
@@ -394,7 +412,7 @@ public class HeistGame
         return HeistFailure.None;
     }
 
-    private void AddAnt(HeistPurchase purchase)
+    private void ApplyPurchase(HeistPurchase purchase)
     {
         switch (purchase)
         {
@@ -406,6 +424,9 @@ public class HeistGame
                 break;
             case HeistPurchase.Winged:
                 _crew.Add(ColonyAntKind.Winged, Stage);
+                break;
+            case HeistPurchase.Errand:
+                _errand.SelectNewest(UnlockedLoot);
                 break;
         }
     }
@@ -420,10 +441,15 @@ public class HeistGame
 
     private void RunErrand()
     {
-        if (ErrandLoot.HasValue && Levels.GetCount(HeistPurchase.Errand) > 0)
+        if (Levels.GetCount(HeistPurchase.Errand) == 0 || !_errand.TryTakeTurn())
         {
-            // 빚은 유저가 눌러서만 생긴다.
-            Place(ErrandLoot.Value, false);
+            return;
+        }
+
+        // 빚은 유저가 눌러서만 생긴다.
+        if (Place(ErrandLoot.Value, false, _placeWaitSeconds > 0d) == HeistFailure.None)
+        {
+            _errand.CountPlacement();
         }
     }
 

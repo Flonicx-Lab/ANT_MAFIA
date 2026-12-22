@@ -76,12 +76,8 @@ public class MarketShopRow : MonoBehaviour
 
     private string DescribeWearer()
     {
-        return _game.Market.FindUnequippedKind() switch
-        {
-            ColonyAntKind.Worker => AntGuide.FindName(HeistPurchase.Worker),
-            ColonyAntKind.Soldier => AntGuide.FindName(HeistPurchase.Soldier),
-            ColonyAntKind.Winged => AntGuide.FindName(HeistPurchase.Winged),
-            _ => null
-        };
+        ColonyAntKind? kind = _game.Market.FindUnequippedKind();
+
+        return kind.HasValue ? AntGuide.FindName(kind.Value) : null;
     }
 }
