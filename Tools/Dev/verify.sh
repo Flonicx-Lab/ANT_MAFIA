@@ -9,13 +9,7 @@ PROJECT="$(cd "$HERE/../.." && (pwd -W 2>/dev/null || pwd))"
 # CLI는 / 로 적은 프로젝트 경로를 열린 에디터와 잇지 못할 수 있어 \ 로 바꾼다.
 PROJECT_WIN="${PROJECT//\//\\}"
 
-dismiss_dialog() {
-  while :; do
-    powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$HERE/dismiss-reload-dialog.ps1")" -ProjectPath "$PROJECT" >/dev/null 2>&1
-    sleep 2
-  done
-}
-dismiss_dialog &
+powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$HERE/dismiss-reload-dialog.ps1")" -ProjectPath "$PROJECT" -WatchSeconds 300 >/dev/null 2>&1 &
 DISMISSER=$!
 trap 'kill "$DISMISSER" 2>/dev/null' EXIT
 
