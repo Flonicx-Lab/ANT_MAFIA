@@ -13,10 +13,18 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HoleView _hole;
     [SerializeField] private ZoneView _zone;
     [SerializeField] private Transform[] _spots; // 배열 순서대로 채운다
+    [SerializeField] private HeistSaver _saver;
+    [SerializeField] private GameObject _saveFailureNotice;
 
     private readonly List<LootBiteView> _lootViews = new();
     private readonly List<HeistAntView> _antViews = new();
     private HeistGame _game;
+    private HeistPriceTable _prices;
+
+    private void OnEnable()
+    {
+        _saver.StatusChanged += OnSaverStatusChanged;
+    }
 
     private void Update()
     {
@@ -33,16 +41,62 @@ public class HeistScreen : MonoBehaviour
         RemoveGoneLoots();
     }
 
-    // 화면은 판을 시작할 때 켜지므로 켜져 있는 동안에는 판이 늘 있다.
-    public void Begin(HeistPriceTable prices)
+    private void OnDisable()
     {
-        _game = new HeistGame(prices, new System.Random());
-        _shopPanel.Begin(_game, prices);
+        _saver.StatusChanged -= OnSaverStatusChanged;
+    }
+
+    // 저장하지 않는 새 판이다. 로그인 없는 플레이 확인이 부른다.
+    public void Begin(HeistPriceTable prices) => Open(new HeistGame(prices, new System.Random()), prices);
+
+    // 저장된 진행이 있으면 이어서 열고, 없으면(null) 새 판을 연다. 둘 다 서버에 저장한다.
+    public void Begin(GameConfig config, HeistSnapshot snapshot, HeistProgressRepository repository)
+    {
+        HeistPriceTable prices = config.HeistPrices;
+        System.Random random = new();
+        HeistGame game = snapshot == null
+            ? new HeistGame(prices, random)
+            : HeistGame.Restore(prices, random, snapshot);
+        Open(game, prices);
+        _saver.Begin(repository, game, config.Version);
+
+        if (snapshot != null)
+        {
+            SpreadAnts();
+        }
+    }
+
+    // 화면은 판을 시작할 때 켜지므로 켜져 있는 동안에는 판이 늘 있다.
+    private void Open(HeistGame game, HeistPriceTable prices)
+    {
+        _game = game;
+        _prices = prices;
+        _shopPanel.Begin(game, prices);
         gameObject.SetActive(true);
         _zone.Begin(_game, prices);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
         SpawnNewLoots(false);
+    }
+
+    // 이어 연 판의 개미는 구멍에서 나오는 모습 없이, 엔진의 남은 시간만큼 길을 이미 걸은 자리에 둔다.
+    private void SpreadAnts()
+    {
+        SyncAnts();
+
+        for (int i = 0; i < _antViews.Count; i++)
+        {
+            _antViews[i].SkipAhead(1f - ((i + 1f) / _antViews.Count));
+        }
+    }
+
+    private void OnSaverStatusChanged()
+    {
+        // 다시 보내는 동안에는 그대로 두어 글이 깜빡이지 않게 한다.
+        if (_saver.Status != SaveStatus.Saving)
+        {
+            _saveFailureNotice.SetActive(_saver.Status == SaveStatus.Failed);
+        }
     }
 
     private void SpawnNewLoots(bool isDropping)
@@ -56,7 +110,7 @@ public class HeistScreen : MonoBehaviour
 
             Transform spot = FindFreeSpot();
             LootBiteView view = Instantiate(_sugarPrefab, spot.position, Quaternion.identity, transform);
-            view.Show(loot, spot);
+            view.Show(loot, spot, _prices.Loots[(int)loot.Kind].Pieces);
             _lootViews.Add(view);
 
             if (isDropping)

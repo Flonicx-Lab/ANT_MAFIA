@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 출입증 화면에서 계정을 확인하고 기획표를 받아 입장시킨다.
+// 출입증 화면에서 계정을 확인하고, 이어 갈 판이나 새 판을 열어 입장시킨다.
 public class LoginPanel : MonoBehaviour
 {
     [SerializeField] private TMP_InputField _emailInput;
@@ -17,11 +17,15 @@ public class LoginPanel : MonoBehaviour
 
     private AuthSession _session;
     private GameConfigRepository _configRepository;
+    private HeistProgressRepository _progressRepository;
+    private RunRecordRepository _recordRepository;
 
     private void Awake()
     {
         _session = new AuthSession();
         _configRepository = new GameConfigRepository(_session);
+        _progressRepository = new HeistProgressRepository(_session);
+        _recordRepository = new RunRecordRepository(_session);
     }
 
     private void OnEnable()
@@ -71,7 +75,7 @@ public class LoginPanel : MonoBehaviour
             await authenticate();
             if (_session.IsSignedIn)
             {
-                await LoadConfigAsync();
+                await OpenRunAsync();
                 return;
             }
 
@@ -84,8 +88,12 @@ public class LoginPanel : MonoBehaviour
         }
         catch (ServerException exception)
         {
-            _messageLabel.text = GetFailureMessage(exception);
-            _retryButton.gameObject.SetActive(exception.IsConnectionFailure);
+            // 로그인한 뒤의 실패는 진행을 읽거나 새 판을 여는 데서 났으므로 다시 시도할 수 있어야 한다.
+            bool isAfterSignIn = _session.IsSignedIn && !exception.IsConnectionFailure;
+            _messageLabel.text = isAfterSignIn
+                ? "판을 열지 못했습니다. 다시 시도하세요."
+                : GetFailureMessage(exception);
+            _retryButton.gameObject.SetActive(_session.IsSignedIn || exception.IsConnectionFailure);
         }
         catch (InvalidDataException exception)
         {
@@ -103,12 +111,23 @@ public class LoginPanel : MonoBehaviour
         ApplyBusy(false);
     }
 
-    private async Awaitable LoadConfigAsync()
+    // 새 판의 시계는 가격표까지 받은 뒤, 판을 열기 바로 앞에 시작한다.
+    private async Awaitable OpenRunAsync()
     {
-        _messageLabel.text = "가격표를 불러오는 중…";
-        GameConfig config = await _configRepository.LoadLatestAsync(destroyCancellationToken);
+        _messageLabel.text = "진행을 불러오는 중…";
+        (HeistSnapshot snapshot, int version) = await _progressRepository.LoadAsync(destroyCancellationToken);
 
-        _heistScreen.Begin(config.HeistPrices);
+        _messageLabel.text = "가격표를 불러오는 중…";
+        GameConfig config = snapshot == null
+            ? await _configRepository.LoadLatestAsync(destroyCancellationToken)
+            : await _configRepository.LoadAsync(version, destroyCancellationToken);
+
+        if (snapshot == null)
+        {
+            await _recordRepository.BeginAsync(destroyCancellationToken);
+        }
+
+        _heistScreen.Begin(config, snapshot, _progressRepository);
         gameObject.SetActive(false);
     }
 
