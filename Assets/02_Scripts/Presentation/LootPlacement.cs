@@ -35,7 +35,7 @@ public class LootPlacement : MonoBehaviour
         new(4.6f, -2.6f), new(4.8f, 0f), new(11.2f, 5.2f)
     }; // 주차 칸의 가로줄. 뒤 셋은 거리를 다 열기 전에 칸이 모자랄 때의 풀밭과 길가다
 
-    [SerializeField] private Vector2[] _moonHomes = { new(26.8f, 4.6f) }; // 밤 언덕
+    [SerializeField] private Vector2[] _moonHomes = { new(26f, 11.8f) }; // 밤 언덕 위의 하늘
     [SerializeField] private MapGoodsView _goods;
 
     // 제 동네가 찼으면 엔진의 자리 가운데 빈 곳에 놓는다. 칸이 남은 장물은 반드시 놓여야 한다.

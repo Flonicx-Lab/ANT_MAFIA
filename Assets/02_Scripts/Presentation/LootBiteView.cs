@@ -40,6 +40,7 @@ public class LootBiteView : MonoBehaviour
     private Vector3 _artHome;
     private Vector3 _shadowHome;
     private Vector3 _shadowScale;
+    private MoonBridgeView _bridge; // 하늘에 떠 있는 장물만 있다
     private int _totalPieces;
     private int _shownPieces;
     private int _wholeBottom;
@@ -59,6 +60,11 @@ public class LootBiteView : MonoBehaviour
     public Vector2 Center => _art.bounds.center;
     public bool HasFreeSlot => System.Array.IndexOf(_ants, null) >= 0;
     public int ShownPieces => _shownPieces;
+    public int SlotCount => _ants.Length;
+    public bool IsInSky => _bridge != null;
+
+    // 큰 길과 땅의 물건이 향할 자리다. 하늘의 장물은 다리 밑동이다.
+    public Vector2 GroundPoint => IsInSky ? _bridge.Curve.Foot : (Vector2)transform.position;
 
     // 뜯기고 남은 부분의 가운데다.
     public Vector2 RemainingCenter => _art.transform.TransformPoint(ToLocal(RemainingCenterCell));
@@ -107,7 +113,7 @@ public class LootBiteView : MonoBehaviour
         FitSize();
         MeasureWheels();
         _ants = new HeistAntView[spec.BiteSpots];
-        _spots = new LootSpotLayout(spec.BiteSpots, _wholeSize);
+        _spots = new LootSpotLayout(spec.BiteSpots, _wholeSize, loot.Kind == LootKind.Moon);
         ApplyMask();
         _mark.Begin(_mask);
 
@@ -127,6 +133,13 @@ public class LootBiteView : MonoBehaviour
                 wheel.Remove();
             }
         }
+    }
+
+    public void HangOver(MoonBridgeView bridge)
+    {
+        _bridge = bridge;
+        _lift.UseBridge(bridge);
+        FitToGround();
     }
 
     public void Drop() => _drop.Drop();
@@ -320,6 +333,14 @@ public class LootBiteView : MonoBehaviour
 
         float widthRatio = (_shape.LastColumn - _shape.FirstColumn + 1) / _wholeWidth;
         float shift = (CalculateMiddle() - _wholeMiddle) * CellSize().x * _art.transform.localScale.x;
+
+        // 한쪽만 남아도 다리 끝에서 떨어져 떠 있지 않게 남은 가운데를 끝에 맞춘다.
+        if (IsInSky)
+        {
+            _art.transform.localPosition += Vector3.left * shift;
+            shift = 0f;
+        }
+
         _shadow.localScale = new Vector3(_shadowScale.x * widthRatio, _shadowScale.y * widthRatio, _shadowScale.z);
         _shadow.localPosition = new Vector3(_shadowHome.x + shift, _shadowHome.y * widthRatio, _shadowHome.z);
     }

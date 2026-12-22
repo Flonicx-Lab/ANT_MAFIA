@@ -4,6 +4,9 @@ using UnityEngine;
 // 개미마다 쓸 구멍과 큰 길, 구멍 앞에 설 차례를 정한다.
 public class AntTraffic
 {
+    private const int OrderPerUnit = 100;
+    private const int OnMoonOrder = 50; // 달 겉을 걷는 개미는 달 앞에 그린다
+
     private readonly HeistGame _game;
     private readonly HoleView _hole;
     private readonly MapGoodsView _goods;
@@ -24,6 +27,9 @@ public class AntTraffic
     // 사지 않았으면 null이다.
     public HoleView SecondHole => _goods.SecondHole;
     public SlideView Slide => _goods.Slide;
+
+    // 달을 열기 전에는 null이다.
+    public MoonBridgeView Bridge { get; private set; }
     public AntTrail HoleTrail => _holeTrail;
     public AntTrail SlideTrail => _slideTrail;
 
@@ -39,6 +45,33 @@ public class AntTraffic
     {
         _ants.Add(ant);
         _viewsByAnt.Add(ant.Ant, ant);
+    }
+
+    public void OpenBridge(MoonBridgeView bridge) => Bridge = bridge;
+
+    public bool IsOnBridge(Vector2 point) => Bridge != null && Bridge.Curve.IsOn(point);
+
+    // 다리를 오르내리는 동안 몸이 기우는 각이다. 땅과 달 겉에서는 0이다.
+    public float FindTilt(Vector2 point)
+    {
+        return IsOnBridge(point) && !Bridge.Curve.IsPastTop(point)
+            ? Bridge.Curve.FindDegrees(Bridge.Curve.FindDistance(point))
+            : 0f;
+    }
+
+    // 걷는 개미는 발 높이 순서로 그린다.
+    public int FindWalkingOrder(HeistAntView ant)
+    {
+        Vector2 foot = ant.transform.position;
+
+        if (Slide != null && ant.Ant.IsBoundForSlide && !ant.IsFlying && Slide.IsNear(foot))
+        {
+            return Slide.AntSortingOrder;
+        }
+
+        return Bridge != null && Bridge.Curve.IsPastTop(foot)
+            ? OnMoonOrder - Mathf.RoundToInt(Bridge.Curve.Top.y * OrderPerUnit)
+            : -Mathf.RoundToInt(foot.y * OrderPerUnit);
     }
 
     // 장물과 개미가 바뀐 만큼 큰 길을 다시 잡는다. 미끄럼틀을 쓰는 장물의 길은 미끄럼틀에서 시작한다.

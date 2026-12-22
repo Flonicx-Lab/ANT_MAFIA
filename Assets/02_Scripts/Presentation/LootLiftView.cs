@@ -9,6 +9,7 @@ public class LootLiftView : MonoBehaviour
     private const float RiseSeconds = 0.15f;
     private const float TipSeconds = 0.5f;
     private const float RunSpeed = 7f;
+    private const float ReturnSeconds = 0.6f; // 박자를 놓친 달이 다리를 타고 되돌아가는 시간이다
     private const float HeaveHeight = 0.08f;
     private const float CarryHeight = 0.36f; // 개미의 등 높이다
     private const float HeavedRatio = 0.5f; // 들썩이는 동안 미리 올라오는 만큼이다
@@ -42,6 +43,9 @@ public class LootLiftView : MonoBehaviour
     private readonly List<HeistAntView> _holders = new();
     private MaterialPropertyBlock _properties;
     private HoleView _hole;
+    private MoonBridgeView _bridge; // 하늘의 장물만 있다
+    private BridgeRide _ride;
+    private float _carriedRatio;
     private Color _shadowColor;
     private Vector2 _from;
     private Vector2 _to;
@@ -58,6 +62,9 @@ public class LootLiftView : MonoBehaviour
 
     // 개미가 모두 모여 들어 올리기 시작했다.
     public bool HasGathered => _elapsed >= GatherSeconds;
+
+    // 모이는 개미가 다리를 타고 와야 한다.
+    public bool IsGatheringOnBridge => _ride != null && !HasGathered;
 
     private bool HasHeaved => _elapsed >= GatherSeconds + HeaveSeconds;
 
@@ -91,6 +98,13 @@ public class LootLiftView : MonoBehaviour
 
     public void Begin(HoleView hole) => _hole = hole;
 
+    // 하늘에 떠 있는 동안에는 땅 그림자가 없다.
+    public void UseBridge(MoonBridgeView bridge)
+    {
+        _bridge = bridge;
+        ShowShadow(0f);
+    }
+
     // 개미보다 먼저 부른다. 이번 프레임의 장물 자리를 정해야 개미가 그 밑에 선다.
     public void Follow()
     {
@@ -107,6 +121,8 @@ public class LootLiftView : MonoBehaviour
             _width = _loot.RemainingSize.x;
             _from = transform.position;
             _to = _hole.FindTipPoint(_width);
+            _ride = _bridge == null ? null : new BridgeRide(_bridge, _loot, _to);
+            _ride?.Move(0f);
         }
 
         _elapsed = _totalSeconds - (float)loot.LiftRemainingSeconds;
@@ -120,6 +136,25 @@ public class LootLiftView : MonoBehaviour
             // 박자를 놓치면 처음 자리에 내려놓고 다시 든다.
             ShowResting();
         }
+
+        if (_ride != null && !HasGathered && _carriedRatio > 0f)
+        {
+            RideBack();
+        }
+    }
+
+    // 하늘의 장물은 순간이동하지 않고 왔던 길로 되돌아간다.
+    private void RideBack()
+    {
+        float left = 1f - Mathf.SmoothStep(0f, 1f, _elapsed / ReturnSeconds);
+        transform.position = _ride.Move(_carriedRatio * left);
+        _art.sortingOrder = BaseOrder;
+        ShowShadow(_ride.GroundRatio);
+
+        if (left <= 0f)
+        {
+            _carriedRatio = 0f;
+        }
     }
 
     private void ShowResting()
@@ -131,7 +166,7 @@ public class LootLiftView : MonoBehaviour
         _body.localRotation = _restRotation;
         _body.localScale = _restScale;
         _art.maskInteraction = SpriteMaskInteraction.None;
-        ShowShadow(1f);
+        ShowShadow(_ride == null ? 1f : 0f);
         ApplyShade(0f);
     }
 
@@ -146,16 +181,34 @@ public class LootLiftView : MonoBehaviour
     // 모이는 동안은 달려가고, 그 뒤에는 장물과 한 몸으로 움직인다.
     public Vector2 MoveHolder(HeistAntView ant, Vector2 position, float deltaSeconds)
     {
-        Vector2 hold = (Vector2)transform.position + FindHoldOffset(_holders.IndexOf(ant));
+        Vector2 hold = FindHold(ant);
 
         if (HasGathered)
         {
             return hold;
         }
 
-        float neededSpeed = Vector2.Distance(position, hold) / (GatherSeconds - _elapsed + deltaSeconds);
+        return Vector2.MoveTowards(
+            position, hold, CalculateGatherStep(Vector2.Distance(position, hold), deltaSeconds));
+    }
 
-        return Vector2.MoveTowards(position, hold, Mathf.Max(RunSpeed, neededSpeed) * deltaSeconds);
+    public Vector2 FindHold(HeistAntView ant)
+    {
+        int index = _holders.IndexOf(ant);
+        float groundRatio = _ride == null ? 1f : _ride.GroundRatio;
+        Vector2 ground = (Vector2)transform.position + FindHoldOffset(index);
+
+        return groundRatio >= 1f
+            ? ground
+            : Vector2.Lerp(_ride.FindHold(index, _holders.Count), ground, groundRatio);
+    }
+
+    // 아무리 멀어도 들썩이기 전에 닿을 만큼 달린다.
+    public float CalculateGatherStep(float length, float deltaSeconds)
+    {
+        float neededSpeed = length / (GatherSeconds - _elapsed + deltaSeconds);
+
+        return Mathf.Max(RunSpeed, neededSpeed) * deltaSeconds;
     }
 
     // 들썩일 때 모두의 걸음을 처음으로 맞춰, 행진하는 동안 다리가 같은 박자로 움직인다.
@@ -178,8 +231,10 @@ public class LootLiftView : MonoBehaviour
     {
         int index = _holders.IndexOf(ant);
         int depth = HolderOrderGap + FindLayer(index);
+        bool isOnBridge = _ride != null && _ride.GroundRatio <= 0f;
+        bool isInFront = isOnBridge ? _ride.IsInFront(index, _holders.Count) : IsFront(index);
 
-        return BaseOrder + (IsFront(index) ? depth : -depth);
+        return BaseOrder + (isInFront ? depth : -depth);
     }
 
     // 통로에 세로로 들어맞는 배율과 그때 길이의 절반이다. 화면이 멀어지면 통로가 그 비율만큼 커진다.
@@ -239,7 +294,8 @@ public class LootLiftView : MonoBehaviour
         float marchSeconds = Mathf.Max(0.01f, _totalSeconds - TipSeconds - marchStart);
         float march = Mathf.Clamp01((_elapsed - marchStart) / marchSeconds);
         float rise = Mathf.SmoothStep(0f, 1f, (_elapsed - marchStart) / RiseSeconds);
-        transform.position = Vector2.Lerp(_from, _to, Mathf.Lerp(march, Mathf.SmoothStep(0f, 1f, march), 0.5f));
+        _carriedRatio = Mathf.Lerp(march, Mathf.SmoothStep(0f, 1f, march), 0.5f);
+        transform.position = _ride == null ? Vector2.Lerp(_from, _to, _carriedRatio) : _ride.Move(_carriedRatio);
 
         float swayStrength = rise * (1f - Mathf.Clamp01(TipRatio / SlideStartRatio));
         float sway = Mathf.Sin(_stepPhase * Mathf.PI) * swayStrength * _swayPixels[(int)_loot.Loot.Kind];
@@ -248,7 +304,8 @@ public class LootLiftView : MonoBehaviour
         float height = (CarryHeight * raised) + (CalculateHeave() * HeaveHeight) + (Mathf.Abs(sway) / PixelsPerUnit);
         Vector2 carried = (Vector2)transform.position + (Vector2.up * height);
         ShowTipping(carried, sway * SwayDegreesPerPixel);
-        ShowShadow(Mathf.Lerp(1f, CarriedShadowStrength, rise) * (1f - TipRatio));
+        float groundRatio = _ride == null ? 1f : _ride.GroundRatio;
+        ShowShadow(Mathf.Lerp(1f, CarriedShadowStrength, rise) * (1f - TipRatio) * groundRatio);
         _art.sortingOrder = BaseOrder;
     }
 

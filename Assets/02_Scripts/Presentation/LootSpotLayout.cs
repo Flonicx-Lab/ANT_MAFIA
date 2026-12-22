@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 장물의 왼쪽, 오른쪽, 앞쪽에 개미가 겹치지 않게 붙어 설 자리를 나눈다.
+// 장물의 왼쪽, 오른쪽, 앞쪽에 개미가 겹치지 않게 붙어 설 자리를 나눈다. 하늘의 장물은 겉에 고루 매단다.
 public class LootSpotLayout
 {
     private const float SideRowGap = 0.44f;
@@ -13,6 +13,8 @@ public class LootSpotLayout
     private const int OrdersPerUnit = 4;
     private const int SideOrder = 2;
     private const int FrontOrder = 3;
+    private const float HangReachRatio = 0.86f; // 가장자리를 물되 몸은 장물 안쪽에 둔다
+    private const float HangTurnRadians = 2.4f; // 이만큼씩 돌며 놓으면 원 안에 고르게 퍼진다
 
     private readonly List<Spot> _spots = new();
     private readonly float _height;
@@ -24,9 +26,16 @@ public class LootSpotLayout
         public bool IsRightSide;
     }
 
-    public LootSpotLayout(int count, Vector2 size)
+    public LootSpotLayout(int count, Vector2 size, bool isHanging)
     {
         _height = size.y;
+
+        if (isHanging)
+        {
+            AddHanging(count, size);
+            return;
+        }
+
         List<Spot> left = BuildSide(size, false);
         List<Spot> right = BuildSide(size, true);
         List<Spot> front = BuildFront(size, count);
@@ -53,6 +62,21 @@ public class LootSpotLayout
         int depth = Mathf.Max(0, Mathf.RoundToInt((_height - spot.Goal.y) * OrdersPerUnit));
 
         return (spot.IsFront ? FrontOrder : SideOrder) + depth;
+    }
+
+    // 몸이 장물 가운데 쪽에 오도록 왼쪽 자리는 왼쪽을, 오른쪽 자리는 오른쪽을 본다.
+    private void AddHanging(int count, Vector2 size)
+    {
+        var middle = new Vector2(0f, size.y * 0.5f);
+
+        for (int i = 0; i < count; i++)
+        {
+            float reach = Mathf.Sqrt((i + 0.5f) / count) * HangReachRatio * 0.5f;
+            float angle = i * HangTurnRadians;
+            Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * reach;
+            Vector2 goal = middle + (offset * size);
+            _spots.Add(new Spot { Goal = goal, IsFront = true, IsRightSide = goal.x < 0f });
+        }
     }
 
     private static List<Spot> BuildSide(Vector2 size, bool isRightSide)

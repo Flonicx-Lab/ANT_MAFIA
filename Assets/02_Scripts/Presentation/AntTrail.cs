@@ -35,7 +35,7 @@ public class AntTrail
 
         foreach (LootBiteView loot in loots)
         {
-            sum += (Vector2)loot.transform.position - start;
+            sum += loot.GroundPoint - start;
         }
 
         _fork = loots.Count > 0 ? start + (sum / loots.Count * ForkRatio) : start;
@@ -107,10 +107,11 @@ public class AntTrail
         }
     }
 
-    // 다른 개미에게 자리를 내주는 정도다. 깨물거나 놓거나 드는 개미는 움직이지 않고, 서 있는 개미는 덜 비킨다.
+    // 다른 개미에게 자리를 내주는 정도다. 다리 위에 있거나 깨물거나 놓거나 드는 개미는 움직이지 않고, 서 있는 개미는 덜 비킨다.
     private static float FindGiveRatio(HeistAntView ant)
     {
-        bool isBusy = ant.IsDropping || ant.Ant.State == AntState.Lifting || (ant.IsBiting && ant.RemainingLength <= 0f);
+        bool isBusy = ant.IsOnBridge || ant.IsDropping || ant.Ant.State == AntState.Lifting
+            || (ant.IsBiting && ant.RemainingLength <= 0f);
 
         if (isBusy)
         {
