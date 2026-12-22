@@ -1,0 +1,105 @@
+using System;
+
+// 산 강화, 암시장 물건, 진화로 개미와 구멍의 수치를 계산한다.
+public class CrewStats
+{
+    private readonly HeistTuning _tuning;
+    private readonly CrewLevels _levels;
+    private readonly BlackMarket _market;
+    private readonly Random _random;
+
+    public CrewStats(HeistTuning tuning, CrewLevels levels, BlackMarket market, Random random)
+    {
+        _tuning = tuning;
+        _levels = levels;
+        _market = market;
+        _random = random;
+    }
+
+    public double CalculateWalkSeconds(ColonyAnt ant, StageSpec stage)
+    {
+        double seconds = stage.WalkSeconds / CalculateWalkSpeed();
+
+        if (ant.Evolution == AntEvolution.Sugar)
+        {
+            seconds /= _tuning.SugarWalkSpeedRatio;
+        }
+
+        return ant.Kind == ColonyAntKind.Winged ? seconds * _tuning.WingedWalkTimeRatio : seconds;
+    }
+
+    public double CalculateBiteSeconds(ColonyAnt ant, LootSpec loot)
+    {
+        double seconds = loot.BiteSeconds / (1d + (_tuning.JawSpeedPerLevel * _levels.GetCount(HeistPurchase.Jaw)));
+
+        if (ant.Kind == ColonyAntKind.Soldier)
+        {
+            seconds *= _tuning.SoldierBiteTimeRatio;
+        }
+
+        return ant.Evolution == AntEvolution.IronJaw ? seconds * _tuning.IronJawBiteTimeRatio : seconds;
+    }
+
+    // 급소 물기를 추첨하므로 깨물기가 끝날 때 한 번만 부른다.
+    public int RollBiteAmount(ColonyAnt ant)
+    {
+        int amount = 1 + _levels.GetCount(HeistPurchase.Mouth);
+
+        if (ant.Kind == ColonyAntKind.Soldier)
+        {
+            amount *= _tuning.SoldierBiteAmount;
+        }
+
+        if (ant.Evolution == AntEvolution.Sticky)
+        {
+            amount += _tuning.StickyBiteAmount;
+        }
+
+        if (_market.HasEquipment(ant.Kind, ShopItem.LeatherBag))
+        {
+            amount += _tuning.BagBiteAmount;
+        }
+
+        double critChance = _tuning.CritChancePerLevel * _levels.GetCount(HeistPurchase.Crit);
+
+        return _random.NextDouble() < critChance ? amount * _tuning.CritMultiplier : amount;
+    }
+
+    // 흥정은 입에 물고 나른 조각에만 붙는다. 통째로 든 값에는 쓰지 않는다.
+    public decimal CalculateCargoAmount(int pieces, LootSpec loot)
+    {
+        decimal bargainRate = _tuning.BargainRatePerCount * _market.GetCount(ShopItem.Bargain);
+
+        return pieces * loot.PiecePrice * (1m + bargainRate);
+    }
+
+    public double CalculateLiftStrength(ColonyAnt ant)
+    {
+        double strength = ant.Kind == ColonyAntKind.Soldier ? _tuning.SoldierLiftStrength : 1d;
+        strength *= 1d + (_tuning.LiftStrengthPerMouth * _levels.GetCount(HeistPurchase.Mouth));
+        strength *= _tuning.LiftStrength;
+
+        return ant.Evolution == AntEvolution.Merchant ? strength * _tuning.MerchantLiftRatio : strength;
+    }
+
+    public double CalculateLiftSeconds(StageSpec stage)
+    {
+        return _tuning.LiftStartSeconds + (stage.WalkSeconds * _tuning.LiftWalkRatio / CalculateWalkSpeed());
+    }
+
+    public double CalculateHoleRate()
+    {
+        double widening = (_tuning.HoleWidthRate * _levels.GetCount(HeistPurchase.HoleWidth))
+            + (_tuning.HoneyPotRate * _levels.GetCount(HeistPurchase.HoneyPot))
+            + (_tuning.SecondHoleRate * _market.GetCount(ShopItem.SecondHole));
+
+        return _tuning.HolePerSecond * (1d + widening);
+    }
+
+    private double CalculateWalkSpeed()
+    {
+        double speed = 1d + (_tuning.WalkSpeedPerLevel * _levels.GetCount(HeistPurchase.Walk));
+
+        return _market.GetCount(ShopItem.HoneyRoad) > 0 ? speed * _tuning.HoneyRoadSpeedRatio : speed;
+    }
+}
