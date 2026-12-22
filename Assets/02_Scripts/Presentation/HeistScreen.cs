@@ -11,6 +11,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HeistAntView _antPrefab;
     [SerializeField] private CrumbView _crumbs;
     [SerializeField] private HoleView _hole;
+    [SerializeField] private ZoneView _zone;
     [SerializeField] private CoinFieldView _coins;
     [SerializeField] private Transform[] _spots; // 배열 순서대로 채운다
     [SerializeField] private HeistSaver _saver;
@@ -85,6 +86,7 @@ public class HeistScreen : MonoBehaviour
         _shopPanel.Begin(game, prices);
         _coins.Begin(game, isNewRun);
         gameObject.SetActive(true);
+        _zone.Begin(_game, prices);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
         SpawnNewLoots(false);

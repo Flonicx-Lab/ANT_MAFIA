@@ -50,9 +50,6 @@ public class LootLiftView : MonoBehaviour
     private float _width;
     private float _stepPhase;
 
-    // 통로에서 세로로 선 길이의 절반이다.
-    public float FallingHalfLength => _loot.RemainingSize.x * CalculateFallingScale() * 0.5f;
-
     // 개미가 모두 모여 들어 올리기 시작했다.
     public bool HasGathered => _elapsed >= GatherSeconds;
 
@@ -158,10 +155,18 @@ public class LootLiftView : MonoBehaviour
         return BaseOrder + (IsFront(index) ? depth : -depth);
     }
 
-    // 구멍에 들어간 쪽을 아래로 하고 통로를 떨어지는 모습이다. 받는 자리는 남은 부분의 가운데다.
-    public void ShowFalling(Vector2 center, int sortingOrder)
+    // 통로에 세로로 들어맞는 배율과 그때 길이의 절반이다. 화면이 멀어지면 통로가 그 비율만큼 커진다.
+    public (float Scale, float HalfLength) FitInPassage(float passageRatio)
     {
-        float scale = CalculateFallingScale();
+        Vector2 size = _loot.RemainingSize;
+        float scale = Mathf.Min(1f, FallingWidth * passageRatio / size.y, FallingLength * passageRatio / size.x);
+
+        return (scale, size.x * scale * 0.5f);
+    }
+
+    // 구멍에 들어간 쪽을 아래로 하고 통로를 떨어지는 모습이다. 받는 자리는 남은 부분의 가운데다.
+    public void ShowFalling(Vector2 center, float scale, int sortingOrder)
+    {
         var rotation = Quaternion.Euler(0f, 0f, FallingDegrees);
         _shadow.enabled = false;
         _art.sortingOrder = sortingOrder;
@@ -169,13 +174,6 @@ public class LootLiftView : MonoBehaviour
         _body.localScale = new Vector3(scale, scale, 1f);
         Vector2 offset = rotation * (_loot.RemainingCenterInBody * scale);
         _body.SetPositionAndRotation(center - offset, rotation);
-    }
-
-    private float CalculateFallingScale()
-    {
-        Vector2 size = _loot.RemainingSize;
-
-        return Mathf.Min(1f, FallingWidth / size.y, FallingLength / size.x);
     }
 
     private static bool IsFront(int index) => index % 2 == 0;
@@ -232,7 +230,7 @@ public class LootLiftView : MonoBehaviour
         float slide = SlideRatio;
         float tip = Mathf.SmoothStep(0f, 1f, TipRatio / SlideStartRatio);
         float degrees = swayDegrees + Mathf.Lerp(TipDegrees * tip, SlideDegrees, slide);
-        float scale = Mathf.Lerp(1f, Mathf.Min(1f, HoleView.OpeningWidth / _width), slide);
+        float scale = Mathf.Lerp(1f, Mathf.Min(1f, _hole.OpeningWidth / _width), slide);
         float length = _loot.RemainingSize.x * scale;
         Vector2 axis = Quaternion.Euler(0f, 0f, SlideDegrees) * Vector2.right;
         float enter = Mathf.SmoothStep(0f, 1f, slide / EnterRatio);

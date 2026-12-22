@@ -19,6 +19,7 @@ public class PickupAmountView : MonoBehaviour
     [SerializeField] private TMP_Text[] _labels; // 돌아가며 쓴다
     [SerializeField] private float _leftEdge = -8.75f; // 긴 금액이 화면 밖으로 나가지 않게 한다
 
+    private Vector3 _leftEdgeLocal; // 화면이 멀어지며 함께 커지는 자리로 기억한다
     private float[] _ages;
     private Vector2[] _origins;
     private float[] _sizes;
@@ -28,6 +29,7 @@ public class PickupAmountView : MonoBehaviour
 
     private void Awake()
     {
+        _leftEdgeLocal = transform.InverseTransformPoint(new Vector3(_leftEdge, 0f, 0f));
         _ages = new float[_labels.Length];
         _origins = new Vector2[_labels.Length];
         _sizes = new float[_labels.Length];
@@ -51,7 +53,7 @@ public class PickupAmountView : MonoBehaviour
     {
         if (_ages[_latest] >= JoinSeconds)
         {
-            StartLabel(position + new Vector2(0f, StartHeight));
+            StartLabel(position + new Vector2(0f, StartHeight * transform.lossyScale.y));
         }
 
         // 보유 돈의 표시처럼 센트 아래를 버린다.
@@ -59,7 +61,8 @@ public class PickupAmountView : MonoBehaviour
         _sizes[_latest] = Mathf.Max(_sizes[_latest], size);
         _labels[_latest].text = $"+${Math.Floor(_latestAmount * CentsPerDollar) / CentsPerDollar:#,##0.##}";
         float halfWidth = _labels[_latest].preferredWidth * 0.5f * _sizes[_latest];
-        _origins[_latest].x = Mathf.Max(_origins[_latest].x, _leftEdge + halfWidth);
+        float leftmost = transform.TransformPoint(_leftEdgeLocal).x + (halfWidth * transform.lossyScale.x);
+        _origins[_latest].x = Mathf.Max(_origins[_latest].x, leftmost);
         _popAge = 0f;
         Refresh(_latest);
     }
@@ -69,12 +72,13 @@ public class PickupAmountView : MonoBehaviour
     {
         Vector2 previous = _labels[_latest].transform.position;
         bool isPreviousShown = _ages[_latest] < LifeSeconds;
-        bool isOverlapping = Mathf.Abs(previous.x - origin.x) < LabelWidth
-            && Mathf.Abs(previous.y - origin.y) < LabelHeight;
+        float size = transform.lossyScale.x;
+        bool isOverlapping = Mathf.Abs(previous.x - origin.x) < LabelWidth * size
+            && Mathf.Abs(previous.y - origin.y) < LabelHeight * size;
 
         if (isPreviousShown && isOverlapping)
         {
-            origin.y = previous.y - LabelHeight;
+            origin.y = previous.y - (LabelHeight * size);
         }
 
         _latest = (_latest + 1) % _labels.Length;
@@ -90,7 +94,7 @@ public class PickupAmountView : MonoBehaviour
         float progress = Mathf.Clamp01(_ages[index] / LifeSeconds);
         float pop = index == _latest ? Mathf.Clamp01(1f - (_popAge / PopSeconds)) : 0f;
         label.enabled = progress < 1f;
-        label.transform.position = _origins[index] + new Vector2(0f, RiseHeight * progress);
+        label.transform.position = _origins[index] + new Vector2(0f, RiseHeight * progress * transform.lossyScale.y);
         label.transform.localScale = Vector3.one * (_sizes[index] * (1f + (PopRatio * pop)));
         label.alpha = Mathf.Clamp01((LifeSeconds - _ages[index]) / FadeSeconds);
     }

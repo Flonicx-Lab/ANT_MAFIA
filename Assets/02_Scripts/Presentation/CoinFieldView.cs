@@ -31,6 +31,16 @@ public class CoinFieldView : MonoBehaviour
     private Vector2 _lastPointer;
     private bool _hasLastPointer;
     private bool _isHintPending;
+    private float _homeSize;
+    private float _keptRatio = 1f;
+
+    // 처음 화면보다 몇 배 넓게 보고 있는지다. 화면에서의 크기와 거리를 지킬 때 곱한다.
+    private float ViewRatio => _camera.orthographicSize / _homeSize;
+
+    private void Awake()
+    {
+        _homeSize = _camera.orthographicSize;
+    }
 
     public void Begin(HeistGame game, bool isNewRun)
     {
@@ -48,6 +58,7 @@ public class CoinFieldView : MonoBehaviour
     {
         CoinView bundle = Instantiate(_bundlePrefab, transform);
         bundle.Begin(_hole);
+        bundle.ViewRatio = ViewRatio;
         bundle.Launch(amount, from, PickEmptiest(BundleMargin));
         _coins.Add(bundle);
     }
@@ -55,9 +66,26 @@ public class CoinFieldView : MonoBehaviour
     // 엔진과 개미가 이번 프레임을 마친 뒤 부른다. 아직 동전이 되지 않은 돈을 받아 바닥 돈과 견준다.
     public void Follow(float deltaSeconds, decimal arrivingAmount)
     {
+        // 동전과 글자는 지하 묶음 아래라 크기는 저절로 화면에서 같고, 월드 거리만 비율을 곱한다.
+        _hint.ViewRatio = ViewRatio;
+        KeepScreenPlaces();
         AdvanceCoins(deltaSeconds);
         MatchGroundMoney(arrivingAmount);
         SweepPointer();
+    }
+
+    // 화면이 멀어져도 누운 동전이 구멍 위로 몰리지 않게, 구멍에서 같은 비율로 벌린다.
+    private void KeepScreenPlaces()
+    {
+        if (Mathf.Approximately(ViewRatio, _keptRatio))
+        {
+            return;
+        }
+
+        float factor = ViewRatio / _keptRatio;
+        _keptRatio = ViewRatio;
+        _coins.ForEach(coin => coin.Spread(_hole.position, factor));
+        _hint.Spread(_hole.position, factor);
     }
 
     private void AdvanceCoins(float deltaSeconds)
@@ -150,7 +178,7 @@ public class CoinFieldView : MonoBehaviour
             if (oldest.Amount == 0m)
             {
                 _lying.RemoveAt(0);
-                oldest.Leave(oldest.Landing + new Vector2(0f, PopHeight));
+                oldest.Leave(oldest.Landing + new Vector2(0f, PopHeight * ViewRatio));
             }
         }
     }
@@ -183,14 +211,14 @@ public class CoinFieldView : MonoBehaviour
         {
             CoinView coin = _lying[i];
 
-            if (CalculateDistance(coin.Landing, from, to) > coin.PickDistance)
+            if (CalculateDistance(coin.Landing, from, to) > coin.PickDistance * ViewRatio)
             {
                 continue;
             }
 
             _lying.RemoveAt(i);
             _amounts.Show(coin.Landing, _game.Collect(coin.Amount), coin.LabelSize);
-            coin.Leave(Vector2.MoveTowards(coin.Landing, to, PullDistance));
+            coin.Leave(Vector2.MoveTowards(coin.Landing, to, PullDistance * ViewRatio));
             _hint.Hide();
         }
     }
@@ -211,6 +239,7 @@ public class CoinFieldView : MonoBehaviour
             coin.Begin(_hole);
         }
 
+        coin.ViewRatio = ViewRatio;
         _coins.Add(coin);
 
         return coin;
@@ -271,7 +300,10 @@ public class CoinFieldView : MonoBehaviour
         while (point.x > _priceTag.xMin - margin && point.x < _priceTag.xMax + margin
             && point.y > _priceTag.yMin - margin && point.y < _priceTag.yMax + margin);
 
-        return point;
+        // 설정값은 처음 화면의 자리다. 구멍에서 같은 비율로 벌려 화면에서 같은 곳에 눕힌다.
+        Vector2 hole = _hole.position;
+
+        return hole + ((point - hole) * ViewRatio);
     }
 
     private float MeasureGap(Vector2 point)

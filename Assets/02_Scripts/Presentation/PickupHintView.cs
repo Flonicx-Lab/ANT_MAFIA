@@ -13,6 +13,8 @@ public class PickupHintView : MonoBehaviour
     private Vector2 _coin;
     private float _age;
 
+    public float ViewRatio { private get; set; } = 1f;
+
     private void Update()
     {
         _age += Time.deltaTime;
@@ -27,6 +29,11 @@ public class PickupHintView : MonoBehaviour
         ApplyPose();
     }
 
+    public void Spread(Vector2 center, float factor)
+    {
+        _coin = center + ((_coin - center) * factor);
+    }
+
     public void Hide()
     {
         gameObject.SetActive(false);
@@ -35,7 +42,7 @@ public class PickupHintView : MonoBehaviour
     private void ApplyPose()
     {
         float sway = Mathf.Sin(_age * SwaySpeed) * SwayDistance;
-        transform.position = _coin + _fingertipOffset + new Vector2(sway, 0f);
+        transform.position = _coin + ((_fingertipOffset + new Vector2(sway, 0f)) * ViewRatio);
         _hand.color = new Color(1f, 1f, 1f, Mathf.Clamp01(_age / FadeSeconds));
     }
 }
