@@ -8,6 +8,7 @@ public class AntTrail
     private const int ThreeFileCount = 20;
     private const float LaneOffset = 0.26f; // 길 가운데부터 가는 줄, 오는 줄까지다
     private const float FileGap = 0.42f;
+    private const float PackedFileGap = 0.18f; // 꿀길 위에서는 좁은 꿀을 벗어나지 않게 붙어 걷는다
     private const float ForkRatio = 0.6f; // 구멍에서 장물들까지의 거리 가운데 큰 길이 차지하는 몫이다
     private const float MaxDetourRatio = 1.3f;
     private const float BodyWidth = 0.85f;
@@ -19,12 +20,13 @@ public class AntTrail
     private Vector2 _start;
     private Vector2 _fork;
     private int _fileCount = 1;
+    private float _fileGap = FileGap;
 
     public Vector2 Start => _start;
     public Vector2 Fork => _fork;
 
     // 길 가운데부터 가장 바깥 줄까지다.
-    public float HalfWidth => LaneOffset + (FileGap * (_fileCount - 1));
+    public float HalfWidth => LaneOffset + (_fileGap * (_fileCount - 1));
 
     public void Shape(Vector2 start, IReadOnlyList<LootBiteView> loots, IReadOnlyList<HeistAntView> ants)
     {
@@ -46,6 +48,8 @@ public class AntTrail
 
         _fileCount = walkerCount > ThreeFileCount ? 3 : walkerCount > TwoFileCount ? 2 : 1;
     }
+
+    public void Pack() => _fileGap = PackedFileGap;
 
     // 큰 길로 가면 너무 돌아가는 장물은 곧장 오간다.
     public bool IsOnTheWay(Vector2 near, Vector2 far)
@@ -131,7 +135,7 @@ public class AntTrail
     {
         Vector2 right = new Vector2(direction.y, -direction.x).normalized;
 
-        return right * (LaneOffset + (FileGap * (lane % _fileCount)));
+        return right * (LaneOffset + (_fileGap * (lane % _fileCount)));
     }
 
     private static void Push(HeistAntView first, HeistAntView second, float maxStep)
