@@ -48,6 +48,16 @@ public class HeistAntView : MonoBehaviour
     public bool IsDropping { get; private set; }
     public bool IsFlying => _wings != null && _wings.IsFlying;
 
+    public AntEvolution ShownEvolution => _evolution.Shown;
+    public float BodyLift => _wings != null ? _wings.Height * transform.localScale.y : 0f;
+
+    public HeistPurchase Type => Ant.Kind switch
+    {
+        ColonyAntKind.Soldier => HeistPurchase.Soldier,
+        ColonyAntKind.Winged => HeistPurchase.Winged,
+        _ => HeistPurchase.Worker
+    };
+
     // 비켜서기 전, 걷는 길 위의 발 자리다.
     public Vector2 Foot => Position;
 
