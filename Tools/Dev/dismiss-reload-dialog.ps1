@@ -15,7 +15,7 @@ public class UnityDialogWin{
 "@
 
 $editor = Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" |
-    Where-Object { $_.CommandLine -like "*-projectpath $ProjectPath*" -and $_.CommandLine -notlike '*AssetImport*' } |
+    Where-Object { $_.CommandLine.Replace("\", "/") -like "*-projectpath $($ProjectPath.Replace("\", "/"))*" -and $_.CommandLine -notlike '*AssetImport*' } |
     Select-Object -First 1
 if (-not $editor) { 'editor not found'; exit 1 }
 
