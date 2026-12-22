@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,8 +6,6 @@ using UnityEngine.UI;
 // 상점 줄 하나의 그림, 글, 가격 색, 설명 풍선을 보여 준다.
 public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    private const decimal CentsPerDollar = 100m;
-
     [SerializeField] private HoldButton _button;
 
     [Header("바탕과 그림")]
@@ -77,7 +74,6 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         _button.SetAvailable(content.IsAvailable);
     }
 
-    // 살 수 없는 값이 살 수 있어 보이지 않게 센트 아래를 올린다.
     private void ShowPrice(ShopRowContent content, Color textColor)
     {
         if (content.Cost == null)
@@ -86,9 +82,8 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             return;
         }
 
-        decimal shownCost = Math.Ceiling(content.Cost.Value * CentsPerDollar) / CentsPerDollar;
         UiColor priceColor = content.IsAffordable ? UiColor.Affordable : UiColor.Expensive;
-        ShowText(_priceLabel, $"${shownCost:#,##0.##}", _palette.Find(priceColor));
+        ShowText(_priceLabel, new Money(content.Cost.Value).ToCostText(), _palette.Find(priceColor));
     }
 
     private void ApplyTip()

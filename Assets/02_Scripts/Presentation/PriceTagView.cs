@@ -6,15 +6,15 @@ using UnityEngine.UI;
 // 맵에 붙는 값표 하나의 값, 색, 자리를 보여 주고 눌림을 알린다. 화면 UI라서 멀어져도 작아지지 않는다.
 public class PriceTagView : MonoBehaviour
 {
-    private const decimal CentsPerDollar = 100m;
-    // 살 수 없는 값표는 판까지 어두워져 살 수 있는 것만 눈에 띈다.
-    private static readonly Color s_dimmed = new(0.42f, 0.34f, 0.36f);
+    // 살 수 없는 값표는 판까지 어두워져 살 수 있는 것만 눈에 띈다. 더 밝히면 밝은 판 위의 붉은 값이 흐려진다.
+    private static readonly Color s_dimmed = new(0.22f, 0.17f, 0.19f);
 
     [SerializeField] private Button _button;
     [SerializeField] private TMP_Text _priceLabel;
     [SerializeField] private UiPalette _palette;
     [SerializeField] private UiColor _affordableText = UiColor.Affordable; // 밝은 판에는 어두운 글을 쓴다
     [SerializeField] private string _caption; // 값 위에 작게 적는 하는 일이다. 없으면 값만 적는다
+    [SerializeField] private bool _isOwned; // 사는 값이 아니라 꺼낼 돈이면 센트 아래를 버린다
 
     private decimal _shownCost = -1m;
     private Color _plateColor;
@@ -53,8 +53,8 @@ public class PriceTagView : MonoBehaviour
 
         _shownCost = cost;
 
-        // 살 수 없는 값이 살 수 있어 보이지 않게 센트 아래를 올린다.
-        string price = $"${Math.Ceiling(cost * CentsPerDollar) / CentsPerDollar:#,##0.##}";
+        Money money = new(cost);
+        string price = _isOwned ? money.ToOwnedText() : money.ToCostText();
         _priceLabel.text = string.IsNullOrEmpty(_caption) ? price : $"<size=62%>{_caption}</size>\n{price}";
     }
 

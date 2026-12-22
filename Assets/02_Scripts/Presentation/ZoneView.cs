@@ -32,6 +32,7 @@ public class ZoneView : MonoBehaviour
     [SerializeField] private TributeRunnerView _tribute;
     [SerializeField] private LampLights _lamps;
     [SerializeField] private PriceTagView _holeTag;
+    [SerializeField] private PriceTagView _zoneTag; // 막는 상자에 붙어 다음 목표를 늘 보인다
 
     private HeistGame _game;
     private HeistPriceTable _prices;
@@ -46,11 +47,8 @@ public class ZoneView : MonoBehaviour
     // 처음 화면보다 몇 배 넓게 보는지다.
     public float ViewRatio => 1f / _zoom;
 
-    // 돈이 모여 지금 치울 수 있는 상자 줄이다. 없으면 null이다.
-    public CrateRowView ClearableRow => _offer.isActiveAndEnabled && HasNextStage
-        && _game.CanPay(new Money(_prices.Stages[_game.StageIndex + 1].ExpandCost))
-            ? _rows[_game.StageIndex]
-            : null;
+    // 구역 넓히기 단추가 떠 있는 자리다. 아직 살 수 없으면 null이다.
+    public Rect? ExpandButtonArea => _offer.FindBuyArea(_camera);
 
     public bool CanWidenHole => _holeTag.isActiveAndEnabled && _holeTag.IsAffordable;
 
@@ -77,6 +75,7 @@ public class ZoneView : MonoBehaviour
         _offer.BuyPressed += OnOfferBuyPressed;
         _offer.SeizePressed += OnOfferSeizePressed;
         _holeTag.Pressed += OnHoleTagPressed;
+        _zoneTag.Pressed += OnZoneTagPressed;
         _holeArea.Pressed += OnHoleAreaPressed;
 
         foreach (CrateRowView row in _rows)
@@ -97,6 +96,7 @@ public class ZoneView : MonoBehaviour
         _offer.BuyPressed -= OnOfferBuyPressed;
         _offer.SeizePressed -= OnOfferSeizePressed;
         _holeTag.Pressed -= OnHoleTagPressed;
+        _zoneTag.Pressed -= OnZoneTagPressed;
         _holeArea.Pressed -= OnHoleAreaPressed;
 
         foreach (CrateRowView row in _rows)
@@ -121,6 +121,7 @@ public class ZoneView : MonoBehaviour
         _isOpening = false;
         _goods.Begin(game);
         StopAllCoroutines();
+        _offer.Hide();
 
         for (int i = 0; i < _rows.Length; i++)
         {
@@ -146,19 +147,8 @@ public class ZoneView : MonoBehaviour
         ApplyZoom(_zoom);
     }
 
-    // 지금 눌러야 하는 장물을 구역의 단추가 덮지 않게 한다. 없으면 null이다.
-    public void KeepClear(LootBiteView loot)
-    {
-        if (loot == null)
-        {
-            _offer.KeptClear = null;
-            return;
-        }
-
-        Vector2 min = _camera.WorldToScreenPoint(loot.RemainingCenter - (loot.RemainingSize * 0.5f));
-        Vector2 max = _camera.WorldToScreenPoint(loot.RemainingCenter + (loot.RemainingSize * 0.5f));
-        _offer.KeptClear = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-    }
+    // 장물을 훔치라고 부르는 동안에는 큰 단추를 새로 띄우지 않는다.
+    public void SetQuiet(bool isQuiet) => _offer.IsQuiet = isQuiet;
 
     private void OnOfferBuyPressed()
     {
@@ -172,6 +162,11 @@ public class ZoneView : MonoBehaviour
         {
             Open(true);
         }
+    }
+
+    private void OnZoneTagPressed()
+    {
+        Buy();
     }
 
     private void OnCrateRowPressed()
@@ -202,6 +197,7 @@ public class ZoneView : MonoBehaviour
     {
         _isOpening = true;
         _offer.Hide();
+        _zoneTag.Hide();
         _game.Cards.Deck.Hold();
         StartCoroutine(OpenRoutine(_game.StageIndex, isSeized));
     }
@@ -283,12 +279,14 @@ public class ZoneView : MonoBehaviour
         if (_isOpening || !HasNextStage || _game.IsFinished)
         {
             _offer.Hide();
+            _zoneTag.Hide();
             return;
         }
 
         StageSpec stage = _prices.Stages[_game.StageIndex + 1];
-        Vector2 point = _camera.WorldToScreenPoint(_owners[_game.StageIndex].Position);
-        _offer.Show(stage, _game.CanPay(new Money(stage.ExpandCost)), _game.CanSeizeStage(), point);
+        bool canBuy = _game.CanPay(new Money(stage.ExpandCost));
+        _offer.Show(stage, canBuy, _game.CanSeizeStage());
+        _zoneTag.Show(stage.ExpandCost, canBuy, _camera.WorldToScreenPoint(_rows[_game.StageIndex].TagPoint));
     }
 
     // 구멍은 화면과 함께 작아지다가 처음 폭의 0.7배에서 멈추고, 살 때마다 넓어진다.

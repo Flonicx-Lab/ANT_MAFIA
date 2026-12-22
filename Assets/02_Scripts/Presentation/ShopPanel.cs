@@ -6,8 +6,6 @@ using UnityEngine.UI;
 // 보유 돈과 켜진 묶음의 줄을 엔진의 지금 상태에 맞춰 보여 준다.
 public class ShopPanel : MonoBehaviour
 {
-    private const decimal CentsPerDollar = 100m;
-
     [SerializeField] private TMP_Text _balanceLabel;
     [SerializeField] private TMP_Text _debtLabel;
 
@@ -114,11 +112,9 @@ public class ShopPanel : MonoBehaviour
         _shownAntCount = _game.Ants.Count;
         _isShownFinished = _game.IsFinished;
 
-        // 모자란 돈이 넉넉해 보이지 않게 센트 아래를 버린다.
-        _balanceLabel.text = $"${Math.Floor(_shownBalance * CentsPerDollar) / CentsPerDollar:#,##0.##}";
-        // 남은 외상이 없어 보이지 않게 센트 아래를 올린다.
+        _balanceLabel.text = _game.Balance.ToOwnedText();
         _debtLabel.enabled = _shownDebt > 0m;
-        _debtLabel.text = $"외상 ${Math.Ceiling(_shownDebt * CentsPerDollar) / CentsPerDollar:#,##0.##}";
+        _debtLabel.text = $"외상 {_game.Debt.ToCostText()}";
         Array.ForEach(_lootRows, row => row.Refresh());
         Array.ForEach(_crewRows, row => row.Refresh());
         Array.ForEach(_marketRows, row => row.Refresh());

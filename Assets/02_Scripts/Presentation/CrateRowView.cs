@@ -56,16 +56,6 @@ public class CrateRowView : MonoBehaviour
         gameObject.SetActive(isShown);
     }
 
-    // 치울 수 있는 상자가 제자리에서 들썩인다. 그림자는 바닥에 둔다.
-    public void Shake(float degrees)
-    {
-        for (int i = 0; i < _crates.Length; i++)
-        {
-            float side = i % 2 == 0 ? 1f : -1f;
-            _crates[i].GetChild(1).localRotation = Quaternion.Euler(0f, 0f, degrees * side);
-        }
-    }
-
     // 구멍에서 나온 연출용 개미가 상자 밑으로 가서 하나씩 들고 오른쪽 화면 밖으로 나른다.
     public IEnumerator CarryAwayRoutine(GameObject antPrefab, Vector2 hole, float exitX)
     {
@@ -84,7 +74,6 @@ public class CrateRowView : MonoBehaviour
 
         Vector2[] starts = System.Array.ConvertAll(_crates, crate => (Vector2)crate.position);
         System.Array.ForEach(_crates, HideShadow);
-        Shake(0f);
         _sorting.sortingOrder = CarryOrder;
 
         for (float elapsed = 0f; elapsed < CarrySeconds; elapsed += Time.deltaTime)
@@ -117,7 +106,6 @@ public class CrateRowView : MonoBehaviour
     private static void RestCrate(Transform crate)
     {
         crate.GetChild(0).gameObject.SetActive(true);
-        crate.GetChild(1).localRotation = Quaternion.identity;
         crate.GetChild(1).GetComponent<SpriteRenderer>().sortingOrder = -Mathf.RoundToInt(crate.position.y * 100f);
     }
 

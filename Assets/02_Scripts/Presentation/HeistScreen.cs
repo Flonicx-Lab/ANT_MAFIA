@@ -107,7 +107,7 @@ public class HeistScreen : MonoBehaviour
         _stealCall.Follow(_lootViews);
         LootBiteView beatLoot = _game.BeatLoot == null ? null : FindView(_game.BeatLoot);
         LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
-        _zone.KeepClear(pressable);
+        _zone.SetQuiet(pressable != null);
         _upgradeCall.Follow(pressable != null, Time.deltaTime);
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(Ants, _helpers);
