@@ -15,7 +15,7 @@ public class HeistFullRunTests
     }
 
     [Test]
-    public void BottleneckPlayerSellsEarthAroundTenMinutes([Range(1, 8)] int seed)
+    public void BottleneckPlayerSellsMoonAroundTenMinutes([Range(1, 8)] int seed)
     {
         double? seconds = Play(HeistPlayStyle.Bottleneck, seed);
         TestContext.WriteLine($"막힌 곳 {seconds}");

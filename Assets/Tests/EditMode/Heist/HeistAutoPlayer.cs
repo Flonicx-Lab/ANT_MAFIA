@@ -37,7 +37,7 @@ public class HeistAutoPlayer
         _style = style;
     }
 
-    // 지구를 판 시각을 초로 돌려준다. 시간 안에 못 팔면 null이다.
+    // 달을 판 시각을 초로 돌려준다. 시간 안에 못 팔면 null이다.
     public double? Play(double limitSeconds)
     {
         for (int step = 1; step * StepSeconds <= limitSeconds; step++)
@@ -92,9 +92,9 @@ public class HeistAutoPlayer
                 continue;
             }
 
-            if (loot.Kind == LootKind.Earth)
+            if (loot.Kind == LootKind.Moon)
             {
-                _game.LiftEarth();
+                _game.LiftMoon();
             }
             else if (!loot.IsMarked)
             {
@@ -135,7 +135,7 @@ public class HeistAutoPlayer
     {
         isStageGoal = (int)_game.UnlockedLoot == _game.StageIndex;
 
-        if (_game.UnlockedLoot == LootKind.Earth)
+        if (_game.UnlockedLoot == LootKind.Moon)
         {
             return null;
         }

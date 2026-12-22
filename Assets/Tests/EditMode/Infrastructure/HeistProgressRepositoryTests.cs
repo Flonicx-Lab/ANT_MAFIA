@@ -115,6 +115,26 @@ public class HeistProgressRepositoryTests
     }
 
     [Test]
+    public void SavedEarthOpensAsMoon()
+    {
+        JObject progress = JObject.Parse(Save(new HeistGame(_prices, new Random(1))));
+        progress["stageIndex"] = 4;
+        progress["heist"]["unlockedLoot"] = "Earth";
+        progress["heist"]["loots"] = JArray.Parse("[{\"kind\":\"Earth\",\"pieces\":100}]");
+
+        (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(progress.ToString()));
+        HeistGame reopened = HeistGame.Restore(_prices, new Random(2), snapshot);
+        JObject saved = JObject.Parse(Save(reopened));
+
+        Assert.That((int)LootKind.Moon, Is.EqualTo(4));
+        Assert.That(reopened.UnlockedLoot, Is.EqualTo(LootKind.Moon));
+        Assert.That(reopened.Loots.Single().Kind, Is.EqualTo(LootKind.Moon));
+        Assert.That((int)saved["stageIndex"], Is.EqualTo(4));
+        Assert.That((string)saved["heist"]["unlockedLoot"], Is.EqualTo("Earth"));
+        Assert.That((string)saved["heist"]["loots"][0]["kind"], Is.EqualTo("Earth"));
+    }
+
+    [Test]
     public void CountOverPriceMaximumIsKept()
     {
         JObject progress = JObject.Parse(Save(new HeistGame(_prices, new Random(1))));

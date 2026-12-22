@@ -6,6 +6,6 @@ public class HeistAntSnapshot
     public ColonyAntKind Kind { get; set; }
     public AntEvolution Evolution { get; set; }
 
-    // LootKind 순서이며 지구는 없다.
+    // LootKind 순서이며 달은 없다.
     public IReadOnlyList<int> CarryCounts { get; set; }
 }

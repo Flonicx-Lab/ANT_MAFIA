@@ -14,6 +14,9 @@ public class HeistProgressRepository
     private const string LoadPath = "run_progress?select=progress";
     private const string MergeAndSkipResponse = "resolution=merge-duplicates,return=minimal";
 
+    // 이미 저장된 판이 달을 이 이름으로 적고 있어, 코드 이름과 달라도 그대로 읽고 쓴다.
+    private const string SavedMoonName = "Earth";
+
     private readonly AuthSession _session;
 
     public HeistProgressRepository(AuthSession session)
@@ -51,8 +54,8 @@ public class HeistProgressRepository
             {
                 balance = snapshot.Balance.Amount,
                 groundMoney = snapshot.GroundMoney.Amount,
-                unlockedLoot = snapshot.UnlockedLoot.ToString(),
-                errandLoot = snapshot.ErrandLoot?.ToString(),
+                unlockedLoot = ToSavedName(snapshot.UnlockedLoot),
+                errandLoot = snapshot.ErrandLoot.HasValue ? ToSavedName(snapshot.ErrandLoot.Value) : null,
                 isFinished = snapshot.IsFinished,
                 purchases = snapshot.CountsByPurchase.ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
                 ants = snapshot.Ants.Select(ant => new
@@ -63,7 +66,7 @@ public class HeistProgressRepository
                 }),
                 loots = snapshot.Loots.Select(loot => new
                 {
-                    kind = loot.Kind.ToString(),
+                    kind = ToSavedName(loot.Kind),
                     pieces = loot.RemainingPieces,
                     isMarked = loot.IsMarked,
                 }),
@@ -129,8 +132,8 @@ public class HeistProgressRepository
             StageIndex = stageIndex,
             Balance = new Money((decimal)heist["balance"]),
             GroundMoney = new Money((decimal)heist["groundMoney"]),
-            UnlockedLoot = ParseName<LootKind>((string)heist["unlockedLoot"]),
-            ErrandLoot = ParseOptionalName<LootKind>(heist["errandLoot"]),
+            UnlockedLoot = ParseLootKind((string)heist["unlockedLoot"]),
+            ErrandLoot = ParseOptionalLootKind(heist["errandLoot"]),
             IsFinished = (bool)heist["isFinished"],
             CountsByPurchase = ((JObject)heist["purchases"]).Properties().ToDictionary(
                 property => ParseName<HeistPurchase>(property.Name),
@@ -161,7 +164,7 @@ public class HeistProgressRepository
     {
         return new HeistLootSnapshot
         {
-            Kind = ParseName<LootKind>((string)loot["kind"]),
+            Kind = ParseLootKind((string)loot["kind"]),
             RemainingPieces = (int)loot["pieces"],
 
             // 지정이 생기기 전에 저장한 기록에는 없다.
@@ -172,10 +175,10 @@ public class HeistProgressRepository
     // 값이 가격표의 최대를 넘는 것은 거절하지 않는다. 더 사거나 놓지 못할 뿐이다.
     private static void Validate(HeistSnapshot snapshot, int configVersion)
     {
-        bool hasUsableStage = snapshot.StageIndex >= 0 && snapshot.StageIndex <= (int)LootKind.Earth
+        bool hasUsableStage = snapshot.StageIndex >= 0 && snapshot.StageIndex <= (int)LootKind.Moon
             && (int)snapshot.UnlockedLoot <= snapshot.StageIndex;
         bool hasUsableAnts = snapshot.Ants.Count > 0 && snapshot.Ants.All(ant =>
-            ant.CarryCounts.Count == (int)LootKind.Earth && ant.CarryCounts.All(count => count >= 0));
+            ant.CarryCounts.Count == (int)LootKind.Moon && ant.CarryCounts.All(count => count >= 0));
         IEnumerable<int> counts = snapshot.CountsByPurchase.Values.Concat(snapshot.CountsByItem.Values);
         bool hasUsableCounts = counts.All(count => count >= 0)
             && snapshot.Loots.All(loot => loot.RemainingPieces >= 1);
@@ -184,6 +187,18 @@ public class HeistProgressRepository
         {
             throw new InvalidDataException("저장된 진행의 구역, 개미, 횟수, 남은 조각이 맞지 않습니다.");
         }
+    }
+
+    private static string ToSavedName(LootKind kind) => kind == LootKind.Moon ? SavedMoonName : kind.ToString();
+
+    private static LootKind ParseLootKind(string name)
+    {
+        return name == SavedMoonName ? LootKind.Moon : ParseName<LootKind>(name);
+    }
+
+    private static LootKind? ParseOptionalLootKind(JToken token)
+    {
+        return token?.Type == JTokenType.Null ? null : ParseLootKind((string)token);
     }
 
     // 값이 비어 있는 것은 받고, 항목 자체가 빠진 것은 거절한다.

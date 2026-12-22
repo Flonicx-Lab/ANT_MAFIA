@@ -172,10 +172,10 @@ public class HeistScreen : MonoBehaviour
         }
     }
 
-    // 지구는 직접 드는 때가 따로 있어 빛나지 않는다.
+    // 달은 직접 드는 때가 따로 있어 빛나지 않는다.
     private void FollowMark(LootBiteView view)
     {
-        bool isLiftable = view.Loot.Kind != LootKind.Earth && _game.CanLift(view.Loot);
+        bool isLiftable = view.Loot.Kind != LootKind.Moon && _game.CanLift(view.Loot);
         view.Mark.Follow(Time.deltaTime, isLiftable);
     }
 
