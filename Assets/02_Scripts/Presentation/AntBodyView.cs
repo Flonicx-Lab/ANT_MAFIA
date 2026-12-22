@@ -8,6 +8,7 @@ public class AntBodyView : MonoBehaviour
     private const float PullCycles = 2.5f;
     private const float FollowLag = 0.8f;
     private const float BobHeight = 0.03f;
+    private const float CrouchDepth = 0.05f;
     private const float FootLift = 0.06f;
     private const float ShortStep = 0.16f;
     private const float LongStep = 0.28f;
@@ -49,6 +50,9 @@ public class AntBodyView : MonoBehaviour
     private float _angleGoal;
     private float _turnSpeed = TurnSpeed;
 
+    // 0과 2 사이를 돈다. 1마다 한 걸음이다.
+    public float StepPhase => _stepRatio + _swingGroup;
+
     private void Awake()
     {
         _headHome = _head.localPosition;
@@ -74,6 +78,21 @@ public class AntBodyView : MonoBehaviour
         float lift = Mathf.Sin(_stepRatio * Mathf.PI) * BobHeight;
         _headGoal = _thoraxGoal = _abdomenGoal = Vector2.up * lift;
         _angleGoal = 0f;
+    }
+
+    // 받친 것을 밀어 올린다. 0이면 웅크리고 1이면 다리를 편다.
+    public void Heave(float ratio)
+    {
+        _headGoal = _thoraxGoal = _abdomenGoal = Vector2.up * Mathf.Lerp(-CrouchDepth, BobHeight, ratio);
+        _angleGoal = 0f;
+    }
+
+    // 함께 걸을 개미들이 같은 발부터 내딛게 걸음을 처음으로 돌린다.
+    public void AlignSteps()
+    {
+        _stepRatio = 0f;
+        _swingGroup = 0;
+        System.Array.Copy(_footOffsets, _swingStarts, _footOffsets.Length);
     }
 
     public void Bow()

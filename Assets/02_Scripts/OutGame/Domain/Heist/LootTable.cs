@@ -29,7 +29,7 @@ public class LootTable
         _specs = specs;
     }
 
-    public void Place(LootKind kind) => _loots.Add(new Loot(kind, _specs[(int)kind].Pieces, FindFreeSpotIndex()));
+    public void Place(LootKind kind) => _loots.Add(new Loot(kind, FindFreeSpotIndex(), _specs[(int)kind].Pieces));
 
     public void Restore(IReadOnlyList<HeistLootSnapshot> snapshots)
     {
@@ -38,7 +38,14 @@ public class LootTable
         // 자리 번호는 저장하지 않으므로 저장 순서대로 앞 번호부터 놓는다.
         foreach (HeistLootSnapshot snapshot in snapshots)
         {
-            _loots.Add(new Loot(snapshot.Kind, snapshot.RemainingPieces, _loots.Count));
+            Loot loot = new(snapshot.Kind, FindFreeSpotIndex(), snapshot.RemainingPieces);
+
+            if (snapshot.IsMarked)
+            {
+                loot.ToggleMark();
+            }
+
+            _loots.Add(loot);
         }
     }
 

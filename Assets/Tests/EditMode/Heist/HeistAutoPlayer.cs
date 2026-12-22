@@ -96,9 +96,9 @@ public class HeistAutoPlayer
             {
                 _game.LiftEarth();
             }
-            else
+            else if (!loot.IsMarked)
             {
-                _game.Rally(loot);
+                _game.ToggleMark(loot);
             }
         }
     }

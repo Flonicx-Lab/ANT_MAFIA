@@ -11,6 +11,10 @@ public class ColonyAnt
     public AntEvolution Evolution { get; private set; }
     public double RemainingSeconds { get; private set; }
     public Loot Target { get; private set; }
+    public Loot LiftedLoot { get; private set; }
+
+    // 마지막으로 깨문 장물의 놓는 자리다. 기다리는 개미가 어디쯤 있는지 가늠한다.
+    public int LastSpotIndex { get; private set; }
     public decimal CargoAmount { get; private set; }
 
     public ColonyAnt(ColonyAntKind kind, double walkSeconds)
@@ -56,6 +60,7 @@ public class ColonyAnt
     public void Bite(Loot loot, double seconds)
     {
         Target = loot;
+        LastSpotIndex = loot.SpotIndex;
         loot.AddBiter();
         State = AntState.Biting;
         RemainingSeconds = seconds;
@@ -90,13 +95,15 @@ public class ColonyAnt
 
     public void Return(double walkSeconds)
     {
+        LiftedLoot = null;
         State = AntState.Returning;
         RemainingSeconds = walkSeconds;
     }
 
-    public void Lift(double seconds)
+    public void Lift(Loot loot, double seconds)
     {
         ReleaseTarget();
+        LiftedLoot = loot;
         State = AntState.Lifting;
         RemainingSeconds = seconds;
     }

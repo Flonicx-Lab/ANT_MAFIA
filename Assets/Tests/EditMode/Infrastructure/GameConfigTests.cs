@@ -22,11 +22,11 @@ public class GameConfigTests
             {""id"":""earth"",""expandCost"":60000,""cells"":64,""walkSeconds"":3.0}],
         ""heist"":{
           ""loots"": [
-            {""openCost"": 0, ""placeCost"": 0, ""cells"": 1, ""pieces"": 12, ""piecePrice"": 1, ""biteSeconds"": 2.0, ""biteSpots"": 3},
-            {""openCost"": 10, ""placeCost"": 12, ""cells"": 2, ""pieces"": 60, ""piecePrice"": 2, ""biteSeconds"": 2.4, ""biteSpots"": 6},
-            {""openCost"": 90, ""placeCost"": 200, ""cells"": 4, ""pieces"": 400, ""piecePrice"": 6, ""biteSeconds"": 3.2, ""biteSpots"": 10},
-            {""openCost"": 1000, ""placeCost"": 2000, ""cells"": 8, ""pieces"": 1200, ""piecePrice"": 18, ""biteSeconds"": 4.8, ""biteSpots"": 16},
-            {""openCost"": 10000, ""placeCost"": 0, ""cells"": 16, ""pieces"": 8000, ""piecePrice"": 30, ""biteSeconds"": 7.0, ""biteSpots"": 30}
+            {""openCost"": 0, ""placeCost"": 0, ""cells"": 1, ""pieces"": 12, ""piecePrice"": 1, ""biteSeconds"": 2.0, ""biteSpots"": 3, ""liftWeightRatio"": 1, ""autoLiftStageIndex"": 1},
+            {""openCost"": 10, ""placeCost"": 12, ""cells"": 2, ""pieces"": 60, ""piecePrice"": 2, ""biteSeconds"": 2.4, ""biteSpots"": 6, ""liftWeightRatio"": 1.1, ""autoLiftStageIndex"": 2},
+            {""openCost"": 90, ""placeCost"": 200, ""cells"": 4, ""pieces"": 400, ""piecePrice"": 6, ""biteSeconds"": 3.2, ""biteSpots"": 10, ""liftWeightRatio"": 1.25, ""autoLiftStageIndex"": 3},
+            {""openCost"": 1000, ""placeCost"": 2000, ""cells"": 8, ""pieces"": 1200, ""piecePrice"": 18, ""biteSeconds"": 4.8, ""biteSpots"": 16, ""liftWeightRatio"": 1.5, ""autoLiftStageIndex"": null},
+            {""openCost"": 10000, ""placeCost"": 0, ""cells"": 16, ""pieces"": 8000, ""piecePrice"": 30, ""biteSeconds"": 7.0, ""biteSpots"": 30, ""liftWeightRatio"": 2, ""autoLiftStageIndex"": null}
           ],
           ""purchases"": {
             ""Worker"": {""firstCost"": 4, ""costGrowth"": 1.2, ""maxCount"": 28, ""stageIndex"": 0},
@@ -65,7 +65,7 @@ public class GameConfigTests
             ""soldierBiteTimeRatio"": 1.6,
             ""wingedWalkTimeRatio"": 0.4,
             ""honeyRoadSpeedRatio"": 1.25,
-            ""holePerSecond"": 1.3,
+            ""holePerSecond"": 1.2,
             ""holeWidthRate"": 0.7,
             ""honeyPotRate"": 0.6,
             ""secondHoleRate"": 1.5,
@@ -143,7 +143,10 @@ public class GameConfigTests
     [TestCase(@"""expandCost"":20,", @"""expandCost"":0,", TestName = "Parse_ZeroExpandCost_Throws")]
     [TestCase(@"""openCost"": 10,", @"""openCost"": 0,", TestName = "Parse_ZeroOpenCost_Throws")]
     [TestCase(@"""placeCost"": 2000", @"""placeCost"": 0", TestName = "Parse_ZeroPlaceCost_Throws")]
-    [TestCase(@"""holePerSecond"": 1.3", @"""holePerSecond"": 0", TestName = "Parse_ZeroTuning_Throws")]
+    [TestCase(@", ""liftWeightRatio"": 1.1", "", TestName = "Parse_MissingLiftWeight_Throws")]
+    [TestCase(@", ""autoLiftStageIndex"": null}", "}", TestName = "Parse_MissingAutoLiftStage_Throws")]
+    [TestCase(@"""autoLiftStageIndex"": 3", @"""autoLiftStageIndex"": 5", TestName = "Parse_UnknownAutoLiftStage_Throws")]
+    [TestCase(@"""holePerSecond"": 1.2", @"""holePerSecond"": 0", TestName = "Parse_ZeroTuning_Throws")]
     [TestCase(@"""Boss""", @"""99""", TestName = "Parse_UnknownPurchase_Throws")]
     [TestCase(@"""item"": ""Slide""", @"""item"": ""Ledger""", TestName = "Parse_DuplicateShopItem_Throws")]
     public void Parse_BrokenHeistValues_Throws(string original, string broken)

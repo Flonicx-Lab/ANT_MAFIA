@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 동전 하나가 받침에서 솟아 바닥에 눕고 주워져 사라지는 모습을 그 값과 함께 맡는다.
+// 동전이나 돈다발 하나가 받침에서 솟아 바닥에 눕고 주워져 사라지는 모습을 그 값과 함께 맡는다.
 public class CoinView : MonoBehaviour
 {
     private const float RiseSeconds = 0.22f;
@@ -12,6 +12,9 @@ public class CoinView : MonoBehaviour
     private const float BounceTilt = 14f;
     private const float LeaveHop = 0.3f;
     private const float LeaveSize = 0.6f;
+    private const float BundleRiseSize = 0.55f; // 통로의 두 기둥 사이로 올라올 크기다
+    private const float SmallestBundle = 0.4f;
+    private const int StandingOrderPerUnit = 100;
     private const float SpinSpeed = 24f;
     private const float ThinnestSpin = 0.2f;
     private const float HoleTopY = 0.1f;
@@ -28,13 +31,20 @@ public class CoinView : MonoBehaviour
     [SerializeField] private Sprite _faceArt;
     [SerializeField] private Sprite _flatArt;
     [SerializeField] private float _width = 0.36f;
+    [SerializeField] private float _pickDistance = 0.5f; // 1280x720에서 36px이다
+    [SerializeField] private float _labelSize = 1f;
+    [SerializeField] private bool _isBundle; // 돌지 않고 서 있으며, 수금개미가 주운 만큼 작아진다
 
     private Transform _hole;
     private Color _shadowColor;
     private Vector2 _from;
     private Vector2 _leaveTarget;
     private float _age;
+    private decimal _wholeAmount;
 
+    public bool IsBundle => _isBundle;
+    public float PickDistance => _pickDistance;
+    public float LabelSize => _labelSize;
     public float ViewRatio { private get; set; } = 1f;
     public CoinState State { get; private set; }
     public decimal Amount { get; private set; }
@@ -131,6 +141,7 @@ public class CoinView : MonoBehaviour
     {
         gameObject.SetActive(true);
         Amount = amount;
+        _wholeAmount = amount;
         Landing = landing;
         State = state;
         _age = state == CoinState.Lying ? BounceSeconds : 0f;
@@ -146,7 +157,7 @@ public class CoinView : MonoBehaviour
         bool isInHole = position.y > hole.y + (InsideHoleY * ViewRatio);
         _art.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         _art.sortingOrder = isInHole ? InsideHoleOrder : PassageOrder;
-        ShowSpinning(position);
+        ShowSpinning(position, _isBundle ? BundleRiseSize : 1f);
         ShowShadow(0f);
     }
 
@@ -157,7 +168,8 @@ public class CoinView : MonoBehaviour
         transform.position = ground;
         _art.maskInteraction = SpriteMaskInteraction.None;
         _art.sortingOrder = FlyingOrder;
-        ShowSpinning(ground + new Vector2(0f, ArcHeight * ViewRatio * 4f * progress * (1f - progress)));
+        Vector2 position = ground + new Vector2(0f, ArcHeight * ViewRatio * 4f * progress * (1f - progress));
+        ShowSpinning(position, _isBundle ? Mathf.Lerp(BundleRiseSize, 1f, progress * 2f) : 1f);
 
         // 구멍 위에는 그림자가 질 바닥이 없다.
         ShowShadow(Mathf.Clamp01((progress - 0.6f) / 0.4f));
@@ -175,16 +187,19 @@ public class CoinView : MonoBehaviour
         transform.position = Landing;
         _art.sprite = _flatArt;
         _art.maskInteraction = SpriteMaskInteraction.None;
-        _art.sortingOrder = LyingOrder - Mathf.RoundToInt(Landing.y * LyingOrderPerUnit);
+        _art.sortingOrder = _isBundle
+            ? -Mathf.RoundToInt(Landing.y * StandingOrderPerUnit)
+            : LyingOrder - Mathf.RoundToInt(Landing.y * LyingOrderPerUnit);
         _art.transform.localPosition = new Vector3(0f, height, 0f);
         _art.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
         _art.transform.localScale = Vector3.one * CalculateScale();
         ShowShadow(1f);
     }
 
-    private void ShowSpinning(Vector2 position)
+    private void ShowSpinning(Vector2 position, float size)
     {
-        ShowFace(position, new Vector2(Mathf.Max(ThinnestSpin, Mathf.Abs(Mathf.Cos(_age * SpinSpeed))), 1f));
+        float width = _isBundle ? 1f : Mathf.Max(ThinnestSpin, Mathf.Abs(Mathf.Cos(_age * SpinSpeed)));
+        ShowFace(position, new Vector2(width, 1f) * size);
     }
 
     private void ShowFace(Vector2 position, Vector2 size)
@@ -214,5 +229,13 @@ public class CoinView : MonoBehaviour
         _shadow.color = color;
     }
 
-    private float CalculateScale() => _width / _art.sprite.bounds.size.x;
+    private float CalculateScale() => _width * CalculateBundleRatio() / _art.sprite.bounds.size.x;
+
+    // 다 주워진 돈다발은 남은 값이 0이라 마지막 크기로 사라진다.
+    private float CalculateBundleRatio()
+    {
+        return _isBundle && _wholeAmount > 0m
+            ? Mathf.Lerp(SmallestBundle, 1f, Mathf.Sqrt((float)(Amount / _wholeAmount)))
+            : 1f;
+    }
 }

@@ -84,9 +84,33 @@ public class AntTrail
 
         foreach (HeistAntView ant in ants)
         {
-            var limited = Vector2.ClampMagnitude(ant.Dodge, ant.FindDodgeLimit(MaxDodge));
+            var limited = Vector2.ClampMagnitude(ant.Dodge, FindDodgeLimit(ant));
             ant.Dodge = Vector2.MoveTowards(ant.Dodge, limited, PushSpeed * deltaSeconds);
         }
+    }
+
+    // 다른 개미에게 자리를 내주는 정도다. 깨물거나 놓거나 드는 개미는 움직이지 않고, 서 있는 개미는 덜 비킨다.
+    private static float FindGiveRatio(HeistAntView ant)
+    {
+        bool isBusy = ant.IsDropping || ant.Ant.State == AntState.Lifting || (ant.IsBiting && ant.RemainingLength <= 0f);
+
+        if (isBusy)
+        {
+            return 0f;
+        }
+
+        return ant.RemainingLength > 0f ? 1f : 0.15f;
+    }
+
+    // 도착할 곳에 가까울수록 조금만 비켜서 제자리에 정확히 닿는다.
+    private static float FindDodgeLimit(HeistAntView ant)
+    {
+        if (FindGiveRatio(ant) == 0f)
+        {
+            return 0f;
+        }
+
+        return ant.RemainingLength > 0f ? Mathf.Min(MaxDodge, ant.RemainingLength) : MaxDodge * 0.3f;
     }
 
     // 큰 길로 가면 너무 돌아가는 장물은 곧장 오간다.
@@ -115,8 +139,8 @@ public class AntTrail
             return;
         }
 
-        float firstGive = first.FindGiveRatio();
-        float totalGive = firstGive + second.FindGiveRatio();
+        float firstGive = FindGiveRatio(first);
+        float totalGive = firstGive + FindGiveRatio(second);
 
         if (totalGive <= 0f)
         {

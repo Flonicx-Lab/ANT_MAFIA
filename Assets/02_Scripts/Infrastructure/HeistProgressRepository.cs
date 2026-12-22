@@ -65,6 +65,7 @@ public class HeistProgressRepository
                 {
                     kind = loot.Kind.ToString(),
                     pieces = loot.RemainingPieces,
+                    isMarked = loot.IsMarked,
                 }),
                 market = new
                 {
@@ -161,7 +162,10 @@ public class HeistProgressRepository
         return new HeistLootSnapshot
         {
             Kind = ParseName<LootKind>((string)loot["kind"]),
-            RemainingPieces = (int)loot["pieces"]
+            RemainingPieces = (int)loot["pieces"],
+
+            // 지정이 생기기 전에 저장한 기록에는 없다.
+            IsMarked = (bool?)loot["isMarked"] ?? false
         };
     }
 
