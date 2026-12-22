@@ -16,8 +16,10 @@ public class LootDropView : MonoBehaviour
     [SerializeField] private float _squashSeconds = 0.18f;
     [SerializeField] private float _squashRatio = 0.22f;
 
+    public bool IsLanded { get; private set; } = true;
+
     // 아래에 놓인 장물이 위의 장물을 가린다.
-    private int RestingOrder => -Mathf.RoundToInt(transform.position.y * OrderPerUnit);
+    public int RestingOrder => -Mathf.RoundToInt(transform.position.y * OrderPerUnit);
 
     public void Rest()
     {
@@ -26,6 +28,7 @@ public class LootDropView : MonoBehaviour
 
     public void Drop()
     {
+        IsLanded = false;
         StartCoroutine(DropRoutine());
     }
 
@@ -48,6 +51,7 @@ public class LootDropView : MonoBehaviour
         _shadow.color = shadowColor;
         _shadow.transform.localScale = shadowScale;
         Rest();
+        IsLanded = true;
 
         for (float elapsed = 0f; elapsed < _squashSeconds; elapsed += Time.deltaTime)
         {
