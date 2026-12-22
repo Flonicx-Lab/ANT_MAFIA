@@ -27,6 +27,8 @@ public class HeistGame
     // 지금 박자를 맞추는 장물이다. 없으면 null이다.
     public Loot BeatLoot => _lifts.BeatLoot;
     public CrewLevels Levels { get; }
+    public CardLoadout Cards { get; }
+    public CardSkills Skills { get; }
     public BlackMarket Market { get; }
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
@@ -59,10 +61,14 @@ public class HeistGame
         _prices = prices;
         Levels = new CrewLevels(prices.Purchases);
         Market = new BlackMarket(prices.ShopItems, random);
-        _stats = new CrewStats(prices.Tuning, Levels, Market, random);
+        Cards = new CardLoadout(new CardTuning());
+        _stats = new CrewStats(prices.Tuning, Levels, Market, random, Cards);
         _table = new LootTable(prices.Loots);
         _crew = new AntCrew(prices, _stats, _table);
         _lifts = new LiftYard(prices, _stats, _crew, _table, Levels, OnLootArrived);
+        Skills = new CardSkills(prices, Cards, _stats, _crew, _table, _lifts);
+        Skills.Arrived += OnSkillsArrived;
+        Skills.Swept += OnSkillsSwept;
         Balance = new Money(0m);
         GroundMoney = new Money(0m);
         _table.Place(LootKind.Sugar);
@@ -89,7 +95,7 @@ public class HeistGame
         Dictionary<ShopItem, int> countsByItem = new();
         List<HeistAntSnapshot> ants = new();
         List<HeistLootSnapshot> loots = new();
-        Money groundMoney = GroundMoney;
+        Money groundMoney = GroundMoney.Add(new Money(Skills.FlyingAmount));
 
         foreach (HeistPurchase purchase in Enum.GetValues(typeof(HeistPurchase)))
         {
@@ -153,6 +159,7 @@ public class HeistGame
         RunErrand();
         _lifts.Step(seconds);
         GroundMoney = GroundMoney.Add(new Money(_crew.Advance(seconds, Stage)));
+        Skills.Advance(seconds);
         _lifts.Advance(seconds, StageIndex);
         _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
     }
@@ -460,11 +467,17 @@ public class HeistGame
         if (loot.Kind != LootKind.Moon)
         {
             _crew.BlockHole(spec.HoleBlockSeconds);
+            Skills.Strike(loot, Stage);
             return;
         }
 
         FinalAmount = amount.Amount;
         IsFinished = true;
         _crew.Dismiss(loot);
+        OnSkillsArrived(Skills.Land());
     }
+
+    private void OnSkillsArrived(decimal amount) => GroundMoney = GroundMoney.Add(new Money(amount));
+
+    private void OnSkillsSwept() => Collect(GroundMoney.Amount);
 }

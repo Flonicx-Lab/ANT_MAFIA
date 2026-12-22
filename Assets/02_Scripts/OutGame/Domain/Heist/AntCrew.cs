@@ -23,6 +23,12 @@ public class AntCrew
 
     public bool IsHoleBlocked => _holeBlockedSeconds > 0d;
 
+    // 작은 구멍이 깨문 조각을 받았으면 참이다. 없으면(null) 모두 구멍까지 나른다.
+    public Func<Loot, decimal, bool> TrySendBelow { get; set; }
+
+    // 개미 한 마리의 짐이 큰 구멍에 들어갔다.
+    public event Action Delivered;
+
     public AntCrew(HeistPriceTable prices, CrewStats stats, LootTable table)
     {
         _prices = prices;
@@ -185,6 +191,7 @@ public class AntCrew
             _holeBacklog -= 1d;
             delivered += ant.Deliver(_prices.Tuning.CarriesToEvolve);
             ant.Return(_stats.CalculateWalkSeconds(ant, stage));
+            Delivered?.Invoke();
         }
 
         return delivered;
@@ -194,16 +201,16 @@ public class AntCrew
     {
         switch (ant.State)
         {
-            case AntState.Returning when ant.Elapse(seconds):
+            case AntState.Returning when ant.Elapse(seconds * _stats.Cards.WalkPace):
                 ant.Wait();
                 break;
             case AntState.Waiting:
                 StartBite(ant);
                 break;
-            case AntState.Biting when ant.Elapse(seconds):
+            case AntState.Biting when ant.Elapse(seconds * _stats.Cards.BitePace):
                 FinishBite(ant, stage);
                 break;
-            case AntState.Carrying when ant.Elapse(seconds):
+            case AntState.Carrying when ant.Elapse(seconds * _stats.Cards.WalkPace):
                 ant.Queue();
                 _holeQueue.Add(ant);
                 break;
@@ -237,5 +244,11 @@ public class AntCrew
         LootSpec spec = _prices.Loots[(int)loot.Kind];
         decimal cargoAmount = _stats.CalculateCargoAmount(pieces, spec);
         ant.Carry(pieces, cargoAmount, _stats.CalculateCarrySeconds(ant, stage, spec));
+
+        if (TrySendBelow != null && TrySendBelow(loot, cargoAmount))
+        {
+            ant.Deliver(_prices.Tuning.CarriesToEvolve);
+            ant.Wait();
+        }
     }
 }

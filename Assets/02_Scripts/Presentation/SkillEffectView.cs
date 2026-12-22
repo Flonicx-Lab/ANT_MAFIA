@@ -1,0 +1,297 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+// 카드 효과를 화면의 물건으로 보이고, 구멍에 닿은 조각의 동전과 바닥 쓸기를 동전 화면에 넘긴다.
+public class SkillEffectView : MonoBehaviour
+{
+    private const float OrderPerUnit = 100f;
+    private const int FlyingOrder = 700;
+    private const int GroundOrder = -990; // 땅의 그림자보다 앞, 서 있는 것보다 뒤다
+    private const float DropHeight = 3f;
+    private const float ArcHeight = 2f;
+    private const float SweepHalfWidth = 2.5f;
+    private const float SynergySeconds = 2f;
+    private const float HoleWidth = 1.3f;
+
+    [SerializeField] private CoinFieldView _coins;
+    [SerializeField] private Sprite _parachuteAnt;
+    [SerializeField] private Sprite _piece;
+    [SerializeField] private Sprite _shockRing;
+    [SerializeField] private Sprite _burst;
+    [SerializeField] private Sprite _dust;
+    [SerializeField] private Sprite _crack;
+    [SerializeField] private Sprite _wind;
+    [SerializeField] private Sprite _broom;
+    [SerializeField] private Sprite _smallHole;
+    [SerializeField] private Sprite _smallHoleInside;
+    [SerializeField] private Sprite _shadow;
+    [SerializeField] private TMP_Text _synergyLabel;
+
+    private readonly List<Motion> _motions = new();
+    private readonly Stack<SpriteRenderer> _idle = new();
+    private readonly List<SpriteRenderer> _holes = new();
+    private readonly List<SpriteRenderer> _winds = new();
+    private SpriteRenderer _crackMark;
+    private HeistGame _game;
+    private Func<Loot, LootBiteView> _findLoot;
+    private Transform _hole;
+    private float _synergyLeftSeconds;
+
+    private struct Motion
+    {
+        public SpriteRenderer Renderer;
+        public Vector2 From;
+        public Vector2 To;
+        public float Arc;
+        public float Seconds;
+        public float Age;
+        public bool IsFading;
+    }
+
+    private void OnDestroy()
+    {
+        if (_game == null)
+        {
+            return;
+        }
+
+        _game.Skills.Fired -= OnSkillsFired;
+        _game.Skills.Arrived -= OnSkillsArrived;
+        _game.Skills.Swept -= OnSkillsSwept;
+        _game.Skills.SynergyActivated -= OnSkillsSynergyActivated;
+    }
+
+    public void Begin(HeistGame game, Func<Loot, LootBiteView> findLoot, Transform hole)
+    {
+        _game = game;
+        _findLoot = findLoot;
+        _hole = hole;
+        game.Skills.Fired += OnSkillsFired;
+        game.Skills.Arrived += OnSkillsArrived;
+        game.Skills.Swept += OnSkillsSwept;
+        game.Skills.SynergyActivated += OnSkillsSynergyActivated;
+    }
+
+    public void Follow(float deltaSeconds, IReadOnlyList<HeistAntView> ants)
+    {
+        AdvanceMotions(deltaSeconds);
+        FollowHoles();
+        FollowCrack();
+        FollowWinds(ants);
+        _synergyLeftSeconds -= deltaSeconds;
+        _synergyLabel.gameObject.SetActive(_synergyLeftSeconds > 0f);
+    }
+
+    private void OnSkillsArrived(decimal amount) => _coins.Launch(amount, _hole.position);
+
+    private void OnSkillsSwept() => _coins.RequestSweep();
+
+    private void OnSkillsSynergyActivated(SynergyKind kind)
+    {
+        _synergyLabel.text = CardGuide.FindName(kind);
+        _synergyLeftSeconds = SynergySeconds;
+    }
+
+    private void OnSkillsFired(CardKind kind, Loot loot)
+    {
+        if (kind == CardKind.Broom)
+        {
+            ShowBroom();
+            return;
+        }
+
+        // 돌격은 바람 줄이 따라다니며 보인다.
+        LootBiteView view = loot == null ? null : _findLoot(loot);
+
+        if (view == null)
+        {
+            return;
+        }
+
+        Vector2 foot = view.transform.position;
+        float flight = (float)_game.Cards.Tuning.FlightSeconds;
+
+        switch (kind)
+        {
+            case CardKind.Raid:
+                Play(_parachuteAnt, foot + new Vector2(0f, DropHeight), foot, 0.45f, 1.2f);
+                Play(_dust, foot, foot, 0.7f, 2f, true);
+                break;
+            case CardKind.Domino:
+                Play(_shockRing, foot, foot, 0.5f, 3f, true);
+                Play(_burst, view.Center, view.Center, 0.4f, 1.6f, true);
+                break;
+            case CardKind.TunnelNet:
+                Play(_piece, view.Center, FindHolePoint(view), 0.3f, 0.35f);
+                return;
+            case CardKind.Tunnel:
+                Play(_dust, FindHolePoint(view), FindHolePoint(view), 0.6f, 1.4f, true);
+                return;
+        }
+
+        Play(_piece, view.Center, _hole.position, flight, 0.45f, false, ArcHeight);
+    }
+
+    // 빗자루는 그림자를 함께 밀어 바닥에 닿아 보이게 한다.
+    private void ShowBroom()
+    {
+        Vector2 center = (Vector2)_hole.position + new Vector2(SweepHalfWidth, -1f);
+        Vector2 half = new(SweepHalfWidth, 0f);
+        Play(_shadow, center + half, center - half, 0.6f, 1.6f);
+        Play(_broom, center + half + Vector2.up, center - half + Vector2.up, 0.6f, 1.8f);
+    }
+
+    private static Vector2 FindHolePoint(LootBiteView view)
+    {
+        return (Vector2)view.transform.position + new Vector2(-view.WholeHalfWidth - 0.6f, -0.1f);
+    }
+
+    private void Play(Sprite sprite, Vector2 from, Vector2 to, float seconds, float width,
+        bool isFading = false, float arc = 0f)
+    {
+        SpriteRenderer renderer = Rent(sprite, width);
+        renderer.sortingOrder = isFading && from == to ? CalculateOrder(to) : FlyingOrder;
+        renderer.transform.position = from;
+        _motions.Add(new Motion
+        {
+            Renderer = renderer,
+            From = from,
+            To = to,
+            Arc = arc,
+            Seconds = seconds,
+            IsFading = isFading
+        });
+    }
+
+    private void AdvanceMotions(float deltaSeconds)
+    {
+        for (int i = _motions.Count - 1; i >= 0; i--)
+        {
+            Motion motion = _motions[i];
+            motion.Age += deltaSeconds;
+            float progress = Mathf.Clamp01(motion.Age / motion.Seconds);
+            Vector2 lift = new(0f, motion.Arc * 4f * progress * (1f - progress));
+            motion.Renderer.transform.position = Vector2.Lerp(motion.From, motion.To, progress) + lift;
+            motion.Renderer.color = new Color(1f, 1f, 1f, motion.IsFading ? 1f - (progress * progress) : 1f);
+            _motions[i] = motion;
+
+            if (progress >= 1f)
+            {
+                Return(motion.Renderer);
+                _motions.RemoveAt(i);
+            }
+        }
+    }
+
+    // 구멍 하나는 어두운 속과 흙 테두리 두 장이고, 목록에 그 순서로 담는다.
+    private void FollowHoles()
+    {
+        IReadOnlyList<Loot> loots = _game.Skills.Tunnels.OpenLoots;
+
+        while (_holes.Count > loots.Count * 2)
+        {
+            Return(_holes[_holes.Count - 1]);
+            _holes.RemoveAt(_holes.Count - 1);
+        }
+
+        while (_holes.Count < loots.Count * 2)
+        {
+            _holes.Add(Rent(_smallHoleInside, HoleWidth));
+            _holes.Add(Rent(_smallHole, HoleWidth));
+        }
+
+        for (int i = 0; i < _holes.Count; i++)
+        {
+            LootBiteView view = _findLoot(loots[i / 2]);
+            _holes[i].enabled = view != null;
+
+            if (view != null)
+            {
+                _holes[i].transform.position = FindHolePoint(view);
+                _holes[i].sortingOrder = GroundOrder + (i % 2);
+            }
+        }
+    }
+
+    private void FollowCrack()
+    {
+        LootBiteView view = _game.Skills.IsCracked ? _findLoot(_game.Skills.CrackedLoot) : null;
+
+        if (view == null)
+        {
+            if (_crackMark != null)
+            {
+                Return(_crackMark);
+                _crackMark = null;
+            }
+
+            return;
+        }
+
+        if (_crackMark == null)
+        {
+            _crackMark = Rent(_crack, (view.WholeHalfWidth * 2f) + 1f);
+        }
+
+        _crackMark.transform.position = view.transform.position;
+        _crackMark.sortingOrder = GroundOrder;
+    }
+
+    // 걷는 개미마다 뒤에 바람 줄을 단다.
+    private void FollowWinds(IReadOnlyList<HeistAntView> ants)
+    {
+        int used = 0;
+
+        for (int i = 0; _game.Skills.IsCharging && i < ants.Count; i++)
+        {
+            if (!ants[i].IsWalking)
+            {
+                continue;
+            }
+
+            if (used == _winds.Count)
+            {
+                _winds.Add(Rent(_wind, 0.8f));
+            }
+
+            SpriteRenderer wind = _winds[used++];
+            bool isCarrying = ants[i].Ant.State == AntState.Carrying;
+            wind.flipX = isCarrying;
+            wind.transform.position = ants[i].Foot + new Vector2(isCarrying ? 0.7f : -0.7f, 0.3f);
+            wind.sortingOrder = CalculateOrder(ants[i].Foot) - 1;
+            wind.enabled = true;
+        }
+
+        for (int i = used; i < _winds.Count; i++)
+        {
+            _winds[i].enabled = false;
+        }
+    }
+
+    private static int CalculateOrder(Vector2 foot) => -Mathf.RoundToInt(foot.y * OrderPerUnit);
+
+    private SpriteRenderer Rent(Sprite sprite, float width)
+    {
+        if (!_idle.TryPop(out SpriteRenderer renderer))
+        {
+            renderer = new GameObject("Effect").AddComponent<SpriteRenderer>();
+            renderer.transform.SetParent(transform, false);
+        }
+
+        renderer.sprite = sprite;
+        renderer.color = Color.white;
+        renderer.flipX = false;
+        renderer.enabled = true;
+        renderer.transform.localScale = Vector3.one * (width / sprite.bounds.size.x);
+
+        return renderer;
+    }
+
+    private void Return(SpriteRenderer renderer)
+    {
+        renderer.enabled = false;
+        _idle.Push(renderer);
+    }
+}

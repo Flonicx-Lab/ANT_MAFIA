@@ -8,8 +8,12 @@ public class CrewStats
     private readonly BlackMarket _market;
     private readonly Random _random;
 
-    public CrewStats(HeistTuning tuning, CrewLevels levels, BlackMarket market, Random random)
+    public CardLoadout Cards { get; }
+
+    public CrewStats(HeistTuning tuning, CrewLevels levels, BlackMarket market, Random random,
+        CardLoadout cards = null)
     {
+        Cards = cards ?? new CardLoadout(new CardTuning());
         _tuning = tuning;
         _levels = levels;
         _market = market;
@@ -41,6 +45,8 @@ public class CrewStats
         {
             seconds *= _tuning.SoldierBiteTimeRatio;
         }
+
+        seconds *= Cards.BiteTimeRatio;
 
         return ant.Evolution == AntEvolution.IronJaw ? seconds * _tuning.IronJawBiteTimeRatio : seconds;
     }
@@ -75,14 +81,27 @@ public class CrewStats
     {
         decimal bargainRate = _tuning.BargainRatePerCount * _market.GetCount(ShopItem.Bargain);
 
-        return pieces * loot.PiecePrice * (1m + bargainRate);
+        return CalculatePieceAmount(pieces, loot) + (pieces * loot.PiecePrice * bargainRate);
+    }
+
+    // 황금 조각 카드는 조각마다 추첨하므로 값이 정해질 때 한 번만 부른다.
+    public decimal CalculatePieceAmount(int pieces, LootSpec loot)
+    {
+        int paidPieces = pieces;
+
+        for (int i = 0; Cards.Has(CardKind.GoldPiece) && i < pieces; i++)
+        {
+            paidPieces += _random.NextDouble() < Cards.Tuning.GoldChance ? Cards.Tuning.GoldMultiplier - 1 : 0;
+        }
+
+        return paidPieces * loot.PiecePrice;
     }
 
     public double CalculateLiftStrength(ColonyAnt ant)
     {
         double strength = ant.Kind == ColonyAntKind.Soldier ? _tuning.SoldierLiftStrength : 1d;
         strength *= 1d + (_tuning.LiftStrengthPerMouth * _levels.GetCount(HeistPurchase.Mouth));
-        strength *= _tuning.LiftStrength;
+        strength *= _tuning.LiftStrength * Cards.LiftStrengthRatio;
 
         return ant.Evolution == AntEvolution.Merchant ? strength * _tuning.MerchantLiftRatio : strength;
     }
@@ -97,7 +116,9 @@ public class CrewStats
     // 막힌 동안에는 첫 구멍을 뺀 꿀단지개미와 두 번째 구멍만 받는다.
     public double CalculateHoleRate(bool isBlocked)
     {
-        return _tuning.HolePerSecond * CalculateHoleRatio(isBlocked);
+        double cardRate = isBlocked ? 0d : Cards.HoleBonusPerSecond;
+
+        return (_tuning.HolePerSecond * CalculateHoleRatio(isBlocked)) + cardRate;
     }
 
     // 구멍이 받는 짐 가운데 꿀단지개미 덕에 더 받는 비율이다.
@@ -131,6 +152,7 @@ public class CrewStats
     private double CalculateWalkSpeed()
     {
         double speed = 1d + (_tuning.WalkSpeedPerLevel * _levels.GetCount(HeistPurchase.Walk));
+        speed *= Cards.WalkSpeedRatio;
 
         return _market.GetCount(ShopItem.HoneyRoad) > 0 ? speed * _tuning.HoneyRoadSpeedRatio : speed;
     }

@@ -1,0 +1,40 @@
+// 카드 열여덟 장의 이름, 1단계 효과 한 문장, 시너지 이름이다.
+public static class CardGuide
+{
+    private static readonly string[] s_names = // CardKind 순서다
+    {
+        "단체 돌격", "낙하 습격", "조각 새총", "땅굴", "빗자루", "도미노",
+        "야근 수당", "굶주린 턱", "황금 조각", "삽질", "큰 손바닥", "괴력",
+        "끝없는 행렬", "개미 비", "황금 대포", "땅굴 그물", "돈 회오리", "연쇄 강탈"
+    };
+
+    private static readonly string[] s_effects = // CardKind 순서다
+    {
+        "12초마다 모두가\n<b>3초 동안 두 배</b>로 달린다",
+        "10초마다 개미 떼가 떨어져\n<b>장물을 크게</b> 뜯는다",
+        "8초마다 조각을\n<b>구멍으로 바로</b> 쏜다",
+        "15초마다 장물 옆에\n<b>작은 구멍</b>이 5초 열린다",
+        "10초마다 바닥의 돈을\n<b>한 번에</b> 쓴다",
+        "통째로 들면\n<b>옆 장물이 부서진다</b>",
+        "걸음이 <b>10%</b> 빨라진다",
+        "깨무는 시간이\n<b>10%</b> 줄어든다",
+        "조각의 <b>10%</b>가\n<b>세 배</b> 값이 된다",
+        "구멍에\n<b>1마리</b> 더 들어간다",
+        "줍는 반지름이\n<b>1.5배</b>가 된다",
+        "들 수 있는 무게가\n<b>20%</b> 늘어난다",
+        "돌격이 <b>멈추지 않는다</b>",
+        "<b>놓인 장물마다</b>\n개미가 떨어진다",
+        "쏜 조각이\n<b>모두 세 배</b> 값이 된다",
+        "작은 구멍이\n<b>닫히지 않는다</b>",
+        "돈이 <b>떨어지자마자</b>\n모인다",
+        "부서진 장물도\n<b>곧바로 들린다</b>"
+    };
+
+    private static readonly string[] s_synergies = { "슈거 러시", "떡고물", "지진", "금 간 자리" }; // SynergyKind 순서다
+
+    public static string FindName(CardKind kind) => s_names[(int)kind];
+
+    public static string FindName(SynergyKind kind) => s_synergies[(int)kind];
+
+    public static string Describe(CardKind kind) => s_effects[(int)kind];
+}
