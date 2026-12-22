@@ -36,7 +36,7 @@ public class CollectorAntView : MonoBehaviour
         _walker.PlaceAt(coins.FindRestPoint(index));
     }
 
-    public void EmergeAt(Vector2 position) => _walker.EmergeAt(position);
+    public void EmergeAt(Vector2 position, Vector2 holeCenter) => _walker.EmergeAt(position, holeCenter);
 
     // 다른 수금개미가 맡은 곳인지는 부르는 쪽이 답한다.
     public void Follow(float deltaSeconds, Predicate<Vector2> isTaken)
