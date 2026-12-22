@@ -1,0 +1,87 @@
+// 개미 한 마리의 상태와 문 짐, 진화를 담는다.
+public class ColonyAnt
+{
+    private readonly int[] _carryCountsByLoot = new int[(int)LootKind.Earth];
+    private LootKind _cargoKind;
+
+    public ColonyAntKind Kind { get; }
+    public AntState State { get; private set; }
+    public AntEvolution Evolution { get; private set; }
+    public double RemainingSeconds { get; private set; }
+    public Loot Target { get; private set; }
+    public decimal CargoAmount { get; private set; }
+
+    public ColonyAnt(ColonyAntKind kind, double walkSeconds)
+    {
+        Kind = kind;
+        RemainingSeconds = walkSeconds;
+    }
+
+    // 이번에 남은 시간이 다 됐으면 참이다.
+    public bool Elapse(double seconds)
+    {
+        RemainingSeconds -= seconds;
+
+        return RemainingSeconds <= 0d;
+    }
+
+    public void Wait()
+    {
+        ReleaseTarget();
+        State = AntState.Waiting;
+    }
+
+    public void Bite(Loot loot, double seconds)
+    {
+        Target = loot;
+        loot.AddBiter();
+        State = AntState.Biting;
+        RemainingSeconds = seconds;
+    }
+
+    public void Carry(decimal cargoAmount, double walkSeconds)
+    {
+        _cargoKind = Target.Kind;
+        ReleaseTarget();
+        CargoAmount = cargoAmount;
+        State = AntState.Carrying;
+        RemainingSeconds = walkSeconds;
+    }
+
+    public void Queue() => State = AntState.Queuing;
+
+    // 지구는 진화를 만들지 않고, 한 번 진화한 개미는 다시 바뀌지 않는다.
+    public decimal Deliver(int carriesToEvolve)
+    {
+        decimal delivered = CargoAmount;
+        CargoAmount = 0m;
+        int lootIndex = (int)_cargoKind;
+        bool canEvolve = Evolution == AntEvolution.None && _cargoKind != LootKind.Earth;
+
+        if (canEvolve && ++_carryCountsByLoot[lootIndex] >= carriesToEvolve)
+        {
+            Evolution = (AntEvolution)(lootIndex + 1);
+        }
+
+        return delivered;
+    }
+
+    public void Return(double walkSeconds)
+    {
+        State = AntState.Returning;
+        RemainingSeconds = walkSeconds;
+    }
+
+    public void Lift(double seconds)
+    {
+        ReleaseTarget();
+        State = AntState.Lifting;
+        RemainingSeconds = seconds;
+    }
+
+    private void ReleaseTarget()
+    {
+        Target?.RemoveBiter();
+        Target = null;
+    }
+}
