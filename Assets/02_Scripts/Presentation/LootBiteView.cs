@@ -58,7 +58,6 @@ public class LootBiteView : MonoBehaviour
     public int ArtOrder => _art.sortingOrder;
     public Vector2 Center => _art.bounds.center;
     public bool HasFreeSlot => System.Array.IndexOf(_ants, null) >= 0;
-    public int ShownPieces => _shownPieces;
 
     // 뜯기고 남은 부분의 가운데다.
     public Vector2 RemainingCenter => _art.transform.TransformPoint(ToLocal(RemainingCenterCell));

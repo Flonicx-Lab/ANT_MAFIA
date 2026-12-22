@@ -2,6 +2,9 @@
 public class SlideCargo
 {
     public decimal Amount { get; }
+
+    // 구멍이 웃돈까지 붙여 실제로 낸 값이다. 화면은 이 값으로 동전을 만든다.
+    public decimal PaidAmount { get; private set; }
     public int Pieces { get; }
     public double TotalSeconds { get; }
     public double RemainingSeconds { get; private set; }
@@ -17,6 +20,8 @@ public class SlideCargo
         TotalSeconds = seconds;
         RemainingSeconds = seconds;
     }
+
+    public void Pay(decimal priceRatio) => PaidAmount = Amount * priceRatio;
 
     // 이번에 미끄럼틀 끝에 닿았으면 참이다.
     public bool Roll(double seconds)

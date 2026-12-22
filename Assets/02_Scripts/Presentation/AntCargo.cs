@@ -7,7 +7,7 @@ public class AntCargo
     private readonly AntGearView _gear;
     private Sprite _art;
 
-    // 엔진이 잰 짐의 값이다.
+    // 구멍이 낸 짐의 값이다. 물고 있는 동안에는 웃돈이 붙기 전 값이다.
     public decimal Amount { get; private set; }
     public bool IsHeld { get; private set; }
 
@@ -32,6 +32,8 @@ public class AntCargo
         _body.SetMouthOpen(true);
         _body.ShowPieces(ant.CargoPieces - _gear.LoadBag(ant.CargoPieces, _art));
     }
+
+    public void Settle(decimal paidAmount) => Amount = paidAmount;
 
     // 받아 줄 꿀단지개미가 없으면 receiver는 null이다.
     public void Drop(Vector2 mouth, HoleView hole, HoneyPotAntView receiver)

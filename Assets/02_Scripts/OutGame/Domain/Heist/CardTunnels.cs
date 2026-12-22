@@ -27,6 +27,7 @@ public class CardTunnels
         _holesByLoot[loot] = (Math.Max(hole.RemainingSeconds, seconds), hole.Room);
     }
 
+    // 들린 장물은 자리를 떠나므로 그 옆의 구멍도 닫는다.
     public void Advance(double seconds)
     {
         for (int i = _openLoots.Count - 1; i >= 0; i--)
@@ -35,7 +36,7 @@ public class CardTunnels
             (double remainingSeconds, double room) = _holesByLoot[loot];
             remainingSeconds -= seconds;
 
-            if (remainingSeconds <= 0d || loot.RemainingPieces == 0)
+            if (remainingSeconds <= 0d || loot.IsBeingLifted || loot.RemainingPieces == 0)
             {
                 _openLoots.RemoveAt(i);
                 _holesByLoot.Remove(loot);

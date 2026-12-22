@@ -293,6 +293,7 @@ public class HeistAntView : MonoBehaviour
         }
 
         IsDropping = true;
+        _cargo.Settle(Ant.PaidAmount);
         _receiver = _traffic.FindReceiver(Hole);
 
         if (_receiver == null)

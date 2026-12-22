@@ -29,12 +29,13 @@ public class SlideLane
         }
     }
 
-    public decimal TakeNext()
+    public decimal TakeNext(decimal priceRatio = 1m)
     {
-        decimal amount = _cargos[0].Amount;
+        SlideCargo cargo = _cargos[0];
+        cargo.Pay(priceRatio);
         _cargos.RemoveAt(0);
 
-        return amount;
+        return cargo.PaidAmount;
     }
 
     public void LetAntPass() => _cargos.ForEach(cargo => cargo.LetAntPass());
