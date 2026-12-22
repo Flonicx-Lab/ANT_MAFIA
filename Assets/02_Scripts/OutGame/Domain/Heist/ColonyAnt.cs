@@ -3,7 +3,7 @@ using System;
 // 개미 한 마리의 상태와 문 짐, 진화를 담는다.
 public class ColonyAnt
 {
-    private readonly int[] _carryCountsByLoot = new int[(int)LootKind.Earth];
+    private readonly int[] _carryCountsByLoot = new int[(int)LootKind.Moon];
     private LootKind _cargoKind;
 
     public ColonyAntKind Kind { get; }
@@ -77,13 +77,13 @@ public class ColonyAnt
 
     public void Queue() => State = AntState.Queuing;
 
-    // 지구는 진화를 만들지 않고, 한 번 진화한 개미는 다시 바뀌지 않는다.
+    // 달은 진화를 만들지 않고, 한 번 진화한 개미는 다시 바뀌지 않는다.
     public decimal Deliver(int carriesToEvolve)
     {
         decimal delivered = CargoAmount;
         CargoAmount = 0m;
         int lootIndex = (int)_cargoKind;
-        bool canEvolve = Evolution == AntEvolution.None && _cargoKind != LootKind.Earth;
+        bool canEvolve = Evolution == AntEvolution.None && _cargoKind != LootKind.Moon;
 
         if (canEvolve && ++_carryCountsByLoot[lootIndex] >= carriesToEvolve)
         {

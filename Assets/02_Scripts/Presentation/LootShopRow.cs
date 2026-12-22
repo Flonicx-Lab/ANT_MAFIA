@@ -3,7 +3,7 @@ using UnityEngine;
 // 장물 하나를 열고 놓는 상점 줄이다.
 public class LootShopRow : MonoBehaviour
 {
-    private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차", "지구" };
+    private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차", "달" };
 
     [SerializeField] private ShopRow _row;
     [SerializeField] private HoldButton _button;
@@ -77,7 +77,7 @@ public class LootShopRow : MonoBehaviour
             Tip = $"{_spec.Cells}칸을 차지하고 조각 하나에 ${_spec.PiecePrice:#,##0.##}이다"
         };
 
-        if (IsUnlocked && _kind == LootKind.Earth)
+        if (IsUnlocked && _kind == LootKind.Moon)
         {
             content.PriceText = "열었다";
             return content;
