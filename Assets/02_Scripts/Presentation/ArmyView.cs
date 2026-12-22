@@ -53,7 +53,7 @@ public class ArmyView : MonoBehaviour
         group.sortingOrder = AntOrder;
         AntEvolutionView look = ant.GetComponentInChildren<AntEvolutionView>();
         look.Restore(member.Evolution);
-        look.Follow(0f, AntState.Waiting, false);
+        look.Follow(0f, AntState.Waiting);
     }
 
     private Rect FindWorldRect(RectTransform slot)

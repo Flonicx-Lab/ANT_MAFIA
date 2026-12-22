@@ -11,6 +11,10 @@ public class AntWings : MonoBehaviour
     private const float FlapDegrees = 32f;
     private const float FarWingLag = 0.5f;
     private const float FlyingShadowSize = 0.65f;
+    private const float ScarfSpeed = 3f;
+    private const float FlyingScarfSpeed = 17f;
+    private const float ScarfDegrees = 4f;
+    private const float FlyingScarfDegrees = 11f;
 
     [SerializeField] private AntBodyView _body;
     [SerializeField] private Transform _parts;
@@ -18,10 +22,13 @@ public class AntWings : MonoBehaviour
     [SerializeField] private GameObject _foldedWings;
     [SerializeField] private Transform _nearWing;
     [SerializeField] private Transform _farWing;
+    [SerializeField] private Transform _scarf; // 원점이 목이라 꼬리만 나부낀다
 
     private Vector3 _shadowScale;
     private Quaternion _nearRotation;
     private Quaternion _farRotation;
+    private Quaternion _scarfRotation;
+    private float _scarfPhase;
     private float _heightRatio;
 
     public bool IsFlying { get; private set; }
@@ -34,6 +41,7 @@ public class AntWings : MonoBehaviour
         _shadowScale = _shadow.localScale;
         _nearRotation = _nearWing.localRotation;
         _farRotation = _farWing.localRotation;
+        _scarfRotation = _scarf.localRotation;
         ShowWings();
     }
 
@@ -49,6 +57,7 @@ public class AntWings : MonoBehaviour
         _shadow.localScale = _shadowScale * Mathf.Lerp(1f, FlyingShadowSize, _heightRatio);
         _body.TuckLegs(_heightRatio);
         ShowWings();
+        WaveScarf(deltaSeconds);
     }
 
     private void ShowWings()
@@ -60,5 +69,13 @@ public class AntWings : MonoBehaviour
         float phase = Time.time * FlapSpeed;
         _nearWing.localRotation = _nearRotation * Quaternion.Euler(0f, 0f, Mathf.Sin(phase) * FlapDegrees);
         _farWing.localRotation = _farRotation * Quaternion.Euler(0f, 0f, Mathf.Sin(phase - FarWingLag) * FlapDegrees);
+    }
+
+    // 떠오르고 내려앉는 사이에 빠르기가 바뀌어도 꼬리가 튀지 않게 박자를 쌓는다.
+    private void WaveScarf(float deltaSeconds)
+    {
+        _scarfPhase += Mathf.Lerp(ScarfSpeed, FlyingScarfSpeed, _heightRatio) * deltaSeconds;
+        float degrees = Mathf.Lerp(ScarfDegrees, FlyingScarfDegrees, _heightRatio);
+        _scarf.localRotation = _scarfRotation * Quaternion.Euler(0f, 0f, Mathf.Sin(_scarfPhase) * degrees);
     }
 }

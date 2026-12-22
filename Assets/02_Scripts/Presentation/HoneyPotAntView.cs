@@ -11,15 +11,12 @@ public class HoneyPotAntView : MonoBehaviour
     private const float PourGapSeconds = 0.07f;
     private const float WalkSpeed = 3f;
     private const float SwellSpeed = 5f;
-    private const float FullArtRatio = 0.4f; // 배가 이만큼 차면 부푼 그림으로 바꾼다
-    private const float SlimLargestSize = 1.3f;
-    private const float FullSmallestSize = 0.7f;
+    private const float RestingBellySize = 0.85f; // 비어도 꿀이 비치는 큰 배라야 멀리서 알아본다
+    private const float FullBellySize = 1.15f;
 
     [SerializeField] private AntBodyView _body;
     [SerializeField] private SortingGroup _sorting;
-    [SerializeField] private SpriteRenderer _abdomen;
-    [SerializeField] private Sprite _slimArt;
-    [SerializeField] private Sprite _fullArt;
+    [SerializeField] private Transform _abdomen; // 원점이 몸에 붙는 목이다
     [SerializeField] private SpriteRenderer[] _caughtPieces; // 배에 담는 짐 수만큼 둔다
     [SerializeField] private float _size = 1.1f;
     [SerializeField] private Vector2 _mouthOffset = new(0.37f, 0.275f);
@@ -191,11 +188,7 @@ public class HoneyPotAntView : MonoBehaviour
 
         float goal = swallowedCount / (float)_caughtPieces.Length;
         _bellyRatio = Mathf.MoveTowards(_bellyRatio, goal, SwellSpeed * deltaSeconds);
-        bool isFull = _bellyRatio >= FullArtRatio;
-        float size = isFull
-            ? Mathf.Lerp(FullSmallestSize, 1f, (_bellyRatio - FullArtRatio) / (1f - FullArtRatio))
-            : Mathf.Lerp(1f, SlimLargestSize, _bellyRatio / FullArtRatio);
-        _abdomen.sprite = isFull ? _fullArt : _slimArt;
-        _abdomen.transform.localScale = new Vector3(size, size, 1f);
+        float size = Mathf.Lerp(RestingBellySize, FullBellySize, _bellyRatio);
+        _abdomen.localScale = new Vector3(size, size, 1f);
     }
 }

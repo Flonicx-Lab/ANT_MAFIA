@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 66b8649ec411b474d8903c5feae5f507
+guid: c2ce9bab812ce764987379cdadd32b92
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -770442626733275857
-    second: HoneyPot_Part_LegStraight_0
+      213: -217408344328099169
+    second: Worn_RindBig_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -50,8 +50,8 @@ TextureImporter:
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 9
-  spritePivot: {x: 0.52476, y: 0.04149}
-  spritePixelsToUnits: 1700
+  spritePivot: {x: 0.49868, y: 0.50172}
+  spritePixelsToUnits: 833.333
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -72,7 +72,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 128
+    maxTextureSize: 256
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: HoneyPot_Part_LegStraight_0
+      name: Worn_RindBig_0
       rect:
         serializedVersion: 2
-        x: 4
-        y: 4
-        width: 160
-        height: 465
+        x: 5
+        y: 5
+        width: 369
+        height: 281
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f258eb15386de45f0800000000000000
-      internalID: -770442626733275857
+      spriteID: f9a2e11434c9bfcf0800000000000000
+      internalID: -217408344328099169
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      HoneyPot_Part_LegStraight_0: -770442626733275857
+      Worn_RindBig_0: -217408344328099169
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
