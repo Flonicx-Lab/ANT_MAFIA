@@ -39,12 +39,13 @@ public class LootBiteView : MonoBehaviour
         Destroy(_mask);
     }
 
-    public void Show(Loot loot, Transform spot)
+    // 이어 연 판의 장물은 이미 뜯겨 있을 수 있어, 온전할 때의 조각 수를 함께 받는다.
+    public void Show(Loot loot, Transform spot, int wholePieces)
     {
         Loot = loot;
         Spot = spot;
-        _totalPieces = loot.RemainingPieces;
-        _shownPieces = loot.RemainingPieces;
+        _totalPieces = Mathf.Max(wholePieces, loot.RemainingPieces);
+        _shownPieces = _totalPieces;
         _shape = new LootBiteShape(ReadSolidCells(_art.sprite.texture), MaskSize);
         _wholeBottom = _shape.BottomRow;
         _wholeWidth = _shape.LastColumn - _shape.FirstColumn + 1;
@@ -55,6 +56,14 @@ public class LootBiteView : MonoBehaviour
         _shadowHome = _shadow.localPosition;
         _shadowScale = _shadow.localScale;
         ApplyMask();
+
+        // 문 자리는 저장하지 않으므로 개미가 붙는 세 곳에 나눠 판다. 뜯긴 것이 없으면 그대로다.
+        for (int i = 0; i < s_mouthGoals.Length; i++)
+        {
+            AddBite(FindContact(i));
+        }
+
+        ApplyBites();
     }
 
     public void Drop() => _drop.Drop();
