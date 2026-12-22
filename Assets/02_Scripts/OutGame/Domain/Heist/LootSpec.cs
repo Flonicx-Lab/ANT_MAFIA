@@ -17,7 +17,4 @@ public class LootSpec
 
     // 무거울수록 커서 들고 가는 시간이 길다.
     public double LiftWeightRatio { get; set; }
-
-    // 이 구역부터 저절로 들린다. 구역으로는 풀리지 않는 장물은 null이다.
-    public int? AutoLiftStageIndex { get; set; }
 }

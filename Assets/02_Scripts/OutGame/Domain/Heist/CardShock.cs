@@ -45,14 +45,16 @@ public class CardShock
         }
     }
 
-    // 달은 저절로 팔리지 않게 건드리지 않는다.
+    // 달은 저절로 팔리지 않게, 드러난 진짜 장물은 누르기 전에 없어지지 않게 건드리지 않는다.
     private List<Loot> FindTargets(Loot arrived, bool isQuake)
     {
         List<Loot> targets = new();
 
         foreach (Loot loot in _table.Loots)
         {
-            if (loot != arrived && loot.Kind != LootKind.Moon && !loot.IsBeingLifted && loot.RemainingPieces > 0)
+            bool isSafe = loot.Kind == LootKind.Moon || loot.IsKept || loot.IsBeingLifted;
+
+            if (loot != arrived && !isSafe && loot.RemainingPieces > 0)
             {
                 targets.Add(loot);
             }

@@ -11,6 +11,7 @@ public class ZoneView : MonoBehaviour
     private const float TagGapPixels = 26f;
     private const float ExitMargin = 3f;
     private const float CrateClearance = 1.7f; // 상자 가운데부터 개미 발까지 비우는 폭이다
+    private const float CloseUpZoom = 0.18f; // 장물로 다가갈 때 더하는 배율이다
     private const float HeadRoom = 0.7f; // 화면 위 끝부터 개미 발까지 비우는 높이다
     // 구역 순서대로의 화면 배율이다.
     private static readonly float[] s_zooms = { 1f, 0.75f, 0.577f, 0.444f, 0.3f };
@@ -34,6 +35,32 @@ public class ZoneView : MonoBehaviour
     private float _cameraSize;
     private float _zoom;
     private bool _isOpening;
+    private Vector2 _viewCenter; // 장물로 다가가지 않은 화면의 가운데다
+    private Vector2 _closeUpPoint;
+    private float _closeUpRatio;
+
+    // 처음 화면보다 몇 배 넓게 보는지다.
+    public float ViewRatio => 1f / _zoom;
+
+    // 돈이 모여 지금 치울 수 있는 상자 줄이다. 없으면 null이다.
+    public CrateRowView ClearableRow => _zoneTag.isActiveAndEnabled && _zoneTag.IsAffordable
+        ? _rows[_game.StageIndex]
+        : null;
+
+    public bool CanWidenHole => _holeTag.isActiveAndEnabled && _holeTag.IsAffordable;
+
+    // 막힌 땅의 주인이 서 있는 곳이다. 다 열었으면 화면 오른쪽 밖에서 소리친다.
+    public Vector2 OwnerPoint
+    {
+        get
+        {
+            CrateRowView row = FindRow(_game.StageIndex);
+
+            return row == null
+                ? _viewCenter + new Vector2(_cameraSize / _zoom * _camera.aspect, 0f)
+                : row.TagPoint;
+        }
+    }
 
     private int HoleMaxCount => _prices.Purchases[HeistPurchase.HoleWidth].MaxCount;
 
@@ -101,6 +128,14 @@ public class ZoneView : MonoBehaviour
         ApplyZoom(s_zooms[game.StageIndex]);
         ShowZoneTag();
         ShowHole();
+    }
+
+    // 그 자리를 화면의 같은 곳에 두고 살짝 다가간다. ratio가 0이면 구역의 화면으로 돌아온다.
+    public void CloseUp(Vector2 point, float ratio)
+    {
+        _closeUpPoint = point;
+        _closeUpRatio = ratio;
+        ApplyZoom(_zoom);
     }
 
     private void OnZoneTagPressed()
@@ -178,8 +213,10 @@ public class ZoneView : MonoBehaviour
     {
         _zoom = zoom;
         Vector2 hole = _hole.transform.position;
-        Vector2 center = hole + ((_cameraHome - hole) / zoom);
-        _camera.orthographicSize = _cameraSize / zoom;
+        _viewCenter = hole + ((_cameraHome - hole) / zoom);
+        float closeUp = 1f + (CloseUpZoom * _closeUpRatio);
+        Vector2 center = _closeUpPoint + ((_viewCenter - _closeUpPoint) / closeUp);
+        _camera.orthographicSize = _cameraSize / zoom / closeUp;
         _camera.transform.position = new Vector3(center.x, center.y, _camera.transform.position.z);
         _underground.localScale = new Vector3(1f / zoom, 1f / zoom, 1f);
     }
@@ -187,8 +224,8 @@ public class ZoneView : MonoBehaviour
     // 개미가 모일 수 있는 범위다. 화면 밖과 막는 상자 줄은 쓰지 않는다. 아래 끝은 구멍 쪽에서 정한다.
     private Rect FindAntArea()
     {
-        Vector2 center = _camera.transform.position;
-        float halfHeight = _camera.orthographicSize;
+        Vector2 center = _viewCenter;
+        float halfHeight = _cameraSize / _zoom;
         float left = center.x - (halfHeight * _camera.aspect);
         CrateRowView row = FindRow(_game.StageIndex);
         float right = row == null

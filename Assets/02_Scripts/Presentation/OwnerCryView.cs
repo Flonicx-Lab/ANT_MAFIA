@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+// 진짜 장물이 들려 갈 때 막힌 땅의 주인이 지르는 말을 풍선으로 띄운다.
+public class OwnerCryView : MonoBehaviour
+{
+    private const float ShowSeconds = 2.8f;
+    private const float PopSeconds = 0.16f;
+    private const float FadeSeconds = 0.3f;
+    private const float ShakePixels = 5f;
+    private const float ShakeSpeed = 55f;
+    private const float ShakeSeconds = 0.6f;
+    private const float MarginPixels = 14f;
+    private const float PlayAreaRatio = 0.7375f; // 상점이 덮지 않는 왼쪽 화면이다
+
+    // LootKind 순서다. 달에는 주인이 없다.
+    private static readonly string[] s_cries =
+    {
+        "아.. 안돼!", "안돼! 한 입도 못 먹었는데!", "안돼! 여름 내내 키운 거야!", "아.. 안돼! 할부도 안 끝났는데!"
+    };
+
+    [SerializeField] private Camera _camera;
+    [SerializeField] private Canvas _canvas;
+    [SerializeField] private ZoneView _zone;
+    [SerializeField] private RectTransform _bubble;
+    [SerializeField] private CanvasGroup _group;
+    [SerializeField] private TMP_Text _label;
+
+    private Loot _stolen;
+    private float _age = ShowSeconds;
+
+    private void Awake() => _bubble.gameObject.SetActive(false);
+
+    public void Follow(IReadOnlyList<LootBiteView> loots, float deltaSeconds)
+    {
+        _age += deltaSeconds;
+
+        foreach (LootBiteView loot in loots)
+        {
+            // 박자를 놓쳐 다시 들어도 같은 장물에는 한 번만 지른다.
+            if (loot.Loot.IsTreasure && loot.Loot != _stolen && loot.Loot.IsBeingLifted && loot.Lift.HasGathered)
+            {
+                _stolen = loot.Loot;
+                _age = 0f;
+                _label.text = s_cries[(int)loot.Loot.Kind];
+            }
+        }
+
+        bool isShown = _age < ShowSeconds;
+        _bubble.gameObject.SetActive(isShown);
+
+        if (isShown)
+        {
+            ShowBubble();
+        }
+    }
+
+    private void ShowBubble()
+    {
+        float scale = _canvas.scaleFactor;
+        Vector2 half = _bubble.rect.size * (0.5f * scale);
+        float margin = MarginPixels * scale;
+        Vector2 mouth = _camera.WorldToScreenPoint(_zone.OwnerPoint);
+        float shake = Mathf.Sin(_age * ShakeSpeed) * ShakePixels * scale * Mathf.Clamp01(1f - (_age / ShakeSeconds));
+        float x = Mathf.Clamp(mouth.x, half.x + margin, (Screen.width * PlayAreaRatio) - half.x - margin);
+        float y = Mathf.Clamp(mouth.y + half.y, half.y + margin, Screen.height - half.y - margin);
+        _bubble.position = new Vector2(x + shake, y);
+        _bubble.localScale = Vector3.one * Mathf.SmoothStep(0.4f, 1f, _age / PopSeconds);
+        _group.alpha = Mathf.Clamp01((ShowSeconds - _age) / FadeSeconds);
+    }
+}

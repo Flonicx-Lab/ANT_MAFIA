@@ -11,10 +11,13 @@ public class PriceTagView : MonoBehaviour
     [SerializeField] private Button _button;
     [SerializeField] private TMP_Text _priceLabel;
     [SerializeField] private UiPalette _palette;
+    [SerializeField] private string _caption; // 값 위에 작게 적는 하는 일이다. 없으면 값만 적는다
 
     private decimal _shownCost = -1m;
 
     public event Action Pressed;
+
+    public bool IsAffordable { get; private set; }
 
     private void OnEnable()
     {
@@ -28,6 +31,7 @@ public class PriceTagView : MonoBehaviour
 
     public void Show(decimal cost, bool isAffordable, Vector2 screenPoint)
     {
+        IsAffordable = isAffordable;
         gameObject.SetActive(true);
         transform.position = screenPoint;
         _priceLabel.color = _palette.Find(isAffordable ? UiColor.Affordable : UiColor.Expensive);
@@ -40,7 +44,8 @@ public class PriceTagView : MonoBehaviour
         _shownCost = cost;
 
         // 살 수 없는 값이 살 수 있어 보이지 않게 센트 아래를 올린다.
-        _priceLabel.text = $"${Math.Ceiling(cost * CentsPerDollar) / CentsPerDollar:#,##0.##}";
+        string price = $"${Math.Ceiling(cost * CentsPerDollar) / CentsPerDollar:#,##0.##}";
+        _priceLabel.text = string.IsNullOrEmpty(_caption) ? price : $"<size=62%>{_caption}</size>\n{price}";
     }
 
     public void Hide() => gameObject.SetActive(false);

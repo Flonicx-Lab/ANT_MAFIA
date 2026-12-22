@@ -20,6 +20,9 @@ public class HeistSnapshot
 
     // 한 번이라도 통째로 옮긴 장물 종류다. 처음 옮길 때만 박자를 맞춘다.
     public IReadOnlyList<LootKind> LiftedKinds { get; set; }
+
+    // 아직 훔치지 않은 종류를 놓은 횟수다. 진짜 장물이 늦어도 언제 나올지 정한다.
+    public IReadOnlyDictionary<LootKind, int> PlacedCounts { get; set; }
     public IReadOnlyDictionary<HeistPurchase, int> CountsByPurchase { get; set; }
     public IReadOnlyList<HeistAntSnapshot> Ants { get; set; }
     public IReadOnlyList<HeistLootSnapshot> Loots { get; set; }

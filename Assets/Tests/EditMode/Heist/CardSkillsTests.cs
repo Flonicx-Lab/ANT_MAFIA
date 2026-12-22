@@ -73,12 +73,14 @@ public class CardSkillsTests
     [Test]
     public void TunnelClosesWhenLootIsLifted()
     {
-        HeistGame game = Open(LootKind.Donut, 80);
+        HeistGame game = Open(new[] { LootKind.Donut }, 80, AntEvolution.None, true);
         game.Cards.Loadout.Add(CardKind.TunnelNet);
         Run(game, Step);
         Assert.That(game.Cards.Skills.Tunnels.OpenLoots, Is.EquivalentTo(new[] { game.Loots[0] }));
 
-        game.ToggleMark(game.Loots[0]);
+        game.Loots[0].TakePieces(30);
+        Run(game, Step);
+        game.Steal(game.Loots[0]);
         Assert.That(game.Loots[0].IsBeingLifted, Is.True);
         Run(game, Step);
 
@@ -200,14 +202,18 @@ public class CardSkillsTests
         Assert.That(game.Cards.Loadout.BitePace, Is.EqualTo(1d));
     }
 
-    // 각설탕 12조각을 일개미가 들면 가장 가까운 도넛의 25%가 부서진다.
+    // 각설탕을 일개미가 들면 가장 가까운 도넛의 25%가 부서진다.
     [Test]
     public void DominoBreaksNearestLootAndSparesMoon()
     {
-        HeistGame game = Open(new[] { LootKind.Sugar, LootKind.Moon, LootKind.Donut }, 6, AntEvolution.None);
+        _prices.Loots[(int)LootKind.Donut].BiteSeconds = 100;
+        LootKind[] kinds = { LootKind.Sugar, LootKind.Moon, LootKind.Donut };
+        HeistGame game = Open(kinds, 6, AntEvolution.None, true);
         game.Cards.Loadout.Add(CardKind.Domino);
 
-        game.ToggleMark(game.Loots[0]);
+        game.Loots[0].TakePieces(6);
+        Run(game, Step);
+        game.Steal(game.Loots[0]);
         Run(game, 8d, loot => loot.Kind == LootKind.Donut && loot.RemainingPieces < 60);
 
         Assert.That(game.Loots[game.Loots.Count - 1].RemainingPieces, Is.LessThanOrEqualTo(45));
@@ -217,10 +223,12 @@ public class CardSkillsTests
     public void ChainedQuakeEnds()
     {
         LootKind[] kinds = { LootKind.Sugar, LootKind.Sugar, LootKind.Sugar, LootKind.Sugar };
-        HeistGame game = Open(kinds, 40, AntEvolution.Merchant);
+        HeistGame game = Open(kinds, 40, AntEvolution.Merchant, true);
         game.Cards.Loadout.Add(CardKind.ChainHeist);
 
-        game.ToggleMark(game.Loots[0]);
+        game.Loots[0].TakePieces(6);
+        Run(game, Step);
+        game.Steal(game.Loots[0]);
         Run(game, 30d);
 
         Assert.That(game.Cards.Loadout.Has(SynergyKind.Earthquake), Is.True);
@@ -240,7 +248,8 @@ public class CardSkillsTests
         return Open(new[] { kind }, antCount, evolution);
     }
 
-    private HeistGame Open(LootKind[] kinds, int antCount, AntEvolution evolution)
+    // hasTreasure이면 첫 장물이 진짜 장물이다.
+    private HeistGame Open(LootKind[] kinds, int antCount, AntEvolution evolution, bool hasTreasure = false)
     {
         List<HeistAntSnapshot> ants = new();
         List<HeistLootSnapshot> loots = new();
@@ -255,7 +264,11 @@ public class CardSkillsTests
 
         foreach (LootKind kind in kinds)
         {
-            loots.Add(new HeistLootSnapshot { Kind = kind, RemainingPieces = _prices.Loots[(int)kind].Pieces });
+            loots.Add(new HeistLootSnapshot
+            {
+                Kind = kind, RemainingPieces = _prices.Loots[(int)kind].Pieces,
+                IsTreasure = hasTreasure && loots.Count == 0
+            });
         }
 
         HeistSnapshot snapshot = new()

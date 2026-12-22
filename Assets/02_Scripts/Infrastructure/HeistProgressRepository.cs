@@ -60,6 +60,7 @@ public class HeistProgressRepository
                 owedLoot = snapshot.OwedLoot.HasValue ? ToSavedName(snapshot.OwedLoot.Value) : null,
                 isFinished = snapshot.IsFinished,
                 liftedLoots = snapshot.LiftedKinds?.Select(ToSavedName),
+                placedLoots = snapshot.PlacedCounts?.ToDictionary(pair => ToSavedName(pair.Key), pair => pair.Value),
                 purchases = snapshot.CountsByPurchase.ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
                 ants = snapshot.Ants.Select(ant => new
                 {
@@ -73,6 +74,7 @@ public class HeistProgressRepository
                     pieces = loot.RemainingPieces,
                     isMarked = loot.IsMarked,
                     isGolden = loot.IsGolden,
+                    isTreasure = loot.IsTreasure,
                 }),
                 market = new
                 {
@@ -158,6 +160,10 @@ public class HeistProgressRepository
             LiftedKinds = heist["liftedLoots"] is JArray lifted
                 ? lifted.Select(name => ParseLootKind((string)name)).ToArray()
                 : Array.Empty<LootKind>(),
+            // 진짜 장물이 생기기 전에 저장한 기록에는 없다.
+            PlacedCounts = (heist["placedLoots"] as JObject)?.Properties().ToDictionary(
+                property => ParseLootKind(property.Name),
+                property => (int)property.Value) ?? new Dictionary<LootKind, int>(),
             CountsByPurchase = ((JObject)heist["purchases"]).Properties().ToDictionary(
                 property => ParseName<HeistPurchase>(property.Name),
                 property => (int)property.Value),
@@ -215,7 +221,8 @@ public class HeistProgressRepository
 
             // 지정이 생기기 전에 저장한 기록에는 없다.
             IsMarked = (bool?)loot["isMarked"] ?? false,
-            IsGolden = (bool?)loot["isGolden"] ?? false
+            IsGolden = (bool?)loot["isGolden"] ?? false,
+            IsTreasure = (bool?)loot["isTreasure"] ?? false
         };
     }
 
@@ -228,7 +235,8 @@ public class HeistProgressRepository
         bool hasUsableAnts = snapshot.Ants.Count > 0 && snapshot.Ants.All(ant =>
             ant.CarryCounts.Count == (int)LootKind.Moon && ant.CarryCounts.All(count => count >= 0));
         IEnumerable<int> counts = snapshot.CountsByPurchase.Values
-            .Concat(snapshot.CountsByItem.Values).Concat(snapshot.TheftsByLoot.Values);
+            .Concat(snapshot.CountsByItem.Values).Concat(snapshot.TheftsByLoot.Values)
+            .Concat(snapshot.PlacedCounts.Values);
         bool hasUsableCounts = counts.All(count => count >= 0)
             && snapshot.Loots.All(loot => loot.RemainingPieces >= 1)
             && (snapshot.Cards == null || (snapshot.Cards.BarPieces >= 0 && snapshot.Cards.PickCount >= 0));

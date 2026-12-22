@@ -189,10 +189,14 @@ public class CardDeckTests
     public void OfferWaitsUntilBeatEnds()
     {
         HeistSnapshot snapshot = _game.CreateSnapshot();
-        snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 2 } };
+        snapshot.Loots = new[]
+        {
+            new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 2, IsTreasure = true }
+        };
         _game = HeistGame.Restore(_prices, new Random(1), snapshot);
         _game.RequireBeat();
-        _game.ToggleMark(_game.Loots[0]);
+        _game.Advance(0.1);
+        _game.Steal(_game.Loots[0]);
         Assert.That(_game.BeatLoot, Is.Not.Null);
 
         Deck.CountPieces(Deck.NeededPieces);

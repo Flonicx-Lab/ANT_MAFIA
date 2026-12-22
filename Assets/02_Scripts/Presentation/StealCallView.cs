@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// 진짜 장물이 드러나면 화면을 살짝 다가가며 누르게 이끈다. 판의 첫 장물은 느리게 보여 주고 손으로 가리킨다.
+public class StealCallView : MonoBehaviour
+{
+    private const string CallText = "통째로 훔쳐라!";
+    private const float CloseUpSeconds = 2.6f;
+    private const float ZoomSeconds = 0.45f;
+    private const float SlowPace = 0.35f;
+    private const float RadiusRatio = 0.6f;
+
+    [SerializeField] private ZoneView _zone;
+    [SerializeField] private CallView _call;
+
+    private HeistGame _game;
+    private LootBiteView _target;
+    private Vector2 _focus;
+    private float _age;
+    private float _closeUpRatio;
+    private bool _isSlow;
+
+    // 다른 신호가 겹쳐 뜨지 않게 하는 데 쓴다.
+    public bool IsCalling => _target != null;
+
+    // 아직 아무것도 통째로 훔치지 않은 판이다.
+    private bool IsFirst
+    {
+        get
+        {
+            for (LootKind kind = LootKind.Sugar; kind < LootKind.Moon; kind++)
+            {
+                if (_game.HasLifted(kind))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    private void OnDisable() => ApplySlow(false);
+
+    public void Begin(HeistGame game) => _game = game;
+
+    // 멈춤 창이나 카드가 게임을 멈춘 동안에는 부르지 않는다. 멈춤을 이 느린 화면이 풀지 않게 한다.
+    public void Follow(IReadOnlyList<LootBiteView> loots)
+    {
+        LootBiteView target = FindTarget(loots);
+
+        if (target != _target)
+        {
+            _target = target;
+            _age = 0f;
+        }
+
+        _age += Time.unscaledDeltaTime;
+        bool isCloseUp = _target != null && _age < CloseUpSeconds;
+        ApplySlow(isCloseUp && IsFirst);
+
+        if (_target == null)
+        {
+            _call.Hide();
+        }
+        else
+        {
+            _focus = _target.RemainingCenter;
+            _call.Show(_focus, _target.RemainingSize * RadiusRatio, CallText, IsFirst);
+        }
+
+        MoveCamera(isCloseUp);
+    }
+
+    private static bool IsWaiting(Loot loot) => loot.IsTreasure && loot.IsKept && !loot.IsBeingLifted && !loot.IsMarked;
+
+    // 둘이 함께 기다리면 먼저 부르던 것을 끝까지 부른다.
+    private LootBiteView FindTarget(IReadOnlyList<LootBiteView> loots)
+    {
+        if (_target != null && IsWaiting(_target.Loot))
+        {
+            return _target;
+        }
+
+        foreach (LootBiteView loot in loots)
+        {
+            if (IsWaiting(loot.Loot))
+            {
+                return loot;
+            }
+        }
+
+        return null;
+    }
+
+    private void MoveCamera(bool isCloseUp)
+    {
+        float goal = isCloseUp ? 1f : 0f;
+
+        if (Mathf.Approximately(_closeUpRatio, goal))
+        {
+            return;
+        }
+
+        _closeUpRatio = Mathf.MoveTowards(_closeUpRatio, goal, Time.unscaledDeltaTime / ZoomSeconds);
+        _zone.CloseUp(_focus, Mathf.SmoothStep(0f, 1f, _closeUpRatio));
+    }
+
+    private void ApplySlow(bool isSlow)
+    {
+        if (isSlow == _isSlow)
+        {
+            return;
+        }
+
+        _isSlow = isSlow;
+        Time.timeScale = isSlow ? SlowPace : 1f;
+    }
+}

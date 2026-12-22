@@ -41,6 +41,21 @@ public class HeistProgressRepositoryTests
         return HeistGame.Restore(_prices, new Random(2), snapshot);
     }
 
+    // 진짜 장물이 드러나 누르기를 기다리는 판이다.
+    private HeistGame OpenTreasure()
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.PlacedCounts = new Dictionary<LootKind, int> { { LootKind.Sugar, 3 } };
+        snapshot.Loots = new[]
+        {
+            new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 6, IsTreasure = true }
+        };
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        game.Advance(0.1);
+
+        return game;
+    }
+
     [Test]
     public void ReopenedRunKeepsSavedState()
     {
@@ -74,15 +89,10 @@ public class HeistProgressRepositoryTests
     [Test]
     public void LiftedLootIsPutDownWithoutMoney()
     {
-        HeistGame game = new(_prices, new Random(1));
+        HeistGame game = OpenTreasure();
         Loot sugar = game.Loots[0];
 
-        for (int i = 0; i < 1000 && !game.CanLift(sugar); i++)
-        {
-            game.Advance(0.1);
-        }
-
-        Assert.That(game.ToggleMark(sugar), Is.EqualTo(HeistFailure.None));
+        Assert.That(game.Steal(sugar), Is.EqualTo(HeistFailure.None));
         Assert.That(sugar.IsBeingLifted, Is.True);
 
         HeistGame reopened = Reopen(game);
@@ -94,16 +104,24 @@ public class HeistProgressRepositoryTests
     }
 
     [Test]
-    public void MarkSurvivesReopenAndIsMissingInOldRecord()
+    public void TreasureSurvivesReopenAndIsMissingInOldRecord()
     {
-        HeistGame game = new(_prices, new Random(1));
-        game.ToggleMark(game.Loots[0]);
-        string oldRecord = Save(game).Replace(",\"isMarked\":true", "");
+        HeistGame game = OpenTreasure();
+        game.Steal(game.Loots[0]);
+        JObject progress = JObject.Parse(Save(game));
+        progress.SelectToken("heist.placedLoots").Parent.Remove();
+        progress.SelectToken("heist.loots[0].isMarked").Parent.Remove();
+        progress.SelectToken("heist.loots[0].isTreasure").Parent.Remove();
+        string oldRecord = progress.ToString();
 
         (HeistSnapshot oldSnapshot, _) = HeistProgressRepository.Parse(WrapRow(oldRecord));
 
         Assert.That(Reopen(game).Loots.Single().IsMarked, Is.True);
+        Assert.That(Reopen(game).Loots.Single().IsTreasure, Is.True);
+        Assert.That(Reopen(game).CreateSnapshot().PlacedCounts[LootKind.Sugar], Is.EqualTo(3));
         Assert.That(oldSnapshot.Loots.Single().IsMarked, Is.False);
+        Assert.That(oldSnapshot.Loots.Single().IsTreasure, Is.False);
+        Assert.That(oldSnapshot.PlacedCounts, Is.Empty);
     }
 
     // 외상, 훔친 횟수, 황금은 저장되고, 그것이 없던 때의 기록은 없는 것으로 읽는다.
@@ -209,6 +227,7 @@ public class HeistProgressRepositoryTests
     [TestCase("heist.errandLoot", null)]
     [TestCase("heist.purchases", "{\"Jaw\":-1}")]
     [TestCase("heist.purchases", "{\"3\":1}")]
+    [TestCase("heist.placedLoots", "{\"Sugar\":-1}")]
     [TestCase("heist.ants", "[]")]
     [TestCase("heist.loots", "[{\"kind\":\"Sugar\",\"pieces\":0}]")]
     [TestCase("heist.market.ruleOffer", null)]
