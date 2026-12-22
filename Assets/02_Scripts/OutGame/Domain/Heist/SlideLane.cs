@@ -11,7 +11,12 @@ public class SlideLane
     // 다음에 구멍이 받을 차례가 개미가 아니라 미끄럼틀의 짐이면 참이다.
     public bool IsNext => _cargos.Count > 0 && _cargos[0].IsWaiting && _cargos[0].AntsAhead == 0;
 
-    public void Add(decimal amount, double seconds) => _cargos.Add(new SlideCargo(amount, seconds));
+    public int NextPieces => _cargos[0].Pieces;
+
+    public void Add(decimal amount, double seconds, int pieces = 0)
+    {
+        _cargos.Add(new SlideCargo(amount, seconds, pieces));
+    }
 
     public void Advance(double seconds, int queuedAntCount)
     {

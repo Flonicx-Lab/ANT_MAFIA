@@ -33,6 +33,7 @@ public class HeistGame
     // 지금 박자를 맞추는 장물이다. 없으면 null이다.
     public Loot BeatLoot => _lifts.BeatLoot;
     public CrewLevels Levels { get; }
+    public HeistCards Cards { get; }
     public BlackMarket Market { get; }
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
@@ -66,12 +67,13 @@ public class HeistGame
         _prices = prices;
         Levels = new CrewLevels(prices.Purchases);
         Market = new BlackMarket(prices.ShopItems, random);
-        _stats = new CrewStats(prices, Levels, Market, random);
+        _stats = new CrewStats(prices, Levels, Market, random, new CardLoadout(prices.Tuning));
         _table = new LootTable(prices.Loots);
         _crew = new AntCrew(prices, _stats, _table);
         _goldenOrder = new GoldenOrder(prices.Tuning.TheftsToGold);
         _lifts = new LiftYard(prices, _stats, _crew, _table, Levels, OnLootArrived);
         _table.Emptied += CountTheft;
+        Cards = new HeistCards(prices, _stats, _crew, _table, _lifts, _purse, random);
         _table.Place(LootKind.Sugar);
 
         for (int i = 0; i < prices.Tuning.StartingWorkerCount; i++)
@@ -94,7 +96,7 @@ public class HeistGame
     {
         List<HeistAntSnapshot> ants = new();
         List<HeistLootSnapshot> loots = new();
-        Money groundMoney = GroundMoney;
+        Money groundMoney = GroundMoney.Add(new Money(Cards.Skills.FlyingAmount));
 
         foreach (ColonyAnt ant in _crew.Ants)
         {
@@ -116,6 +118,7 @@ public class HeistGame
         {
             StageIndex = StageIndex,
             Balance = Balance,
+            Cards = Cards.CreateSnapshot(),
             GroundMoney = groundMoney,
             Debt = Debt,
             UnlockedLoot = UnlockedLoot,
@@ -134,7 +137,8 @@ public class HeistGame
 
     public void Advance(double seconds)
     {
-        if (IsFinished || seconds <= 0d)
+        // 카드를 고르는 동안에는 아무것도 흐르지 않는다.
+        if (IsFinished || seconds <= 0d || Cards.Deck.IsChoosing)
         {
             return;
         }
@@ -143,8 +147,16 @@ public class HeistGame
         PlaceMoon();
         RunErrand();
         _lifts.Step(seconds);
-        _purse.DropToGround(new Money(_crew.Advance(seconds, Stage)));
+        Cards.Drop(_crew.Advance(seconds, Stage));
+        Cards.Advance(seconds);
         _lifts.Advance(seconds, StageIndex);
+
+        // 달이 들어간 판에는 카드를 띄우지 않는다. 카드 화면이 결산을 가리기 때문이다.
+        if (!IsFinished)
+        {
+            Cards.Deck.Refresh();
+        }
+
         _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
     }
 
@@ -366,6 +378,7 @@ public class HeistGame
         Market.Restore(snapshot);
         _table.Restore(snapshot.Loots);
         _crew.Restore(snapshot.Ants, Stage);
+        Cards.Deck.Restore(snapshot.Cards ?? new CardSnapshot());
     }
 
     private HeistFailure Pay(Money cost)
@@ -465,17 +478,19 @@ public class HeistGame
     // 통째로 든 값은 바닥 돈이 되어 주워야 한다. 달이 들어가면 판이 끝난다.
     private void OnLootArrived(Loot loot, int pieces)
     {
-        Money amount = new(pieces * GetPiecePrice(loot));
-        _purse.DropToGround(amount);
+        Cards.Deck.CountPieces(pieces);
+        decimal amount = Cards.Drop(pieces * GetPiecePrice(loot));
 
         if (loot.Kind != LootKind.Moon)
         {
             _crew.BlockHole(_prices.Loots[(int)loot.Kind].HoleBlockSeconds);
+            Cards.Skills.Strike(loot, Stage);
             return;
         }
 
-        FinalAmount = amount.Amount;
+        FinalAmount = amount;
         IsFinished = true;
         _crew.Dismiss(loot);
+        Cards.Skills.Land();
     }
 }

@@ -84,7 +84,17 @@ public static class HeistTestPrices
             GoldenPriceRatio = 3m, CarriesToEvolve = 5, SugarWalkSpeedRatio = 1.3,
             StickyBiteAmount = 1, MerchantLiftRatio = 3, IronJawBiteTimeRatio = 0.5, LiftStrength = 2,
             SoldierLiftStrength = 4, LiftStrengthPerMouth = 0.5, LiftStartSeconds = 1.2, LiftWalkRatio = 1.5,
-            BossDelaySeconds = 0.2
+            BossDelaySeconds = 0.2,
+            CardFirstPieces = 44, CardPieceGrowth = 2.05, CardSlotCount = 6,
+            ChargePeriodSeconds = 12, ChargeSeconds = 3, ChargeSpeedRatio = 2,
+            RaidPeriodSeconds = 10, RaidPieceRatio = 0.05, ShotPeriodSeconds = 8, ShotPieceRatio = 0.03,
+            TunnelPeriodSeconds = 15, TunnelSeconds = 5, TunnelPerSecond = 1.2, SweepPeriodSeconds = 10,
+            DominoPieceRatio = 0.25, FlightSeconds = 0.8, OvertimeSpeedRatio = 1.1, JawsBiteTimeRatio = 0.9,
+            CardGoldChance = 0.1, CardGoldMultiplier = 3, ShovelPerSecond = 1, BigPalmRadiusRatio = 1.5,
+            MightLiftRatio = 1.2, SynergyAntCount = 5, RushExtendSeconds = 0.1, RushLimitSeconds = 6,
+            EndlessRushSpeedRatio = 2.5, QuakePieceRatio = 0.15, CrackSeconds = 5, CrackBiteRatio = 2,
+            AllOutSeconds = 8, AllOutBiteRatio = 2, PremiumSeconds = 10, PremiumPriceRatio = 2,
+            WhistleSeconds = 5, WhistleSpeedRatio = 1.5
         };
     }
 

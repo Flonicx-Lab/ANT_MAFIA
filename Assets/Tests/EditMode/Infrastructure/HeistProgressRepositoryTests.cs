@@ -45,7 +45,8 @@ public class HeistProgressRepositoryTests
     public void ReopenedRunKeepsSavedState()
     {
         HeistGame game = PlayMidRun();
-        decimal cargo = game.Ants.Sum(ant => ant.CargoAmount) + game.SlideCargos.Sum(slid => slid.Amount);
+        decimal cargo = game.Ants.Sum(ant => ant.CargoAmount) + game.SlideCargos.Sum(slid => slid.Amount)
+            + game.Cards.Skills.FlyingAmount;
 
         HeistGame reopened = Reopen(game);
 
@@ -65,7 +66,8 @@ public class HeistProgressRepositoryTests
         HeistGame reopened = Reopen(PlayMidRun());
 
         Assert.That(reopened.Ants.All(ant => ant.State == AntState.Returning), Is.True);
-        Assert.That(reopened.Ants.Select(ant => ant.RemainingSeconds).Distinct().Count(),
+        // 걸음이 다른 유형끼리는 남은 시간이 우연히 같을 수 있어 유형과 함께 센다.
+        Assert.That(reopened.Ants.Select(ant => (ant.Kind, ant.RemainingSeconds)).Distinct().Count(),
             Is.EqualTo(reopened.Ants.Count));
     }
 

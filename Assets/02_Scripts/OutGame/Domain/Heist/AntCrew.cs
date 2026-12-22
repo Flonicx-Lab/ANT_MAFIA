@@ -26,6 +26,12 @@ public class AntCrew
 
     public bool IsHoleBlocked => _holeBlockedSeconds > 0d;
 
+    // 작은 구멍이 깨문 조각을 받았으면 참이다. 없으면(null) 모두 구멍까지 나른다.
+    public Func<Loot, decimal, int, bool> TrySendBelow { get; set; }
+
+    // 짐 하나가 큰 구멍에 들어갔다. 값은 조각 수다.
+    public event Action<int> Delivered;
+
     public AntCrew(HeistPriceTable prices, CrewStats stats, LootTable table)
     {
         _prices = prices;
@@ -189,6 +195,7 @@ public class AntCrew
 
             if (_slide.IsNext)
             {
+                Delivered?.Invoke(_slide.NextPieces);
                 delivered += _slide.TakeNext();
                 continue;
             }
@@ -196,8 +203,10 @@ public class AntCrew
             ColonyAnt ant = _holeQueue[0];
             _holeQueue.RemoveAt(0);
             _slide.LetAntPass();
+            int pieces = ant.CargoPieces;
             delivered += ant.Deliver(_prices.Tuning.CarriesToEvolve);
             ant.Return(_stats.CalculateReturnSeconds(ant, stage));
+            Delivered?.Invoke(pieces);
         }
 
         return delivered;
@@ -207,19 +216,19 @@ public class AntCrew
     {
         switch (ant.State)
         {
-            case AntState.Returning when ant.Elapse(seconds):
+            case AntState.Returning when ant.Elapse(seconds * _stats.Cards.WalkPace):
                 ant.Wait();
                 break;
             case AntState.Waiting:
                 StartBite(ant);
                 break;
-            case AntState.Biting when ant.Elapse(seconds):
+            case AntState.Biting when ant.Elapse(seconds * _stats.Cards.BitePace):
                 FinishBite(ant, stage);
                 break;
-            case AntState.Carrying when ant.IsBoundForSlide && ant.Elapse(seconds):
+            case AntState.Carrying when ant.IsBoundForSlide && ant.Elapse(seconds * _stats.Cards.WalkPace):
                 DropOnSlide(ant, stage);
                 break;
-            case AntState.Carrying when !ant.IsBoundForSlide && ant.Elapse(seconds):
+            case AntState.Carrying when !ant.IsBoundForSlide && ant.Elapse(seconds * _stats.Cards.WalkPace):
                 ant.Queue();
                 _holeQueue.Add(ant);
                 break;
@@ -232,17 +241,38 @@ public class AntCrew
     // 돈은 짐이 구멍에 들어간 뒤에 생긴다. 개미는 구멍까지 가지 않고 바로 돌아간다.
     private void DropOnSlide(ColonyAnt ant, StageSpec stage)
     {
-        _slide.Add(ant.Deliver(_prices.Tuning.CarriesToEvolve), _prices.Tuning.SlideRollSeconds);
+        int pieces = ant.CargoPieces;
+        _slide.Add(ant.Deliver(_prices.Tuning.CarriesToEvolve), _prices.Tuning.SlideRollSeconds, pieces);
         ant.Return(_stats.CalculateReturnSeconds(ant, stage) * _prices.Tuning.SlideWalkRatio);
     }
 
     private void StartBite(ColonyAnt ant)
     {
-        Loot loot = _table.FindBiteTarget(ant.Kind, _hasBiteSpot);
+        Loot loot = FindRushTarget() ?? _table.FindBiteTarget(ant.Kind, _hasBiteSpot);
 
         if (loot != null)
         {
             ant.Bite(loot, _stats.CalculateBiteSeconds(ant, _prices.Loots[(int)loot.Kind]));
+        }
+    }
+
+    // 총공격 중에는 유형을 가리지 않고 그 장물의 뜯는 자리부터 채운다.
+    private Loot FindRushTarget()
+    {
+        Loot rush = _stats.Cards.RushLoot;
+
+        return rush != null && !rush.IsBeingLifted && rush.RemainingPieces > 0 && _hasBiteSpot(rush) ? rush : null;
+    }
+
+    // 다른 장물을 깨물던 개미가 자리를 비운다.
+    public void AbandonBitesExcept(Loot loot)
+    {
+        foreach (ColonyAnt ant in _ants)
+        {
+            if (ant.State == AntState.Biting && ant.Target != loot)
+            {
+                ant.Wait();
+            }
         }
     }
 
@@ -258,7 +288,16 @@ public class AntCrew
         }
 
         LootSpec spec = _prices.Loots[(int)loot.Kind];
-        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, _stats.CalculatePiecePrice(loot, spec));
+        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, loot, spec);
+
+        if (TrySendBelow != null && TrySendBelow(loot, cargoAmount, pieces))
+        {
+            ant.Carry(pieces, cargoAmount, 0d);
+            ant.Deliver(_prices.Tuning.CarriesToEvolve);
+            ant.Wait();
+            return;
+        }
+
         double carrySeconds = _stats.CalculateCarrySeconds(ant, stage, spec);
 
         if (!_stats.UsesSlide(ant, loot))

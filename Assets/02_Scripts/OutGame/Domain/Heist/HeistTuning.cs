@@ -40,4 +40,42 @@ public class HeistTuning
     public double LiftStartSeconds { get; set; }
     public double LiftWalkRatio { get; set; }
     public double BossDelaySeconds { get; set; }
+
+    // 아래는 카드의 값이다.
+    public int CardFirstPieces { get; set; }
+    public double CardPieceGrowth { get; set; }
+    public int CardSlotCount { get; set; }
+    public double ChargePeriodSeconds { get; set; }
+    public double ChargeSeconds { get; set; }
+    public double ChargeSpeedRatio { get; set; }
+    public double RaidPeriodSeconds { get; set; }
+    public double RaidPieceRatio { get; set; }
+    public double ShotPeriodSeconds { get; set; }
+    public double ShotPieceRatio { get; set; }
+    public double TunnelPeriodSeconds { get; set; }
+    public double TunnelSeconds { get; set; }
+    public double TunnelPerSecond { get; set; }
+    public double SweepPeriodSeconds { get; set; }
+    public double DominoPieceRatio { get; set; }
+    public double FlightSeconds { get; set; }
+    public double OvertimeSpeedRatio { get; set; }
+    public double JawsBiteTimeRatio { get; set; }
+    public double CardGoldChance { get; set; }
+    public int CardGoldMultiplier { get; set; }
+    public double ShovelPerSecond { get; set; }
+    public double BigPalmRadiusRatio { get; set; }
+    public double MightLiftRatio { get; set; }
+    public int SynergyAntCount { get; set; }
+    public double RushExtendSeconds { get; set; }
+    public double RushLimitSeconds { get; set; }
+    public double EndlessRushSpeedRatio { get; set; }
+    public double QuakePieceRatio { get; set; }
+    public double CrackSeconds { get; set; }
+    public double CrackBiteRatio { get; set; }
+    public double AllOutSeconds { get; set; }
+    public double AllOutBiteRatio { get; set; }
+    public double PremiumSeconds { get; set; }
+    public double PremiumPriceRatio { get; set; }
+    public double WhistleSeconds { get; set; }
+    public double WhistleSpeedRatio { get; set; }
 }

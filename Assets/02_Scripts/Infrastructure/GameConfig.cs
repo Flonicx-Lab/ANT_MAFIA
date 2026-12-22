@@ -137,8 +137,7 @@ public class GameConfig
                 .ToArray(),
             Loots = Heist.Loots,
             Purchases = Heist.Purchases,
-            // 밑장 빼기는 카드 화면이 없으면 사도 달라지는 것이 없어 팔지 않는다.
-            ShopItems = Heist.ShopItems.Where(spec => spec.Item != ShopItem.BottomDeal).ToArray(),
+            ShopItems = Heist.ShopItems,
             Tuning = Heist.Tuning
         };
     }

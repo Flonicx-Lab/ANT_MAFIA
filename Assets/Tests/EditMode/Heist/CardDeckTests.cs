@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+// 막대, 뽑기, 고르기, 액티브 카드, 카드 저장을 확인한다.
+public class CardDeckTests
+{
+    private HeistPriceTable _prices;
+    private HeistGame _game;
+
+    private CardDeck Deck => _game.Cards.Deck;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _prices = HeistTestPrices.Create();
+        _game = new HeistGame(_prices, new Random(1));
+    }
+
+    [Test]
+    public void BarThresholdGrowsAndOverflowOpensNextOffer()
+    {
+        Deck.CountPieces(Deck.NeededPieces - 1);
+        Deck.Refresh();
+        Assert.That(Deck.IsChoosing, Is.False);
+
+        Deck.CountPieces(1 + 90 + 5); // 첫 막대 44, 둘째 막대 90이다
+        Deck.Refresh();
+        Assert.That(Deck.IsChoosing, Is.True);
+        Assert.That(Deck.Pick(Deck.Offer[0]), Is.True);
+
+        Assert.That((Deck.IsChoosing, Deck.PickCount, Deck.BarPieces), Is.EqualTo((true, 1, 5)));
+    }
+
+    [Test]
+    public void OfferNeverRepeatsOwnedCardsAndMixesOneActiveAtMost()
+    {
+        HashSet<CardKind> owned = new();
+
+        for (int i = 0; i < 40; i++)
+        {
+            bool hasAutoCard = OpenOffer();
+
+            Assert.That(Deck.Offer, Is.Unique);
+            Assert.That(Deck.Offer.Where(kind => kind < CardKind.AllOut), Has.None.Matches<CardKind>(owned.Contains));
+            Assert.That(Deck.Offer.Count(IsActive), hasAutoCard ? Is.LessThanOrEqualTo(1) : Is.EqualTo(3));
+
+            CardKind picked = Deck.Offer.OrderBy(kind => kind).First();
+            Deck.Pick(picked);
+
+            if (!IsActive(picked))
+            {
+                owned.Add(picked);
+            }
+        }
+
+        Assert.That(Deck.UsedSlotCount, Is.EqualTo(6));
+        Assert.That(Deck.Offer, Is.All.Matches<CardKind>(IsActive));
+    }
+
+    [Test]
+    public void SkillAndMateGuaranteeEvolution()
+    {
+        _game.Cards.Loadout.Add(CardKind.Raid);
+        _game.Cards.Loadout.Add(CardKind.Jaws);
+
+        OpenOffer();
+
+        Assert.That(Deck.Offer, Does.Contain(CardKind.AntRain));
+        Deck.Pick(CardKind.AntRain);
+        Assert.That(Deck.UsedSlotCount, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void PickCountsOnceAndRerollOncePerOffer()
+    {
+        OpenOffer();
+        CardKind picked = Deck.Offer[0];
+
+        Assert.That(Deck.Reroll(), Is.True);
+        Assert.That(Deck.Reroll(), Is.False);
+        picked = Deck.Offer[0];
+        Assert.That(Deck.Pick(picked), Is.True);
+        Assert.That(Deck.Pick(picked), Is.False);
+    }
+
+    [Test]
+    public void GameStopsWhileChoosing()
+    {
+        OpenOffer();
+        double remaining = _game.Ants[0].RemainingSeconds;
+
+        _game.Advance(1d);
+
+        Assert.That(_game.Ants[0].RemainingSeconds, Is.EqualTo(remaining));
+    }
+
+    [Test]
+    public void ActiveFiresOnPickAndIsNotRestored()
+    {
+        OpenOfferWith(CardKind.Whistle);
+        Deck.Pick(CardKind.Whistle);
+        _game.Advance(0.1);
+        Assert.That(_game.Cards.Loadout.WalkPace, Is.EqualTo(1.5));
+
+        HeistGame restored = HeistGame.Restore(_prices, new Random(1), _game.CreateSnapshot());
+
+        Assert.That(restored.Cards.Actives.GetRemainingSeconds(CardKind.Whistle), Is.Zero);
+        Assert.That(restored.Cards.Loadout.Cards, Is.Empty);
+    }
+
+    [Test]
+    public void PremiumDoublesMoneyEnteringHole()
+    {
+        OpenOfferWith(CardKind.Premium);
+        Deck.Pick(CardKind.Premium);
+        _game.Advance(0.1);
+
+        for (int i = 0; i < 90; i++)
+        {
+            _game.Advance(0.1);
+        }
+
+        HeistGame plain = new(_prices, new Random(1));
+
+        for (int i = 0; i < 91; i++)
+        {
+            plain.Advance(0.1);
+        }
+
+        Assert.That(plain.GroundMoney.Amount, Is.GreaterThan(0m));
+        Assert.That(_game.GroundMoney.Amount, Is.EqualTo(plain.GroundMoney.Amount * 2m));
+    }
+
+    [Test]
+    public void AllOutAimsAtLargestLoot()
+    {
+        HeistSnapshot snapshot = _game.CreateSnapshot();
+        snapshot.Loots = new[]
+        {
+            new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 12 },
+            new HeistLootSnapshot { Kind = LootKind.Donut, RemainingPieces = 60 }
+        };
+        _game = HeistGame.Restore(_prices, new Random(1), snapshot);
+
+        OpenOfferWith(CardKind.AllOut);
+        Deck.Pick(CardKind.AllOut);
+        _game.Advance(0.1);
+
+        Assert.That(_game.Cards.Loadout.RushLoot.Kind, Is.EqualTo(LootKind.Donut));
+        Assert.That(_game.Cards.Loadout.BitePace, Is.EqualTo(2d));
+    }
+
+    [Test]
+    public void RestoreKeepsBarCardsAndSameOffer()
+    {
+        _game.Cards.Loadout.Add(CardKind.Broom);
+        OpenOffer();
+        Deck.CountPieces(7);
+
+        CardDeck restored = HeistGame.Restore(_prices, new Random(2), _game.CreateSnapshot()).Cards.Deck;
+
+        Assert.That(restored.Offer, Is.EqualTo(Deck.Offer));
+        Assert.That(restored.BarPieces, Is.EqualTo(Deck.BarPieces));
+        Assert.That(restored.UsedSlotCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void MoonArrivalOpensNoOffer()
+    {
+        _prices.Tuning.CardFirstPieces = 1;
+        HeistSnapshot snapshot = _game.CreateSnapshot();
+        snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = 2 } };
+        _game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        _game.Advance(0.1);
+        Assert.That(_game.LiftMoon(), Is.EqualTo(HeistFailure.None));
+
+        for (int i = 0; i < 1000 && !_game.IsFinished; i++)
+        {
+            _game.Advance(0.1);
+        }
+
+        Assert.That(_game.IsFinished, Is.True);
+        Assert.That(Deck.IsChoosing, Is.False);
+    }
+
+    private static bool IsActive(CardKind kind) => kind >= CardKind.AllOut;
+
+    // 새 카드를 띄우고, 띄우기 전에 남은 자동 카드가 있었는지 돌려준다.
+    private bool OpenOffer()
+    {
+        bool hasAutoCard = Deck.UsedSlotCount < 6 || Deck.Offer.Any(kind => !IsActive(kind));
+        Deck.CountPieces(Math.Max(0, Deck.NeededPieces - Deck.BarPieces));
+        Deck.Refresh();
+
+        return hasAutoCard || Deck.Offer.Any(kind => !IsActive(kind));
+    }
+
+    private void OpenOfferWith(CardKind wanted)
+    {
+        Deck.Restore(new CardSnapshot { Offer = new[] { wanted } });
+    }
+}
