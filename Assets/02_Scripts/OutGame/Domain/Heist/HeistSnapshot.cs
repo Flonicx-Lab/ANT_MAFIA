@@ -13,6 +13,9 @@ public class HeistSnapshot
     public Money Debt { get; set; }
     public LootKind UnlockedLoot { get; set; }
     public LootKind? ErrandLoot { get; set; }
+
+    // 열었지만 자리가 없어 아직 놓지 못한 첫 장물이다. 없으면 null이다.
+    public LootKind? OwedLoot { get; set; }
     public bool IsFinished { get; set; }
 
     // 한 번이라도 통째로 옮긴 장물 종류다. 처음 옮길 때만 박자를 맞춘다.

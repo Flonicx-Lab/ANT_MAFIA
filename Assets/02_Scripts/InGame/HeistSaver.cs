@@ -21,6 +21,9 @@ public class HeistSaver : MonoBehaviour
 
     public SaveStatus Status { get; private set; }
 
+    // 서버가 지금 판을 다 받았다. 저장하지 않는 판도 참이다.
+    public bool IsSettled => _game == null || (!_isSaving && !_hasUnsavedChange);
+
     // 판을 넘겨받기 전에는 저장하지 않는다. 로그인 없이 연 판이 이렇다.
     private void Update()
     {

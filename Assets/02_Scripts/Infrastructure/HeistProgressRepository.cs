@@ -57,6 +57,7 @@ public class HeistProgressRepository
                 debt = snapshot.Debt.Amount,
                 unlockedLoot = ToSavedName(snapshot.UnlockedLoot),
                 errandLoot = snapshot.ErrandLoot.HasValue ? ToSavedName(snapshot.ErrandLoot.Value) : null,
+                owedLoot = snapshot.OwedLoot.HasValue ? ToSavedName(snapshot.OwedLoot.Value) : null,
                 isFinished = snapshot.IsFinished,
                 liftedLoots = snapshot.LiftedKinds?.Select(ToSavedName),
                 purchases = snapshot.CountsByPurchase.ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
@@ -150,6 +151,8 @@ public class HeistProgressRepository
             Debt = new Money((decimal?)heist["debt"] ?? 0m),
             UnlockedLoot = ParseLootKind((string)heist["unlockedLoot"]),
             ErrandLoot = ParseOptionalLootKind(heist["errandLoot"]),
+            // 첫 하나를 거저 놓기 전에 저장한 기록에는 없다.
+            OwedLoot = heist["owedLoot"] is JToken owed ? ParseOptionalLootKind(owed) : null,
             IsFinished = (bool)heist["isFinished"],
             // 박자가 생기기 전에 저장한 기록에는 없다.
             LiftedKinds = heist["liftedLoots"] is JArray lifted
@@ -220,7 +223,8 @@ public class HeistProgressRepository
     private static void Validate(HeistSnapshot snapshot, int configVersion)
     {
         bool hasUsableStage = snapshot.StageIndex >= 0 && snapshot.StageIndex <= (int)LootKind.Moon
-            && (int)snapshot.UnlockedLoot <= snapshot.StageIndex;
+            && (int)snapshot.UnlockedLoot <= snapshot.StageIndex
+            && (snapshot.OwedLoot == null || snapshot.OwedLoot <= snapshot.UnlockedLoot);
         bool hasUsableAnts = snapshot.Ants.Count > 0 && snapshot.Ants.All(ant =>
             ant.CarryCounts.Count == (int)LootKind.Moon && ant.CarryCounts.All(count => count >= 0));
         IEnumerable<int> counts = snapshot.CountsByPurchase.Values

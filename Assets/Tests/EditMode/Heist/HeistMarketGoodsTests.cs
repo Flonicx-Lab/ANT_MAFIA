@@ -14,6 +14,7 @@ public class HeistMarketGoodsTests
     public void SetUp()
     {
         _prices = HeistTestPrices.Create();
+        _prices.Loots[(int)LootKind.Sugar].PlaceCost = 0m; // 돈을 벌지 않고도 장물을 깔아 규칙만 본다
         _prices.Tuning.CardFirstPieces = 1000000; // 카드 화면이 판을 멈추지 않게 한다
         _market = new BlackMarket(_prices.ShopItems, new Random(1));
         _stats = new CrewStats(_prices, new CrewLevels(_prices.Purchases), _market, new Random(1));
