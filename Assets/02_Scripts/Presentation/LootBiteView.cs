@@ -10,6 +10,7 @@ public class LootBiteView : MonoBehaviour
     private const float PressMargin = 0.1f;
     private const float InnerLagRatio = 0.3f; // 속은 겉보다 이만큼 늦게 파인다
     private const int RestoredBiteCount = 3;
+    private const float MoonShownRatio = 0.5f; // 달은 이보다 얇게 파이면 달로 알아보이지 않는다
     private static readonly int s_biteMaskId = Shader.PropertyToID("_BiteMask");
     private static readonly int s_goldId = Shader.PropertyToID("_Gold");
     private static readonly Color s_goldenColor = new(1f, 0.8f, 0.25f);
@@ -213,7 +214,10 @@ public class LootBiteView : MonoBehaviour
             return;
         }
 
-        int bitten = _shownPieces - Loot.RemainingPieces;
+        // 이 규칙 전에 저장한 판의 달은 절반보다 적게 남았을 수 있다.
+        int shownFloor = Loot.Kind == LootKind.Moon ? Mathf.CeilToInt(_totalPieces * MoonShownRatio) : 0;
+        int shownTarget = Mathf.Max(Loot.RemainingPieces, shownFloor);
+        int bitten = _shownPieces - shownTarget;
 
         if (bitten > 0)
         {
@@ -228,7 +232,7 @@ public class LootBiteView : MonoBehaviour
                 Bite(1f - (remaining / _totalPieces), ToCell(_bitePoints[i]));
             }
 
-            _shownPieces = Loot.RemainingPieces;
+            _shownPieces = shownTarget;
             DetachWheels();
             ApplyMask();
         }
