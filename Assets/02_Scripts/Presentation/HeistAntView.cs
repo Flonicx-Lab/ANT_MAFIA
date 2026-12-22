@@ -19,6 +19,7 @@ public class HeistAntView : MonoBehaviour
     [SerializeField] private AntBodyView _body;
     [SerializeField] private SortingGroup _sorting;
     [SerializeField] private AntWings _wings; // 날개개미만 있다
+    [SerializeField] private AntEvolutionView _evolution;
     [SerializeField] private float _size = 1f; // 일개미가 1이다
     [SerializeField] private Vector2 _mouthOffset = new(0.37f, 0.275f); // 발 가운데 바닥에서 벌린 턱 사이까지다
 
@@ -72,6 +73,7 @@ public class HeistAntView : MonoBehaviour
         _hole = hole;
         _planner = new AntPathPlanner(_route, hole, _wings != null);
         _shownState = ant.State;
+        _evolution.Restore(ant.Evolution);
         Position = hole.PickEmergePoint();
         transform.position = Position;
         _body.ShowPieces(0);
@@ -197,7 +199,19 @@ public class HeistAntView : MonoBehaviour
         }
 
         _body.Advance(deltaSeconds, IsFlying ? Vector2.zero : movement);
+        FollowEvolution(deltaSeconds, movement);
         ApplyOrder();
+    }
+
+    // 엔진은 짐이 구멍에 들어갈 때 진화시키지만, 색은 조각이 입을 떠난 뒤에 바꾼다.
+    private void FollowEvolution(float deltaSeconds, Vector2 movement)
+    {
+        if (!_isHolding)
+        {
+            _evolution.Apply(Ant.Evolution);
+        }
+
+        _evolution.Follow(deltaSeconds, Ant.State, movement.sqrMagnitude > 0.000001f);
     }
 
     private void ApplyStateChange(AntState previous)
@@ -449,7 +463,7 @@ public class HeistAntView : MonoBehaviour
             _body.Turn();
         }
 
-        float size = _size * Mathf.Lerp(EmergeSize, 1f, _emergeRatio);
+        float size = _size * Mathf.Lerp(EmergeSize, 1f, _emergeRatio) * _evolution.SizeRatio;
         transform.localScale = new Vector3(side * size, size, 1f);
     }
 

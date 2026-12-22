@@ -10,20 +10,39 @@ public class FogCover : MonoBehaviour
     private const float GlowAlpha = 0.45f;
     private static readonly Color s_dark = new(0.04f, 0.02f, 0.07f, 0.86f);
     private static readonly Color s_glow = new(1f, 0.86f, 0.55f);
+    private static readonly int s_fogColorId = Shader.PropertyToID("_FogColor");
+    private static readonly int s_fogAreaId = Shader.PropertyToID("_FogArea");
 
     [SerializeField] private SpriteRenderer _art; // 땅과 같은 크기로 놓는다
     [SerializeField] private float _worldWidth = 33.333f;
     [SerializeField] private float _worldHeight = 16.667f;
+    [SerializeField] private SpriteRenderer[] _fronts; // 땅의 앞면이다. 첫째는 윗변이 단면선에 닿는 나무다
 
     private readonly Color32[] _pixels = new Color32[Width * Height];
     private readonly float[] _fromEdges = new float[Height];
     private readonly float[] _toEdges = new float[Height];
     private readonly float[] _revealEdges = new float[Height];
+    private float[] _shownEdges;
+    private MaterialPropertyBlock _frontBlock;
     private Texture2D _texture;
 
     private float Left => transform.position.x - (_worldWidth * 0.5f);
 
     private float Bottom => transform.position.y - (_worldHeight * 0.5f);
+
+    private void Awake()
+    {
+        _frontBlock = new MaterialPropertyBlock();
+    }
+
+    // 단면선이 지나는 땅의 높이는 화면 배율을 따라 바뀐다.
+    private void LateUpdate()
+    {
+        if (_shownEdges != null)
+        {
+            ShadeFronts();
+        }
+    }
 
     private void OnDestroy()
     {
@@ -67,8 +86,24 @@ public class FogCover : MonoBehaviour
         }
     }
 
+    private void ShadeFronts()
+    {
+        Bounds front = _fronts[0].bounds;
+        int row = Mathf.Clamp((int)((front.max.y - Bottom) / _worldHeight * Height), 0, Height - 1);
+        var area = new Vector4(_shownEdges[row], Feather, front.max.y, front.size.y);
+
+        foreach (SpriteRenderer renderer in _fronts)
+        {
+            renderer.GetPropertyBlock(_frontBlock);
+            _frontBlock.SetColor(s_fogColorId, s_dark);
+            _frontBlock.SetVector(s_fogAreaId, area);
+            renderer.SetPropertyBlock(_frontBlock);
+        }
+    }
+
     private void Paint(float[] edges, float glowAlpha)
     {
+        _shownEdges = edges;
         CreateTexture();
 
         for (int y = 0; y < Height; y++)

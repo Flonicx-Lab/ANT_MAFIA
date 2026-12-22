@@ -12,6 +12,7 @@ public class LootShopRow : MonoBehaviour
     private HeistGame _game;
     private LootSpec _spec;
     private bool _isPlacing;
+    private HeistTuning _tuning;
 
     private bool IsUnlocked => _kind <= _game.UnlockedLoot;
 
@@ -37,6 +38,7 @@ public class LootShopRow : MonoBehaviour
     {
         _game = game;
         _spec = prices.Loots[(int)_kind];
+        _tuning = prices.Tuning;
     }
 
     public void Refresh()
@@ -74,7 +76,7 @@ public class LootShopRow : MonoBehaviour
         {
             Name = s_lootNames[(int)_kind],
             Detail = $"조각 {_spec.Pieces:#,##0}개",
-            Tip = $"{_spec.Cells}칸을 차지하고 조각 하나에 ${_spec.PiecePrice:#,##0.##}이다"
+            Tip = $"{_spec.Cells}칸을 차지하고 조각 하나에 ${_spec.PiecePrice:#,##0.##}이다{DescribeEvolution()}"
         };
 
         if (IsUnlocked && _kind == LootKind.Moon)
@@ -86,6 +88,21 @@ public class LootShopRow : MonoBehaviour
         ApplyOffer(content);
 
         return content;
+    }
+
+    // 달은 진화를 만들지 않는다.
+    private string DescribeEvolution()
+    {
+        string skill = _kind switch
+        {
+            LootKind.Sugar => $"설탕 개미: {_tuning.SugarWalkSpeedRatio:0.##}배 빨리 걷는다",
+            LootKind.Donut => $"끈끈이 개미: {_tuning.StickyBiteAmount}조각을 더 붙여 온다",
+            LootKind.Watermelon => $"장사 개미: 함께 들 때 {_tuning.MerchantLiftRatio:0.##}마리 몫이다",
+            LootKind.Car => $"강철턱 개미: {_tuning.IronJawBiteTimeRatio * 100:0}% 시간에 깨문다",
+            _ => null
+        };
+
+        return skill == null ? string.Empty : $"\n{_tuning.CarriesToEvolve}번 나르면 {skill}";
     }
 
     private void ApplyOffer(ShopRowContent content)
