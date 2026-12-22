@@ -28,4 +28,6 @@ public class HeistSnapshot
 
     // 암시장 규칙 칸에 나와 있던 물건이다. 다 팔렸으면 null이다.
     public ShopItem? RuleOffer { get; set; }
+
+    public CardSnapshot Cards { get; set; }
 }

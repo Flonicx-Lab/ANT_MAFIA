@@ -82,6 +82,15 @@ public class HeistProgressRepository
                     thefts = snapshot.TheftsByLoot.ToDictionary(pair => ToSavedName(pair.Key), pair => pair.Value),
                     ruleOffer = snapshot.RuleOffer?.ToString(),
                 },
+                cards = snapshot.Cards == null ? null : new
+                {
+                    barPieces = snapshot.Cards.BarPieces,
+                    pickCount = snapshot.Cards.PickCount,
+                    owned = snapshot.Cards.Cards.Select(card => card.ToString()),
+                    synergies = snapshot.Cards.Synergies.Select(synergy => synergy.ToString()),
+                    offer = snapshot.Cards.Offer.Select(card => card.ToString()),
+                    isRerollUsed = snapshot.Cards.IsRerollUsed,
+                },
             },
         };
 
@@ -160,7 +169,27 @@ public class HeistProgressRepository
             TheftsByLoot = ((JObject)market["thefts"])?.Properties().ToDictionary(
                 property => ParseLootKind(property.Name),
                 property => (int)property.Value) ?? new Dictionary<LootKind, int>(),
-            RuleOffer = ParseOptionalName<ShopItem>(market["ruleOffer"])
+            RuleOffer = ParseOptionalName<ShopItem>(market["ruleOffer"]),
+            Cards = ParseCards(heist["cards"])
+        };
+    }
+
+    // 카드가 생기기 전에 저장한 기록에는 없다.
+    private static CardSnapshot ParseCards(JToken cards)
+    {
+        if (cards == null || cards.Type == JTokenType.Null)
+        {
+            return new CardSnapshot();
+        }
+
+        return new CardSnapshot
+        {
+            BarPieces = (int)cards["barPieces"],
+            PickCount = (int)cards["pickCount"],
+            Cards = ((JArray)cards["owned"]).Select(name => ParseName<CardKind>((string)name)).ToArray(),
+            Synergies = ((JArray)cards["synergies"]).Select(name => ParseName<SynergyKind>((string)name)).ToArray(),
+            Offer = ((JArray)cards["offer"]).Select(name => ParseName<CardKind>((string)name)).ToArray(),
+            IsRerollUsed = (bool)cards["isRerollUsed"]
         };
     }
 
@@ -197,7 +226,8 @@ public class HeistProgressRepository
         IEnumerable<int> counts = snapshot.CountsByPurchase.Values
             .Concat(snapshot.CountsByItem.Values).Concat(snapshot.TheftsByLoot.Values);
         bool hasUsableCounts = counts.All(count => count >= 0)
-            && snapshot.Loots.All(loot => loot.RemainingPieces >= 1);
+            && snapshot.Loots.All(loot => loot.RemainingPieces >= 1)
+            && (snapshot.Cards == null || (snapshot.Cards.BarPieces >= 0 && snapshot.Cards.PickCount >= 0));
 
         if (configVersion < 1 || !hasUsableStage || !hasUsableAnts || !hasUsableCounts)
         {

@@ -34,9 +34,10 @@ public class HeistFullRunTests
     }
 
     [Test]
-    public void AntsOnlyPlayerCannotFinish([Range(1, 3)] int seed)
+    public void AntsOnlyPlayerFinishesFarLater([Range(1, 3)] int seed)
     {
-        Assert.That(Play(HeistPlayStyle.AntsOnly, seed), Is.Null);
+        // 카드가 거저 힘을 주므로 개미만 사도 끝나지만, 막힌 곳을 뚫는 사람의 상한보다 한참 늦다.
+        Assert.That(Play(HeistPlayStyle.AntsOnly, seed) ?? LimitSeconds, Is.GreaterThan(1080d));
     }
 
     [Test]

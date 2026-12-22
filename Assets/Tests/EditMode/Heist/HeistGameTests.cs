@@ -12,6 +12,7 @@ public class HeistGameTests
     public void SetUp()
     {
         _prices = HeistTestPrices.Create();
+        _prices.Tuning.CardFirstPieces = 1000000; // 카드 화면이 판을 멈추지 않게 한다
     }
 
     private HeistGame CreateGame() => new(_prices, new Random(1));

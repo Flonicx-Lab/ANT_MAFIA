@@ -27,6 +27,8 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private RunFinisher _finisher;
     [SerializeField] private ResultPanel _result;
     [SerializeField] private HideoutView _hideout;
+    [SerializeField] private SkillEffectView _effects;
+    [SerializeField] private CardFlow _cards;
 
     private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
@@ -50,6 +52,12 @@ public class HeistScreen : MonoBehaviour
 
     private void Update()
     {
+        // 장물을 누르던 손이 카드를 고르는 동안 지정을 바꾸지 않게 한다.
+        if (_cards.IsChoosing)
+        {
+            return;
+        }
+
         Press(_markPointer.FindPressed(_lootViews));
         _beat.Follow(Time.deltaTime);
         _game.Advance(Time.deltaTime);
@@ -60,6 +68,14 @@ public class HeistScreen : MonoBehaviour
     private void LateUpdate()
     {
         _goods.ShowBought();
+        _cards.Follow();
+
+        // 카드를 고르는 동안에는 개미, 동전, 연출이 모두 멈춘다.
+        if (_cards.IsChoosing)
+        {
+            return;
+        }
+
         SpawnNewLoots(true);
         _lootViews.ForEach(view => view.Lift.Follow());
         SyncAnts();
@@ -71,6 +87,7 @@ public class HeistScreen : MonoBehaviour
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(Ants, _helpers);
         _hideout.Follow(Time.deltaTime);
+        _effects.Follow(Time.deltaTime, Ants);
         _beat.Draw(_game.BeatLoot == null ? null : FindView(_game.BeatLoot));
     }
 
@@ -128,6 +145,8 @@ public class HeistScreen : MonoBehaviour
         _helpers.Begin(game);
         _antTip.Begin(prices.Tuning);
         _hideout.Begin(game, prices);
+        _effects.Begin(game, FindView, _hole.transform);
+        _cards.Begin(game);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
         SpawnNewLoots(false);

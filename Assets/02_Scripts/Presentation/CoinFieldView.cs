@@ -39,6 +39,9 @@ public class CoinFieldView : MonoBehaviour
     private CoinView _finalBundle;
     private float _homeSize;
     private float _keptRatio = 1f;
+    private bool _isSweepRequested;
+    // 엔진이 이미 쓸어 갔지만 아직 동전이 되지 않은 돈이다. 뒤늦게 온 동전에서 뺀다.
+    private decimal _sweptAmount;
 
     public event System.Action FinalBundlePicked;
 
@@ -61,12 +64,29 @@ public class CoinFieldView : MonoBehaviour
 
     public void Launch(decimal amount, Vector2 from)
     {
-        Rent().Launch(amount, from, PickLanding());
+        amount = DropSwept(amount);
+
+        if (amount > 0m)
+        {
+            Rent().Launch(amount, from, PickLanding());
+        }
     }
+
+    // 다음 Follow에서 보이는 동전을 모두 구멍으로 쓸어 보낸다. 돈은 엔진이 이미 옮겼다.
+    public void RequestSweep() => _isSweepRequested = true;
 
     // 통째로 든 장물의 값이다. 다른 동전과 합치지 않고 하나로 둔다.
     public void LaunchBundle(decimal amount, Vector2 from)
     {
+        // 마지막 돈다발은 달이 들어가며 생겨 쓸린 적이 없다. 깎으면 결산이 열리지 않는다.
+        bool isFinal = _game.IsFinished && amount == _game.FinalAmount;
+        amount = isFinal ? amount : DropSwept(amount);
+
+        if (amount <= 0m)
+        {
+            return;
+        }
+
         CoinView bundle = Instantiate(_bundlePrefab, transform);
         bundle.Begin(_hole);
         bundle.ViewRatio = ViewRatio;
@@ -74,7 +94,7 @@ public class CoinFieldView : MonoBehaviour
         _coins.Add(bundle);
 
         // 달이 들어가기 전에 떨어지던 장물의 돈다발은 마지막 돈다발이 아니다.
-        if (_game.IsFinished && amount == _game.FinalAmount)
+        if (isFinal)
         {
             _finalBundle = bundle;
         }
@@ -87,7 +107,8 @@ public class CoinFieldView : MonoBehaviour
         _hint.ViewRatio = ViewRatio;
         KeepScreenPlaces();
         AdvanceCoins(deltaSeconds);
-        MatchGroundMoney(arrivingAmount);
+        SweepAll(arrivingAmount);
+        MatchGroundMoney(arrivingAmount - _sweptAmount);
         SweepPointer();
     }
 
@@ -242,6 +263,37 @@ public class CoinFieldView : MonoBehaviour
         }
     }
 
+    private decimal DropSwept(decimal amount)
+    {
+        decimal swept = System.Math.Min(_sweptAmount, amount);
+        _sweptAmount -= swept;
+
+        return amount - swept;
+    }
+
+    private void SweepAll(decimal arrivingAmount)
+    {
+        _sweptAmount = System.Math.Min(_sweptAmount, arrivingAmount);
+
+        // 끝난 판의 돈은 플레이어가 직접 줍는다.
+        if (!_isSweepRequested || _game.IsFinished)
+        {
+            return;
+        }
+
+        _isSweepRequested = false;
+        _sweptAmount = arrivingAmount;
+        _lying.Clear();
+
+        foreach (CoinView coin in _coins)
+        {
+            if (coin.State is not (CoinState.Leaving or CoinState.Idle))
+            {
+                coin.Leave(_hole.position);
+            }
+        }
+    }
+
     // 창을 떠났다 돌아온 첫 프레임에는 지난 자리와 잇지 않는다.
     private void SweepPointer()
     {
@@ -261,11 +313,13 @@ public class CoinFieldView : MonoBehaviour
 
     private void Sweep(Vector2 from, Vector2 to)
     {
+        float reach = ViewRatio * (float)_game.Cards.Loadout.PickupRadiusRatio;
+
         for (int i = _lying.Count - 1; i >= 0; i--)
         {
             CoinView coin = _lying[i];
 
-            if (CalculateDistance(coin.Landing, from, to) > coin.PickDistance * ViewRatio)
+            if (CalculateDistance(coin.Landing, from, to) > coin.PickDistance * reach)
             {
                 continue;
             }

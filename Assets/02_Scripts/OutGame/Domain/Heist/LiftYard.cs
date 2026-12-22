@@ -98,6 +98,12 @@ public class LiftYard
         return HeistFailure.None;
     }
 
+    // 연쇄로 드는 것은 누를 필요가 없어야 하므로, 박자를 맞춰야 하는 종류는 들지 않는다.
+    public bool StartChained(Loot loot, StageSpec stage)
+    {
+        return !NeedsBeat(loot.Kind) && Start(loot, stage) == HeistFailure.None;
+    }
+
     // 마지막 박자는 구멍에 다 들어갈 때까지 연다.
     public void AdvanceBeat(bool isLastBeat)
     {

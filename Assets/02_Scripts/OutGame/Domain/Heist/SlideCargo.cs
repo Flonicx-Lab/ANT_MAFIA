@@ -2,6 +2,7 @@
 public class SlideCargo
 {
     public decimal Amount { get; }
+    public int Pieces { get; }
     public double TotalSeconds { get; }
     public double RemainingSeconds { get; private set; }
 
@@ -9,8 +10,9 @@ public class SlideCargo
     public int AntsAhead { get; private set; }
     public bool IsWaiting { get; private set; }
 
-    public SlideCargo(decimal amount, double seconds)
+    public SlideCargo(decimal amount, double seconds, int pieces)
     {
+        Pieces = pieces;
         Amount = amount;
         TotalSeconds = seconds;
         RemainingSeconds = seconds;
