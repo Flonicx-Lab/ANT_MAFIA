@@ -29,6 +29,7 @@ public class HoleView : MonoBehaviour
     private const int FallingOrder = 600;
     private const float WidenRatio = 0.3f;
     private const float WidenSeconds = 0.2f;
+    private const float StepOffSpeed = 4f;
     private const float RimGap = 1.5f;
     private const float BaseOpeningWidth = 1.9f;
     private const float FrontRimDepth = 0.5f;
@@ -72,6 +73,7 @@ public class HoleView : MonoBehaviour
         public Vector2 From;
         public decimal Amount;
         public Sprite Art;
+        public BiteLuck Luck;
         public float Age;
         public float EnterSeconds;
     }
@@ -223,6 +225,17 @@ public class HoleView : MonoBehaviour
         }
     }
 
+    // 큰 장물이 들어가며 벌어진 구멍 위에 서 있던 개미가 테두리 밖으로 물러설 자리다.
+    public Vector2 StepOff(Vector2 point, float deltaSeconds)
+    {
+        Vector2 radius = s_rimRadius * (_sizeRatio * (1f + (WidenRatio * _widenRatio)));
+        Vector2 offset = (point - Center) / radius;
+
+        return offset.sqrMagnitude is 0f or >= 1f
+            ? point
+            : Vector2.MoveTowards(point, Center + (offset.normalized * radius), StepOffSpeed * deltaSeconds);
+    }
+
     public bool IsNear(Vector2 point) => Vector2.Distance(point, Center) < NearDistance * _sizeRatio;
 
     // 거의 동시에 받은 두 마리는 앞과 뒤에서 나눠 놓는다. 둘 다 차 있으면 거짓이다.
@@ -262,13 +275,19 @@ public class HoleView : MonoBehaviour
         }
     }
 
-    public void Drop(Vector2 from, decimal amount, Sprite art)
+    // 행운을 문 개미의 돈이 나올 때까지 다른 개미는 행운을 보이지 않는다.
+    public bool TryTakeLuck() => _passage.TryTakeLuck();
+
+    public void ReleaseLuck() => _passage.ReleaseLuck();
+
+    public void Drop(Vector2 from, decimal amount, Sprite art, BiteLuck luck)
     {
         int index = FindIdle();
         Piece piece = _pieces[index];
         piece.From = from;
         piece.Amount = amount;
         piece.Art = art;
+        piece.Luck = luck;
         piece.Renderer.sprite = art;
         piece.Age = 0f;
         float distance = Vector2.Distance(from, Center + (s_enterOffset * _sizeRatio));
@@ -424,14 +443,15 @@ public class HoleView : MonoBehaviour
         float side = piece.From.x > entrance.x ? 1f : -1f;
         piece.Renderer.transform.position = position;
         piece.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, piece.Age * TumbleSpeed * side);
-        piece.Renderer.transform.localScale = Vector3.one * (_pieceScale * Mathf.Lerp(1f, 0.7f, sink));
+        float size = piece.Luck.HasFlag(BiteLuck.Big) ? AntCargo.BigSize : 1f;
+        piece.Renderer.transform.localScale = Vector3.one * (_pieceScale * size * Mathf.Lerp(1f, 0.7f, sink));
         piece.Renderer.color = Color.Lerp(Color.white, new Color(0.35f, 0.25f, 0.2f), sink);
         piece.Renderer.maskInteraction = isInside ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;
         piece.Renderer.sortingOrder = isInside ? _insideOrder : FallingOrder;
 
         if (sink >= 1f)
         {
-            _passage.Drop(piece.Amount, piece.Art);
+            _passage.Drop(piece.Amount, piece.Art, piece.Luck);
             piece.Amount = 0m;
             piece.Renderer.enabled = false;
         }

@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 잃은 개미들이 주인 벌레에게 달려들어 먼지 속에서 싸우고, 주인을 쫓아낸 뒤 돌아오지 않는다.
+// 잃은 개미들이 주인 벌레에게 달려들어 먼지 속에서 싸우고, 달아나는 주인에게 매달려 함께 화면 밖으로 간다.
 public class TurfFightView : MonoBehaviour
 {
     private const float ChargeSeconds = 0.8f;
@@ -12,6 +12,11 @@ public class TurfFightView : MonoBehaviour
     private const float RingHeight = 0.3f;
     private const float PuffSeconds = 0.32f;
     private const float PuffRatio = 0.28f;
+    private const float DustHeight = 1.5f; // 키가 이만큼인 주인을 다 덮는 크기로 먼지를 놓았다
+    private const int LeapCount = 2;
+    private const float ClingSwing = 14f;
+    private const float ClingSwingSpeed = 19f;
+    private const float ClingSpread = 0.618f;
     private const int FighterOrder = 1750;
     private const int DustOrder = 1800;
 
@@ -20,11 +25,21 @@ public class TurfFightView : MonoBehaviour
     private readonly List<ExtraAnt> _fighters = new();
     private readonly List<Vector2> _starts = new(); // 싸울 개미가 달려들기 시작한 자리다
     private Vector3[] _dustScales;
+    private OwnerView _clungOwner; // 개미가 매달린 채 달아나는 주인이다
 
     private void Awake()
     {
         _dustScales = System.Array.ConvertAll(_dusts, dust => dust.transform.localScale);
         ShowDust(0f);
+    }
+
+    private void LateUpdate()
+    {
+        for (int i = 0; _clungOwner != null && i < _fighters.Count; i++)
+        {
+            float swing = Mathf.Sin((Time.time * ClingSwingSpeed) + i) * ClingSwing;
+            _fighters[i].ClingTo(_clungOwner.FindClingPoint(FindClingRatio(i)), FindClingDegrees(i) + swing);
+        }
     }
 
     // 판을 새로 열 때 싸우다 만 모습을 치운다.
@@ -48,6 +63,7 @@ public class TurfFightView : MonoBehaviour
     public IEnumerator FightRoutine(OwnerView owner, float exitX)
     {
         transform.position = owner.Position;
+        transform.localScale = Vector3.one * (owner.Height / DustHeight);
 
         for (float elapsed = 0f; elapsed < ChargeSeconds; elapsed += Time.deltaTime)
         {
@@ -64,16 +80,36 @@ public class TurfFightView : MonoBehaviour
         for (float elapsed = 0f; elapsed < FightSeconds; elapsed += Time.deltaTime)
         {
             ShowDust(Mathf.Clamp01(elapsed / PuffSeconds));
-            owner.Shake();
+            owner.Shake(CalculateLeap(elapsed));
+            // 먼지가 짙어진 뒤에 달라붙어, 주인이 튀어나올 때 함께 딸려 나온다.
+            _clungOwner = elapsed >= PuffSeconds ? owner : null;
             yield return null;
         }
 
-        // 먼지가 가장 짙을 때 치워, 싸운 개미가 그 자리에서 꺼지는 모습이 보이지 않게 한다.
-        RemoveFighters();
         StartCoroutine(FadeRoutine());
 
         yield return owner.FleeRoutine(exitX);
+
+        RemoveFighters();
     }
+
+    // 먼지가 덮인 뒤 좌우로 번갈아 기울며 솟는다.
+    private static float CalculateLeap(float elapsed)
+    {
+        float progress = Mathf.Clamp01((elapsed - PuffSeconds) / (FightSeconds - PuffSeconds));
+
+        return Mathf.Sin(progress * Mathf.PI * LeapCount);
+    }
+
+    // 몸 가운데에 고르게 흩어져 매달린다.
+    private static Vector2 FindClingRatio(int index)
+    {
+        return new Vector2(
+            Mathf.Lerp(0.22f, 0.72f, Mathf.Repeat(index * ClingSpread, 1f)),
+            Mathf.Lerp(0.12f, 0.68f, Mathf.Repeat((index * ClingSpread * ClingSpread) + 0.3f, 1f)));
+    }
+
+    private static float FindClingDegrees(int index) => index % 2 == 0 ? 55f : -40f;
 
     private IEnumerator FadeRoutine()
     {
@@ -88,6 +124,7 @@ public class TurfFightView : MonoBehaviour
 
     private void RemoveFighters()
     {
+        _clungOwner = null;
         _fighters.ForEach(fighter => fighter.Remove());
         _fighters.Clear();
         _starts.Clear();

@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 public class CoinFieldView : MonoBehaviour
 {
     private const int MaxCoins = 60;
-    private const int BurstCoins = 14;
+    private const float SpilledBundleSize = 0.6f;
     private const int LandingTries = 8;
     private const float JoinDistance = 0.02f;
     private const float BundleMargin = 0.35f; // 돈다발이 값표를 가리지 않게 한다
@@ -58,34 +58,35 @@ public class CoinFieldView : MonoBehaviour
         _isHintPending = isNewRun;
     }
 
-    public void Launch(decimal amount, Vector2 from)
+    public void Launch(decimal amount, Vector2 from, bool isLucky)
     {
         amount = DropSwept(amount);
 
         if (amount > 0m)
         {
-            Rent().Launch(amount, from, PickLanding());
+            CoinView coin = Rent();
+            coin.IsLucky = isLucky;
+            coin.Launch(amount, from, isLucky ? PickEmptiest(0f) : PickLanding());
         }
     }
 
-    // 가방에서 쏟아진 돈이다. 동전 여럿으로 나눠 흩뿌린다.
-    public void Burst(decimal amount, Vector2 from)
+    // 가방에서 쏟아진 돈 한 몫이다. 구멍을 거치지 않고 from에서 솟아 landing에 눕는다.
+    public void Spill(decimal amount, Vector2 from, Vector2 landing, bool isBundle)
     {
-        decimal share = System.Math.Floor(amount / BurstCoins);
+        amount = DropSwept(amount);
 
-        for (int i = 1; i < BurstCoins; i++)
+        if (amount > 0m)
         {
-            Launch(share, from);
+            CoinView coin = isBundle ? CreateBundle(SpilledBundleSize) : Rent();
+            coin.Spill(amount, from, landing, LootLockView.OpenDelaySeconds);
         }
-
-        Launch(amount - (share * (BurstCoins - 1)), from);
     }
 
     // 다음 Follow에서 보이는 동전을 모두 구멍으로 쓸어 보낸다. 돈은 엔진이 이미 옮겼다.
     public void RequestSweep() => _isSweepRequested = true;
 
     // 통째로 든 장물의 값이다. 다른 동전과 합치지 않고 하나로 둔다.
-    public void LaunchBundle(decimal amount, Vector2 from)
+    public void LaunchBundle(decimal amount, Vector2 from, float sizeRatio)
     {
         // 마지막 돈다발은 달이 들어가며 생겨 쓸린 적이 없다. 깎으면 결산이 열리지 않는다.
         bool isFinal = _game.IsFinished && amount == _game.FinalAmount;
@@ -96,11 +97,8 @@ public class CoinFieldView : MonoBehaviour
             return;
         }
 
-        CoinView bundle = Instantiate(_bundlePrefab, transform);
-        bundle.Begin(_hole);
-        bundle.ViewRatio = ViewRatio;
-        bundle.Launch(amount, from, PickEmptiest(BundleMargin));
-        _coins.Add(bundle);
+        CoinView bundle = CreateBundle(sizeRatio);
+        bundle.Launch(amount, from, PickEmptiest(BundleMargin * sizeRatio));
 
         // 달이 들어가기 전에 떨어지던 장물의 돈다발은 마지막 돈다발이 아니다.
         if (isFinal)
@@ -371,6 +369,17 @@ public class CoinFieldView : MonoBehaviour
         return amount;
     }
 
+    private CoinView CreateBundle(float sizeRatio)
+    {
+        CoinView bundle = Instantiate(_bundlePrefab, transform);
+        bundle.Begin(_hole);
+        bundle.ViewRatio = ViewRatio;
+        bundle.SizeRatio = sizeRatio;
+        _coins.Add(bundle);
+
+        return bundle;
+    }
+
     private CoinView Rent()
     {
         if (!_idle.TryPop(out CoinView coin))
@@ -380,6 +389,7 @@ public class CoinFieldView : MonoBehaviour
         }
 
         coin.ViewRatio = ViewRatio;
+        coin.IsLucky = false;
         _coins.Add(coin);
 
         return coin;

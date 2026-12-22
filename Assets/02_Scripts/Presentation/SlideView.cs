@@ -125,11 +125,11 @@ public class SlideView : MonoBehaviour
 
         if (receiver == null)
         {
-            _hole.Drop(from, piece.Cargo.PaidAmount, art);
+            _hole.Drop(from, piece.Cargo.PaidAmount, art, BiteLuck.None);
             return;
         }
 
-        receiver.Catch(from, piece.Cargo.PaidAmount, art);
+        receiver.Catch(from, piece.Cargo.PaidAmount, art, BiteLuck.None);
     }
 
     // 내려갈수록 빨라진다.

@@ -78,8 +78,8 @@ public class StealCallView : MonoBehaviour
         MoveCamera(isCloseUp);
     }
 
-    // 판이 끝나면 눌러도 들리지 않으므로 부르지 않는다.
-    private bool IsWaiting(Loot loot) => !_game.IsFinished
+    // 판이 끝나면 눌러도 들리지 않고, 달을 드는 동안은 화면이 달을 따라가므로 부르지 않는다.
+    private bool IsWaiting(Loot loot) => !_game.IsFinished && _game.BeatLoot?.Kind != LootKind.Moon
         && loot.IsTreasure && loot.IsKept && !loot.IsBeingLifted && !loot.IsMarked;
 
     // 둘이 함께 기다리면 먼저 부르던 것을 끝까지 부른다.

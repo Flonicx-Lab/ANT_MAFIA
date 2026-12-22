@@ -75,7 +75,7 @@ public class CrewStats
     }
 
     // 급소 물기를 추첨하므로 깨물기가 끝날 때 한 번만 부른다.
-    public int RollBiteAmount(ColonyAnt ant)
+    public int RollBiteAmount(ColonyAnt ant, out bool isCritical)
     {
         int amount = 1 + _levels.GetCount(HeistPurchase.Mouth);
 
@@ -106,7 +106,9 @@ public class CrewStats
 
         double critChance = _tuning.CritChancePerLevel * _levels.GetCount(HeistPurchase.Crit);
 
-        return _random.NextDouble() < critChance ? amount * _tuning.CritMultiplier : amount;
+        isCritical = _random.NextDouble() < critChance;
+
+        return isCritical ? amount * _tuning.CritMultiplier : amount;
     }
 
     // 미끄럼틀은 첫 구역 바깥의 장물에만 쓴다. 첫 구역의 물건만 첫 구역의 자리에 놓인다.
@@ -125,12 +127,16 @@ public class CrewStats
         return loot.IsGolden ? spec.PiecePrice * _tuning.GoldenPriceRatio : spec.PiecePrice;
     }
 
-    // 흥정은 입에 물고 나른 조각에만 붙는다. 통째로 든 값에는 쓰지 않는다.
-    public decimal CalculateCargoAmount(int pieces, Loot loot, LootSpec spec)
+    // 흥정은 입에 물고 나른 조각에만 붙는다. 통째로 든 값에는 쓰지 않는다. 황금 조각이 섞였으면 isGolden이 참이다.
+    public decimal CalculateCargoAmount(int pieces, Loot loot, LootSpec spec, out bool isGolden)
     {
         decimal bargainRate = _tuning.BargainRatePerCount * _market.GetCount(ShopItem.Bargain);
 
-        return CalculatePieceAmount(pieces, loot, spec) + (pieces * CalculatePiecePrice(loot, spec) * bargainRate);
+        decimal plainAmount = pieces * CalculatePiecePrice(loot, spec);
+        decimal pieceAmount = CalculatePieceAmount(pieces, loot, spec);
+        isGolden = pieceAmount > plainAmount;
+
+        return pieceAmount + (plainAmount * bargainRate);
     }
 
     // 황금 조각 카드는 조각마다 추첨하므로 값이 정해질 때 한 번만 부른다. 황금 장물에는 겹치지 않는다.

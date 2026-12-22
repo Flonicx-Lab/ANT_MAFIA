@@ -25,6 +25,11 @@ public class AntBodyView : MonoBehaviour
     private const float PieceStartSize = 0.5f;
     private const float TurnSpeed = 120f;
     private const float BowTurnSpeed = 320f;
+    private const float StartleSeconds = 0.28f;
+    private const float StartleDegrees = 12f;
+    private const float StaggerSeconds = 0.3f;
+    private const float StaggerDegrees = 20f;
+    private const float StaggerDistance = 0.06f;
     private const float TuckReach = 0.5f; // 다 접으면 발이 다리 길이의 이만큼 몸 쪽으로 붙는다
     private static readonly Color s_holeColor = new(0.07f, 0.03f, 0.03f);
 
@@ -70,12 +75,17 @@ public class AntBodyView : MonoBehaviour
     private Color[] _colors;
     private Vector3 _pieceScale;
     private float _pieceRatio = 1f;
+    private float _startleSeconds;
+    private float _staggerSeconds;
 
     // 걸음의 길이와 숨 쉬는 빠르기다. 개미마다 조금씩 다르게 둔다.
     public float Rhythm { get; set; } = 1f;
 
     // 입에 문 조각의 크기다. 일개미가 1이다.
     public float LoadSize { get; set; } = 1f;
+
+    // 급소를 물어 뜯은 덩어리의 크기다. 보통 조각이 1이다.
+    public float LuckSize { get; set; } = 1f;
 
     // 0과 2 사이를 돈다. 1마다 한 걸음이다.
     public float StepPhase => _stepRatio + _swingGroup;
@@ -136,6 +146,12 @@ public class AntBodyView : MonoBehaviour
         _turnSpeed = BowTurnSpeed;
     }
 
+    // 곁에 무거운 것이 떨어져 움찔한다. 가던 길과 빠르기는 바뀌지 않는다.
+    public void Startle() => _startleSeconds = StartleSeconds;
+
+    // 큰 덩어리의 무게에 몸이 쏠린다.
+    public void Stagger() => _staggerSeconds = StaggerSeconds;
+
     // 서서 기다리는 동안 더듬이가 달린 머리와 배를 조금씩 움직인다.
     public void Idle(float time)
     {
@@ -176,6 +192,17 @@ public class AntBodyView : MonoBehaviour
         {
             Tear((progress - TearStartRatio) / (1f - TearStartRatio));
         }
+    }
+
+    // 박는 동안 1까지 밀고, 당기고 뜯는 동안 -1까지 끌어온다.
+    public static float CalculateBitePush(float progress)
+    {
+        if (progress < RamEndRatio)
+        {
+            return Mathf.Sin(progress / RamEndRatio * Mathf.PI * 0.5f);
+        }
+
+        return progress < TearStartRatio ? (Mathf.Sin(CalculatePullPhase(progress)) - 1f) * 0.5f : -1f;
     }
 
     // 당기는 방향이 바뀔 때마다 1씩 커진다. 당기기 전과 뒤에는 0이다.
@@ -244,6 +271,7 @@ public class AntBodyView : MonoBehaviour
         if (deltaSeconds > 0f)
         {
             Trail(movement / deltaSeconds, deltaSeconds);
+            Jolt(deltaSeconds);
             Settle(ref _headOffset, _headGoal, ref _headVelocity, deltaSeconds);
             Settle(ref _thoraxOffset, _thoraxGoal, ref _thoraxVelocity, deltaSeconds);
             Settle(ref _abdomenOffset, _abdomenGoal, ref _abdomenVelocity, deltaSeconds);
@@ -259,7 +287,7 @@ public class AntBodyView : MonoBehaviour
         _piece.transform.localRotation = Quaternion.Euler(0f, 0f, sway);
         _pieceRatio = Mathf.MoveTowards(_pieceRatio, 1f, deltaSeconds / PieceGrowSeconds);
         float growth = Mathf.Lerp(PieceStartSize, 1f, Mathf.SmoothStep(0f, 1f, _pieceRatio));
-        _piece.transform.localScale = _pieceScale * (LoadSize * growth);
+        _piece.transform.localScale = _pieceScale * (LoadSize * LuckSize * growth);
 
         for (int i = 0; i < _legs.Length; i++)
         {
@@ -282,6 +310,20 @@ public class AntBodyView : MonoBehaviour
         _thoraxGoal += trail * 0.3f;
         _headGoal -= trail * 0.3f;
         _angleGoal += trail.x * TrailDegrees;
+    }
+
+    // 움찔하면 웅크렸다 펴고, 휘청하면 짐에 끌려 앞으로 쏠렸다 돌아온다.
+    private void Jolt(float deltaSeconds)
+    {
+        float startle = Mathf.Sin(_startleSeconds / StartleSeconds * Mathf.PI);
+        float stagger = Mathf.Sin(_staggerSeconds / StaggerSeconds * Mathf.PI);
+        _startleSeconds = Mathf.Max(0f, _startleSeconds - deltaSeconds);
+        _staggerSeconds = Mathf.Max(0f, _staggerSeconds - deltaSeconds);
+        Vector2 shift = new(StaggerDistance * stagger, -CrouchDepth * Mathf.Max(startle, stagger));
+        _headGoal += shift;
+        _thoraxGoal += shift;
+        _abdomenGoal += shift;
+        _angleGoal += (StartleDegrees * startle) - (StaggerDegrees * stagger);
     }
 
     // 다리 순서는 뒤쪽 셋, 앞쪽 셋이다. 이웃하고 마주 보는 다리가 서로 다른 조가 된다.

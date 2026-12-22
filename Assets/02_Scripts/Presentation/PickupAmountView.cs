@@ -15,10 +15,15 @@ public class PickupAmountView : MonoBehaviour
     private const float PopRatio = 0.25f;
     private const float LabelWidth = 2f; // 다섯 자리 금액의 폭이다
     private const float LabelHeight = 0.42f;
+    private const float PlateGap = 0.08f;
+    private const decimal WholeDollarAmount = 100m; // 이 금액부터 센트를 적지 않는다
 
     [SerializeField] private TMP_Text[] _labels; // 돌아가며 쓴다
+    [SerializeField] private Camera _camera;
+    [SerializeField] private RectTransform[] _plates; // 글자보다 앞에 그려지는 구멍 값표와 합치기 단추다
     [SerializeField] private float _leftEdge = -8.75f; // 긴 금액이 화면 밖으로 나가지 않게 한다
 
+    private readonly Vector3[] _corners = new Vector3[4];
     private Vector3 _leftEdgeLocal; // 화면이 멀어지며 함께 커지는 자리로 기억한다
     private float[] _ages;
     private Vector2[] _origins;
@@ -59,28 +64,58 @@ public class PickupAmountView : MonoBehaviour
         // 보유 돈의 표시처럼 센트 아래를 버린다.
         _latestAmount += amount;
         _sizes[_latest] = Mathf.Max(_sizes[_latest], size);
-        _labels[_latest].text = $"+${Math.Floor(_latestAmount * CentsPerDollar) / CentsPerDollar:#,##0.##}";
+        decimal unit = _latestAmount >= WholeDollarAmount ? 1m : CentsPerDollar;
+        _labels[_latest].text = $"+${Math.Floor(_latestAmount * unit) / unit:#,##0.##}";
         float halfWidth = _labels[_latest].preferredWidth * 0.5f * _sizes[_latest];
         float leftmost = transform.TransformPoint(_leftEdgeLocal).x + (halfWidth * transform.lossyScale.x);
         _origins[_latest].x = Mathf.Max(_origins[_latest].x, leftmost);
+        _origins[_latest].y = Mathf.Max(_origins[_latest].y, FindClearY(_origins[_latest].x, halfWidth));
+        LiftOlder();
         _popAge = 0f;
         Refresh(_latest);
     }
 
-    // 앞 글자와 겹칠 자리면 그 아래에서 시작한다.
-    private void StartLabel(Vector2 origin)
+    // 판에 가려지지 않는 가장 낮은 높이다. 폭이 겹치는 판이 없으면 제한이 없다.
+    private float FindClearY(float x, float halfWidth)
     {
-        Vector2 previous = _labels[_latest].transform.position;
-        bool isPreviousShown = _ages[_latest] < LifeSeconds;
         float size = transform.lossyScale.x;
-        bool isOverlapping = Mathf.Abs(previous.x - origin.x) < LabelWidth * size
-            && Mathf.Abs(previous.y - origin.y) < LabelHeight * size;
+        float clearY = float.MinValue;
 
-        if (isPreviousShown && isOverlapping)
+        foreach (RectTransform plate in _plates)
         {
-            origin.y = previous.y - (LabelHeight * size);
+            if (!plate.gameObject.activeInHierarchy)
+            {
+                continue;
+            }
+
+            plate.GetWorldCorners(_corners);
+            Vector2 min = _camera.ScreenToWorldPoint(_corners[0]);
+            Vector2 max = _camera.ScreenToWorldPoint(_corners[2]);
+            bool isUnder = x + (halfWidth * size) > min.x && x - (halfWidth * size) < max.x;
+            clearY = isUnder ? Mathf.Max(clearY, max.y + (((LabelHeight * 0.5f) + PlateGap) * size)) : clearY;
         }
 
+        return clearY;
+    }
+
+    // 새 글자와 겹치는 앞 글자를 그만큼 밀어 올린다.
+    private void LiftOlder()
+    {
+        float size = transform.lossyScale.x;
+        Vector2 latest = _origins[_latest];
+        int previous = (_latest + _labels.Length - 1) % _labels.Length;
+        Vector2 position = _labels[previous].transform.position;
+        float overlap = latest.y + (LabelHeight * size) - position.y;
+
+        if (_ages[previous] < LifeSeconds && overlap > 0f && overlap < LabelHeight * 2f * size
+            && Mathf.Abs(position.x - latest.x) < LabelWidth * size)
+        {
+            _origins[previous].y += overlap;
+        }
+    }
+
+    private void StartLabel(Vector2 origin)
+    {
         _latest = (_latest + 1) % _labels.Length;
         _latestAmount = 0m;
         _sizes[_latest] = 0f;

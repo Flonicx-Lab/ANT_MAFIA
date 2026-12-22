@@ -11,6 +11,7 @@ public class CoinView : MonoBehaviour
     private const float BounceHeight = 0.16f;
     private const float BounceTilt = 14f;
     private const float LeaveHop = 0.3f;
+    private const float LuckyLabelRatio = 1.5f;
     private const float LeaveSize = 0.6f;
     private const float BundleRiseSize = 0.55f; // 통로의 두 기둥 사이로 올라올 크기다
     private const float SmallestBundle = 0.4f;
@@ -41,10 +42,17 @@ public class CoinView : MonoBehaviour
     private Vector2 _leaveTarget;
     private float _age;
     private decimal _wholeAmount;
+    private bool _isSpilled; // 구멍이 아니라 땅에서 솟는다
 
     public bool IsBundle => _isBundle;
     public float PickDistance => _pickDistance;
-    public float LabelSize => _labelSize;
+    public float LabelSize => _labelSize * (IsLucky ? LuckyLabelRatio : 1f);
+
+    // 행운으로 번 돈이라 주울 때 금액이 크게 뜬다.
+    public bool IsLucky { private get; set; }
+
+    // 돈다발의 크기다. 각설탕의 돈다발이 1이다.
+    public float SizeRatio { private get; set; } = 1f;
     public float ViewRatio { private get; set; } = 1f;
     public CoinState State { get; private set; }
     public decimal Amount { get; private set; }
@@ -66,6 +74,16 @@ public class CoinView : MonoBehaviour
     {
         ResetTo(amount, landing, CoinState.Flying);
         _from = from;
+        Advance(0f);
+    }
+
+    // 땅의 한 자리에서 솟는다. 기다리는 동안에는 보이지 않는다.
+    public void Spill(decimal amount, Vector2 from, Vector2 landing, float delaySeconds)
+    {
+        ResetTo(amount, landing, CoinState.Flying);
+        _isSpilled = true;
+        _from = from;
+        _age = RiseSeconds - delaySeconds;
         Advance(0f);
     }
 
@@ -113,6 +131,10 @@ public class CoinView : MonoBehaviour
 
         switch (State)
         {
+            case CoinState.Flying when _age < RiseSeconds && _isSpilled:
+                _art.enabled = false;
+                ShowShadow(0f);
+                break;
             case CoinState.Flying when _age < RiseSeconds:
                 ShowRising(_age / RiseSeconds);
                 break;
@@ -145,6 +167,8 @@ public class CoinView : MonoBehaviour
         Landing = landing;
         State = state;
         _age = state == CoinState.Lying ? BounceSeconds : 0f;
+        _isSpilled = false;
+        _art.enabled = true;
         _art.color = Color.white;
         transform.position = landing;
     }
@@ -157,19 +181,20 @@ public class CoinView : MonoBehaviour
         bool isInHole = position.y > hole.y + (InsideHoleY * ViewRatio);
         _art.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         _art.sortingOrder = isInHole ? InsideHoleOrder : PassageOrder;
-        ShowSpinning(position, _isBundle ? BundleRiseSize : 1f);
+        ShowSpinning(position, _isBundle ? BundleRiseSize / SizeRatio : 1f);
         ShowShadow(0f);
     }
 
     private void ShowInAir(float progress)
     {
-        Vector2 start = (Vector2)_hole.position + new Vector2(0f, HoleTopY * ViewRatio);
+        _art.enabled = true;
+        Vector2 start = _isSpilled ? _from : (Vector2)_hole.position + new Vector2(0f, HoleTopY * ViewRatio);
         var ground = Vector2.Lerp(start, Landing, progress);
         transform.position = ground;
         _art.maskInteraction = SpriteMaskInteraction.None;
         _art.sortingOrder = FlyingOrder;
         Vector2 position = ground + new Vector2(0f, ArcHeight * ViewRatio * 4f * progress * (1f - progress));
-        ShowSpinning(position, _isBundle ? Mathf.Lerp(BundleRiseSize, 1f, progress * 2f) : 1f);
+        ShowSpinning(position, _isBundle ? Mathf.Lerp(BundleRiseSize / SizeRatio, 1f, progress * 2f) : 1f);
 
         // 구멍 위에는 그림자가 질 바닥이 없다.
         ShowShadow(Mathf.Clamp01((progress - 0.6f) / 0.4f));
@@ -229,7 +254,7 @@ public class CoinView : MonoBehaviour
         _shadow.color = color;
     }
 
-    private float CalculateScale() => _width * CalculateBundleRatio() / _art.sprite.bounds.size.x;
+    private float CalculateScale() => _width * SizeRatio * CalculateBundleRatio() / _art.sprite.bounds.size.x;
 
     // 다 주워진 돈다발은 남은 값이 0이라 마지막 크기로 사라진다.
     private float CalculateBundleRatio()

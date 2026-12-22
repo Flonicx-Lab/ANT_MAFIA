@@ -28,6 +28,9 @@ public class AntCrew
     // 개미가 물고 있거나 미끄럼틀 위에 있는 짐의 값이다.
     public decimal CarriedAmount => _ants.Sum(ant => ant.CargoAmount) + _slide.Cargos.Sum(cargo => cargo.Amount);
 
+    // 달을 드는 개미만 움직인다. 나머지는 멈춰 달을 본다.
+    public bool IsWatching { get; set; }
+
     public bool IsHoleBlocked => _holeBlockedSeconds > 0d;
 
     public LootAura Aura { get; }
@@ -75,6 +78,12 @@ public class AntCrew
     // 이번에 구멍에 들어간 짐의 값을 웃돈까지 붙여 돌려준다.
     public decimal Advance(double seconds, StageSpec stage)
     {
+        if (IsWatching)
+        {
+            _ants.ForEach(ant => AdvanceLift(ant, stage));
+            return 0m;
+        }
+
         _holeBacklog = Math.Min(
             _prices.Tuning.HoleBacklogLimit,
             _holeBacklog + (_stats.CalculateHoleRate(IsHoleBlocked) * seconds));
@@ -225,6 +234,17 @@ public class AntCrew
         return ant.Kind == ColonyAntKind.Worker && !ant.IsCapo && ant.State != AntState.Lifting;
     }
 
+    // 황금 장물은 조각이 모두 금빛이라 행운으로 치지 않는다.
+    private static BiteLuck FindLuck(Loot loot, bool isGolden, bool isBig)
+    {
+        if (loot.IsGolden)
+        {
+            return BiteLuck.None;
+        }
+
+        return (isGolden ? BiteLuck.Golden : BiteLuck.None) | (isBig ? BiteLuck.Big : BiteLuck.None);
+    }
+
     private static bool IsFree(ColonyAnt ant)
     {
         return ant.State is AntState.Returning or AntState.Waiting or AntState.Biting;
@@ -291,9 +311,17 @@ public class AntCrew
                 ant.Queue();
                 _holeQueue.Add(ant);
                 break;
-            case AntState.Lifting when ant.Elapse(ant.LiftedLoot.StepSeconds):
-                ant.Return(_stats.CalculateReturnSeconds(ant, stage));
+            case AntState.Lifting:
+                AdvanceLift(ant, stage);
                 break;
+        }
+    }
+
+    private void AdvanceLift(ColonyAnt ant, StageSpec stage)
+    {
+        if (ant.State == AntState.Lifting && ant.Elapse(ant.LiftedLoot.StepSeconds))
+        {
+            ant.Return(_stats.CalculateReturnSeconds(ant, stage));
         }
     }
 
@@ -356,7 +384,8 @@ public class AntCrew
     private void FinishBite(ColonyAnt ant, StageSpec stage)
     {
         Loot loot = ant.Target;
-        int pieces = loot.TakePieces(_stats.RollBiteAmount(ant));
+        int biteAmount = _stats.RollBiteAmount(ant, out bool isCritical);
+        int pieces = loot.TakePieces(biteAmount);
 
         if (pieces == 0)
         {
@@ -387,7 +416,7 @@ public class AntCrew
         }
 
         LootSpec spec = _prices.Loots[(int)loot.Kind];
-        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, loot, spec);
+        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, loot, spec, out bool isGolden);
 
         if (TrySendBelow != null && TrySendBelow(loot, cargoAmount, pieces))
         {
@@ -402,6 +431,9 @@ public class AntCrew
         if (!_stats.UsesSlide(ant, loot))
         {
             ant.Carry(pieces, cargoAmount, carrySeconds);
+            // 남은 조각이 모자라 다른 때만큼만 뜯었으면 급소를 문 티가 나지 않는다.
+            bool isBig = isCritical && pieces > biteAmount / _prices.Tuning.CritMultiplier;
+            ant.Mark(FindLuck(loot, isGolden, isBig));
             return;
         }
 

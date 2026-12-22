@@ -103,6 +103,27 @@ public class HeistBeatTests
         Assert.That(fresh.RemainingPieces, Is.InRange(3900, 4000));
     }
 
+    [Test]
+    public void 지켜보는_동안에는_달을_드는_개미만_움직인다()
+    {
+        HeistGame game = CreateMoonGame(true, 60);
+        game.LiftMoon();
+        Run(game, LiftYard.BeatLeadSeconds);
+        ColonyAnt[] watchers = game.Ants.Where(ant => ant.State != AntState.Lifting).ToArray();
+        double[] seconds = watchers.Select(ant => ant.RemainingSeconds).ToArray();
+
+        game.IsCrewWatching = true;
+        Run(game, 2d);
+
+        Assert.That(watchers, Is.Not.Empty);
+        Assert.That(watchers.Select(ant => ant.RemainingSeconds), Is.EqualTo(seconds));
+
+        game.AdvanceBeat(true);
+        Run(game, 10d);
+
+        Assert.IsTrue(game.IsFinished);
+    }
+
     private static void Run(HeistGame game, double seconds)
     {
         for (double elapsed = 0d; elapsed < seconds; elapsed += StepSeconds)
