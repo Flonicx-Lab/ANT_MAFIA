@@ -12,7 +12,7 @@ public class HeistAntView : MonoBehaviour
     private const float DropTimeRatio = 0.35f;
     private const float EmergeSeconds = 0.3f;
     private const float EmergeSize = 0.25f;
-    private const int OrderPerUnit = 100;
+    private const float TiltSpeed = 540f;
     private const int TearCrumbs = 9;
     private const float NextBiteGap = 0.42f; // 강철 이빨이 함께 뜯는 옆자리까지다
     private const int FlyingOrderBoost = 1500; // 걷는 개미와 장물보다 앞에 그린다
@@ -65,6 +65,7 @@ public class HeistAntView : MonoBehaviour
 
     // 비켜선 만큼이다. 걷는 길과 도착 시각에는 들어가지 않는다.
     public Vector2 Dodge { get; set; }
+    public bool IsOnBridge { get; private set; }
     public bool IsWalking => Ant.State is AntState.Returning or AntState.Carrying && _route.Points.Count > 0;
     public float RemainingLength => _route.CalculateLength(Position);
 
@@ -99,7 +100,7 @@ public class HeistAntView : MonoBehaviour
     public void SkipAhead(float pathRatio)
     {
         _emergeRatio = 1f;
-        WalkPath(CalculatePathLength() * pathRatio);
+        WalkPath(RemainingLength * pathRatio);
         transform.position = Position;
         Face(transform.localScale.x);
         ApplyOrder();
@@ -160,6 +161,7 @@ public class HeistAntView : MonoBehaviour
 
     public void Follow(float deltaSeconds)
     {
+        IsOnBridge = _traffic.IsOnBridge(Position);
         _emergeRatio = Mathf.MoveTowards(_emergeRatio, 1f, deltaSeconds / EmergeSeconds);
         _body.Stand();
 
@@ -201,6 +203,7 @@ public class HeistAntView : MonoBehaviour
     {
         Vector2 previous = transform.position;
         transform.position = Position + Dodge;
+        transform.rotation = _traffic.FindTilt(this, TiltSpeed * deltaSeconds);
         Face(transform.localScale.x);
         Vector2 movement = transform.InverseTransformVector((Vector2)transform.position - previous);
 
@@ -263,7 +266,7 @@ public class HeistAntView : MonoBehaviour
 
     private void TearOff()
     {
-        Vector2 mouth = MouthPosition;
+        Vector2 mouth = _planner.IsCutOff(Spot) ? Spot.FindContact(_slot) : MouthPosition;
         _cargo.Take(Ant, Spot != null ? Spot.CargoArt : null);
         bool isRightSlot = Spot != null && Spot.IsRightSide(_slot);
 
@@ -335,8 +338,9 @@ public class HeistAntView : MonoBehaviour
     private Vector2 CalculateStandPoint()
     {
         float reach = (_mouthOffset.x * _size) - BiteDepth;
+        Vector2 stand = Spot.FindContact(_slot) - new Vector2(reach * Facing, _mouthOffset.y * _size);
 
-        return Spot.FindContact(_slot) - new Vector2(reach * Facing, _mouthOffset.y * _size);
+        return _planner.IsCutOff(Spot) ? _planner.FindWaitPoint() : stand;
     }
 
     // 엔진이 정한 남은 시간에 딱 맞게 도착한다.
@@ -349,18 +353,18 @@ public class HeistAntView : MonoBehaviour
 
         if (Spot != null)
         {
-            _route.Points[^1] = CalculateStandPoint();
+            _planner.RefreshApproach(this, CalculateStandPoint());
         }
 
         double remaining = System.Math.Max(0d, Ant.RemainingSeconds);
-        WalkPath(CalculatePathLength() * (float)(deltaSeconds / (remaining + deltaSeconds)));
+        WalkPath(RemainingLength * (float)(deltaSeconds / (remaining + deltaSeconds)));
         _body.Walk();
     }
 
     // 멀리 있을수록 빨리 걸어 무리를 따라잡고, 닿으면 그쪽을 보며 몸을 조금씩 움직인다.
     private void FollowSlot(float deltaSeconds, float facing)
     {
-        float length = CalculatePathLength();
+        float length = RemainingLength;
         WalkPath(Mathf.Max(QueueSpeed, length * QueueCatchUpRate) * deltaSeconds);
 
         if (length > 0.01f)
@@ -413,10 +417,21 @@ public class HeistAntView : MonoBehaviour
 
     private void FollowLift(float deltaSeconds)
     {
-        Vector2 next = _lift.MoveHolder(this, Position, deltaSeconds);
-        Face(_lift.HasGathered || next == Position ? -1f : next.x - Position.x);
-        _lift.PoseHolder(_body, next != Position);
-        Position = next;
+        Vector2 previous = Position;
+
+        if (_lift.IsGatheringOnBridge)
+        {
+            _planner.PlanLift(Position, _lift.FindHold(this));
+            WalkPath(_lift.CalculateGatherStep(RemainingLength, deltaSeconds));
+        }
+        else
+        {
+            _route.Clear();
+            Position = _lift.MoveHolder(this, Position, deltaSeconds);
+        }
+
+        Face(_lift.HasGathered || Position == previous ? -1f : Position.x - previous.x);
+        _lift.PoseHolder(_body, Position != previous);
     }
 
     // 자리에 닿고 장물이 땅에 내려앉은 뒤부터 깨문다.
@@ -427,26 +442,23 @@ public class HeistAntView : MonoBehaviour
             return;
         }
 
-        Vector2 stand = CalculateStandPoint();
+        _planner.RefreshApproach(this, CalculateStandPoint());
 
         if (_route.Points.Count > 0)
         {
-            _route.Points[^1] = stand;
             WalkPath(DashSpeed * deltaSeconds);
             _body.Walk();
             return;
         }
 
-        Position = Vector2.MoveTowards(Position, stand, DashSpeed * deltaSeconds);
-        Face(Facing);
+        Position = Vector2.MoveTowards(Position, CalculateStandPoint(), DashSpeed * deltaSeconds);
+        Face(_planner.IsCutOff(Spot) ? 1f : Facing);
 
-        if (Spot.IsLanded)
+        if (Spot.IsLanded && !_planner.IsCutOff(Spot))
         {
             _chew.Advance(Ant.RemainingSeconds, MouthPosition, Position.y, Spot.CrumbColor);
         }
     }
-
-    private float CalculatePathLength() => _route.CalculateLength(Position);
 
     private void WalkPath(float step)
     {
@@ -480,18 +492,9 @@ public class HeistAntView : MonoBehaviour
             return;
         }
 
-        SlideView slide = _traffic.Slide;
-
-        if (slide != null && Ant.IsBoundForSlide && !IsFlying && slide.IsNear(transform.position))
-        {
-            _sorting.sortingOrder = slide.AntSortingOrder;
-            return;
-        }
-
-        bool isAttached = Spot != null && _route.Points.Count == 0;
-        float footY = transform.position.y;
+        bool isAttached = Spot != null && _route.Points.Count == 0 && !_planner.IsCutOff(Spot);
         _sorting.sortingOrder = isAttached
             ? Spot.SortingOrder + Spot.FindSlotOrder(_slot)
-            : (IsFlying ? FlyingOrderBoost : 0) - Mathf.RoundToInt(footY * OrderPerUnit);
+            : _traffic.FindWalkingOrder(this) + (IsFlying ? FlyingOrderBoost : 0);
     }
 }

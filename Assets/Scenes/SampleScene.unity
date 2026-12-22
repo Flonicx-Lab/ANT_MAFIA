@@ -11646,6 +11646,54 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &740845778
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 740845780}
+  - component: {fileID: 740845779}
+  m_Layer: 0
+  m_Name: MoonBridge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &740845779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 740845778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a926292dbdea7b4aa1721f2f195e6bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MoonBridgeView
+  _antPrefab: {fileID: 8801158872585481906, guid: 9ada111fc76f92f499fccc4b7e9c41cc, type: 3}
+  _hole: {fileID: 478185089}
+  _foot: {x: 23.2, y: 5.6}
+  _bend: {x: 26.3, y: 6.6}
+--- !u!4 &740845780
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 740845778}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1829671790}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &742571652
 GameObject:
   m_ObjectHideFlags: 0
@@ -28216,6 +28264,7 @@ MonoBehaviour:
   _hideout: {fileID: 10489307}
   _effects: {fileID: 1017357482}
   _cards: {fileID: 1829671796}
+  _moonBridge: {fileID: 740845779}
 --- !u!4 &1829671790
 Transform:
   m_ObjectHideFlags: 0
@@ -28248,6 +28297,7 @@ Transform:
   - {fileID: 1189606695}
   - {fileID: 392233449}
   - {fileID: 1017357483}
+  - {fileID: 740845780}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1829671791
@@ -28329,7 +28379,7 @@ MonoBehaviour:
   - {x: 4.8, y: 0}
   - {x: 11.2, y: 5.2}
   _moonHomes:
-  - {x: 26.8, y: 4.6}
+  - {x: 26, y: 11.8}
   _goods: {fileID: 392233448}
   _camera: {fileID: 519420031}
   _cardSlots: {fileID: 1781987314}

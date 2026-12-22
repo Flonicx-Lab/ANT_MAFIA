@@ -29,6 +29,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HideoutView _hideout;
     [SerializeField] private SkillEffectView _effects;
     [SerializeField] private CardFlow _cards;
+    [SerializeField] private MoonBridgeView _moonBridge;
 
     private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
@@ -79,6 +80,7 @@ public class HeistScreen : MonoBehaviour
         SpawnNewLoots(true);
         _lootViews.ForEach(view => view.Lift.Follow());
         SyncAnts();
+        _moonBridge.Follow(Time.deltaTime);
         FollowMapGoods();
         _helpers.Follow(Time.deltaTime);
         _lootViews.ForEach(view => view.ApplyBites());
@@ -222,7 +224,11 @@ public class HeistScreen : MonoBehaviour
             _lootViews.Add(view);
             AvoidLoots();
 
-            if (isDropping)
+            if (loot.Kind == LootKind.Moon)
+            {
+                HangMoon(view, !isDropping);
+            }
+            else if (isDropping)
             {
                 view.Drop();
             }
@@ -231,6 +237,15 @@ public class HeistScreen : MonoBehaviour
                 view.Rest();
             }
         }
+    }
+
+    // 이어 연 판의 다리는 이미 다 이어져 있다.
+    private void HangMoon(LootBiteView moon, bool isBuilt)
+    {
+        _moonBridge.Begin(moon.transform.position, isBuilt);
+        moon.HangOver(_moonBridge);
+        _traffic.OpenBridge(_moonBridge);
+        moon.Rest();
     }
 
     private void RemoveGoneLoots()
@@ -356,6 +371,12 @@ public class HeistScreen : MonoBehaviour
         {
             view.JoinLift(FindView(ant.LiftedLoot).Lift);
             return;
+        }
+
+        // 부르지 않은 개미가 들려 가는 달의 자리에 남아 하늘에 떠 있지 않게 한다.
+        if (view.Spot != null && view.Spot.Loot.IsBeingLifted)
+        {
+            view.LeaveSpot();
         }
 
         bool hasNoSpot = view.Spot == null || view.Spot.Loot.RemainingPieces == 0;

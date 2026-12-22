@@ -106,7 +106,7 @@ public class HoneyRoadView : MonoBehaviour
                 continue;
             }
 
-            Vector2 goal = loot.transform.position;
+            Vector2 goal = loot.GroundPoint;
             bool usesMainRoad = trail.IsOnTheWay(trail.Start, goal);
             hasMainRoad |= usesMainRoad;
             Strand branch = GetStrand(_usedCount++);

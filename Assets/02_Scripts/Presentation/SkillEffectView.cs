@@ -155,7 +155,7 @@ public class SkillEffectView : MonoBehaviour
 
     private static Vector2 FindHolePoint(LootBiteView view)
     {
-        return (Vector2)view.transform.position + new Vector2(-view.WholeHalfWidth - 0.6f, -0.1f);
+        return view.GroundPoint + new Vector2(-view.WholeHalfWidth - 0.6f, -0.1f);
     }
 
     private void Play(Sprite sprite, Vector2 from, Vector2 to, float seconds, float width,
@@ -244,7 +244,7 @@ public class SkillEffectView : MonoBehaviour
         if (_crackMark == null)
         {
             _crackMark = Rent(_crack, (view.WholeHalfWidth * 2f) + 1f);
-            _crackMark.transform.position = view.transform.position;
+            _crackMark.transform.position = view.GroundPoint;
             _crackMark.sortingOrder = GroundOrder;
         }
     }
