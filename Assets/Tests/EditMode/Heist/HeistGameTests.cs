@@ -187,25 +187,114 @@ public class HeistGameTests
     }
 
     [Test]
-    public void RallyNeedsEnoughStrengthAndPaysWholeAtHole()
+    public void MarkedLootIsLiftedOnceStrongEnoughAndPaysOnGround()
     {
         _prices.Loots[0].Pieces = 4;
         HeistGame game = CreateGame();
         Loot sugar = game.Loots[0];
         _prices.Tuning.LiftStrength = 1;
-        Assert.That(game.Rally(sugar), Is.EqualTo(HeistFailure.NotLiftable));
 
-        _prices.Tuning.LiftStrength = 1.6;
+        Assert.That(game.ToggleMark(sugar), Is.EqualTo(HeistFailure.None));
         Run(game, 2.0);
-        _prices.Tuning.LiftStrength = 2;
+        Assert.That(sugar.IsBeingLifted, Is.False);
 
-        Assert.That(game.Rally(sugar), Is.EqualTo(HeistFailure.None));
-        Assert.That(game.Ants.Count(ant => ant.State == AntState.Lifting), Is.EqualTo(2));
-        Assert.That(game.Balance.Amount, Is.Zero);
+        _prices.Tuning.LiftStrength = 2;
+        game.Advance(0.1);
+        Assert.That(sugar.IsBeingLifted, Is.True);
+        Assert.That(game.Ants.Count(ant => ant.LiftedLoot == sugar), Is.EqualTo(2));
+        Assert.That(game.ToggleMark(sugar), Is.EqualTo(HeistFailure.NotLiftable));
+        Assert.That(game.GroundMoney.Amount, Is.Zero);
 
         Run(game, 5.0);
-        Assert.That(game.Balance.Amount, Is.EqualTo(4m));
+        Assert.That(game.GroundMoney.Amount, Is.EqualTo(4m));
+        Assert.That(game.Balance.Amount, Is.Zero);
         Assert.That(game.Loots, Is.Empty);
+
+        game.Collect(100m);
+        Assert.That(game.Balance.Amount, Is.EqualTo(4m));
+    }
+
+    [Test]
+    public void UnmarkedLootStaysInFirstStage()
+    {
+        _prices.Loots[0].Pieces = 3;
+        HeistGame game = CreateGame();
+        _prices.Tuning.LiftStrength = 1;
+        game.ToggleMark(game.Loots[0]);
+        game.ToggleMark(game.Loots[0]);
+        _prices.Tuning.LiftStrength = 2;
+
+        Run(game, 1.0);
+
+        Assert.That(game.Loots[0].LiftableSeconds, Is.GreaterThan(_prices.Tuning.BossDelaySeconds));
+        Assert.That(game.Loots[0].IsBeingLifted, Is.False);
+    }
+
+    [TestCase(0, false, new LootKind[0])]
+    [TestCase(1, false, new[] { LootKind.Sugar })]
+    [TestCase(2, false, new[] { LootKind.Sugar, LootKind.Donut })]
+    [TestCase(4, false, new[] { LootKind.Sugar, LootKind.Donut, LootKind.Watermelon })]
+    [TestCase(4, true, new[] { LootKind.Sugar, LootKind.Donut, LootKind.Watermelon, LootKind.Car })]
+    public void StagesUnlockAutoLiftFromFrontLoots(int stageIndex, bool hasBoss, LootKind[] expected)
+    {
+        HeistSnapshot snapshot = CreateGame().CreateSnapshot();
+        snapshot.StageIndex = stageIndex;
+        snapshot.UnlockedLoot = (LootKind)stageIndex;
+        snapshot.CountsByPurchase = hasBoss
+            ? new Dictionary<HeistPurchase, int> { { HeistPurchase.Boss, 1 } }
+            : new Dictionary<HeistPurchase, int>();
+        snapshot.Loots = Enum.GetValues(typeof(LootKind)).Cast<LootKind>()
+            .Select(kind => new HeistLootSnapshot { Kind = kind, RemainingPieces = 1 }).ToArray();
+        snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 8).ToArray();
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+
+        Run(game, 0.5);
+
+        Assert.That(game.Loots.Where(loot => loot.IsBeingLifted).Select(loot => loot.Kind), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void NearestAntIsCalledFirst()
+    {
+        _prices.Tuning.StartingWorkerCount = 9;
+        HeistGame game = CreateGame();
+
+        for (int i = 0; i < 2; i++)
+        {
+            game.PlaceLoot(LootKind.Sugar);
+            game.Advance(0.15);
+        }
+
+        for (int i = 0; i < 100 && game.Ants.Any(ant => ant.State != AntState.Biting); i++)
+        {
+            game.Advance(0.1);
+        }
+
+        Loot last = game.Loots[2];
+        _prices.Loots[0].BiteSeconds = 100;
+        _prices.Tuning.LiftStrength = 12.0 / 5;
+        game.ToggleMark(last);
+
+        Assert.That(game.Ants.Where(ant => ant.LiftedLoot == last).Select(ant => ant.LastSpotIndex),
+            Is.EquivalentTo(new[] { 2, 2, 2, 1, 1 }));
+        Assert.That(game.Ants.Count(ant => ant.State == AntState.Biting), Is.EqualTo(4));
+    }
+
+    [Test]
+    public void HeavierLootTakesLongerToLift()
+    {
+        HeistSnapshot snapshot = CreateGame().CreateSnapshot();
+        snapshot.Loots = new[]
+        {
+            new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 1, IsMarked = true },
+            new HeistLootSnapshot { Kind = LootKind.Car, RemainingPieces = 1, IsMarked = true }
+        };
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+
+        game.Advance(0.1);
+
+        Assert.That(game.Loots[0].LiftRemainingSeconds, Is.EqualTo(1.2 + (1.4 * 1.5)).Within(0.001));
+        Assert.That(game.Loots[1].LiftRemainingSeconds, Is.EqualTo(1.2 + (1.4 * 1.5 * 1.5)).Within(0.001));
     }
 
     [Test]

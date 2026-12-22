@@ -7,14 +7,15 @@ public class CoinFieldView : MonoBehaviour
 {
     private const int MaxCoins = 60;
     private const int LandingTries = 8;
-    private const float PickDistance = 0.5f; // 1280x720에서 36px이다
     private const float JoinDistance = 0.02f;
     private const float PopHeight = 0.5f;
+    private const float BundleMargin = 0.35f; // 돈다발이 값표를 가리지 않게 한다
     private const float PullDistance = 0.8f; // 빨리 쓸고 간 마우스까지 화면을 가로질러 날지 않게 한다
     private const decimal SmallestAmount = 0.01m;
 
     [SerializeField] private Camera _camera;
     [SerializeField] private CoinView _coinPrefab;
+    [SerializeField] private CoinView _bundlePrefab;
     [SerializeField] private Transform _hole;
     [SerializeField] private PickupAmountView _amounts;
     [SerializeField] private PickupHintView _hint;
@@ -40,6 +41,15 @@ public class CoinFieldView : MonoBehaviour
     public void Launch(decimal amount, Vector2 from)
     {
         Rent().Launch(amount, from, PickLanding());
+    }
+
+    // 통째로 든 장물의 값이다. 다른 동전과 합치지 않고 하나로 둔다.
+    public void LaunchBundle(decimal amount, Vector2 from)
+    {
+        CoinView bundle = Instantiate(_bundlePrefab, transform);
+        bundle.Begin(_hole);
+        bundle.Launch(amount, from, PickEmptiest(BundleMargin));
+        _coins.Add(bundle);
     }
 
     // 엔진과 개미가 이번 프레임을 마친 뒤 부른다. 아직 동전이 되지 않은 돈을 받아 바닥 돈과 견준다.
@@ -70,17 +80,29 @@ public class CoinFieldView : MonoBehaviour
 
             if (coin.State == CoinState.Idle)
             {
-                coin.Hide();
                 _coins.RemoveAt(i);
-                _idle.Push(coin);
+                Retire(coin);
             }
         }
+    }
+
+    private void Retire(CoinView coin)
+    {
+        coin.Hide();
+
+        if (coin.IsBundle)
+        {
+            Destroy(coin.gameObject);
+            return;
+        }
+
+        _idle.Push(coin);
     }
 
     // 바닥이 가득 찼을 때 누운 동전 자리로 보낸 동전만 여기서 합쳐진다.
     private void JoinLyingCoin(CoinView coin)
     {
-        CoinView lying = FindNearestLying(coin.Landing);
+        CoinView lying = coin.IsBundle ? null : FindNearestLying(coin.Landing);
 
         if (lying != null && Vector2.Distance(lying.Landing, coin.Landing) < JoinDistance)
         {
@@ -161,13 +183,13 @@ public class CoinFieldView : MonoBehaviour
         {
             CoinView coin = _lying[i];
 
-            if (CalculateDistance(coin.Landing, from, to) > PickDistance)
+            if (CalculateDistance(coin.Landing, from, to) > coin.PickDistance)
             {
                 continue;
             }
 
             _lying.RemoveAt(i);
-            _amounts.Show(coin.Landing, _game.Collect(coin.Amount));
+            _amounts.Show(coin.Landing, _game.Collect(coin.Amount), coin.LabelSize);
             coin.Leave(Vector2.MoveTowards(coin.Landing, to, PullDistance));
             _hint.Hide();
         }
@@ -197,18 +219,19 @@ public class CoinFieldView : MonoBehaviour
     // 여러 자리 가운데 다른 동전과 가장 먼 곳을 골라 고르게 흩는다.
     private Vector2 PickLanding()
     {
-        Vector2 best = PickGroundPoint();
+        CoinView lying = CountStaying() > MaxCoins ? FindNearestLying(PickGroundPoint(0f)) : null;
 
-        if (CountStaying() > MaxCoins && _lying.Count > 0)
-        {
-            return FindNearestLying(best).Landing;
-        }
+        return lying != null ? lying.Landing : PickEmptiest(0f);
+    }
 
+    private Vector2 PickEmptiest(float margin)
+    {
+        Vector2 best = PickGroundPoint(margin);
         float bestGap = MeasureGap(best);
 
         for (int i = 1; i < LandingTries; i++)
         {
-            Vector2 point = PickGroundPoint();
+            Vector2 point = PickGroundPoint(margin);
             float gap = MeasureGap(point);
 
             if (gap > bestGap)
@@ -221,28 +244,32 @@ public class CoinFieldView : MonoBehaviour
         return best;
     }
 
-    // 주워져 사라지는 중인 동전은 자리를 차지하지 않는다.
+    // 주워져 사라지는 중인 동전과 따로 두는 돈다발은 자리를 차지하지 않는다.
     private int CountStaying()
     {
         int count = 0;
 
         foreach (CoinView coin in _coins)
         {
-            count += coin.State == CoinState.Leaving ? 0 : 1;
+            count += coin.State == CoinState.Leaving || coin.IsBundle ? 0 : 1;
         }
 
         return count;
     }
 
-    private Vector2 PickGroundPoint()
+    // 여유만큼 땅 끝과 값표에서 떨어진 곳을 고른다.
+    private Vector2 PickGroundPoint(float margin)
     {
         Vector2 point;
+        float left = _ground.xMin + margin;
+        float right = _ground.xMax - margin;
 
         do
         {
-            point = new Vector2(Random.Range(_ground.xMin, _ground.xMax), Random.Range(_ground.yMin, _ground.yMax));
+            point = new Vector2(Random.Range(left, right), Random.Range(_ground.yMin, _ground.yMax));
         }
-        while (_priceTag.Contains(point));
+        while (point.x > _priceTag.xMin - margin && point.x < _priceTag.xMax + margin
+            && point.y > _priceTag.yMin - margin && point.y < _priceTag.yMax + margin);
 
         return point;
     }
@@ -266,6 +293,11 @@ public class CoinFieldView : MonoBehaviour
 
         foreach (CoinView coin in _lying)
         {
+            if (coin.IsBundle)
+            {
+                continue;
+            }
+
             float distance = Vector2.Distance(coin.Landing, point);
 
             if (distance < nearestDistance)

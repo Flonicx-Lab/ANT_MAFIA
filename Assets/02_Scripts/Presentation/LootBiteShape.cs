@@ -24,6 +24,7 @@ public class LootBiteShape
     public int FirstColumn { get; private set; }
     public int LastColumn { get; private set; }
     public int BottomRow { get; private set; }
+    public int TopRow { get; private set; }
 
     public LootBiteShape(bool[] solid, int size)
     {
@@ -96,6 +97,9 @@ public class LootBiteShape
         return FindSideContact(row, true);
     }
 
+    // 그 열에서 가장 높은 남은 칸의 줄이다. 비었으면 바닥 줄이다.
+    public int FindTopRow(int column) => Mathf.Max(BottomRow, FindHighestCell(column, Size - 1));
+
     // 빨강은 남은 부분, 초록은 뜯긴 자리에 맞닿은 단면이다.
     public void WriteMask(Texture2D mask)
     {
@@ -167,6 +171,7 @@ public class LootBiteShape
         FirstColumn = Size - 1;
         LastColumn = 0;
         BottomRow = Size - 1;
+        TopRow = 0;
 
         for (int i = 0; i < _solid.Length; i++)
         {
@@ -175,6 +180,7 @@ public class LootBiteShape
                 FirstColumn = Mathf.Min(FirstColumn, i % Size);
                 LastColumn = Mathf.Max(LastColumn, i % Size);
                 BottomRow = Mathf.Min(BottomRow, i / Size);
+                TopRow = Mathf.Max(TopRow, i / Size);
             }
         }
     }

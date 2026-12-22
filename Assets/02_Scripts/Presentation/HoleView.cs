@@ -5,6 +5,8 @@ using UnityEngine;
 public class HoleView : MonoBehaviour
 {
     public const int QueueCapacity = 30;
+    public const int SinkingOrder = 590; // 구멍 위쪽만 남기는 마스크가 자르는 순서다
+    public const float OpeningWidth = 1.9f;
 
     private const int ShortRows = 3;
     private const int ShortColumns = 4;
@@ -18,6 +20,10 @@ public class HoleView : MonoBehaviour
     private const float EnterSeconds = 0.1f;
     private const float SinkSeconds = 0.15f;
     private const int FallingOrder = 600;
+    private const float WidenRatio = 0.3f;
+    private const float WidenSeconds = 0.2f;
+    private const float RimGap = 1.5f;
+    private const float FrontRimDepth = 0.5f;
     // 아래는 모두 구멍 가운데에서 잰 자리다.
     private static readonly Vector2 s_headOffset = new(1.25f, -0.125f);
     private static readonly Vector2 s_exitOffset = new(1.85f, -0.6f);
@@ -31,10 +37,14 @@ public class HoleView : MonoBehaviour
     [SerializeField] private Sprite _pieceArt;
     [SerializeField] private float _pieceScale = 0.044f;
     [SerializeField] private int _insideOrder = -1005; // 어두운 속보다 앞, 테두리보다 뒤다
+    [SerializeField] private Transform[] _openingParts; // 큰 장물이 들어갈 때 함께 벌어진다
 
     private readonly List<Piece> _pieces = new();
     private readonly HeistAntView[] _droppers = new HeistAntView[2]; // 줄 맨 앞, 구멍 뒤쪽 순서다
     private int _emergeCount;
+    private Vector3[] _openingScales;
+    private float _widenRatio;
+    private bool _isWidening;
 
     private struct Piece
     {
@@ -63,10 +73,20 @@ public class HoleView : MonoBehaviour
         }
     }
 
+    // 장물의 처진 끝이 들어서는 곳이다.
+    public Vector2 EntryPoint => Center + new Vector2(0.15f, -0.1f);
+
     private Vector2 Center => transform.position;
+
+    private void Awake()
+    {
+        _openingScales = System.Array.ConvertAll(_openingParts, part => part.localScale);
+    }
 
     private void Update()
     {
+        AdvanceWidening(Time.deltaTime);
+
         for (int i = 0; i < _pieces.Count; i++)
         {
             AdvancePiece(i, Time.deltaTime);
@@ -187,6 +207,17 @@ public class HoleView : MonoBehaviour
         AdvancePiece(index, 0f);
     }
 
+    // 들고 온 장물을 기울이는 자리다. 넓은 장물일수록 구멍에서 떨어져 선다.
+    public Vector2 FindTipPoint(float lootWidth) => Center + new Vector2(RimGap + (lootWidth * 0.3f), -0.12f);
+
+    // 그 두께의 장물이 앞 테두리 아래로 완전히 사라지는 자리다.
+    public Vector2 FindSunkPoint(float lootHeight) => EntryPoint + (Vector2.down * (FrontRimDepth + lootHeight));
+
+    // 부르는 동안 벌어지고, 부르지 않으면 돌아온다.
+    public void Widen() => _isWidening = true;
+
+    public void DropLoot(LootLiftView loot, decimal amount) => _passage.DropLoot(loot, amount);
+
     private static int FindRow(int index)
     {
         int shortCount = ShortRows * ShortColumns;
@@ -195,6 +226,17 @@ public class HoleView : MonoBehaviour
     }
 
     private static bool IsLeftward(int row) => row % 2 == 1;
+
+    private void AdvanceWidening(float deltaSeconds)
+    {
+        _widenRatio = Mathf.MoveTowards(_widenRatio, _isWidening ? 1f : 0f, deltaSeconds / WidenSeconds);
+        _isWidening = false;
+
+        for (int i = 0; i < _openingParts.Length; i++)
+        {
+            _openingParts[i].localScale = _openingScales[i] * (1f + (WidenRatio * Mathf.SmoothStep(0f, 1f, _widenRatio)));
+        }
+    }
 
     private int FindIdle()
     {

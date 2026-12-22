@@ -21,6 +21,7 @@ public class PickupAmountView : MonoBehaviour
 
     private float[] _ages;
     private Vector2[] _origins;
+    private float[] _sizes;
     private int _latest;
     private decimal _latestAmount;
     private float _popAge;
@@ -29,6 +30,7 @@ public class PickupAmountView : MonoBehaviour
     {
         _ages = new float[_labels.Length];
         _origins = new Vector2[_labels.Length];
+        _sizes = new float[_labels.Length];
         Array.Fill(_ages, LifeSeconds);
         Array.ForEach(_labels, label => label.enabled = false);
     }
@@ -44,7 +46,8 @@ public class PickupAmountView : MonoBehaviour
         }
     }
 
-    public void Show(Vector2 position, decimal amount)
+    // 크기는 보통 글자를 1로 본다. 이어 더한 돈은 가장 큰 크기로 쓴다.
+    public void Show(Vector2 position, decimal amount, float size)
     {
         if (_ages[_latest] >= JoinSeconds)
         {
@@ -53,8 +56,9 @@ public class PickupAmountView : MonoBehaviour
 
         // 보유 돈의 표시처럼 센트 아래를 버린다.
         _latestAmount += amount;
+        _sizes[_latest] = Mathf.Max(_sizes[_latest], size);
         _labels[_latest].text = $"+${Math.Floor(_latestAmount * CentsPerDollar) / CentsPerDollar:#,##0.##}";
-        float halfWidth = _labels[_latest].preferredWidth * 0.5f;
+        float halfWidth = _labels[_latest].preferredWidth * 0.5f * _sizes[_latest];
         _origins[_latest].x = Mathf.Max(_origins[_latest].x, _leftEdge + halfWidth);
         _popAge = 0f;
         Refresh(_latest);
@@ -75,6 +79,7 @@ public class PickupAmountView : MonoBehaviour
 
         _latest = (_latest + 1) % _labels.Length;
         _latestAmount = 0m;
+        _sizes[_latest] = 0f;
         _ages[_latest] = 0f;
         _origins[_latest] = origin;
     }
@@ -86,7 +91,7 @@ public class PickupAmountView : MonoBehaviour
         float pop = index == _latest ? Mathf.Clamp01(1f - (_popAge / PopSeconds)) : 0f;
         label.enabled = progress < 1f;
         label.transform.position = _origins[index] + new Vector2(0f, RiseHeight * progress);
-        label.transform.localScale = Vector3.one * (1f + (PopRatio * pop));
+        label.transform.localScale = Vector3.one * (_sizes[index] * (1f + (PopRatio * pop)));
         label.alpha = Mathf.Clamp01((LifeSeconds - _ages[index]) / FadeSeconds);
     }
 }
