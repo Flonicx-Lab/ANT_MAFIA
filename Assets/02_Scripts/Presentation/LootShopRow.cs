@@ -16,6 +16,8 @@ public class LootShopRow : MonoBehaviour
 
     private bool IsUnlocked => _kind <= _game.UnlockedLoot;
 
+    public static string FindName(LootKind kind) => s_lootNames[(int)kind];
+
     private void OnEnable()
     {
         _button.Pressed += OnButtonPressed;
