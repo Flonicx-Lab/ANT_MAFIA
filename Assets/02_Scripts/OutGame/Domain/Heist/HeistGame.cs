@@ -20,7 +20,10 @@ public class HeistGame
     public Money Debt => _purse.Debt;
     public int StageIndex { get; private set; }
     public LootKind UnlockedLoot { get; private set; }
-    public LootKind? ErrandLoot => _errand.Loot;
+    public LootKind? ErrandLoot => IsPlacingClosed ? null : _errand.Loot;
+
+    // 달을 연 뒤에는 남은 장물만 치우고 모두가 달에 매달려야 판이 끝난다.
+    public bool IsPlacingClosed => UnlockedLoot == LootKind.Moon;
 
     // 화면은 아래 두 횟수가 늘면 직원을 움직인다. 저장하지 않는다.
     public int ErrandPlacedCount => _errand.PlacedCount;
@@ -219,16 +222,16 @@ public class HeistGame
 
     public bool CanPay(Money cost) => !IsFinished && Balance.CanAfford(cost);
 
-    public bool HasRoom(LootKind kind) => !IsMoonPending && _prices.Loots[(int)kind].Cells <= FreeCells;
+    public bool HasRoom(LootKind kind) => !IsPlacingClosed && _prices.Loots[(int)kind].Cells <= FreeCells;
 
     // 돈이 모자랄 때 외상으로 하나 놓을 수 있다. 갚기 전에는 또 놓지 못한다.
     public bool CanPlaceOnCredit(LootKind kind)
     {
-        return !IsFinished && Market.GetCount(ShopItem.Ledger) > 0 && !_purse.HasDebt
+        return !IsFinished && !IsPlacingClosed && Market.GetCount(ShopItem.Ledger) > 0 && !_purse.HasDebt
             && !Balance.CanAfford(new Money(_prices.Loots[(int)kind].PlaceCost));
     }
 
-    // 달은 열면 저절로 놓이므로 여기서 놓지 않는다. 달이 칸을 기다리는 동안은 다른 장물도 받지 않는다.
+    // 달은 열면 저절로 놓이므로 여기서 놓지 않는다.
     public HeistFailure PlaceLoot(LootKind kind)
     {
         bool isTooSoon = _placeWaitSeconds > 0d && !_errand.HasPlacedLast;
@@ -393,9 +396,9 @@ public class HeistGame
             return HeistFailure.RunFinished;
         }
 
-        if (kind > UnlockedLoot || kind == LootKind.Moon)
+        if (IsPlacingClosed || kind > UnlockedLoot || kind == LootKind.Moon)
         {
-            return HeistFailure.NotUnlocked;
+            return IsPlacingClosed ? HeistFailure.PlacingClosed : HeistFailure.NotUnlocked;
         }
 
         if (isTooSoon)
@@ -454,7 +457,7 @@ public class HeistGame
 
     private void RunErrand()
     {
-        if (Levels.GetCount(HeistPurchase.Errand) == 0 || !_errand.TryTakeTurn())
+        if (IsPlacingClosed || Levels.GetCount(HeistPurchase.Errand) == 0 || !_errand.TryTakeTurn())
         {
             return;
         }

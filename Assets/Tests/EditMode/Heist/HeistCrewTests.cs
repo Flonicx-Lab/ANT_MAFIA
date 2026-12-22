@@ -26,8 +26,8 @@ public class HeistCrewTests
     }
 
     [TestCase(LootKind.Donut, LootKind.Donut)]
-    [TestCase(LootKind.Moon, LootKind.Car)]
-    public void BoughtErrandPlacesNewestLootExceptMoon(LootKind unlocked, LootKind expected)
+    [TestCase(LootKind.Moon, null)]
+    public void BoughtErrandPlacesNewestLootExceptMoon(LootKind unlocked, LootKind? expected)
     {
         HeistGame game = Open(unlocked);
 

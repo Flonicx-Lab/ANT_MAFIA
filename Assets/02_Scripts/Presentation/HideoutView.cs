@@ -219,7 +219,9 @@ public class HideoutView : MonoBehaviour
         if (staff == HeistPurchase.Errand && HasStaff(staff))
         {
             string order = _game.ErrandLoot.HasValue ? LootShopRow.FindName(_game.ErrandLoot.Value) : RestingText;
-            job += $"\n지금은 {order}. 누르면 바뀐다";
+            job += _game.IsPlacingClosed
+                ? $"\n{LootShopRow.PlacingClosedText}"
+                : $"\n지금은 {order}. 누르면 바뀐다";
         }
 
         return HideoutTipView.Compose(AntGuide.FindName(staff), job);
