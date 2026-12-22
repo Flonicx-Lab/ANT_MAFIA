@@ -240,9 +240,15 @@ public class HeistScreen : MonoBehaviour
 
     private void FollowMark(LootBiteView view) => view.Mark.Follow(Time.deltaTime, _game.CanLift(view.Loot));
 
+    // 구멍에 놓였지만 아직 동전이 되지 않은 돈이다.
     private decimal CalculateArrivingAmount()
     {
-        decimal amount = _hole.ArrivingAmount + _helpers.ArrivingAmount;
+        decimal amount = _hole.FallingAmount + _hole.SinkingAmount + _helpers.ArrivingAmount;
+
+        if (_goods.SecondHole != null)
+        {
+            amount += _goods.SecondHole.SinkingAmount;
+        }
 
         foreach (HeistAntView view in Ants)
         {
