@@ -85,7 +85,7 @@ public static class HeistTestPrices
             StickyBiteAmount = 1, MerchantLiftRatio = 3, IronJawBiteTimeRatio = 0.5, LiftStrength = 2,
             SoldierLiftStrength = 4, LiftStrengthPerMouth = 0.5, LiftStartSeconds = 1.2, LiftWalkRatio = 1.5,
             BossDelaySeconds = 0.2,
-            CardFirstPieces = 40, CardPieceGrowth = 2, CardSlotCount = 6,
+            CardFirstPieces = 44, CardPieceGrowth = 2.05, CardSlotCount = 6,
             ChargePeriodSeconds = 12, ChargeSeconds = 3, ChargeSpeedRatio = 2,
             RaidPeriodSeconds = 10, RaidPieceRatio = 0.05, ShotPeriodSeconds = 8, ShotPieceRatio = 0.03,
             TunnelPeriodSeconds = 15, TunnelSeconds = 5, TunnelPerSecond = 1.2, SweepPeriodSeconds = 10,

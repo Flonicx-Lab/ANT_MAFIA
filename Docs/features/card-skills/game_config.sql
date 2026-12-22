@@ -4,8 +4,8 @@ insert into public.game_config (version, balance)
 select latest.version + 1,
     jsonb_set(latest.balance, '{heist,tuning}', (latest.balance #> '{heist,tuning}') || $json$
 {
-  "cardFirstPieces": 40,
-  "cardPieceGrowth": 2,
+  "cardFirstPieces": 44,
+  "cardPieceGrowth": 2.05,
   "cardSlotCount": 6,
   "chargePeriodSeconds": 12,
   "chargeSeconds": 3,

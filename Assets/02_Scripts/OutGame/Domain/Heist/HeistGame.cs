@@ -150,6 +150,13 @@ public class HeistGame
         Cards.Drop(_crew.Advance(seconds, Stage));
         Cards.Advance(seconds);
         _lifts.Advance(seconds, StageIndex);
+
+        // 달이 들어간 판에는 카드를 띄우지 않는다. 카드 화면이 결산을 가리기 때문이다.
+        if (!IsFinished)
+        {
+            Cards.Deck.Refresh();
+        }
+
         _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
     }
 

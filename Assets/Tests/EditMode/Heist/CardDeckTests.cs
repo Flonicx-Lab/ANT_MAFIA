@@ -21,11 +21,11 @@ public class CardDeckTests
     [Test]
     public void BarThresholdGrowsAndOverflowOpensNextOffer()
     {
-        Deck.CountPieces(39);
+        Deck.CountPieces(Deck.NeededPieces - 1);
         Deck.Refresh();
         Assert.That(Deck.IsChoosing, Is.False);
 
-        Deck.CountPieces(1 + 80 + 5);
+        Deck.CountPieces(1 + 90 + 5); // 첫 막대 44, 둘째 막대 90이다
         Deck.Refresh();
         Assert.That(Deck.IsChoosing, Is.True);
         Assert.That(Deck.Pick(Deck.Offer[0]), Is.True);
@@ -164,6 +164,25 @@ public class CardDeckTests
         Assert.That(restored.Offer, Is.EqualTo(Deck.Offer));
         Assert.That(restored.BarPieces, Is.EqualTo(Deck.BarPieces));
         Assert.That(restored.UsedSlotCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void MoonArrivalOpensNoOffer()
+    {
+        _prices.Tuning.CardFirstPieces = 1;
+        HeistSnapshot snapshot = _game.CreateSnapshot();
+        snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = 2 } };
+        _game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        _game.Advance(0.1);
+        Assert.That(_game.LiftMoon(), Is.EqualTo(HeistFailure.None));
+
+        for (int i = 0; i < 1000 && !_game.IsFinished; i++)
+        {
+            _game.Advance(0.1);
+        }
+
+        Assert.That(_game.IsFinished, Is.True);
+        Assert.That(Deck.IsChoosing, Is.False);
     }
 
     private static bool IsActive(CardKind kind) => kind >= CardKind.AllOut;

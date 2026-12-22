@@ -36,7 +36,6 @@ public class HeistCards
     {
         Actives.Advance(seconds);
         Skills.Advance(seconds, Actives);
-        Deck.Refresh();
     }
 
     public CardSnapshot CreateSnapshot() => Deck.CreateSnapshot();
