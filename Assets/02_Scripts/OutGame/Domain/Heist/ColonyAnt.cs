@@ -1,3 +1,5 @@
+using System;
+
 // 개미 한 마리의 상태와 문 짐, 진화를 담는다.
 public class ColonyAnt
 {
@@ -15,6 +17,26 @@ public class ColonyAnt
     {
         Kind = kind;
         RemainingSeconds = walkSeconds;
+    }
+
+    public HeistAntSnapshot CreateSnapshot()
+    {
+        return new HeistAntSnapshot
+        {
+            Kind = Kind,
+            Evolution = Evolution,
+            CarryCounts = (int[])_carryCountsByLoot.Clone()
+        };
+    }
+
+    public void Restore(HeistAntSnapshot snapshot)
+    {
+        Evolution = snapshot.Evolution;
+
+        for (int i = 0; i < Math.Min(_carryCountsByLoot.Length, snapshot.CarryCounts.Count); i++)
+        {
+            _carryCountsByLoot[i] = snapshot.CarryCounts[i];
+        }
     }
 
     // 이번에 남은 시간이 다 됐으면 참이다.

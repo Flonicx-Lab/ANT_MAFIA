@@ -30,6 +30,16 @@ public class LootTable
 
     public void Place(LootKind kind) => _loots.Add(new Loot(kind, _specs[(int)kind].Pieces));
 
+    public void Restore(IReadOnlyList<HeistLootSnapshot> snapshots)
+    {
+        _loots.Clear();
+
+        foreach (HeistLootSnapshot snapshot in snapshots)
+        {
+            _loots.Add(new Loot(snapshot.Kind, snapshot.RemainingPieces));
+        }
+    }
+
     public Loot Find(LootKind kind) => _loots.Find(loot => loot.Kind == kind);
 
     // 빈자리가 있는 장물 중 가장 뒤쪽 장물이다. 없으면 null이다.
