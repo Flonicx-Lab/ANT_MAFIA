@@ -99,6 +99,9 @@ public class PassageView : MonoBehaviour
         AdvanceDust(Time.deltaTime);
     }
 
+    // 그 종류의 장물이 아직 받침에 닿지 않았다.
+    public bool IsDropping(LootKind kind) => _loots.Exists(loot => loot.View.Kind == kind);
+
     public void Drop(decimal amount, Sprite art)
     {
         int index = FindIdle();
