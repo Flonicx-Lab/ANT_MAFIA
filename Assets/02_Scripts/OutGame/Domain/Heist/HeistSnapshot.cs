@@ -1,0 +1,22 @@
+using System.Collections.Generic;
+
+// 저장할 한 판의 상태를 한 시점에 복사해 담는다.
+public class HeistSnapshot
+{
+    public int StageIndex { get; set; }
+    public Money Balance { get; set; }
+
+    // 개미가 물고 있던 짐의 값까지 더한 값이다.
+    public Money GroundMoney { get; set; }
+    public LootKind UnlockedLoot { get; set; }
+    public LootKind? ErrandLoot { get; set; }
+    public bool IsFinished { get; set; }
+    public IReadOnlyDictionary<HeistPurchase, int> CountsByPurchase { get; set; }
+    public IReadOnlyList<HeistAntSnapshot> Ants { get; set; }
+    public IReadOnlyList<HeistLootSnapshot> Loots { get; set; }
+    public IReadOnlyDictionary<ShopItem, int> CountsByItem { get; set; }
+    public IReadOnlyDictionary<ColonyAntKind, ShopItem> EquipmentByKind { get; set; }
+
+    // 암시장 규칙 칸에 나와 있던 물건이다. 다 팔렸으면 null이다.
+    public ShopItem? RuleOffer { get; set; }
+}
