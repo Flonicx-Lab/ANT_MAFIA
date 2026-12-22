@@ -34,6 +34,7 @@ public class AntCrew
     public void Restore(IReadOnlyList<HeistAntSnapshot> snapshots, StageSpec stage)
     {
         _ants.Clear();
+        _holeQueue.Clear();
 
         for (int i = 0; i < snapshots.Count; i++)
         {
