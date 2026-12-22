@@ -8,6 +8,8 @@ public class CapoMergeView : MonoBehaviour
     private const float DustSeconds = 0.45f;
     private const float RingWidth = 0.45f;
     private const float RingHeight = 0.16f;
+    private const float DustLift = 0.32f; // 발이 아니라 몸을 덮는다
+    private const float DustSize = 1.4f;
     private const float DustGrowth = 0.6f;
     private const int JoinerOrder = 1750; // 걷는 개미와 장물보다 앞이다
     private const int DustOrder = 1800;
@@ -116,8 +118,8 @@ public class CapoMergeView : MonoBehaviour
     private void FadeDust(Merge merge)
     {
         float progress = Mathf.Clamp01((merge.Age - GatherSeconds) / DustSeconds);
-        merge.Dust.transform.position = merge.Leader.transform.position;
-        merge.Dust.transform.localScale = _dustPrefab.transform.localScale * (1f + (DustGrowth * progress));
+        merge.Dust.transform.position = merge.Leader.transform.position + (Vector3.up * DustLift);
+        merge.Dust.transform.localScale = _dustPrefab.transform.localScale * (DustSize + (DustGrowth * progress));
         merge.Dust.color = new Color(1f, 1f, 1f, 1f - (progress * progress));
     }
 }

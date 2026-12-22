@@ -2,11 +2,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 구멍 곁에서 일개미를 간부로 합치는 단추다. 간부 수와 모자란 일개미 수를 함께 알린다.
+// 구멍 곁에서 일개미를 간부로 합치는 단추다. 간부 수만큼 모자를 채우고, 모자란 일개미 수를 알린다.
 public class CapoOfferView : MonoBehaviour
 {
     private const float BaseScreenHeight = 720f;
     private static readonly Vector2 s_gapPixels = new(188f, -26f); // 구멍의 아래 테두리 가운데부터 단추 가운데까지다
+    private static readonly Color s_emptyHat = new(0.08f, 0.02f, 0.04f, 0.6f);
 
     [SerializeField] private Camera _camera;
     [SerializeField] private HoleView _hole;
@@ -14,6 +15,7 @@ public class CapoOfferView : MonoBehaviour
     [SerializeField] private Button _button;
     [SerializeField] private TMP_Text _titleLabel;
     [SerializeField] private TMP_Text _stateLabel;
+    [SerializeField] private Image[] _hats; // 간부 자리마다 하나다
     [SerializeField] private UiPalette _palette;
     [SerializeField] private HideoutTipView _tip;
 
@@ -61,11 +63,20 @@ public class CapoOfferView : MonoBehaviour
         var rim = new Vector2(_hole.transform.position.x, _hole.Area.yMin);
         Vector2 point = _camera.WorldToScreenPoint(rim);
         _panel.position = point + (s_gapPixels * (_camera.pixelHeight / BaseScreenHeight));
-        _stateLabel.text = missing > 0
-            ? $"{missing}마리 모자란다"
-            : $"{AntGuide.CapoName} {count}/{_game.Capos.Limit}";
-        _stateLabel.color = _palette.Find(missing > 0 ? UiColor.Expensive : UiColor.Affordable);
+        _stateLabel.text = missing > 0 ? $"{missing}마리 모자란다" : string.Empty;
+        _stateLabel.color = _palette.Find(UiColor.LightText);
+        ShowHats(count, missing == 0);
         ShowTip();
+    }
+
+    // 모자란 수를 적는 동안에는 같은 자리의 모자를 비운다.
+    private void ShowHats(int count, bool isShown)
+    {
+        for (int i = 0; i < _hats.Length; i++)
+        {
+            _hats[i].enabled = isShown && i < _game.Capos.Limit;
+            _hats[i].color = i < count ? Color.white : s_emptyHat;
+        }
     }
 
     private void ShowTip()
