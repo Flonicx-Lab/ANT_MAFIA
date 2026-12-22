@@ -14,6 +14,7 @@ public class BeatDirector : MonoBehaviour
     private BeatJudge _judge;
 
     public event Action BeatStarted;
+    public event Action BeatSucceeded;
     public event Action Arrived;
     public event Action BeatEnded;
 
@@ -73,6 +74,9 @@ public class BeatDirector : MonoBehaviour
                 // 판매를 먼저 해야 도착 알림을 받는 쪽이 이미 정적 구간임을 본다.
                 _runDirector.SellBody();
                 Arrived?.Invoke();
+                break;
+            case BeatResult.Success:
+                BeatSucceeded?.Invoke();
                 break;
         }
     }
