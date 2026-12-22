@@ -346,10 +346,7 @@ public class RunDirector : MonoBehaviour
             return;
         }
 
-        for (int i = 0; i < _roster.Carriers.Count; i++)
-        {
-            _roster.Carriers[i].Motor.ResetToStart();
-        }
+        _roster.ReturnToBurrow();
 
         if (IsChoosingCard)
         {
@@ -401,6 +398,7 @@ public class RunDirector : MonoBehaviour
                 CargoAssisted?.Invoke(carrier);
             }
 
+            carrier.Motor.Dash();
             Advance(carrier, seconds);
         }
     }
