@@ -37,9 +37,7 @@ public class TurfFightView : MonoBehaviour
     // 물고 있던 짐은 엔진이 이미 바닥 돈으로 바꿨다.
     public void Join(HeistAntView ant)
     {
-        ant.LeaveSpot();
-        ant.Hole.LeaveDropPlace(ant);
-        ant.Gear.EmptyBag();
+        ant.LeaveCrew();
         ExtraAnt fighter = new(ant.gameObject);
         fighter.SetOrder(FighterOrder);
         _fighters.Add(fighter);

@@ -90,7 +90,7 @@ public class HelperCrew : MonoBehaviour
 
             if (isEmerging)
             {
-                collector.EmergeAt(_hole.PickEmergePoint());
+                collector.EmergeAt(_hole.PickEmergePoint(), _hole.transform.position);
             }
         }
 
@@ -103,7 +103,7 @@ public class HelperCrew : MonoBehaviour
 
             if (isEmerging)
             {
-                honeyPot.EmergeAt(_hole.PickEmergePoint());
+                honeyPot.EmergeAt(_hole.PickEmergePoint(), _hole.transform.position);
             }
         }
     }

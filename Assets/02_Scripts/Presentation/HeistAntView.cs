@@ -6,12 +6,7 @@ public class HeistAntView : MonoBehaviour
 {
     private const float DashSpeed = 8f;
     private const float BiteDepth = 0.04f;
-    private const float QueueSpeed = 2.2f;
-    private const float QueueCatchUpRate = 3f;
-    private const float DropSeconds = 0.2f;
-    private const float DropTimeRatio = 0.35f;
-    private const float EmergeSeconds = 0.3f;
-    private const float EmergeSize = 0.25f;
+    private const float TouchDistance = 0.08f;
     private const float TiltSpeed = 540f;
     private const int TearCrumbs = 9;
     private const float NextBiteGap = 0.42f; // 강철 이빨이 함께 뜯는 옆자리까지다
@@ -28,11 +23,10 @@ public class HeistAntView : MonoBehaviour
     private CrumbView _crumbs;
     private AntTraffic _traffic;
     private AntPathPlanner _planner;
-    private HoneyPotAntView _receiver; // 조각을 구멍 대신 받아 줄 꿀단지개미다
     private int _lane;
-    private float _emergeRatio;
-    private float _dropRatio;
-    private float _dropDuration;
+    private AntGlide _glide;
+    private AntPace _pace;
+    private AntDrop _drop;
     private AntCargo _cargo;
     private int _slot;
     private AntState _shownState;
@@ -46,7 +40,7 @@ public class HeistAntView : MonoBehaviour
     // 짐을 놓거나 곁에서 기다릴 구멍이다.
     public HoleView Hole { get; private set; }
     public bool IsBiting => Ant.State == AntState.Biting;
-    public bool IsDropping { get; private set; }
+    public bool IsDropping => _drop.IsDropping;
     public bool IsFlying => _wings != null && _wings.IsFlying;
     public bool IsAttached => Spot != null && _route.Points.Count == 0 && !_planner.IsCutOff(Spot);
     public bool IsCarriedAloft => _lift != null && _lift.HasGathered && _lift.IsAloft;
@@ -73,13 +67,13 @@ public class HeistAntView : MonoBehaviour
     // 엔진은 이미 받았지만 화면에서는 아직 입에 문 돈이다.
     public decimal ArrivingAmount => IsDropping && _cargo.IsHeld ? _cargo.Amount : 0m;
 
-    private Vector2 Position { get; set; }
+    public Vector2 MouthPosition => transform.TransformPoint(_mouthOffset);
 
-    private Vector2 MouthPosition => transform.TransformPoint(_mouthOffset);
+    private Vector2 Position { get; set; }
 
     private float Facing => Spot != null && Spot.IsRightSide(_slot) ? -1f : 1f;
 
-    // 새 개미는 구멍 속에서 작게 시작해 걸어 나온다.
+    // 새 개미는 구멍 속에서 뛰어나온 뒤 걷는다.
     public void Begin(ColonyAnt ant, CrumbView crumbs, AntTraffic traffic)
     {
         Ant = ant;
@@ -89,21 +83,24 @@ public class HeistAntView : MonoBehaviour
         Hole = traffic.FirstHole;
         _lane = traffic.Ants.Count;
         _planner = new AntPathPlanner(_route, traffic, _lane, _wings != null);
+        _pace = new AntPace(_lane);
+        _pace.Restart(ant.RemainingSeconds);
         _shownState = ant.State;
         _evolution.Restore(ant.Evolution);
         Position = Hole.PickEmergePoint();
-        transform.position = Position;
         _cargo = new AntCargo(_body, _gear);
-        Face(1f);
+        _glide = new AntGlide(_body, _size);
+        _drop = new AntDrop(_body, _glide, _cargo);
+        _glide.PlaceAt(Position);
+        _glide.EmergeFrom(Hole.transform.position);
     }
 
     // 이어 연 판에서만 부른다. 잡아 둔 길의 그만큼을 이미 걸은 것으로 옮긴다.
     public void SkipAhead(float pathRatio)
     {
-        _emergeRatio = 1f;
+        _glide.SkipEmerging();
         WalkPath(RemainingLength * pathRatio);
-        transform.position = Position;
-        Face(transform.localScale.x);
+        _glide.PlaceAt(Position);
         ApplyOrder();
     }
 
@@ -141,6 +138,20 @@ public class HeistAntView : MonoBehaviour
         _route.Clear();
     }
 
+    // 놀이판에서 빠질 때 맡아 둔 자리를 모두 비운다.
+    // 놓던 조각은 마저 놓는다. 꿀단지개미가 받기로 한 짐이 오지 않으면 배를 쏟지 못하고 멈춘다.
+    public void LeaveCrew()
+    {
+        LeaveSpot();
+
+        if (IsDropping)
+        {
+            _drop.Finish(this);
+        }
+
+        Gear.EmptyBag();
+    }
+
     // 설 장물이 없을 때 기다릴 곳으로 간다.
     public void WaitByHole()
     {
@@ -157,19 +168,21 @@ public class HeistAntView : MonoBehaviour
         {
             ApplyStateChange(_shownState);
             _shownState = Ant.State;
+            _pace.Restart(Ant.RemainingSeconds);
         }
     }
 
     public void Follow(float deltaSeconds)
     {
         IsOnBridge = _traffic.IsOnBridge(Position);
-        _emergeRatio = Mathf.MoveTowards(_emergeRatio, 1f, deltaSeconds / EmergeSeconds);
+        _pace.Observe(Ant.RemainingSeconds, deltaSeconds);
+        _body.Rhythm = Ant.State == AntState.Lifting ? 1f : _pace.Rhythm; // 함께 들 때는 발을 맞춘다
         _body.Stand();
 
         switch (Ant.State)
         {
             case AntState.Returning when IsDropping:
-                FollowDrop(deltaSeconds);
+                Position = _drop.Follow(this, deltaSeconds);
                 break;
             case AntState.Returning:
                 FollowWalk(deltaSeconds);
@@ -194,7 +207,7 @@ public class HeistAntView : MonoBehaviour
                 FollowLift(deltaSeconds);
                 break;
             case AntState.Waiting:
-                FollowSlot(deltaSeconds, transform.localScale.x);
+                FollowSlot(deltaSeconds, _glide.Side);
                 break;
         }
     }
@@ -202,11 +215,15 @@ public class HeistAntView : MonoBehaviour
     // 모두의 비켜설 자리가 정해진 뒤에 몸을 옮긴다. 다리는 실제로 나아간 만큼 움직인다.
     public void Present(float deltaSeconds)
     {
-        Vector2 previous = transform.position;
-        transform.position = Position + Dodge;
+        // 카드를 고르고 난 첫 프레임처럼 시간이 흐르지 않았으면 그대로 둔다.
+        if (deltaSeconds <= 0f)
+        {
+            return;
+        }
+
         transform.rotation = _traffic.FindTilt(this, TiltSpeed * deltaSeconds);
-        Face(transform.localScale.x);
-        Vector2 movement = transform.InverseTransformVector((Vector2)transform.position - previous);
+        Glide(deltaSeconds);
+        Vector2 movement = _glide.LocalMovement;
 
         if (_wings != null)
         {
@@ -219,7 +236,21 @@ public class HeistAntView : MonoBehaviour
         _body.Advance(deltaSeconds, IsFlying || isGliding ? Vector2.zero : movement);
         FollowEvolution(deltaSeconds, movement);
         ApplyOrder();
-        _body.ShowShadow(!_traffic.IsAloft(this));
+        _body.ShowShadow(!_traffic.IsAloft(this) && !_glide.IsEmerging);
+    }
+
+    // 다리와 들린 장물에서는 발이 떨어지지 않게 붙고, 땅에서는 관성 있게 걷는다.
+    private void Glide(float deltaSeconds)
+    {
+        _glide.MoveTo(Position, deltaSeconds);
+
+        if ((IsOnBridge && !IsFlying) || (_lift != null && _lift.HasGathered))
+        {
+            _glide.Ride(Dodge, deltaSeconds, _evolution.SizeRatio);
+            return;
+        }
+
+        _glide.Follow(_route, Dodge, deltaSeconds, _evolution.SizeRatio);
     }
 
     // 엔진은 짐이 구멍에 들어갈 때 진화시키지만, 색은 조각이 입을 떠난 뒤에 바꾼다.
@@ -238,7 +269,7 @@ public class HeistAntView : MonoBehaviour
         // 놓는 도중에 다음 일이 시작되면 남은 동작만 줄이고 조각은 반드시 구멍에 넣는다.
         if (IsDropping)
         {
-            FinishDrop();
+            _drop.Finish(this);
         }
 
         if (previous == AntState.Biting && Ant.State == AntState.Carrying)
@@ -297,29 +328,12 @@ public class HeistAntView : MonoBehaviour
             return;
         }
 
-        IsDropping = true;
         _cargo.Settle(Ant.PaidAmount);
-        _receiver = _traffic.FindReceiver(Hole);
-
-        if (_receiver == null)
-        {
-            Hole = _traffic.FindOpenHole(Hole);
-        }
-
-        _dropRatio = 0f;
-        _dropDuration = Mathf.Max(0.01f, Mathf.Min(DropSeconds, (float)Ant.RemainingSeconds * DropTimeRatio));
+        HoneyPotAntView receiver = _traffic.FindReceiver(Hole);
+        Hole = receiver == null ? _traffic.FindOpenHole(Hole) : Hole;
+        _drop.Start(Hole, receiver, Ant.RemainingSeconds);
         _route.Clear();
     }
-
-    private void FinishDrop()
-    {
-        ReleasePiece();
-        Hole.LeaveDropPlace(this);
-        IsDropping = false;
-        _receiver = null;
-    }
-
-    private void ReleasePiece() => _cargo.Drop(MouthPosition, Hole, _receiver);
 
     private void ReleaseSpot()
     {
@@ -335,6 +349,12 @@ public class HeistAntView : MonoBehaviour
     {
         _planner.PlanApproach(Position, Spot, Spot.IsRightSide(_slot));
         _route.Points.Add(CalculateStandPoint());
+
+        // 다리로 가는 길은 다리 모양 그대로여야 한다.
+        if (!IsOnBridge && !Spot.IsInSky)
+        {
+            _route.RoundCorners(Position);
+        }
     }
 
     private Vector2 CalculateStandPoint()
@@ -358,16 +378,15 @@ public class HeistAntView : MonoBehaviour
             _planner.RefreshApproach(this, CalculateStandPoint());
         }
 
-        double remaining = System.Math.Max(0d, Ant.RemainingSeconds);
-        WalkPath(RemainingLength * (float)(deltaSeconds / (remaining + deltaSeconds)));
+        WalkPath(_pace.CalculateStep(RemainingLength, deltaSeconds));
         _body.Walk();
     }
 
-    // 멀리 있을수록 빨리 걸어 무리를 따라잡고, 닿으면 그쪽을 보며 몸을 조금씩 움직인다.
+    // 닿으면 그쪽을 보며 몸을 조금씩 움직인다.
     private void FollowSlot(float deltaSeconds, float facing)
     {
         float length = RemainingLength;
-        WalkPath(Mathf.Max(QueueSpeed, length * QueueCatchUpRate) * deltaSeconds);
+        WalkPath(AntPace.CalculateQueueStep(length, deltaSeconds));
 
         if (length > 0.01f)
         {
@@ -378,42 +397,6 @@ public class HeistAntView : MonoBehaviour
         {
             Face(facing);
             _body.Idle(Time.time + _lane);
-        }
-    }
-
-    // 앞 절반은 고개를 숙이고, 조각을 놓은 뒤 든다.
-    private void FollowDrop(float deltaSeconds)
-    {
-        // 꿀단지개미에게는 선 자리에서 던져 준다.
-        Vector2 point = Position;
-
-        if (_receiver == null && !Hole.TryTakeDropPlace(this, out point))
-        {
-            return;
-        }
-
-        if (Vector2.Distance(Position, point) > 0.02f)
-        {
-            Position = Vector2.MoveTowards(Position, point, DashSpeed * deltaSeconds);
-            Face(point.x - Position.x > 0.01f ? 1f : -1f);
-            _body.Walk();
-            return;
-        }
-
-        Face(_receiver == null ? Hole.FindQueueFacing(0) : _receiver.Position.x - Position.x);
-        _dropRatio += deltaSeconds / _dropDuration;
-
-        if (_dropRatio < 0.5f)
-        {
-            _body.Bow();
-            return;
-        }
-
-        ReleasePiece();
-
-        if (_dropRatio >= 1f)
-        {
-            FinishDrop();
         }
     }
 
@@ -456,7 +439,9 @@ public class HeistAntView : MonoBehaviour
         Position = Vector2.MoveTowards(Position, CalculateStandPoint(), DashSpeed * deltaSeconds);
         Face(_planner.IsCutOff(Spot) ? 1f : Facing);
 
-        if (Spot.IsLanded && !_planner.IsCutOff(Spot))
+        bool isTouching = _glide.IsNear(Position + Dodge, TouchDistance);
+
+        if (Spot.IsLanded && isTouching && !_planner.IsCutOff(Spot))
         {
             _chew.Advance(Ant.RemainingSeconds, MouthPosition, Position.y, Spot.CrumbColor);
         }
@@ -464,6 +449,12 @@ public class HeistAntView : MonoBehaviour
 
     private void WalkPath(float step)
     {
+        // 구멍에서 다 나온 뒤 걷는다. 늦은 만큼은 남은 시간으로 다시 나눠 걷는다.
+        if (_glide.IsEmerging)
+        {
+            return;
+        }
+
         Position = _route.Walk(Position, step, out float direction);
 
         if (direction != 0f)
@@ -472,18 +463,7 @@ public class HeistAntView : MonoBehaviour
         }
     }
 
-    private void Face(float direction)
-    {
-        float side = direction < 0f ? -1f : 1f;
-
-        if (side * transform.localScale.x < 0f)
-        {
-            _body.Turn();
-        }
-
-        float size = _size * Mathf.Lerp(EmergeSize, 1f, _emergeRatio) * _evolution.SizeRatio;
-        transform.localScale = new Vector3(side * size, size, 1f);
-    }
+    private void Face(float direction) => _glide.Face(direction);
 
     // 장물에 붙어 있으면 그 장물 앞에, 아니면 발 높이 순서로 그린다.
     private void ApplyOrder()
