@@ -98,7 +98,9 @@ public class GameConfig
         bool hasUnknownStage = Heist.Purchases.Values.Select(spec => (int?)spec.StageIndex)
             .Concat(Heist.Loots.Select(loot => loot.AutoLiftStageIndex))
             .Any(stageIndex => stageIndex < 0 || stageIndex >= StageCount);
-        if (freeCosts.Any(cost => cost < 0) || hasUnknownStage)
+        // 구멍을 막지 않는 장물(달)이 있어 0을 받는다.
+        bool hasNegativeBlock = Heist.Loots.Any(loot => loot.HoleBlockSeconds < 0);
+        if (freeCosts.Any(cost => cost < 0) || hasUnknownStage || hasNegativeBlock)
         {
             throw new InvalidDataException("기획표의 새 값이 범위를 벗어났습니다.");
         }
@@ -113,7 +115,7 @@ public class GameConfig
             .SelectMany(loot => new[]
             {
                 loot.Cells, loot.Pieces, (double)loot.PiecePrice, loot.BiteSeconds, loot.BiteSpots,
-                loot.LiftWeightRatio
+                loot.LiftWeightRatio, loot.PieceWeightRatio
             })
             .Concat(Heist.Loots.Skip(1).Select(loot => (double)loot.OpenCost))
             .Concat(Heist.Loots.Skip(1).Take(LootCount - 2).Select(loot => (double)loot.PlaceCost));

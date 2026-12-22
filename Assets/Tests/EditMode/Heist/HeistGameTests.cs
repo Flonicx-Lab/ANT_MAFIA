@@ -222,12 +222,13 @@ public class HeistGameTests
         CrewLevels levels = new(_prices.Purchases);
         CrewStats stats = new(_prices.Tuning, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
 
-        Assert.That(stats.CalculateHoneyPotShare(), Is.Zero);
+        Assert.That(stats.CalculateHoneyPotShare(false), Is.Zero);
 
         levels.Add(HeistPurchase.HoneyPot);
         levels.Add(HeistPurchase.HoleWidth);
 
-        Assert.That(stats.CalculateHoneyPotShare(), Is.EqualTo(0.6 / 2.3).Within(0.0001));
+        Assert.That(stats.CalculateHoneyPotShare(false), Is.EqualTo(0.6 / 2.3).Within(0.0001));
+        Assert.That(stats.CalculateHoneyPotShare(true), Is.EqualTo(1d));
     }
 
     [Test]

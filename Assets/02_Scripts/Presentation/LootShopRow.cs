@@ -76,7 +76,7 @@ public class LootShopRow : MonoBehaviour
         {
             Name = s_lootNames[(int)_kind],
             Detail = $"조각 {_spec.Pieces:#,##0}개",
-            Tip = $"{_spec.Cells}칸을 차지하고 조각 하나에 ${_spec.PiecePrice:#,##0.##}이다{DescribeEvolution()}"
+            Tip = $"{_spec.Cells}칸을 차지하고 조각 하나에 ${_spec.PiecePrice:#,##0.##}이다{DescribeBlock()}{DescribeEvolution()}"
         };
 
         if (IsUnlocked && _kind == LootKind.Moon)
@@ -88,6 +88,21 @@ public class LootShopRow : MonoBehaviour
         ApplyOffer(content);
 
         return content;
+    }
+
+    // 무겁지 않은 장물은 구멍을 막는 시간도 짧아 알리지 않는다.
+    private string DescribeBlock()
+    {
+        if (_spec.PieceWeightRatio <= 1d)
+        {
+            return string.Empty;
+        }
+
+        string block = _spec.HoleBlockSeconds > 0d
+            ? $". 통째로 들면 구멍이 {_spec.HoleBlockSeconds:0.##}초 막힌다"
+            : string.Empty;
+
+        return $"\n무거워서 느리게 나른다{block}";
     }
 
     // 달은 진화를 만들지 않는다.
