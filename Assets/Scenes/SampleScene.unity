@@ -20493,18 +20493,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2051501262539518499, guid: 8a6b230eaa1742d48a9f6357a6e0f8da, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 4290437623
+      value: 4279504682
       objectReference: {fileID: 0}
-    - target: {fileID: 4433485038006369042, guid: 8a6b230eaa1742d48a9f6357a6e0f8da, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4433485038006369042, guid: 8a6b230eaa1742d48a9f6357a6e0f8da, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4433485038006369042, guid: 8a6b230eaa1742d48a9f6357a6e0f8da, type: 3}
-      propertyPath: m_SizeDelta.y
+    - target: {fileID: 2420867264905663059, guid: 8a6b230eaa1742d48a9f6357a6e0f8da, type: 3}
+      propertyPath: m_SizeDelta.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5013621252879091719, guid: 8a6b230eaa1742d48a9f6357a6e0f8da, type: 3}
