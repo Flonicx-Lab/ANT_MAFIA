@@ -1,10 +1,10 @@
 using System;
 using UnityEngine;
 
-// 바뀐 진행 상태를 묶어서 서버에 남기고, 서버가 받았다고 알려 준 뒤에만 저장됨으로 본다.
+// 진행 상태가 바뀔 때마다 서버에 남기고, 서버가 받았다고 알려 준 뒤에만 저장됨으로 본다.
 public class ProgressSaver : MonoBehaviour
 {
-    private const float SaveIntervalSeconds = 5f;
+    private const float RetryIntervalSeconds = 5f;
 
     [SerializeField] private RunDirector _director;
 
@@ -23,9 +23,9 @@ public class ProgressSaver : MonoBehaviour
 
     private void OnEnable()
     {
-        _director.BalanceChanged += OnBalanceChanged;
-        _director.StageChanged += OnImmediateSaveNeeded;
-        _director.MergeCompleted += OnImmediateSaveNeeded;
+        _director.BalanceChanged += OnProgressChanged;
+        _director.StageChanged += OnProgressChanged;
+        _director.MergeCompleted += OnProgressChanged;
     }
 
     private void Update()
@@ -36,7 +36,7 @@ public class ProgressSaver : MonoBehaviour
         }
 
         _secondsSinceSave += Time.unscaledDeltaTime;
-        if (_secondsSinceSave >= SaveIntervalSeconds)
+        if (_secondsSinceSave >= RetryIntervalSeconds)
         {
             SaveAsync();
         }
@@ -44,9 +44,9 @@ public class ProgressSaver : MonoBehaviour
 
     private void OnDisable()
     {
-        _director.BalanceChanged -= OnBalanceChanged;
-        _director.StageChanged -= OnImmediateSaveNeeded;
-        _director.MergeCompleted -= OnImmediateSaveNeeded;
+        _director.BalanceChanged -= OnProgressChanged;
+        _director.StageChanged -= OnProgressChanged;
+        _director.MergeCompleted -= OnProgressChanged;
     }
 
     public void Begin(ProgressRepository repository)
@@ -59,25 +59,28 @@ public class ProgressSaver : MonoBehaviour
     public void Close()
     {
         _isClosing = true;
-        OnImmediateSaveNeeded();
+        OnProgressChanged();
+        _secondsSinceSave = RetryIntervalSeconds;
     }
 
-    private void OnBalanceChanged()
+    // 다음 프레임에 저장한다. 보내는 중이면 응답이 온 다음 프레임에 최신 상태를 한 번만 보낸다.
+    private void OnProgressChanged()
     {
         _hasUnsavedChange = true;
 
-        // 보내는 중이거나 실패 표시 중이면 그 표시를 지우지 않는다.
-        if (!_isSaving && Status != SaveStatus.Failed)
+        // 실패 중에는 재시도 간격을 지킨다. 연결이 끊긴 동안 매 프레임 다시 보내지 않기 위해서다.
+        if (Status == SaveStatus.Failed)
+        {
+            return;
+        }
+
+        _secondsSinceSave = RetryIntervalSeconds;
+
+        // 보내는 중이면 그 표시를 지우지 않는다.
+        if (!_isSaving)
         {
             SetStatus(SaveStatus.Unsaved);
         }
-    }
-
-    // 단계 전환과 합성 완료는 주기를 기다리지 않고 다음 프레임에 저장한다. 보내는 중이면 끝난 직후 보낸다.
-    private void OnImmediateSaveNeeded()
-    {
-        OnBalanceChanged();
-        _secondsSinceSave = SaveIntervalSeconds;
     }
 
     private async void SaveAsync()
@@ -107,8 +110,9 @@ public class ProgressSaver : MonoBehaviour
         catch (Exception exception)
         {
             // 보낸 내용이 서버에 남았는지 모르므로 어떤 실패든 다시 보낼 대상으로 되돌린다.
-            Debug.LogWarning($"진행 저장에 실패했습니다. 다음 주기에 다시 보냅니다. {exception.Message}", this);
+            Debug.LogWarning($"진행 저장에 실패했습니다. 5초 뒤 다시 보냅니다. {exception.Message}", this);
             _hasUnsavedChange = true;
+            _secondsSinceSave = 0f;
             SetStatus(SaveStatus.Failed);
         }
         finally
