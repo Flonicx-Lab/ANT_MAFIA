@@ -78,7 +78,7 @@ public class HudView : MonoBehaviour
 
         decimal shownBalance = Truncate(_director.Balance.Amount);
         _balanceLabel.text = $"${shownBalance:0.##}";
-        _hireLabel.text = $"운반개미 영입 ${_director.HireCost.Amount:0.##}";
+        _hireLabel.text = $"운반개미 영입\n${_director.HireCost.Amount:0.##}";
         _hireButton.interactable = !_director.IsRallied && _director.Balance.CanAfford(_director.HireCost);
 
         _strengthLabel.text = $"근력 {Truncate(_director.TotalStrength):0.##}/{_director.RequiredStrength:0.##}";
@@ -113,12 +113,12 @@ public class HudView : MonoBehaviour
 
         if (!_director.TryGetUpgradeCost(upgrade, out Money cost))
         {
-            label.text = $"{upgradeName} {level}단계 최대";
+            label.text = $"{upgradeName}\n{level}단계 최대";
             button.interactable = false;
             return;
         }
 
-        label.text = $"{upgradeName} {level}→{level + 1}단계 ${cost.Amount:0.##}";
+        label.text = $"{upgradeName}\n{level}→{level + 1}단계 ${cost.Amount:0.##}";
         button.interactable = _director.Balance.CanAfford(cost);
     }
 
