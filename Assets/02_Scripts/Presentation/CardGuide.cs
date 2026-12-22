@@ -1,6 +1,8 @@
-// 카드 스물한 장의 이름, 효과 한 문장, 시너지 이름이다.
+// 카드 스물한 장의 이름과 효과 한 문장, 종류와 시너지의 이름이다.
 public static class CardGuide
 {
+    private const int CardsPerGroup = 6;
+
     private static readonly string[] s_names = // CardKind 순서다
     {
         "단체 돌격", "낙하 습격", "조각 새총", "땅굴", "빗자루", "도미노",
@@ -35,6 +37,20 @@ public static class CardGuide
     };
 
     private static readonly string[] s_synergies = { "슈거 러시", "떡고물", "지진", "금 간 자리" }; // SynergyKind 순서다
+
+    private static readonly string[] s_groups = { "스킬", "짝", "진화", "즉시 발동" }; // CardGroup 순서다
+
+    private static readonly string[] s_timings = // CardGroup 순서다
+    {
+        "저절로 계속 터진다", "늘 켜져 있다", "더 세게 계속 터진다", "지금 한 번 터진다"
+    };
+
+    // 액티브 세 장은 진화 다음 묶음의 번호를 쓴다.
+    public static CardGroup FindGroup(CardKind kind) => (CardGroup)((int)kind / CardsPerGroup);
+
+    public static string FindName(CardGroup group) => s_groups[(int)group];
+
+    public static string DescribeTiming(CardGroup group) => s_timings[(int)group];
 
     public static string FindName(CardKind kind) => s_names[(int)kind];
 
