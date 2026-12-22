@@ -4,10 +4,7 @@ using System.Linq;
 // 확정 스펙의 값으로 채운 시험용 가격표를 만든다.
 public static class HeistTestPrices
 {
-    private static readonly (double WeightRatio, int? AutoStageIndex)[] s_liftRules =
-    {
-        (1, 1), (1.1, 2), (1.25, 3), (1.5, null), (2, null)
-    };
+    private static readonly double[] s_liftWeightRatios = { 1, 1.1, 1.25, 1.5, 2 };
 
     private static readonly (double PieceWeightRatio, double HoleBlockSeconds)[] s_blockRules =
     {
@@ -29,7 +26,7 @@ public static class HeistTestPrices
                 Loot(290m, 200m, 4, 400, 6m, 3.2, 10), Loot(3000m, 2000m, 8, 1200, 18m, 4.8, 16),
                 Loot(10000m, 0m, 16, 8000, 30m, 7.0, 30)
             }
-            .Zip(s_liftRules, ApplyLiftRule).Zip(s_blockRules, ApplyBlockRule).ToArray(),
+            .Zip(s_liftWeightRatios, ApplyLiftWeight).Zip(s_blockRules, ApplyBlockRule).ToArray(),
             Purchases = CreatePurchases(),
             ShopItems = new[]
             {
@@ -116,10 +113,9 @@ public static class HeistTestPrices
         };
     }
 
-    private static LootSpec ApplyLiftRule(LootSpec loot, (double WeightRatio, int? AutoStageIndex) rule)
+    private static LootSpec ApplyLiftWeight(LootSpec loot, double weightRatio)
     {
-        loot.LiftWeightRatio = rule.WeightRatio;
-        loot.AutoLiftStageIndex = rule.AutoStageIndex;
+        loot.LiftWeightRatio = weightRatio;
 
         return loot;
     }

@@ -149,7 +149,7 @@ public class HeistAutoPlayer
             }
             else if (!loot.IsMarked)
             {
-                _game.ToggleMark(loot);
+                _game.Steal(loot);
             }
         }
     }

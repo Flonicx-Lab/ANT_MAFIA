@@ -194,8 +194,6 @@ public class GameConfigTests
     [TestCase(@", ""pieceWeightRatio"": 1.6", "", TestName = "Parse_MissingPieceWeight_Throws")]
     [TestCase(@"""pieceWeightRatio"": 1.6", @"""pieceWeightRatio"": 0", TestName = "Parse_ZeroPieceWeight_Throws")]
     [TestCase(@"""holeBlockSeconds"": 0.4", @"""holeBlockSeconds"": -1", TestName = "Parse_NegativeHoleBlock_Throws")]
-    [TestCase(@", ""autoLiftStageIndex"": null}", "}", TestName = "Parse_MissingAutoLiftStage_Throws")]
-    [TestCase(@"""autoLiftStageIndex"": 3", @"""autoLiftStageIndex"": 5", TestName = "Parse_UnknownAutoLiftStage_Throws")]
     [TestCase(@"""holePerSecond"": 1.3", @"""holePerSecond"": 0", TestName = "Parse_ZeroTuning_Throws")]
     [TestCase(@"""Boss""", @"""99""", TestName = "Parse_UnknownPurchase_Throws")]
     [TestCase(@"""item"": ""Slide""", @"""item"": ""Ledger""", TestName = "Parse_DuplicateShopItem_Throws")]

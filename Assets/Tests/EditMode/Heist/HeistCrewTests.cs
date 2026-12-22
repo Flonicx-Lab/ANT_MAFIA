@@ -94,16 +94,37 @@ public class HeistCrewTests
     }
 
     [Test]
-    public void OnlyUnmarkedLiftsCountForBoss()
+    public void BossMakesEveryAntStronger()
     {
-        _prices.Loots[0].Pieces = 1;
-        HeistGame marked = Open(LootKind.Sugar, HeistPurchase.Boss);
-        marked.ToggleMark(marked.Loots[0]);
-        marked.Advance(0.01);
+        ColonyAnt ant = new(ColonyAntKind.Worker, 0d);
+        BlackMarket market = new(_prices.ShopItems, new Random(1));
+        CrewLevels levels = new(_prices.Purchases);
+        CrewStats stats = new(_prices, levels, market, new Random(1));
+        double strength = stats.CalculateLiftStrength(ant);
 
-        Assert.That(marked.AutoLiftCount, Is.Zero);
+        levels.Add(HeistPurchase.Boss);
 
-        HeistGame game = Open(LootKind.Sugar, HeistPurchase.Boss);
+        Assert.That(stats.CalculateLiftStrength(ant), Is.EqualTo(strength * CrewStats.BossLiftRatio));
+    }
+
+    [Test]
+    public void OnlyUnpressedLiftsCountForBoss()
+    {
+        HeistSnapshot snapshot = Open(LootKind.Sugar).CreateSnapshot();
+        snapshot.Loots = new[]
+        {
+            new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 1, IsTreasure = true }
+        };
+        HeistGame stolen = HeistGame.Restore(_prices, new Random(1), snapshot);
+        stolen.Advance(0.01);
+        stolen.Steal(stolen.Loots[0]);
+        stolen.Advance(0.01);
+
+        Assert.That(stolen.Loots[0].IsBeingLifted, Is.True);
+        Assert.That(stolen.AutoLiftCount, Is.Zero);
+
+        snapshot.LiftedKinds = new[] { LootKind.Sugar };
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
 
         for (int i = 0; i < 40 && game.AutoLiftCount == 0; i++)
         {

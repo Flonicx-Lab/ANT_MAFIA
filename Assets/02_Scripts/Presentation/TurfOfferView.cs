@@ -17,6 +17,9 @@ public class TurfOfferView : MonoBehaviour
 
     private readonly Vector3[] _corners = new Vector3[4];
 
+    // 눌러야 하는 장물의 화면 자리다. 단추가 덮으면 잘못 사게 되므로 겹치는 동안 숨는다. 없으면 null이다.
+    public Rect? KeptClear { private get; set; }
+
     public event Action BuyPressed;
     public event Action SeizePressed;
 
@@ -35,7 +38,6 @@ public class TurfOfferView : MonoBehaviour
     // 상점이나 화면 끝에 걸리지 않게 당겨 놓는다. 자리는 묶음의 위 가운데다.
     public void Show(StageSpec stage, bool canBuy, bool canSeize, Vector2 screenPoint)
     {
-        gameObject.SetActive(true);
         var rect = (RectTransform)transform;
         var size = Vector2.Scale(rect.rect.size, rect.lossyScale);
         _shop.GetWorldCorners(_corners);
@@ -43,6 +45,9 @@ public class TurfOfferView : MonoBehaviour
         float x = Mathf.Clamp(screenPoint.x, halfWidth, _corners[0].x - halfWidth);
         float y = Mathf.Clamp(screenPoint.y, size.y + EdgePixels, Screen.height - EdgePixels);
         rect.position = new Vector2(x, y);
+        bool isBlocking = KeptClear is Rect area
+            && area.Overlaps(new Rect(x - (size.x * 0.5f), y - size.y, size.x, size.y));
+        gameObject.SetActive(!isBlocking);
 
         _priceLabel.text = $"${stage.ExpandCost:#,##0.##}";
         _priceLabel.color = FindColor(canBuy);

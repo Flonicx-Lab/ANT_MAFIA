@@ -26,13 +26,14 @@ public class HeistGameTests
         }
     }
 
-    // 손으로 줍기만 하면서 잔액을 모은다.
+    // 줍고 진짜 장물을 누르기만 하면서 잔액을 모은다.
     private static void Earn(HeistGame game, decimal amount)
     {
         for (int i = 0; i < 100000 && game.Balance.Amount < amount; i++)
         {
             game.Advance(0.1);
             game.Collect(game.GroundMoney.Amount);
+            game.Loots.ToList().ForEach(loot => game.Steal(loot));
 
             if (game.Loots.Count == 0)
             {
@@ -41,9 +42,22 @@ public class HeistGameTests
         }
     }
 
+    private HeistGame Open(params HeistLootSnapshot[] loots)
+    {
+        HeistSnapshot snapshot = CreateGame().CreateSnapshot();
+        snapshot.Loots = loots;
+
+        return HeistGame.Restore(_prices, new Random(1), snapshot);
+    }
+
+    private static HeistLootSnapshot Treasure(LootKind kind, int pieces)
+    {
+        return new HeistLootSnapshot { Kind = kind, RemainingPieces = pieces, IsTreasure = true };
+    }
+
     private LootTable PlaceLoots(params LootKind[] kinds)
     {
-        LootTable table = new(_prices.Loots);
+        LootTable table = new(_prices.Loots, new Random(1));
 
         foreach (LootKind kind in kinds)
         {
@@ -236,7 +250,7 @@ public class HeistGameTests
     [Test]
     public void NewLootTakesSmallestEmptySpot()
     {
-        LootTable table = new(_prices.Loots);
+        LootTable table = new(_prices.Loots, new Random(1));
         table.Place(LootKind.Sugar);
         table.Place(LootKind.Sugar);
         table.Place(LootKind.Sugar);
@@ -418,93 +432,91 @@ public class HeistGameTests
     }
 
     [Test]
-    public void MarkedLootIsLiftedOnceStrongEnoughAndPaysOnGround()
+    public void TreasureWaitsForPressAndPaysOnGround()
     {
-        _prices.Loots[0].Pieces = 4;
-        HeistGame game = CreateGame();
+        _prices.Loots[0].BiteSeconds = 100;
+        _prices.Tuning.LiftStrength = 0.4;
+        HeistGame game = Open(Treasure(LootKind.Sugar, 6));
         Loot sugar = game.Loots[0];
-        _prices.Tuning.LiftStrength = 1;
 
-        Assert.That(game.ToggleMark(sugar), Is.EqualTo(HeistFailure.None));
-        Run(game, 2.0);
-        Assert.That(sugar.IsBeingLifted, Is.False);
+        Run(game, 3.0);
+        Assert.That(game.Steal(sugar), Is.EqualTo(HeistFailure.NotLiftable));
 
         _prices.Tuning.LiftStrength = 2;
-        game.Advance(0.1);
+        Run(game, 5.0);
+        Assert.That(sugar.IsKept, Is.True);
+        Assert.That(sugar.IsBeingLifted, Is.False);
+        Assert.That(sugar.RemainingPieces, Is.EqualTo(6));
+
+        Assert.That(game.Steal(sugar), Is.EqualTo(HeistFailure.None));
         Assert.That(sugar.IsBeingLifted, Is.True);
-        Assert.That(game.Ants.Count(ant => ant.LiftedLoot == sugar), Is.EqualTo(2));
-        Assert.That(game.ToggleMark(sugar), Is.EqualTo(HeistFailure.NotLiftable));
+        Assert.That(game.Steal(sugar), Is.EqualTo(HeistFailure.NotLiftable));
         Assert.That(game.GroundMoney.Amount, Is.Zero);
 
         Run(game, 5.0);
-        Assert.That(game.GroundMoney.Amount, Is.EqualTo(4m));
+        Assert.That(game.GroundMoney.Amount, Is.EqualTo(6m));
         Assert.That(game.Balance.Amount, Is.Zero);
         Assert.That(game.Loots, Is.Empty);
 
         game.Collect(100m);
-        Assert.That(game.Balance.Amount, Is.EqualTo(4m));
+        Assert.That(game.Balance.Amount, Is.EqualTo(6m));
     }
 
     [Test]
-    public void UnmarkedLootStaysInFirstStage()
+    public void OnlyTreasureCanBeStolenBeforeFirstTheft()
     {
-        _prices.Loots[0].Pieces = 3;
-        HeistGame game = CreateGame();
-        _prices.Tuning.LiftStrength = 1;
-        game.ToggleMark(game.Loots[0]);
-        game.ToggleMark(game.Loots[0]);
-        _prices.Tuning.LiftStrength = 2;
+        _prices.Loots[0].BiteSeconds = 100;
+        HeistGame game = Open(new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 6 });
 
-        Run(game, 1.0);
+        Run(game, 5.0);
 
-        Assert.That(game.Loots[0].LiftableSeconds, Is.GreaterThan(_prices.Tuning.BossDelaySeconds));
-        Assert.That(game.Loots[0].IsBeingLifted, Is.False);
+        Assert.That(game.CanLift(game.Loots[0]), Is.False);
+        Assert.That(game.Steal(game.Loots[0]), Is.EqualTo(HeistFailure.NotLiftable));
     }
 
-    [TestCase(0, false, new LootKind[0])]
-    [TestCase(1, false, new[] { LootKind.Sugar })]
-    [TestCase(2, false, new[] { LootKind.Sugar, LootKind.Donut })]
-    [TestCase(4, false, new[] { LootKind.Sugar, LootKind.Donut, LootKind.Watermelon })]
-    [TestCase(4, true, new[] { LootKind.Sugar, LootKind.Donut, LootKind.Watermelon, LootKind.Car })]
-    public void StagesUnlockAutoLiftFromFrontLoots(int stageIndex, bool hasBoss, LootKind[] expected)
+    [Test]
+    public void StolenKindsAreLiftedByThemselvesWhenStrongEnough()
     {
         HeistSnapshot snapshot = CreateGame().CreateSnapshot();
-        snapshot.StageIndex = stageIndex;
-        snapshot.UnlockedLoot = (LootKind)stageIndex;
-        snapshot.CountsByPurchase = hasBoss
-            ? new Dictionary<HeistPurchase, int> { { HeistPurchase.Boss, 1 } }
-            : new Dictionary<HeistPurchase, int>();
+        snapshot.LiftedKinds = new[] { LootKind.Sugar, LootKind.Car };
         snapshot.Loots = Enum.GetValues(typeof(LootKind)).Cast<LootKind>()
-            .Select(kind => new HeistLootSnapshot { Kind = kind, RemainingPieces = 1 }).ToArray();
+            .Select(kind => new HeistLootSnapshot { Kind = kind, RemainingPieces = 1 })
+            .Append(new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 12 }).ToArray();
         snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 8).ToArray();
         HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
 
         Run(game, 0.5);
 
-        Assert.That(game.Loots.Where(loot => loot.IsBeingLifted).Select(loot => loot.Kind), Is.EqualTo(expected));
+        Assert.That(game.Loots.Where(loot => loot.IsBeingLifted).Select(loot => loot.Kind),
+            Is.EqualTo(new[] { LootKind.Sugar, LootKind.Car }));
+        Assert.That(game.Loots.Last().IsBeingLifted, Is.False);
+
+        snapshot.Loots = new[] { snapshot.Loots[snapshot.Loots.Count - 1] };
+        snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 20).ToArray();
+        HeistGame strong = HeistGame.Restore(_prices, new Random(1), snapshot);
+        Run(strong, 0.5);
+        Assert.That(strong.Loots[0].IsBeingLifted, Is.True);
     }
 
     [Test]
     public void NearestAntIsCalledFirst()
     {
         _prices.Tuning.StartingWorkerCount = 9;
-        HeistGame game = CreateGame();
-
-        for (int i = 0; i < 2; i++)
-        {
-            game.PlaceLoot(LootKind.Sugar);
-            game.Advance(0.15);
-        }
+        HeistLootSnapshot sugar = new() { Kind = LootKind.Sugar, RemainingPieces = 12 };
+        HeistGame game = Open(sugar, sugar, Treasure(LootKind.Sugar, 12));
 
         for (int i = 0; i < 100 && game.Ants.Any(ant => ant.State != AntState.Biting); i++)
         {
             game.Advance(0.1);
         }
 
-        Loot last = game.Loots[2];
+        // 12조각이 절반이 되게 해 진짜 장물을 드러낸다. 필요한 힘의 세 배를 부르므로 다섯 마리가 온다.
+        _prices.Loots[0].Pieces = 24;
         _prices.Loots[0].BiteSeconds = 100;
-        _prices.Tuning.LiftStrength = 12.0 / 5;
-        game.ToggleMark(last);
+        _prices.Tuning.LiftStrength = 1.21;
+        game.Advance(0.01);
+        Loot last = game.Loots[2];
+        Assert.That(game.Steal(last), Is.EqualTo(HeistFailure.None));
 
         Assert.That(game.Ants.Where(ant => ant.LiftedLoot == last).Select(ant => ant.LastSpotIndex),
             Is.EquivalentTo(new[] { 2, 2, 2, 1, 1 }));
@@ -514,13 +526,11 @@ public class HeistGameTests
     [Test]
     public void HeavierLootTakesLongerToLift()
     {
-        HeistSnapshot snapshot = CreateGame().CreateSnapshot();
-        snapshot.Loots = new[]
-        {
-            new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 1, IsMarked = true },
-            new HeistLootSnapshot { Kind = LootKind.Car, RemainingPieces = 1, IsMarked = true }
-        };
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        HeistLootSnapshot sugar = Treasure(LootKind.Sugar, 1);
+        HeistLootSnapshot car = Treasure(LootKind.Car, 1);
+        sugar.IsMarked = true;
+        car.IsMarked = true;
+        HeistGame game = Open(sugar, car);
 
         game.Advance(0.1);
 
