@@ -11,6 +11,7 @@ public class CardDeck
     private readonly CardActives _actives;
     private readonly Random _random;
     private readonly List<CardKind> _offer = new();
+    private bool _isHeld;
 
     public int BarPieces { get; private set; }
     public int PickCount { get; private set; }
@@ -57,10 +58,15 @@ public class CardDeck
 
     public void CountPieces(int pieces) => BarPieces += pieces;
 
+    // 구역을 여는 장면이 끊기지 않게, 다시 풀 때까지 카드를 띄우지 않는다. 막대는 계속 찬다. 저장하지 않는다.
+    public void Hold() => _isHeld = true;
+
+    public void Release() => _isHeld = false;
+
     // 막대가 찼으면 카드를 띄운다. 남은 조각은 다음 막대로 넘어간다.
     public void Refresh()
     {
-        if (IsChoosing || BarPieces < NeededPieces)
+        if (_isHeld || IsChoosing || BarPieces < NeededPieces)
         {
             return;
         }

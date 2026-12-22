@@ -48,7 +48,9 @@ public class AntTraffic
         _viewsByAnt.Add(ant.Ant, ant);
     }
 
-    // 엔진에서 빠진 개미 하나를 떼어 돌려준다. 없으면 null이다.
+    public bool HasView(ColonyAnt ant) => _viewsByAnt.ContainsKey(ant);
+
+    // 엔진에서 빠진 개미 하나를 떼어 돌려준다. 없으면 null이다. 새 개미를 모두 더한 뒤에 불러야 마릿수로 가릴 수 있다.
     public HeistAntView TakeLost()
     {
         if (_ants.Count <= _game.Ants.Count)

@@ -202,6 +202,7 @@ public class ZoneView : MonoBehaviour
     {
         _isOpening = true;
         _offer.Hide();
+        _game.Cards.Deck.Hold();
         StartCoroutine(OpenRoutine(_game.StageIndex, isSeized));
     }
 
@@ -244,6 +245,7 @@ public class ZoneView : MonoBehaviour
         }
 
         ApplyZoom(s_zooms[stageIndex]);
+        _game.Cards.Deck.Release();
         _isOpening = false;
     }
 
