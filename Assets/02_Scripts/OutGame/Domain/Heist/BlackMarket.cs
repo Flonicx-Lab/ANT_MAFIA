@@ -24,6 +24,20 @@ public class BlackMarket
         return _equipmentByKind.TryGetValue(kind, out ShopItem equipped) && equipped == item;
     }
 
+    // 다음에 사는 장비를 찰 유형이다. 모두 찼으면 null이다.
+    public ColonyAntKind? FindUnequippedKind()
+    {
+        foreach (ColonyAntKind kind in Enum.GetValues(typeof(ColonyAntKind)))
+        {
+            if (!_equipmentByKind.ContainsKey(kind))
+            {
+                return kind;
+            }
+        }
+
+        return null;
+    }
+
     // 다 팔린 종류는 null이다.
     public ShopItem? FindOffer(ShopCategory category) => FindOfferSpec(category)?.Item;
 
@@ -92,12 +106,11 @@ public class BlackMarket
 
     private void Equip(ShopItem item)
     {
-        foreach (ColonyAntKind kind in Enum.GetValues(typeof(ColonyAntKind)))
+        ColonyAntKind? kind = FindUnequippedKind();
+
+        if (kind.HasValue)
         {
-            if (_equipmentByKind.TryAdd(kind, item))
-            {
-                return;
-            }
+            _equipmentByKind.Add(kind.Value, item);
         }
     }
 }

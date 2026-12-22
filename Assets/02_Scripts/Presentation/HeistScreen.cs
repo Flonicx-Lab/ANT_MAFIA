@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
-// 새 놀이 화면에서 각설탕 단추의 요청을 엔진에 전하고 엔진의 장물과 개미를 그대로 보여 준다.
+// 새 놀이 화면에서 판을 시작하고 엔진의 장물과 개미를 그대로 보여 준다.
 public class HeistScreen : MonoBehaviour
 {
     private const int GoneCrumbs = 16;
@@ -10,8 +9,7 @@ public class HeistScreen : MonoBehaviour
     private const float WaitRowGap = 0.6f;
     private static readonly Vector2 s_waitOffset = new(-1.8f, -1.5f);
 
-    [SerializeField] private HoldButton _sugarButton;
-    [SerializeField] private TMP_Text _sugarCostLabel;
+    [SerializeField] private ShopPanel _shopPanel;
     [SerializeField] private LootBiteView _sugarPrefab;
     [SerializeField] private HeistAntView _antPrefab;
     [SerializeField] private CrumbView _crumbs;
@@ -20,51 +18,31 @@ public class HeistScreen : MonoBehaviour
     private readonly List<LootBiteView> _lootViews = new();
     private readonly List<HeistAntView> _antViews = new();
     private HeistGame _game;
-    private int _sugarCells;
-
-    private void OnEnable()
-    {
-        _sugarButton.Pressed += OnSugarButtonPressed;
-    }
 
     private void Update()
     {
         _game.Advance(Time.deltaTime);
+    }
 
-        if (_sugarButton.IsHeld)
-        {
-            _game.PlaceLoot(LootKind.Sugar);
-        }
-
-        // 새로 놓인 장물을 개미보다 먼저 만들고, 없어진 장물은 마지막 조각을 문 개미를 처리한 뒤 치운다.
+    // 상점이 이번 프레임에 놓은 장물과 산 개미까지 보여 준다.
+    // 새로 놓인 장물을 개미보다 먼저 만들고, 없어진 장물은 마지막 조각을 문 개미를 처리한 뒤 치운다.
+    private void LateUpdate()
+    {
         SpawnNewLoots(true);
         SyncAnts();
         _lootViews.ForEach(view => view.ApplyBites());
         RemoveGoneLoots();
-        ApplyAvailability();
-    }
-
-    private void OnDisable()
-    {
-        _sugarButton.Pressed -= OnSugarButtonPressed;
     }
 
     // 화면은 판을 시작할 때 켜지므로 켜져 있는 동안에는 판이 늘 있다.
     public void Begin(HeistPriceTable prices)
     {
         _game = new HeistGame(prices, new System.Random());
-        _sugarCells = prices.Loots[(int)LootKind.Sugar].Cells;
-        _sugarCostLabel.text = $"${prices.Loots[(int)LootKind.Sugar].PlaceCost:0.##}";
+        _shopPanel.Begin(_game, prices);
         gameObject.SetActive(true);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
         SpawnNewLoots(false);
-        ApplyAvailability();
-    }
-
-    private void OnSugarButtonPressed()
-    {
-        _game.PlaceLoot(LootKind.Sugar);
     }
 
     private void SpawnNewLoots(bool isDropping)
@@ -216,10 +194,5 @@ public class HeistScreen : MonoBehaviour
         }
 
         throw new System.InvalidOperationException("엔진의 장물이 놓을 자리보다 많다.");
-    }
-
-    private void ApplyAvailability()
-    {
-        _sugarButton.SetAvailable(_game.FreeCells >= _sugarCells);
     }
 }

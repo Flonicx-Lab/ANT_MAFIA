@@ -122,6 +122,10 @@ public class HeistGame
         return failure;
     }
 
+    public bool CanPay(Money cost) => !IsFinished && Balance.CanAfford(cost);
+
+    public bool HasRoom(LootKind kind) => !IsEarthPending && _prices.Loots[(int)kind].Cells <= FreeCells;
+
     // 지구는 열면 저절로 놓이므로 여기서 놓지 않는다. 지구가 칸을 기다리는 동안은 다른 장물도 받지 않는다.
     public HeistFailure PlaceLoot(LootKind kind)
     {
@@ -140,14 +144,12 @@ public class HeistGame
             return HeistFailure.PlacingTooSoon;
         }
 
-        LootSpec spec = _prices.Loots[(int)kind];
-
-        if (IsEarthPending || spec.Cells > FreeCells)
+        if (!HasRoom(kind))
         {
             return HeistFailure.NotEnoughSpace;
         }
 
-        HeistFailure failure = Pay(new Money(spec.PlaceCost));
+        HeistFailure failure = Pay(new Money(_prices.Loots[(int)kind].PlaceCost));
 
         if (failure == HeistFailure.None)
         {
