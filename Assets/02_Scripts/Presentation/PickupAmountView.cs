@@ -19,6 +19,7 @@ public class PickupAmountView : MonoBehaviour
     [SerializeField] private TMP_Text[] _labels; // 돌아가며 쓴다
     [SerializeField] private float _leftEdge = -8.75f; // 긴 금액이 화면 밖으로 나가지 않게 한다
 
+    private Vector3 _leftEdgeLocal; // 화면이 멀어지며 함께 커지는 자리로 기억한다
     private float[] _ages;
     private Vector2[] _origins;
     private int _latest;
@@ -27,6 +28,7 @@ public class PickupAmountView : MonoBehaviour
 
     private void Awake()
     {
+        _leftEdgeLocal = transform.InverseTransformPoint(new Vector3(_leftEdge, 0f, 0f));
         _ages = new float[_labels.Length];
         _origins = new Vector2[_labels.Length];
         Array.Fill(_ages, LifeSeconds);
@@ -56,7 +58,7 @@ public class PickupAmountView : MonoBehaviour
         _labels[_latest].text = $"+${Math.Floor(_latestAmount * CentsPerDollar) / CentsPerDollar:#,##0.##}";
         float halfWidth = _labels[_latest].preferredWidth * 0.5f;
         float size = transform.lossyScale.x;
-        _origins[_latest].x = Mathf.Max(_origins[_latest].x, (_leftEdge + halfWidth) * size);
+        _origins[_latest].x = Mathf.Max(_origins[_latest].x, transform.TransformPoint(_leftEdgeLocal).x + (halfWidth * size));
         _popAge = 0f;
         Refresh(_latest);
     }
