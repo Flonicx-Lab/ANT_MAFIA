@@ -12,6 +12,18 @@ public class SegmentRewardTests
     private const decimal EarthRequiredStrength = 139m;
 
     [Test]
+    public void 자동차의_마지막_바퀴는_세_구간을_넘고_목표_근력을_채워야_들린다()
+    {
+        var segments = new SegmentReward();
+        segments.Apply(CarStageIndex, 20m, CarRequiredStrength);
+        segments.Apply(CarStageIndex, 79m, CarRequiredStrength);
+
+        Assert.AreEqual(3, segments.CountLiftedWheels(CarStageIndex, 79m, CarRequiredStrength));
+        Assert.AreEqual(4, segments.CountLiftedWheels(CarStageIndex, 80m, CarRequiredStrength));
+        Assert.AreEqual(0, segments.CountLiftedWheels(EarthStageIndex, 80m, CarRequiredStrength));
+    }
+
+    [Test]
     public void 수박에는_구간이_없어_진입_근력을_재지_않는다()
     {
         var segments = new SegmentReward();

@@ -122,12 +122,11 @@ public class SegmentView : MonoBehaviour
             : $"다음 지원 {_supportNames[nextNumber - 1]}: {effect}";
     }
 
-    // 자동차의 마지막 바퀴는 효과 없이 목표 근력을 채우면 들린다. 집결한 뒤에도 들린 채로 남는다.
+    // 집결한 뒤에도 들린 채로 남는다.
     private bool HasLiftedLastWheel()
     {
-        return _director.StageIndex == CarStageIndex
-            && _director.Segments.LiftedCount == SegmentReward.CountSegments(CarStageIndex)
-            && _director.TotalStrength >= _director.RequiredStrength;
+        return _director.Segments.HasLiftedLastWheel(
+            _director.StageIndex, _director.TotalStrength, _director.RequiredStrength);
     }
 
     private void NotifyLastWheel()

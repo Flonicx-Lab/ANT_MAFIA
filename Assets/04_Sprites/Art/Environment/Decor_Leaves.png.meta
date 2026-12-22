@@ -1,0 +1,5057 @@
+fileFormatVersion: 2
+guid: 3ebcf47eb76b6774a8347d6b813e03d7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8311901778506046854
+    second: Decor_Leaves_0
+  - first:
+      213: -7545693160335743945
+    second: Decor_Leaves_1
+  - first:
+      213: -8917453430094439455
+    second: Decor_Leaves_2
+  - first:
+      213: 1496884110813825574
+    second: Decor_Leaves_3
+  - first:
+      213: -7982176864908802039
+    second: Decor_Leaves_4
+  - first:
+      213: -3652082258093669037
+    second: Decor_Leaves_5
+  - first:
+      213: -9072163218141624319
+    second: Decor_Leaves_6
+  - first:
+      213: 362680784294216934
+    second: Decor_Leaves_7
+  - first:
+      213: -7361666581255299839
+    second: Decor_Leaves_8
+  - first:
+      213: -8958999959250287350
+    second: Decor_Leaves_9
+  - first:
+      213: 1458501290831826134
+    second: Decor_Leaves_10
+  - first:
+      213: 5098925578083846400
+    second: Decor_Leaves_11
+  - first:
+      213: -8572785491798877435
+    second: Decor_Leaves_12
+  - first:
+      213: -8081540745473412519
+    second: Decor_Leaves_13
+  - first:
+      213: 3412114379013792334
+    second: Decor_Leaves_14
+  - first:
+      213: 8850954603179763766
+    second: Decor_Leaves_15
+  - first:
+      213: 6465711699529621578
+    second: Decor_Leaves_16
+  - first:
+      213: 818330659102042671
+    second: Decor_Leaves_17
+  - first:
+      213: 4794307785200345855
+    second: Decor_Leaves_18
+  - first:
+      213: -1107110578973129234
+    second: Decor_Leaves_19
+  - first:
+      213: 3473793210997785076
+    second: Decor_Leaves_20
+  - first:
+      213: 4486217955087454094
+    second: Decor_Leaves_21
+  - first:
+      213: -4130672798126730429
+    second: Decor_Leaves_22
+  - first:
+      213: -6057329696384118305
+    second: Decor_Leaves_23
+  - first:
+      213: 144178856593965710
+    second: Decor_Leaves_24
+  - first:
+      213: 9161189361220185741
+    second: Decor_Leaves_25
+  - first:
+      213: -3012072041535349207
+    second: Decor_Leaves_26
+  - first:
+      213: -9015791133202288450
+    second: Decor_Leaves_27
+  - first:
+      213: -3330982965775902914
+    second: Decor_Leaves_28
+  - first:
+      213: 6523921744178471332
+    second: Decor_Leaves_29
+  - first:
+      213: 6450954854959760602
+    second: Decor_Leaves_30
+  - first:
+      213: -7762439909645476305
+    second: Decor_Leaves_31
+  - first:
+      213: -3761651478590704900
+    second: Decor_Leaves_32
+  - first:
+      213: 6785248402001216045
+    second: Decor_Leaves_33
+  - first:
+      213: -899344892972541036
+    second: Decor_Leaves_34
+  - first:
+      213: 8014302242934984143
+    second: Decor_Leaves_35
+  - first:
+      213: 814239353992176248
+    second: Decor_Leaves_36
+  - first:
+      213: 3632909515443981109
+    second: Decor_Leaves_37
+  - first:
+      213: -1543081207143149618
+    second: Decor_Leaves_38
+  - first:
+      213: 4993524514275955422
+    second: Decor_Leaves_39
+  - first:
+      213: 7991350261387030931
+    second: Decor_Leaves_40
+  - first:
+      213: 6669872926379814014
+    second: Decor_Leaves_41
+  - first:
+      213: -451564575511661019
+    second: Decor_Leaves_42
+  - first:
+      213: -4078716403728857669
+    second: Decor_Leaves_43
+  - first:
+      213: -4804872393073765590
+    second: Decor_Leaves_44
+  - first:
+      213: 4969839399444770259
+    second: Decor_Leaves_45
+  - first:
+      213: -2758537754605276439
+    second: Decor_Leaves_46
+  - first:
+      213: -6558812302747655700
+    second: Decor_Leaves_47
+  - first:
+      213: -342264515767928599
+    second: Decor_Leaves_48
+  - first:
+      213: -8548255345246759675
+    second: Decor_Leaves_49
+  - first:
+      213: -6993157592993611455
+    second: Decor_Leaves_50
+  - first:
+      213: -230336268167565786
+    second: Decor_Leaves_51
+  - first:
+      213: -3466925691785055520
+    second: Decor_Leaves_52
+  - first:
+      213: 3837109613257487822
+    second: Decor_Leaves_53
+  - first:
+      213: -1941421499922572814
+    second: Decor_Leaves_54
+  - first:
+      213: -1407774122603508267
+    second: Decor_Leaves_55
+  - first:
+      213: 3320775929710529339
+    second: Decor_Leaves_56
+  - first:
+      213: -3143484294097892114
+    second: Decor_Leaves_57
+  - first:
+      213: -2225960820635034865
+    second: Decor_Leaves_58
+  - first:
+      213: -211256030913446492
+    second: Decor_Leaves_59
+  - first:
+      213: -5681095512510949664
+    second: Decor_Leaves_60
+  - first:
+      213: 5459599472776145141
+    second: Decor_Leaves_61
+  - first:
+      213: -1291013140622969350
+    second: Decor_Leaves_62
+  - first:
+      213: 5751463876826837150
+    second: Decor_Leaves_63
+  - first:
+      213: -2457960424465276355
+    second: Decor_Leaves_64
+  - first:
+      213: -891894323211692083
+    second: Decor_Leaves_65
+  - first:
+      213: -8020131785901862651
+    second: Decor_Leaves_66
+  - first:
+      213: 7712475797355641821
+    second: Decor_Leaves_67
+  - first:
+      213: -3992132811874832796
+    second: Decor_Leaves_68
+  - first:
+      213: 7506788718911819662
+    second: Decor_Leaves_69
+  - first:
+      213: 2135298123223289009
+    second: Decor_Leaves_70
+  - first:
+      213: -550080864622138614
+    second: Decor_Leaves_71
+  - first:
+      213: 708801391995369914
+    second: Decor_Leaves_72
+  - first:
+      213: -2823408006350720719
+    second: Decor_Leaves_73
+  - first:
+      213: 3486123905222666276
+    second: Decor_Leaves_74
+  - first:
+      213: -131267754758904115
+    second: Decor_Leaves_75
+  - first:
+      213: 9168198593454389673
+    second: Decor_Leaves_76
+  - first:
+      213: 5541840365463305864
+    second: Decor_Leaves_77
+  - first:
+      213: 3357413163134588477
+    second: Decor_Leaves_78
+  - first:
+      213: 1476216734252545519
+    second: Decor_Leaves_79
+  - first:
+      213: -7420857847567454666
+    second: Decor_Leaves_80
+  - first:
+      213: 7415398500367706712
+    second: Decor_Leaves_81
+  - first:
+      213: -5960699747477618914
+    second: Decor_Leaves_82
+  - first:
+      213: 5498120785491698746
+    second: Decor_Leaves_83
+  - first:
+      213: 514663037788559539
+    second: Decor_Leaves_84
+  - first:
+      213: -5197752391826219863
+    second: Decor_Leaves_85
+  - first:
+      213: 8698026963814129668
+    second: Decor_Leaves_86
+  - first:
+      213: 1013528133957944716
+    second: Decor_Leaves_87
+  - first:
+      213: -5801081208310721963
+    second: Decor_Leaves_88
+  - first:
+      213: -112765386509206783
+    second: Decor_Leaves_89
+  - first:
+      213: 4719405790020893481
+    second: Decor_Leaves_90
+  - first:
+      213: -4658927388210585863
+    second: Decor_Leaves_91
+  - first:
+      213: -9179957684659870696
+    second: Decor_Leaves_92
+  - first:
+      213: 5239131846376860322
+    second: Decor_Leaves_93
+  - first:
+      213: -1907261873076137507
+    second: Decor_Leaves_94
+  - first:
+      213: 8402356521093560191
+    second: Decor_Leaves_95
+  - first:
+      213: -8579609278458653827
+    second: Decor_Leaves_96
+  - first:
+      213: 6332420747652384496
+    second: Decor_Leaves_97
+  - first:
+      213: 5144541937946439811
+    second: Decor_Leaves_98
+  - first:
+      213: -5274404166184829266
+    second: Decor_Leaves_99
+  - first:
+      213: 4056612820070779702
+    second: Decor_Leaves_100
+  - first:
+      213: 3419228435858401554
+    second: Decor_Leaves_101
+  - first:
+      213: -6000798459360050658
+    second: Decor_Leaves_102
+  - first:
+      213: 7913089268445513353
+    second: Decor_Leaves_103
+  - first:
+      213: 3864863462088323273
+    second: Decor_Leaves_104
+  - first:
+      213: -577717881270897169
+    second: Decor_Leaves_105
+  - first:
+      213: 1157393802408605270
+    second: Decor_Leaves_106
+  - first:
+      213: -5029723837173712855
+    second: Decor_Leaves_107
+  - first:
+      213: 7940846084654589427
+    second: Decor_Leaves_108
+  - first:
+      213: -3207918679026159948
+    second: Decor_Leaves_109
+  - first:
+      213: 1867005649876661072
+    second: Decor_Leaves_110
+  - first:
+      213: -2439768296169834464
+    second: Decor_Leaves_111
+  - first:
+      213: 6056348616525380786
+    second: Decor_Leaves_112
+  - first:
+      213: 4918202845158035701
+    second: Decor_Leaves_113
+  - first:
+      213: 3553342835047884543
+    second: Decor_Leaves_114
+  - first:
+      213: -2097798767570544919
+    second: Decor_Leaves_115
+  - first:
+      213: -8270422807629148335
+    second: Decor_Leaves_116
+  - first:
+      213: -3496914375809600495
+    second: Decor_Leaves_117
+  - first:
+      213: -4925639812905807924
+    second: Decor_Leaves_118
+  - first:
+      213: 5256841001468723280
+    second: Decor_Leaves_119
+  - first:
+      213: -8254171525025736842
+    second: Decor_Leaves_120
+  - first:
+      213: 5429844264235818909
+    second: Decor_Leaves_121
+  - first:
+      213: -7738195437309081225
+    second: Decor_Leaves_122
+  - first:
+      213: 2690235012025279679
+    second: Decor_Leaves_123
+  - first:
+      213: -7516799410196484759
+    second: Decor_Leaves_124
+  - first:
+      213: -765226430428298801
+    second: Decor_Leaves_125
+  - first:
+      213: -1356293928650910137
+    second: Decor_Leaves_126
+  - first:
+      213: -5451108177181131085
+    second: Decor_Leaves_127
+  - first:
+      213: 842639880786663454
+    second: Decor_Leaves_128
+  - first:
+      213: 6768314094327280281
+    second: Decor_Leaves_129
+  - first:
+      213: 6423922395134450577
+    second: Decor_Leaves_130
+  - first:
+      213: 929581366015604321
+    second: Decor_Leaves_131
+  - first:
+      213: -8091727674428651642
+    second: Decor_Leaves_132
+  - first:
+      213: 4834811446530822685
+    second: Decor_Leaves_133
+  - first:
+      213: -8032811080089348800
+    second: Decor_Leaves_134
+  - first:
+      213: -2878764535187843086
+    second: Decor_Leaves_135
+  - first:
+      213: 4908473581402176349
+    second: Decor_Leaves_136
+  - first:
+      213: -1212856820162811976
+    second: Decor_Leaves_137
+  - first:
+      213: -5992688390628954136
+    second: Decor_Leaves_138
+  - first:
+      213: 2538753350634700410
+    second: Decor_Leaves_139
+  - first:
+      213: -2550484963324046376
+    second: Decor_Leaves_140
+  - first:
+      213: -2122245912353078738
+    second: Decor_Leaves_141
+  - first:
+      213: 6219296544588413335
+    second: Decor_Leaves_142
+  - first:
+      213: 1406221164686535423
+    second: Decor_Leaves_143
+  - first:
+      213: 6251391685074835228
+    second: Decor_Leaves_144
+  - first:
+      213: -909372869819749989
+    second: Decor_Leaves_145
+  - first:
+      213: -9134454529652092468
+    second: Decor_Leaves_146
+  - first:
+      213: 4806141153349631982
+    second: Decor_Leaves_147
+  - first:
+      213: 2503896394543082831
+    second: Decor_Leaves_148
+  - first:
+      213: 7157779414787142913
+    second: Decor_Leaves_149
+  - first:
+      213: -4224995718077126479
+    second: Decor_Leaves_150
+  - first:
+      213: 3038794434341571321
+    second: Decor_Leaves_151
+  - first:
+      213: 5157759972444683661
+    second: Decor_Leaves_152
+  - first:
+      213: 4087425179454342331
+    second: Decor_Leaves_153
+  - first:
+      213: -3023502420298434994
+    second: Decor_Leaves_154
+  - first:
+      213: 3453939159891750253
+    second: Decor_Leaves_155
+  - first:
+      213: -3935008224899508528
+    second: Decor_Leaves_156
+  - first:
+      213: 7353924163980055528
+    second: Decor_Leaves_157
+  - first:
+      213: 2478868799167773023
+    second: Decor_Leaves_158
+  - first:
+      213: 847503674891757266
+    second: Decor_Leaves_159
+  - first:
+      213: 5414757872717684042
+    second: Decor_Leaves_160
+  - first:
+      213: -4532848878928381908
+    second: Decor_Leaves_161
+  - first:
+      213: -5018890751731868942
+    second: Decor_Leaves_162
+  - first:
+      213: -8978948694522217100
+    second: Decor_Leaves_163
+  - first:
+      213: 271227089746742556
+    second: Decor_Leaves_164
+  - first:
+      213: 8906935111286345491
+    second: Decor_Leaves_165
+  - first:
+      213: 9042138351480980236
+    second: Decor_Leaves_166
+  - first:
+      213: 5199903538867083459
+    second: Decor_Leaves_167
+  - first:
+      213: 916861896002972776
+    second: Decor_Leaves_168
+  - first:
+      213: 4481339411135055454
+    second: Decor_Leaves_169
+  - first:
+      213: -1993694348390084916
+    second: Decor_Leaves_170
+  - first:
+      213: 2107009591866676729
+    second: Decor_Leaves_171
+  - first:
+      213: 8759867505739367340
+    second: Decor_Leaves_172
+  - first:
+      213: -3227905575110842234
+    second: Decor_Leaves_173
+  - first:
+      213: 694032799956088087
+    second: Decor_Leaves_174
+  - first:
+      213: 7828040755413705353
+    second: Decor_Leaves_175
+  - first:
+      213: -6470374627634349277
+    second: Decor_Leaves_176
+  - first:
+      213: 7231693871856275521
+    second: Decor_Leaves_177
+  - first:
+      213: 1198342691960414382
+    second: Decor_Leaves_178
+  - first:
+      213: -5931877895912109610
+    second: Decor_Leaves_179
+  - first:
+      213: 7553195182403143966
+    second: Decor_Leaves_180
+  - first:
+      213: -4267993526937623011
+    second: Decor_Leaves_181
+  - first:
+      213: -1366048195571594995
+    second: Decor_Leaves_182
+  - first:
+      213: -3715835416338475238
+    second: Decor_Leaves_183
+  - first:
+      213: -1658053059171058255
+    second: Decor_Leaves_184
+  - first:
+      213: -5367118966864951590
+    second: Decor_Leaves_185
+  - first:
+      213: 2673975404092522938
+    second: Decor_Leaves_186
+  - first:
+      213: 3437988479703744611
+    second: Decor_Leaves_187
+  - first:
+      213: -1217558190267622993
+    second: Decor_Leaves_188
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Decor_Leaves_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1255
+        height: 1024
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68d5ac311aec95370800000000000000
+      internalID: 8311901778506046854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 33
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 734e71aac00584790800000000000000
+      internalID: -7545693160335743945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_2
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 161
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ebd12e1a57de3480800000000000000
+      internalID: -8917453430094439455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_3
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 33
+        width: 19
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62a0cfefa2006c410800000000000000
+      internalID: 1496884110813825574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_4
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 141
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90805c8ce6c993190800000000000000
+      internalID: -7982176864908802039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_5
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 103
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35502db2982315dc0800000000000000
+      internalID: -3652082258093669037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_6
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 59
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 108cd469e93391280800000000000000
+      internalID: -9072163218141624319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_7
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 141
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e487b27040880500800000000000000
+      internalID: 362680784294216934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_8
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 103
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10dd9658f3b16d990800000000000000
+      internalID: -7361666581255299839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_9
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 135
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a05c52ef00d3ba380800000000000000
+      internalID: -8958999959250287350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_10
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 101
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dcca705233ad3410800000000000000
+      internalID: 1458501290831826134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_11
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 149
+        width: 25
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00947d94cc503c640800000000000000
+      internalID: 5098925578083846400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_12
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 71
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50b94b90409570980800000000000000
+      internalID: -8572785491798877435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_13
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 118
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9523634828998df80800000000000000
+      internalID: -8081540745473412519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_14
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 71
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e42ae1613f34a5f20800000000000000
+      internalID: 3412114379013792334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_15
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 65
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63863a53158e4da70800000000000000
+      internalID: 8850954603179763766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_16
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 19
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a40ec8ea882dab950800000000000000
+      internalID: 6465711699529621578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_17
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 53
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2aa694166b4b5b00800000000000000
+      internalID: 818330659102042671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_18
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 17
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff2a1c0878dc88240800000000000000
+      internalID: 4794307785200345855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_19
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 33
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee5ca3d4bc0c2a0f0800000000000000
+      internalID: -1107110578973129234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_20
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 7
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f1cfac3584653030800000000000000
+      internalID: 3473793210997785076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_21
+      rect:
+        serializedVersion: 2
+        x: 148
+        y: 75
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8f87fd067f324e30800000000000000
+      internalID: 4486217955087454094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_22
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 33
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3439940b9f6eca6c0800000000000000
+      internalID: -4130672798126730429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_23
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 165
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd19997fbba00fba0800000000000000
+      internalID: -6057329696384118305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_24
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 85
+        width: 29
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e82c76bf7e9300200800000000000000
+      internalID: 144178856593965710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_25
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 161
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8eed9b9f25132f70800000000000000
+      internalID: 9161189361220185741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_26
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 153
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92e5666df68f236d0800000000000000
+      internalID: -3012072041535349207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_27
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 111
+        width: 27
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb07c586bb971e280800000000000000
+      internalID: -9015791133202288450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_28
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 112
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e37dc0414a8f5c1d0800000000000000
+      internalID: -3330982965775902914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_29
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 23
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a16438d240a98a50800000000000000
+      internalID: 6523921744178471332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_30
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 103
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad445ff0345668950800000000000000
+      internalID: 6450954854959760602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_31
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 151
+        width: 19
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2e14438706464490800000000000000
+      internalID: -7762439909645476305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_32
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 39
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf237c909edebcbc0800000000000000
+      internalID: -3761651478590704900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_33
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 149
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d22c11ac87b0a2e50800000000000000
+      internalID: 6785248402001216045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_34
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 66
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49b5fc3b592e483f0800000000000000
+      internalID: -899344892972541036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_35
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 32
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcd81c8ad65883f60800000000000000
+      internalID: 8014302242934984143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_36
+      rect:
+        serializedVersion: 2
+        x: 342
+        y: 127
+        width: 13
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 872e8d0e062cc4b00800000000000000
+      internalID: 814239353992176248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_37
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 101
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53bcc21d4ffaa6230800000000000000
+      internalID: 3632909515443981109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_38
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 111
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecfc6a451dfd59ae0800000000000000
+      internalID: -1543081207143149618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_39
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 151
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed29f92c6109c4540800000000000000
+      internalID: 4993524514275955422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_40
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 79
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 391f2b509baf6ee60800000000000000
+      internalID: 7991350261387030931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_41
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 22
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7c2dd98616209c50800000000000000
+      internalID: 6669872926379814014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_42
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 22
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5263a7b3968bbb9f0800000000000000
+      internalID: -451564575511661019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_43
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 29
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb5ce207a0d7567c0800000000000000
+      internalID: -4078716403728857669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_44
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 44
+        width: 16
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a23d1cb040aa15db0800000000000000
+      internalID: -4804872393073765590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_45
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 155
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dd65aa3a9a68f440800000000000000
+      internalID: 4969839399444770259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_46
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 135
+        width: 43
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e2bf3d0784b7b9d0800000000000000
+      internalID: -2758537754605276439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_47
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 103
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce1a342f5fa6af4a0800000000000000
+      internalID: -6558812302747655700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_48
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 95
+        width: 9
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e87e6e7c38004bf0800000000000000
+      internalID: -342264515767928599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_49
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 79
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5059b39dd0f7e5980800000000000000
+      internalID: -8548255345246759675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_50
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 135
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1414a43783053fe90800000000000000
+      internalID: -6993157592993611455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_51
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 111
+        width: 105
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62eabfc626eadccf0800000000000000
+      internalID: -230336268167565786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_52
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 78
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e2f97ea37103efc0800000000000000
+      internalID: -3466925691785055520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_53
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 85
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec5f2760dd6204530800000000000000
+      internalID: 3837109613257487822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_54
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 81
+        width: 13
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f91fc19e6fae05e0800000000000000
+      internalID: -1941421499922572814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_55
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 95
+        width: 23
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dd0b3ae4e4967ce0800000000000000
+      internalID: -1407774122603508267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_56
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 55
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3b40152d14c51e20800000000000000
+      internalID: 3320775929710529339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_57
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 55
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eec864d70b91064d0800000000000000
+      internalID: -3143484294097892114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_58
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 32
+        width: 21
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0b9c126d6ccb11e0800000000000000
+      internalID: -2225960820635034865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_59
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 131
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4adbeb852c7711df0800000000000000
+      internalID: -211256030913446492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_60
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 83
+        width: 55
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e618b92bb1b821b0800000000000000
+      internalID: -5681095512510949664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_61
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 9
+        width: 25
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f86bb65bc464cb40800000000000000
+      internalID: 5459599472776145141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_62
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 139
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af57ec08366651ee0800000000000000
+      internalID: -1291013140622969350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_63
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 71
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9031c46ced41df40800000000000000
+      internalID: 5751463876826837150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_64
+      rect:
+        serializedVersion: 2
+        x: 652
+        y: 66
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3267cb440293edd0800000000000000
+      internalID: -2457960424465276355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_65
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 127
+        width: 13
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc797c7a6da5f93f0800000000000000
+      internalID: -891894323211692083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_66
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 31
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 501108912a4c2b090800000000000000
+      internalID: -8020131785901862651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_67
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 89
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb3e2010e7380b60800000000000000
+      internalID: 7712475797355641821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_68
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 110
+        width: 23
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46ee40cdb581998c0800000000000000
+      internalID: -3992132811874832796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_69
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 161
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8f06a231987d2860800000000000000
+      internalID: 7506788718911819662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_70
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 163
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bc484c645a12ad10800000000000000
+      internalID: 2135298123223289009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_71
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 103
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0b257a3e58bd58f0800000000000000
+      internalID: -550080864622138614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_72
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 145
+        width: 79
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab9bf225c1b26d900800000000000000
+      internalID: 708801391995369914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_73
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 19
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 131b875906d31d8d0800000000000000
+      internalID: -2823408006350720719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_74
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 101
+        width: 21
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4286bc5b833316030800000000000000
+      internalID: 3486123905222666276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_75
+      rect:
+        serializedVersion: 2
+        x: 792
+        y: 95
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc6e12b2ca4ad2ef0800000000000000
+      internalID: -131267754758904115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_76
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 133
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a9b519ab0cfb3f70800000000000000
+      internalID: 9168198593454389673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_77
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 151
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88e7c51537298ec40800000000000000
+      internalID: 5541840365463305864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_78
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 79
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d369bd8cb7de79e20800000000000000
+      internalID: 3357413163134588477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_79
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 97
+        width: 49
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe53c986c439c7410800000000000000
+      internalID: 1476216734252545519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_80
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 51
+        width: 27
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63e6213ea11d30990800000000000000
+      internalID: -7420857847567454666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_81
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 8
+        width: 11
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85aa16ac5a9c8e660800000000000000
+      internalID: 7415398500367706712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_82
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 67
+        width: 27
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1ff5da2927574da0800000000000000
+      internalID: -5960699747477618914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_83
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 40
+        width: 59
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a34ac6f59bf3d4c40800000000000000
+      internalID: 5498120785491698746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_84
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 37
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b8196a5e43742700800000000000000
+      internalID: 514663037788559539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_85
+      rect:
+        serializedVersion: 2
+        x: 928
+        y: 21
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9acd2ce0dbfddd7b0800000000000000
+      internalID: -5197752391826219863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_86
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 9
+        width: 29
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40029e0807995b870800000000000000
+      internalID: 8698026963814129668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_87
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 143
+        width: 27
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c858d6ac776c01e00800000000000000
+      internalID: 1013528133957944716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_88
+      rect:
+        serializedVersion: 2
+        x: 972
+        y: 45
+        width: 37
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5521271606b6e7fa0800000000000000
+      internalID: -5801081208310721963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_89
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 19
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10bb82a7a706f6ef0800000000000000
+      internalID: -112765386509206783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_90
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 134
+        width: 37
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92bfd11cf82be7140800000000000000
+      internalID: 4719405790020893481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_91
+      rect:
+        serializedVersion: 2
+        x: 1010
+        y: 69
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fe9e57793a285fb0800000000000000
+      internalID: -4658927388210585863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_92
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 157
+        width: 35
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8142bb09f1d3a9080800000000000000
+      internalID: -9179957684659870696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_93
+      rect:
+        serializedVersion: 2
+        x: 1022
+        y: 70
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2aaaabaf7a225b840800000000000000
+      internalID: 5239131846376860322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_94
+      rect:
+        serializedVersion: 2
+        x: 1032
+        y: 57
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd196a97e6b0885e0800000000000000
+      internalID: -1907261873076137507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_95
+      rect:
+        serializedVersion: 2
+        x: 1046
+        y: 159
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f77f7f30dba2b9470800000000000000
+      internalID: 8402356521093560191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_96
+      rect:
+        serializedVersion: 2
+        x: 1062
+        y: 22
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7393d561da1fe880800000000000000
+      internalID: -8579609278458653827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_97
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 129
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f642209e1741e750800000000000000
+      internalID: 6332420747652384496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_98
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 125
+        width: 19
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 380b567b2a5156740800000000000000
+      internalID: 5144541937946439811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_99
+      rect:
+        serializedVersion: 2
+        x: 1090
+        y: 9
+        width: 21
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eae76b81b5d8dc6b0800000000000000
+      internalID: -5274404166184829266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_100
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 127
+        width: 25
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63b4d93fddbfb4830800000000000000
+      internalID: 4056612820070779702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_101
+      rect:
+        serializedVersion: 2
+        x: 1112
+        y: 65
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2192145852a837f20800000000000000
+      internalID: 3419228435858401554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_102
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 87
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1202254891e8bca0800000000000000
+      internalID: -6000798459360050658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_103
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 63
+        width: 19
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98686a9a3c0f0dd60800000000000000
+      internalID: 7913089268445513353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_104
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 119
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c0392387d0c2a530800000000000000
+      internalID: 3864863462088323273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_105
+      rect:
+        serializedVersion: 2
+        x: 1142
+        y: 30
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe5f47ad5a88bf7f0800000000000000
+      internalID: -577717881270897169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_106
+      rect:
+        serializedVersion: 2
+        x: 1146
+        y: 84
+        width: 33
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 656bdc9f783ef0010800000000000000
+      internalID: 1157393802408605270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_107
+      rect:
+        serializedVersion: 2
+        x: 1166
+        y: 23
+        width: 23
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92832f691d4d23ab0800000000000000
+      internalID: -5029723837173712855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_108
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 129
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f563eb017d833e60800000000000000
+      internalID: 7940846084654589427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_109
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 125
+        width: 25
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4be2e4c25fe2b73d0800000000000000
+      internalID: -3207918679026159948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_110
+      rect:
+        serializedVersion: 2
+        x: 1192
+        y: 66
+        width: 39
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 053bb8a2fbfe8e910800000000000000
+      internalID: 1867005649876661072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_111
+      rect:
+        serializedVersion: 2
+        x: 1200
+        y: 847
+        width: 109
+        height: 149
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 028798c39a3342ed0800000000000000
+      internalID: -2439768296169834464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_112
+      rect:
+        serializedVersion: 2
+        x: 1210
+        y: 557
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bc7ce39af87c0450800000000000000
+      internalID: 6056348616525380786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_113
+      rect:
+        serializedVersion: 2
+        x: 1210
+        y: 483
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f0d5fe0e67f04440800000000000000
+      internalID: 4918202845158035701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_114
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 372
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff665386b72005130800000000000000
+      internalID: 3553342835047884543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_115
+      rect:
+        serializedVersion: 2
+        x: 1222
+        y: 757
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e694b0b22f13e2e0800000000000000
+      internalID: -2097798767570544919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_116
+      rect:
+        serializedVersion: 2
+        x: 1224
+        y: 639
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15fc9f8664e893d80800000000000000
+      internalID: -8270422807629148335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_117
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 791
+        width: 41
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11479e317e6787fc0800000000000000
+      internalID: -3496914375809600495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_118
+      rect:
+        serializedVersion: 2
+        x: 1238
+        y: 631
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccf4a34ffac94abb0800000000000000
+      internalID: -4925639812905807924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_119
+      rect:
+        serializedVersion: 2
+        x: 1238
+        y: 191
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0508045f90d04f840800000000000000
+      internalID: 5256841001468723280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_120
+      rect:
+        serializedVersion: 2
+        x: 1238
+        y: 68
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67752bffaba437d80800000000000000
+      internalID: -8254171525025736842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_121
+      rect:
+        serializedVersion: 2
+        x: 1246
+        y: 157
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9fd77bf69eaa5b40800000000000000
+      internalID: 5429844264235818909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_122
+      rect:
+        serializedVersion: 2
+        x: 1254
+        y: 0
+        width: 282
+        height: 1010
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 779c4ac9f386c9490800000000000000
+      internalID: -7738195437309081225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_123
+      rect:
+        serializedVersion: 2
+        x: 1256
+        y: 356
+        width: 23
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb4e51e6d72a55520800000000000000
+      internalID: 2690235012025279679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_124
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 565
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96d6f5b13c6fea790800000000000000
+      internalID: -7516799410196484759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_125
+      rect:
+        serializedVersion: 2
+        x: 1267
+        y: 77
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc1c499ad9e5165f0800000000000000
+      internalID: -765226430428298801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_126
+      rect:
+        serializedVersion: 2
+        x: 1270
+        y: 202
+        width: 19
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7465ebb9bd97d2de0800000000000000
+      internalID: -1356293928650910137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_127
+      rect:
+        serializedVersion: 2
+        x: 1278
+        y: 519
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3be34ea7ef5c954b0800000000000000
+      internalID: -5451108177181131085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_128
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 799
+        width: 25
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e18dddfc188a1bb00800000000000000
+      internalID: 842639880786663454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_129
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 273
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 992b5a80fc1eded50800000000000000
+      internalID: 6768314094327280281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_130
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 183
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19b5aaa026b562950800000000000000
+      internalID: 6423922395134450577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_131
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 113
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 166be27c35986ec00800000000000000
+      internalID: 929581366015604321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_132
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 590
+        width: 21
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6878b7a4d8864bf80800000000000000
+      internalID: -8091727674428651642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_133
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 519
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d12567a0563b81340800000000000000
+      internalID: 4834811446530822685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_134
+      rect:
+        serializedVersion: 2
+        x: 1288
+        y: 196
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 045d37fd1e8b58090800000000000000
+      internalID: -8032811080089348800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_135
+      rect:
+        serializedVersion: 2
+        x: 1294
+        y: 455
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f7d22858e29c08d0800000000000000
+      internalID: -2878764535187843086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_136
+      rect:
+        serializedVersion: 2
+        x: 1294
+        y: 15
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5bbdd057b66e1440800000000000000
+      internalID: 4908473581402176349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_137
+      rect:
+        serializedVersion: 2
+        x: 1296
+        y: 679
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b729c6e5211b2fe0800000000000000
+      internalID: -1212856820162811976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_138
+      rect:
+        serializedVersion: 2
+        x: 1298
+        y: 175
+        width: 17
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ef24fac8a1b5dca0800000000000000
+      internalID: -5992688390628954136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_139
+      rect:
+        serializedVersion: 2
+        x: 1318
+        y: 198
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7ef9e4b8b67b3320800000000000000
+      internalID: 2538753350634700410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_140
+      rect:
+        serializedVersion: 2
+        x: 1320
+        y: 7
+        width: 19
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d3581c507bda9cd0800000000000000
+      internalID: -2550484963324046376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_141
+      rect:
+        serializedVersion: 2
+        x: 1324
+        y: 902
+        width: 31
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e228b2c36944c82e0800000000000000
+      internalID: -2122245912353078738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_142
+      rect:
+        serializedVersion: 2
+        x: 1326
+        y: 661
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 799b10d81416f4650800000000000000
+      internalID: 6219296544588413335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_143
+      rect:
+        serializedVersion: 2
+        x: 1342
+        y: 41
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffae6c4e2b6e38310800000000000000
+      internalID: 1406221164686535423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_144
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 815
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1757b4cd9761c650800000000000000
+      internalID: 6251391685074835228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_145
+      rect:
+        serializedVersion: 2
+        x: 1360
+        y: 193
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b99240661324163f0800000000000000
+      internalID: -909372869819749989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_146
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 765
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc1112f6006eb3180800000000000000
+      internalID: -9134454529652092468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_147
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 609
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eef7ac93ae7d2b240800000000000000
+      internalID: 4806141153349631982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_148
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 607
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4d2f1f2180afb220800000000000000
+      internalID: 2503896394543082831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_149
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 887
+        width: 21
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 105bdf6447a855360800000000000000
+      internalID: 7157779414787142913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_150
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 645
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b8677687cccd55c0800000000000000
+      internalID: -4224995718077126479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_151
+      rect:
+        serializedVersion: 2
+        x: 1386
+        y: 39
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fa0d541077fb2a20800000000000000
+      internalID: 3038794434341571321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_152
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 614
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8d3b423e5b049740800000000000000
+      internalID: 5157759972444683661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_153
+      rect:
+        serializedVersion: 2
+        x: 1392
+        y: 633
+        width: 21
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb40d5b6b8379b830800000000000000
+      internalID: 4087425179454342331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_154
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 823
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e46f394619c5a06d0800000000000000
+      internalID: -3023502420298434994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_155
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 433
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6da82dbd5bdeef20800000000000000
+      internalID: 3453939159891750253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_156
+      rect:
+        serializedVersion: 2
+        x: 1402
+        y: 775
+        width: 13
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d6df963eda0469c0800000000000000
+      internalID: -3935008224899508528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_157
+      rect:
+        serializedVersion: 2
+        x: 1406
+        y: 775
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e3513b70136e0660800000000000000
+      internalID: 7353924163980055528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_158
+      rect:
+        serializedVersion: 2
+        x: 1412
+        y: 296
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f59b13b0a06b66220800000000000000
+      internalID: 2478868799167773023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_159
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 877
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d6e2cf1a10f2cb00800000000000000
+      internalID: 847503674891757266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_160
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 498
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4d561cb895152b40800000000000000
+      internalID: 5414757872717684042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_161
+      rect:
+        serializedVersion: 2
+        x: 1416
+        y: 14
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2832fee5f51811c0800000000000000
+      internalID: -4532848878928381908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_162
+      rect:
+        serializedVersion: 2
+        x: 1426
+        y: 805
+        width: 29
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fa5788d371595ab0800000000000000
+      internalID: -5018890751731868942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_163
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 883
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47dbb8e1cbd546380800000000000000
+      internalID: -8978948694522217100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_164
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 663
+        width: 11
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1d41d1e99793c300800000000000000
+      internalID: 271227089746742556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_165
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 609
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31f4da1fa4acb9b70800000000000000
+      internalID: 8906935111286345491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_166
+      rect:
+        serializedVersion: 2
+        x: 1430
+        y: 437
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c03c5f16ce02c7d70800000000000000
+      internalID: 9042138351480980236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_167
+      rect:
+        serializedVersion: 2
+        x: 1436
+        y: 791
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c81874e7b4c92840800000000000000
+      internalID: 5199903538867083459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_168
+      rect:
+        serializedVersion: 2
+        x: 1436
+        y: 453
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86c2953690959bc00800000000000000
+      internalID: 916861896002972776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_169
+      rect:
+        serializedVersion: 2
+        x: 1438
+        y: 911
+        width: 27
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e56c9a6837ae03e30800000000000000
+      internalID: 4481339411135055454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_170
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 453
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cce418d9d89f454e0800000000000000
+      internalID: -1993694348390084916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_171
+      rect:
+        serializedVersion: 2
+        x: 1444
+        y: 794
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f5dd857f0a9d3d10800000000000000
+      internalID: 2107009591866676729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_172
+      rect:
+        serializedVersion: 2
+        x: 1446
+        y: 391
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca3051fa51d419970800000000000000
+      internalID: 8759867505739367340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_173
+      rect:
+        serializedVersion: 2
+        x: 1446
+        y: 15
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 688e30b4bfc2433d0800000000000000
+      internalID: -3227905575110842234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_174
+      rect:
+        serializedVersion: 2
+        x: 1450
+        y: 549
+        width: 17
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7153ad78723b1a900800000000000000
+      internalID: 694032799956088087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_175
+      rect:
+        serializedVersion: 2
+        x: 1450
+        y: 265
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 982e6b1a799c2ac60800000000000000
+      internalID: 7828040755413705353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_176
+      rect:
+        serializedVersion: 2
+        x: 1454
+        y: 66
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32b7724ce8c9436a0800000000000000
+      internalID: -6470374627634349277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_177
+      rect:
+        serializedVersion: 2
+        x: 1458
+        y: 263
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 140dc54e2432c5460800000000000000
+      internalID: 7231693871856275521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_178
+      rect:
+        serializedVersion: 2
+        x: 1462
+        y: 63
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea06c79445e51a010800000000000000
+      internalID: 1198342691960414382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_179
+      rect:
+        serializedVersion: 2
+        x: 1466
+        y: 963
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d9ca2b6b7cbdada0800000000000000
+      internalID: -5931877895912109610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_180
+      rect:
+        serializedVersion: 2
+        x: 1482
+        y: 677
+        width: 19
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e19c456fff652d860800000000000000
+      internalID: 7553195182403143966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_181
+      rect:
+        serializedVersion: 2
+        x: 1484
+        y: 191
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d166733008a05c4c0800000000000000
+      internalID: -4267993526937623011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_182
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 845
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0944ec5762da0de0800000000000000
+      internalID: -1366048195571594995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_183
+      rect:
+        serializedVersion: 2
+        x: 1494
+        y: 615
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a17545d4063be6cc0800000000000000
+      internalID: -3715835416338475238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_184
+      rect:
+        serializedVersion: 2
+        x: 1494
+        y: 127
+        width: 25
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bdfb5507896df8e0800000000000000
+      internalID: -1658053059171058255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_185
+      rect:
+        serializedVersion: 2
+        x: 1500
+        y: 549
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad6c0c06cb92485b0800000000000000
+      internalID: -5367118966864951590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_186
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 274
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab10113767edb1520800000000000000
+      internalID: 2673975404092522938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_187
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 239
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36080aa9e4036bf20800000000000000
+      internalID: 3437988479703744611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Decor_Leaves_188
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 190
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa91bbfd64d5a1fe0800000000000000
+      internalID: -1217558190267622993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Decor_Leaves_0: 8311901778506046854
+      Decor_Leaves_1: -7545693160335743945
+      Decor_Leaves_10: 1458501290831826134
+      Decor_Leaves_100: 4056612820070779702
+      Decor_Leaves_101: 3419228435858401554
+      Decor_Leaves_102: -6000798459360050658
+      Decor_Leaves_103: 7913089268445513353
+      Decor_Leaves_104: 3864863462088323273
+      Decor_Leaves_105: -577717881270897169
+      Decor_Leaves_106: 1157393802408605270
+      Decor_Leaves_107: -5029723837173712855
+      Decor_Leaves_108: 7940846084654589427
+      Decor_Leaves_109: -3207918679026159948
+      Decor_Leaves_11: 5098925578083846400
+      Decor_Leaves_110: 1867005649876661072
+      Decor_Leaves_111: -2439768296169834464
+      Decor_Leaves_112: 6056348616525380786
+      Decor_Leaves_113: 4918202845158035701
+      Decor_Leaves_114: 3553342835047884543
+      Decor_Leaves_115: -2097798767570544919
+      Decor_Leaves_116: -8270422807629148335
+      Decor_Leaves_117: -3496914375809600495
+      Decor_Leaves_118: -4925639812905807924
+      Decor_Leaves_119: 5256841001468723280
+      Decor_Leaves_12: -8572785491798877435
+      Decor_Leaves_120: -8254171525025736842
+      Decor_Leaves_121: 5429844264235818909
+      Decor_Leaves_122: -7738195437309081225
+      Decor_Leaves_123: 2690235012025279679
+      Decor_Leaves_124: -7516799410196484759
+      Decor_Leaves_125: -765226430428298801
+      Decor_Leaves_126: -1356293928650910137
+      Decor_Leaves_127: -5451108177181131085
+      Decor_Leaves_128: 842639880786663454
+      Decor_Leaves_129: 6768314094327280281
+      Decor_Leaves_13: -8081540745473412519
+      Decor_Leaves_130: 6423922395134450577
+      Decor_Leaves_131: 929581366015604321
+      Decor_Leaves_132: -8091727674428651642
+      Decor_Leaves_133: 4834811446530822685
+      Decor_Leaves_134: -8032811080089348800
+      Decor_Leaves_135: -2878764535187843086
+      Decor_Leaves_136: 4908473581402176349
+      Decor_Leaves_137: -1212856820162811976
+      Decor_Leaves_138: -5992688390628954136
+      Decor_Leaves_139: 2538753350634700410
+      Decor_Leaves_14: 3412114379013792334
+      Decor_Leaves_140: -2550484963324046376
+      Decor_Leaves_141: -2122245912353078738
+      Decor_Leaves_142: 6219296544588413335
+      Decor_Leaves_143: 1406221164686535423
+      Decor_Leaves_144: 6251391685074835228
+      Decor_Leaves_145: -909372869819749989
+      Decor_Leaves_146: -9134454529652092468
+      Decor_Leaves_147: 4806141153349631982
+      Decor_Leaves_148: 2503896394543082831
+      Decor_Leaves_149: 7157779414787142913
+      Decor_Leaves_15: 8850954603179763766
+      Decor_Leaves_150: -4224995718077126479
+      Decor_Leaves_151: 3038794434341571321
+      Decor_Leaves_152: 5157759972444683661
+      Decor_Leaves_153: 4087425179454342331
+      Decor_Leaves_154: -3023502420298434994
+      Decor_Leaves_155: 3453939159891750253
+      Decor_Leaves_156: -3935008224899508528
+      Decor_Leaves_157: 7353924163980055528
+      Decor_Leaves_158: 2478868799167773023
+      Decor_Leaves_159: 847503674891757266
+      Decor_Leaves_16: 6465711699529621578
+      Decor_Leaves_160: 5414757872717684042
+      Decor_Leaves_161: -4532848878928381908
+      Decor_Leaves_162: -5018890751731868942
+      Decor_Leaves_163: -8978948694522217100
+      Decor_Leaves_164: 271227089746742556
+      Decor_Leaves_165: 8906935111286345491
+      Decor_Leaves_166: 9042138351480980236
+      Decor_Leaves_167: 5199903538867083459
+      Decor_Leaves_168: 916861896002972776
+      Decor_Leaves_169: 4481339411135055454
+      Decor_Leaves_17: 818330659102042671
+      Decor_Leaves_170: -1993694348390084916
+      Decor_Leaves_171: 2107009591866676729
+      Decor_Leaves_172: 8759867505739367340
+      Decor_Leaves_173: -3227905575110842234
+      Decor_Leaves_174: 694032799956088087
+      Decor_Leaves_175: 7828040755413705353
+      Decor_Leaves_176: -6470374627634349277
+      Decor_Leaves_177: 7231693871856275521
+      Decor_Leaves_178: 1198342691960414382
+      Decor_Leaves_179: -5931877895912109610
+      Decor_Leaves_18: 4794307785200345855
+      Decor_Leaves_180: 7553195182403143966
+      Decor_Leaves_181: -4267993526937623011
+      Decor_Leaves_182: -1366048195571594995
+      Decor_Leaves_183: -3715835416338475238
+      Decor_Leaves_184: -1658053059171058255
+      Decor_Leaves_185: -5367118966864951590
+      Decor_Leaves_186: 2673975404092522938
+      Decor_Leaves_187: 3437988479703744611
+      Decor_Leaves_188: -1217558190267622993
+      Decor_Leaves_19: -1107110578973129234
+      Decor_Leaves_2: -8917453430094439455
+      Decor_Leaves_20: 3473793210997785076
+      Decor_Leaves_21: 4486217955087454094
+      Decor_Leaves_22: -4130672798126730429
+      Decor_Leaves_23: -6057329696384118305
+      Decor_Leaves_24: 144178856593965710
+      Decor_Leaves_25: 9161189361220185741
+      Decor_Leaves_26: -3012072041535349207
+      Decor_Leaves_27: -9015791133202288450
+      Decor_Leaves_28: -3330982965775902914
+      Decor_Leaves_29: 6523921744178471332
+      Decor_Leaves_3: 1496884110813825574
+      Decor_Leaves_30: 6450954854959760602
+      Decor_Leaves_31: -7762439909645476305
+      Decor_Leaves_32: -3761651478590704900
+      Decor_Leaves_33: 6785248402001216045
+      Decor_Leaves_34: -899344892972541036
+      Decor_Leaves_35: 8014302242934984143
+      Decor_Leaves_36: 814239353992176248
+      Decor_Leaves_37: 3632909515443981109
+      Decor_Leaves_38: -1543081207143149618
+      Decor_Leaves_39: 4993524514275955422
+      Decor_Leaves_4: -7982176864908802039
+      Decor_Leaves_40: 7991350261387030931
+      Decor_Leaves_41: 6669872926379814014
+      Decor_Leaves_42: -451564575511661019
+      Decor_Leaves_43: -4078716403728857669
+      Decor_Leaves_44: -4804872393073765590
+      Decor_Leaves_45: 4969839399444770259
+      Decor_Leaves_46: -2758537754605276439
+      Decor_Leaves_47: -6558812302747655700
+      Decor_Leaves_48: -342264515767928599
+      Decor_Leaves_49: -8548255345246759675
+      Decor_Leaves_5: -3652082258093669037
+      Decor_Leaves_50: -6993157592993611455
+      Decor_Leaves_51: -230336268167565786
+      Decor_Leaves_52: -3466925691785055520
+      Decor_Leaves_53: 3837109613257487822
+      Decor_Leaves_54: -1941421499922572814
+      Decor_Leaves_55: -1407774122603508267
+      Decor_Leaves_56: 3320775929710529339
+      Decor_Leaves_57: -3143484294097892114
+      Decor_Leaves_58: -2225960820635034865
+      Decor_Leaves_59: -211256030913446492
+      Decor_Leaves_6: -9072163218141624319
+      Decor_Leaves_60: -5681095512510949664
+      Decor_Leaves_61: 5459599472776145141
+      Decor_Leaves_62: -1291013140622969350
+      Decor_Leaves_63: 5751463876826837150
+      Decor_Leaves_64: -2457960424465276355
+      Decor_Leaves_65: -891894323211692083
+      Decor_Leaves_66: -8020131785901862651
+      Decor_Leaves_67: 7712475797355641821
+      Decor_Leaves_68: -3992132811874832796
+      Decor_Leaves_69: 7506788718911819662
+      Decor_Leaves_7: 362680784294216934
+      Decor_Leaves_70: 2135298123223289009
+      Decor_Leaves_71: -550080864622138614
+      Decor_Leaves_72: 708801391995369914
+      Decor_Leaves_73: -2823408006350720719
+      Decor_Leaves_74: 3486123905222666276
+      Decor_Leaves_75: -131267754758904115
+      Decor_Leaves_76: 9168198593454389673
+      Decor_Leaves_77: 5541840365463305864
+      Decor_Leaves_78: 3357413163134588477
+      Decor_Leaves_79: 1476216734252545519
+      Decor_Leaves_8: -7361666581255299839
+      Decor_Leaves_80: -7420857847567454666
+      Decor_Leaves_81: 7415398500367706712
+      Decor_Leaves_82: -5960699747477618914
+      Decor_Leaves_83: 5498120785491698746
+      Decor_Leaves_84: 514663037788559539
+      Decor_Leaves_85: -5197752391826219863
+      Decor_Leaves_86: 8698026963814129668
+      Decor_Leaves_87: 1013528133957944716
+      Decor_Leaves_88: -5801081208310721963
+      Decor_Leaves_89: -112765386509206783
+      Decor_Leaves_9: -8958999959250287350
+      Decor_Leaves_90: 4719405790020893481
+      Decor_Leaves_91: -4658927388210585863
+      Decor_Leaves_92: -9179957684659870696
+      Decor_Leaves_93: 5239131846376860322
+      Decor_Leaves_94: -1907261873076137507
+      Decor_Leaves_95: 8402356521093560191
+      Decor_Leaves_96: -8579609278458653827
+      Decor_Leaves_97: 6332420747652384496
+      Decor_Leaves_98: 5144541937946439811
+      Decor_Leaves_99: -5274404166184829266
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
