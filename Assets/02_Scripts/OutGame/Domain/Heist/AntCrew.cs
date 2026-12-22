@@ -30,6 +30,20 @@ public class AntCrew
         _ants.Add(ant);
     }
 
+    // 모두 빈 입으로 장물에 가는 길에 두고, 구멍부터 장물까지 고르게 흩는다.
+    public void Restore(IReadOnlyList<HeistAntSnapshot> snapshots, StageSpec stage)
+    {
+        _ants.Clear();
+
+        for (int i = 0; i < snapshots.Count; i++)
+        {
+            ColonyAnt ant = new(snapshots[i].Kind, 0d);
+            ant.Restore(snapshots[i]);
+            ant.Return(_stats.CalculateWalkSeconds(ant, stage) * (i + 1) / snapshots.Count);
+            _ants.Add(ant);
+        }
+    }
+
     // 이번에 구멍에 들어간 짐의 값을 돌려준다.
     public decimal Advance(double seconds, StageSpec stage)
     {

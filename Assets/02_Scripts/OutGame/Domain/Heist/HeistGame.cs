@@ -58,6 +58,68 @@ public class HeistGame
         }
     }
 
+    // 저장한 판을 되살린다. 개미가 물고 있던 짐은 이미 바닥 돈에 들어 있고, 들던 장물은 내려놓은 상태가 된다.
+    public static HeistGame Restore(HeistPriceTable prices, Random random, HeistSnapshot snapshot)
+    {
+        HeistGame game = new(prices, random);
+        game.Apply(snapshot);
+
+        return game;
+    }
+
+    // 물고 있는 짐은 바닥 돈에 더해 담고, 이 판의 바닥 돈은 바꾸지 않는다.
+    public HeistSnapshot CreateSnapshot()
+    {
+        Dictionary<HeistPurchase, int> countsByPurchase = new();
+        Dictionary<ShopItem, int> countsByItem = new();
+        List<HeistAntSnapshot> ants = new();
+        List<HeistLootSnapshot> loots = new();
+        Money groundMoney = GroundMoney;
+
+        foreach (HeistPurchase purchase in Enum.GetValues(typeof(HeistPurchase)))
+        {
+            if (Levels.GetCount(purchase) > 0)
+            {
+                countsByPurchase.Add(purchase, Levels.GetCount(purchase));
+            }
+        }
+
+        foreach (ShopItem item in Enum.GetValues(typeof(ShopItem)))
+        {
+            if (Market.GetCount(item) > 0)
+            {
+                countsByItem.Add(item, Market.GetCount(item));
+            }
+        }
+
+        foreach (ColonyAnt ant in _crew.Ants)
+        {
+            ants.Add(ant.CreateSnapshot());
+            groundMoney = groundMoney.Add(new Money(ant.CargoAmount));
+        }
+
+        foreach (Loot loot in _table.Loots)
+        {
+            loots.Add(new HeistLootSnapshot { Kind = loot.Kind, RemainingPieces = loot.RemainingPieces });
+        }
+
+        return new HeistSnapshot
+        {
+            StageIndex = StageIndex,
+            Balance = Balance,
+            GroundMoney = groundMoney,
+            UnlockedLoot = UnlockedLoot,
+            ErrandLoot = ErrandLoot,
+            IsFinished = IsFinished,
+            CountsByPurchase = countsByPurchase,
+            Ants = ants,
+            Loots = loots,
+            CountsByItem = countsByItem,
+            EquipmentByKind = new Dictionary<ColonyAntKind, ShopItem>(Market.EquipmentByKind),
+            RuleOffer = Market.FindOffer(ShopCategory.Rule)
+        };
+    }
+
     public void Advance(double seconds)
     {
         if (IsFinished || seconds <= 0d)
@@ -242,6 +304,29 @@ public class HeistGame
         Balance = Balance.Add(collected);
 
         return collected.Amount;
+    }
+
+    // 개미의 걷는 시간이 강화와 암시장 물건에 달려 있어 개미를 마지막에 되살린다.
+    private void Apply(HeistSnapshot snapshot)
+    {
+        Balance = snapshot.Balance;
+        GroundMoney = snapshot.GroundMoney;
+        StageIndex = snapshot.StageIndex;
+        UnlockedLoot = snapshot.UnlockedLoot;
+        ErrandLoot = snapshot.ErrandLoot;
+        IsFinished = snapshot.IsFinished;
+
+        foreach (KeyValuePair<HeistPurchase, int> pair in snapshot.CountsByPurchase)
+        {
+            for (int i = 0; i < pair.Value; i++)
+            {
+                Levels.Add(pair.Key);
+            }
+        }
+
+        Market.Restore(snapshot);
+        _table.Restore(snapshot.Loots);
+        _crew.Restore(snapshot.Ants, Stage);
     }
 
     private HeistFailure Pay(Money cost)

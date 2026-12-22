@@ -10,6 +10,8 @@ public class BlackMarket
     private readonly Dictionary<ColonyAntKind, ShopItem> _equipmentByKind = new();
     private ShopItemSpec _ruleOffer;
 
+    public IReadOnlyDictionary<ColonyAntKind, ShopItem> EquipmentByKind => _equipmentByKind;
+
     public BlackMarket(IReadOnlyList<ShopItemSpec> specs, Random random)
     {
         _specs = specs;
@@ -52,6 +54,39 @@ public class BlackMarket
         }
 
         return new Money(cost);
+    }
+
+    // 저장된 규칙을 지금 가격표에서 팔 수 없으면 새로 뽑는다.
+    public void Restore(HeistSnapshot snapshot)
+    {
+        _countsByItem.Clear();
+        _equipmentByKind.Clear();
+
+        foreach (KeyValuePair<ShopItem, int> pair in snapshot.CountsByItem)
+        {
+            _countsByItem.Add(pair.Key, pair.Value);
+        }
+
+        foreach (KeyValuePair<ColonyAntKind, ShopItem> pair in snapshot.EquipmentByKind)
+        {
+            _equipmentByKind.Add(pair.Key, pair.Value);
+        }
+
+        _ruleOffer = null;
+
+        foreach (ShopItemSpec spec in _specs)
+        {
+            if (spec.Category == ShopCategory.Rule && spec.Item == snapshot.RuleOffer
+                && GetCount(spec.Item) < spec.MaxCount)
+            {
+                _ruleOffer = spec;
+            }
+        }
+
+        if (_ruleOffer == null)
+        {
+            DrawRule();
+        }
     }
 
     public void Take(ShopCategory category)
