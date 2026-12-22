@@ -128,7 +128,7 @@ MonoBehaviour:
   m_Version: 1.1.0
   m_FaceInfo:
     m_FaceIndex: 0
-    m_FamilyName: Ant Mafia Pen UI
+    m_FamilyName: Nanum Pen
     m_StyleName: Regular
     m_PointSize: 90
     m_Scale: 1
@@ -149,7 +149,7 @@ MonoBehaviour:
     m_StrikethroughThickness: 5.2200003
     m_TabWidth: 25
   m_Material: {fileID: -4752427512335747896}
-  m_SourceFontFileGUID: 616c806f75075b049884e81f5cfaaa24
+  m_SourceFontFileGUID: a9110e20939f2d24fb585c39b7fa0d94
   m_CreationSettings:
     sourceFontFileName: 
     sourceFontFileGUID: 
@@ -169,7 +169,7 @@ MonoBehaviour:
     fontStyleModifier: 0
     renderMode: 0
     includeFontFeatures: 0
-  m_SourceFontFile: {fileID: 12800000, guid: 616c806f75075b049884e81f5cfaaa24, type: 3}
+  m_SourceFontFile: {fileID: 12800000, guid: a9110e20939f2d24fb585c39b7fa0d94, type: 3}
   m_SourceFontFilePath: 
   m_AtlasPopulationMode: 1
   InternalDynamicOS: 0
@@ -199,7 +199,6 @@ MonoBehaviour:
     m_MarkToMarkAdjustmentRecords: []
   m_ShouldReimportFontFeatures: 0
   m_FallbackFontAssetTable:
-  - {fileID: 11400000, guid: c9cd1281ce9a0194a8703879ff3caab1, type: 2}
   - {fileID: 11400000, guid: 8356ddffad3aae644920902e07bec186, type: 2}
   m_FontWeightTable:
   - regularTypeface: {fileID: 0}
