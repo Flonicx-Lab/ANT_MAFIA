@@ -67,6 +67,24 @@ public class SegmentReward
         return openedCount - ContractCount - MobilizationCount;
     }
 
+    // 자동차의 마지막 바퀴는 효과 없이 목표 근력을 채우면 들린다.
+    public bool HasLiftedLastWheel(int stageIndex, decimal totalStrength, decimal requiredStrength)
+    {
+        return stageIndex == CarStageIndex
+            && LiftedCount == s_carThresholds.Length
+            && totalStrength >= requiredStrength;
+    }
+
+    public int CountLiftedWheels(int stageIndex, decimal totalStrength, decimal requiredStrength)
+    {
+        if (stageIndex != CarStageIndex)
+        {
+            return 0;
+        }
+
+        return HasLiftedLastWheel(stageIndex, totalStrength, requiredStrength) ? LiftedCount + 1 : LiftedCount;
+    }
+
     // 총력 동원 근력은 StrengthBonus에 들어가므로 다음 Apply의 구간 판정에 그대로 반영된다.
     public CommandFailure Operate(int stageIndex, EarthOperation operation)
     {
