@@ -23790,7 +23790,7 @@ MonoBehaviour:
   m_CaretWidth: 1
   m_ReadOnly: 0
   m_RichText: 1
-  m_GlobalFontAsset: {fileID: 11400000, guid: 55863fb9a52860f41b706aa0d7aafb61, type: 2}
+  m_GlobalFontAsset: {fileID: 11400000, guid: 0141c73d092c7b54a9aea8650753dd2d, type: 2}
   m_OnFocusSelectAll: 1
   m_ResetOnDeActivation: 1
   m_KeepTextSelectionVisible: 0
