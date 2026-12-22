@@ -70,6 +70,15 @@ public class HeistAntView : MonoBehaviour
         Face(1f);
     }
 
+    // 이어 연 판에서만 부른다. 잡아 둔 길의 그만큼을 이미 걸은 것으로 옮긴다.
+    public void SkipAhead(float pathRatio)
+    {
+        _emergeRatio = 1f;
+        WalkPath(CalculatePathLength() * pathRatio);
+        Face(transform.localScale.x);
+        ApplyOrder();
+    }
+
     // 그 장물에 설 자리가 있으면 차지하고 그리로 향한다.
     public bool TrySetSpot(LootBiteView loot)
     {

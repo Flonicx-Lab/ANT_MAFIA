@@ -31,10 +31,10 @@ public class CoinFieldView : MonoBehaviour
     private bool _hasLastPointer;
     private bool _isHintPending;
 
-    public void Begin(HeistGame game)
+    public void Begin(HeistGame game, bool isNewRun)
     {
         _game = game;
-        _isHintPending = game.Balance.Amount == 0m && game.GroundMoney.Amount == 0m;
+        _isHintPending = isNewRun;
     }
 
     public void Launch(decimal amount, Vector2 from)
