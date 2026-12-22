@@ -149,7 +149,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: f91b09f0f2a08d14dad03e714b79f1f0, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -224,6 +224,7 @@ GameObject:
   m_Component:
   - component: {fileID: 602860617054956656}
   - component: {fileID: 4582648938344631821}
+  - component: {fileID: 7488920856392609358}
   m_Layer: 0
   m_Name: PF_SugarDrop
   m_TagString: Untagged
@@ -267,3 +268,18 @@ MonoBehaviour:
   _fallSeconds: 0.28
   _squashSeconds: 0.18
   _squashRatio: 0.22
+--- !u!114 &7488920856392609358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5331944640297414165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b747e2e5a4606ec4cbe2b4cb0ed221b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LootBiteView
+  _drop: {fileID: 4582648938344631821}
+  _art: {fileID: 8661975803620144305}
+  _shadow: {fileID: 8805440143902062149}
