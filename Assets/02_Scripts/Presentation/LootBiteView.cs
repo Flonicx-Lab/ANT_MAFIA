@@ -4,6 +4,8 @@ using UnityEngine;
 // 장물 하나가 뜯긴 만큼 파인 모습과, 개미가 붙어 서는 자리를 맡는다.
 public class LootBiteView : MonoBehaviour
 {
+    // 하늘의 장물은 발이 이만큼 낮은 둘레의 개미까지 뒤에 둔다. 다리 끝, 겉, 받치는 개미가 가리지 않게 한다.
+    public const int SkyOrderBoost = 200;
     private const int MaskSize = 128;
     private const float PressMargin = 0.1f;
     private const float InnerLagRatio = 0.3f; // 속은 겉보다 이만큼 늦게 파인다
@@ -137,6 +139,7 @@ public class LootBiteView : MonoBehaviour
     public void HangOver(MoonBridgeView bridge)
     {
         _bridge = bridge;
+        _drop.RaiseOrder(SkyOrderBoost);
         _lift.UseBridge(bridge);
         FitToGround();
     }
@@ -174,7 +177,8 @@ public class LootBiteView : MonoBehaviour
 
     public bool IsRightSide(int slot) => _spots.IsRightSide(slot);
 
-    public int FindSlotOrder(int slot) => _spots.FindOrder(slot);
+    // 하늘의 장물에 붙은 개미는 장물 뒤에 그린다.
+    public int FindSlotOrder(int slot) => IsInSky ? -_spots.FindOrder(slot) : _spots.FindOrder(slot);
 
     // 그 자리의 개미 입이 닿아야 하는 남은 겉면이다. 장물이 작아지면 자리도 그 비율로 모인다.
     public Vector2 FindContact(int slot)

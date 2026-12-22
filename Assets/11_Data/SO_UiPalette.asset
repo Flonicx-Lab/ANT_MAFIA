@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 087c9a14543ab60459453675c639f4b5, type: 3}
+  m_Name: SO_UiPalette
+  m_EditorClassIdentifier: Assembly-CSharp::UiPalette
+  _panelBack: {r: 0.22745098, g: 0.09019608, b: 0.1254902, a: 1}
+  _paperText: {r: 0.32941177, g: 0.20784314, b: 0.15686275, a: 1}
+  _lightText: {r: 0.96862745, g: 0.88235295, b: 0.7294118, a: 1}
+  _lockedText: {r: 0.8352941, g: 0.76862746, b: 0.6784314, a: 1}
+  _hintText: {r: 0.50980395, g: 0.3882353, b: 0.3019608, a: 0.6901961}
+  _debtText: {r: 0.98039216, g: 0.6, b: 0.4509804, a: 1}
+  _affordable: {r: 0.18431373, g: 0.47843137, b: 0.22745098, a: 1}
+  _expensive: {r: 0.7019608, g: 0.14901961, b: 0.11764706, a: 1}
+  _inputBack: {r: 1, g: 0.9529412, b: 0.8509804, a: 1}
+  _cardDim: {r: 0.078431375, g: 0.039215688, b: 0.03137255, a: 0.69803923}
+  _cardTitle: {r: 1, g: 0.9411765, b: 0.8392157, a: 1}
+  _cardText: {r: 0.24313726, g: 0.13333334, b: 0.10980392, a: 1}
+  _cardPaper: {r: 1, g: 0.9529412, b: 0.8509804, a: 1}
+  _instantFrame: {r: 1, g: 0.81960785, b: 0.7411765, a: 1}
+  _skillCard: {r: 0.29411766, g: 0.4117647, b: 0.4862745, a: 1}
+  _pairCard: {r: 0.50980395, g: 0.3882353, b: 0.3019608, a: 1}
+  _evolutionCard: {r: 0.59607846, g: 0.3764706, b: 0.1254902, a: 1}
+  _instantCard: {r: 0.7019608, g: 0.14901961, b: 0.11764706, a: 1}
+  _cardBarBack: {r: 0.101960786, g: 0.050980393, b: 0.03137255, a: 0.6509804}
+  _cardBarFill: {r: 1, g: 0.76862746, b: 0.2901961, a: 1}

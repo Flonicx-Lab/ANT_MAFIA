@@ -403,6 +403,7 @@ GameObject:
   - component: {fileID: 262248002393074238}
   - component: {fileID: 865994673236594843}
   - component: {fileID: 3859890740508224187}
+  - component: {fileID: 2772653636962740467}
   m_Layer: 5
   m_Name: TipLabel
   m_TagString: Untagged
@@ -529,6 +530,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2772653636962740467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3216174163365795452}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18e901aba5c6551418af48b697c53497, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PaletteTint
+  _palette: {fileID: 11400000, guid: 478505768e3339248a44d5ba3c025c72, type: 2}
+  _color: 2
 --- !u!1 &4157883040864033278
 GameObject:
   m_ObjectHideFlags: 0
@@ -1193,9 +1208,6 @@ MonoBehaviour:
   _noticeLabel: {fileID: 5803089257365463297}
   _priceLabel: {fileID: 1323286242147989031}
   _countLabel: {fileID: 232924739444000937}
-  _paperTextColor: {r: 0.32941177, g: 0.20784314, b: 0.15686275, a: 1}
-  _lockedTextColor: {r: 0.8352941, g: 0.76862746, b: 0.6784314, a: 1}
-  _affordableColor: {r: 0.18431373, g: 0.47843137, b: 0.22745098, a: 1}
-  _expensiveColor: {r: 0.7019608, g: 0.14901961, b: 0.11764706, a: 1}
+  _palette: {fileID: 11400000, guid: 478505768e3339248a44d5ba3c025c72, type: 2}
   _tipBubble: {fileID: 2320546337687644790}
   _tipLabel: {fileID: 3859890740508224187}

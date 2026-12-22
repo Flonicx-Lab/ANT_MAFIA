@@ -6,12 +6,8 @@ using UnityEngine.UI;
 public class CardPanel : MonoBehaviour
 {
     private const float LockSeconds = 0.5f; // 장물을 쏟던 클릭에 골라지지 않게 한다
-    private const int CardsPerGroup = 6;
-    private static readonly Color s_activeTint = new(1f, 0.82f, 0.74f); // 액티브는 갈색 앞면을 붉게 물들인다
 
     [SerializeField] private CardChoiceView[] _choices;
-    [SerializeField] private Sprite[] _frames; // 스킬, 짝, 진화 순서다
-    [SerializeField] private Sprite[] _arts; // CardKind 순서다. 그림이 없는 액티브는 뒤에서 비운다
     [SerializeField] private Button _rerollButton;
 
     private readonly List<CardKind> _offers = new();
@@ -53,19 +49,11 @@ public class CardPanel : MonoBehaviour
                 continue;
             }
 
-            ShowChoice(_choices[i], _offers[i]);
+            _choices[i].Show(_offers[i]);
         }
     }
 
     public void Hide() => gameObject.SetActive(false);
-
-    private void ShowChoice(CardChoiceView choice, CardKind kind)
-    {
-        bool isActive = kind >= CardKind.AllOut;
-        Sprite frame = _frames[isActive ? 1 : (int)kind / CardsPerGroup];
-        Sprite art = (int)kind < _arts.Length ? _arts[(int)kind] : null;
-        choice.Show(kind, frame, art, isActive ? s_activeTint : Color.white);
-    }
 
     private void Reroll()
     {

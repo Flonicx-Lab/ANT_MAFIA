@@ -15,7 +15,6 @@ public class HeistAntView : MonoBehaviour
     private const float TiltSpeed = 540f;
     private const int TearCrumbs = 9;
     private const float NextBiteGap = 0.42f; // 강철 이빨이 함께 뜯는 옆자리까지다
-    private const int FlyingOrderBoost = 1500; // 걷는 개미와 장물보다 앞에 그린다
 
     [SerializeField] private AntBodyView _body;
     [SerializeField] private SortingGroup _sorting;
@@ -49,6 +48,8 @@ public class HeistAntView : MonoBehaviour
     public bool IsBiting => Ant.State == AntState.Biting;
     public bool IsDropping { get; private set; }
     public bool IsFlying => _wings != null && _wings.IsFlying;
+    public bool IsAttached => Spot != null && _route.Points.Count == 0 && !_planner.IsCutOff(Spot);
+    public bool IsCarriedAloft => _lift != null && _lift.HasGathered && _lift.IsAloft;
 
     public AntEvolution ShownEvolution => _evolution.Shown;
     public float BodyLift => _wings != null ? _wings.Height * transform.localScale.y : 0f;
@@ -218,6 +219,7 @@ public class HeistAntView : MonoBehaviour
         _body.Advance(deltaSeconds, IsFlying || isGliding ? Vector2.zero : movement);
         FollowEvolution(deltaSeconds, movement);
         ApplyOrder();
+        _body.ShowShadow(!_traffic.IsAloft(this));
     }
 
     // 엔진은 짐이 구멍에 들어갈 때 진화시키지만, 색은 조각이 입을 떠난 뒤에 바꾼다.
@@ -492,9 +494,6 @@ public class HeistAntView : MonoBehaviour
             return;
         }
 
-        bool isAttached = Spot != null && _route.Points.Count == 0 && !_planner.IsCutOff(Spot);
-        _sorting.sortingOrder = isAttached
-            ? Spot.SortingOrder + Spot.FindSlotOrder(_slot)
-            : _traffic.FindWalkingOrder(this) + (IsFlying ? FlyingOrderBoost : 0);
+        _sorting.sortingOrder = _traffic.FindOrder(this, _slot);
     }
 }

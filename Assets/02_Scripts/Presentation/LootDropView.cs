@@ -16,10 +16,14 @@ public class LootDropView : MonoBehaviour
     [SerializeField] private float _squashSeconds = 0.18f;
     [SerializeField] private float _squashRatio = 0.22f;
 
+    private int _raisedOrder;
+
     public bool IsLanded { get; private set; } = true;
 
     // 아래에 놓인 장물이 위의 장물을 가린다.
-    public int RestingOrder => -Mathf.RoundToInt(transform.position.y * OrderPerUnit);
+    public int RestingOrder => -Mathf.RoundToInt(transform.position.y * OrderPerUnit) + _raisedOrder;
+
+    public void RaiseOrder(int order) => _raisedOrder = order;
 
     public void Rest()
     {

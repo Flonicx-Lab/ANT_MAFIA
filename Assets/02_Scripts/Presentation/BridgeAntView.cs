@@ -71,8 +71,9 @@ public class BridgeAntView : MonoBehaviour
         _speed = _walker.Route.CalculateLength(Position) / seconds;
     }
 
-    public void Follow(float deltaSeconds, float loadX)
+    public void Follow(float deltaSeconds, float loadX, bool isOnBridge)
     {
+        _body.ShowShadow(IsCheering && !isOnBridge);
         _body.Stand();
         bool hasArrived = _walker.Walk(_speed * deltaSeconds);
 
