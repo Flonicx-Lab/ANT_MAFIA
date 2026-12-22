@@ -53,6 +53,12 @@ public class AntPace
     // 남은 길을 남은 시간으로 나눈다. 늦은 개미는 순간이동하지 않고 달리고, 그래도 늦으면 다음 일을 하며 마저 간다.
     public float CalculateStep(float length, float deltaSeconds)
     {
+        // 멈춘 동안에는 0을 0으로 나누게 된다.
+        if (deltaSeconds <= 0f)
+        {
+            return 0f;
+        }
+
         if (_fastestSpeed == 0f)
         {
             float pace = length / Mathf.Max(0.1f, _stateSeconds);

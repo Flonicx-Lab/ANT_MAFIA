@@ -23,10 +23,10 @@ public class AntBodyView : MonoBehaviour
     private const float LongestReach = 0.2f; // 발이 이보다 멀어지면 다리가 찢어져 보인다
     private const float PieceGrowSeconds = 0.14f;
     private const float PieceStartSize = 0.5f;
-    private static readonly Color s_holeColor = new(0.07f, 0.03f, 0.03f);
     private const float TurnSpeed = 120f;
     private const float BowTurnSpeed = 320f;
     private const float TuckReach = 0.5f; // 다 접으면 발이 다리 길이의 이만큼 몸 쪽으로 붙는다
+    private static readonly Color s_holeColor = new(0.07f, 0.03f, 0.03f);
 
     [SerializeField] private Transform _head;
     [SerializeField] private Transform _thorax;
