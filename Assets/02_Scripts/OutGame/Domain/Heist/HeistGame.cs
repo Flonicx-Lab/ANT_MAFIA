@@ -8,6 +8,7 @@ public class HeistGame
     private readonly CrewStats _stats;
     private readonly LootTable _table;
     private readonly AntCrew _crew;
+    private readonly CollectorAllowance _allowance = new();
     private double _placeWaitSeconds;
 
     public Money Balance { get; private set; }
@@ -23,6 +24,9 @@ public class HeistGame
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
+    public double HoneyPotShare => _stats.CalculateHoneyPotShare();
+
+    public decimal CollectorAllowance => _allowance.Amount;
     public int FreeCells => Stage.Cells - _table.UsedCells;
 
     // 줍는 속도의 기준으로, 달을 뺀 가장 뒤쪽 장물의 한 입 값이다.
@@ -137,7 +141,7 @@ public class HeistGame
         RunErrand();
         GroundMoney = GroundMoney.Add(new Money(_crew.Advance(seconds, Stage)));
         AdvanceLoots(seconds);
-        RunCollectors(seconds);
+        _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
     }
 
     public HeistFailure ExpandStage()
@@ -328,6 +332,15 @@ public class HeistGame
         return collected.Amount;
     }
 
+    // 수금개미가 동전에 닿았을 때 부른다. 쌓인 몫과 바닥 돈을 넘지 않는다.
+    public decimal CollectByCollector(decimal amount)
+    {
+        decimal collected = Collect(Math.Min(amount, CollectorAllowance));
+        _allowance.Spend(collected);
+
+        return collected;
+    }
+
     // 개미의 걷는 시간이 강화와 암시장 물건에 달려 있어 개미를 마지막에 되살린다.
     private void Apply(HeistSnapshot snapshot)
     {
@@ -472,13 +485,5 @@ public class HeistGame
         {
             StartLift(loot);
         }
-    }
-
-    private void RunCollectors(double seconds)
-    {
-        int collectorCount = Levels.GetCount(HeistPurchase.Collector);
-        decimal perSecond = _prices.Tuning.CollectorPiecesPerSecond * collectorCount * ReferenceAmount;
-
-        Collect(perSecond * (decimal)seconds);
     }
 }

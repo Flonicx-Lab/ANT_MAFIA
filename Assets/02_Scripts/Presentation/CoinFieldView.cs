@@ -8,10 +8,15 @@ public class CoinFieldView : MonoBehaviour
     private const int MaxCoins = 60;
     private const int LandingTries = 8;
     private const float JoinDistance = 0.02f;
-    private const float PopHeight = 0.5f;
     private const float BundleMargin = 0.35f; // 돈다발이 값표를 가리지 않게 한다
     private const float PullDistance = 0.8f; // 빨리 쓸고 간 마우스까지 화면을 가로질러 날지 않게 한다
+    private const float HandDistance = 0.5f; // 수금개미의 손이 닿는 거리로, 1280x720에서 36px이다
     private const decimal SmallestAmount = 0.01m;
+    // 주울 돈이 없는 수금개미가 서는 자리다. 구멍에서 잰 처음 화면의 거리이고 값표 양옆이다.
+    private static readonly Vector2[] s_restOffsets =
+    {
+        new(2f, -1.35f), new(2.85f, -1.35f), new(1.6f, -0.85f), new(2.45f, -0.85f), new(-1.65f, -1.2f)
+    };
 
     [SerializeField] private Camera _camera;
     [SerializeField] private CoinView _coinPrefab;
@@ -25,7 +30,7 @@ public class CoinFieldView : MonoBehaviour
     [SerializeField] private Rect _priceTag;
 
     private readonly List<CoinView> _coins = new();
-    private readonly List<CoinView> _lying = new(); // 먼저 누운 동전이 앞이다
+    private readonly List<CoinView> _lying = new();
     private readonly Stack<CoinView> _idle = new();
     private HeistGame _game;
     private Vector2 _lastPointer;
@@ -35,7 +40,10 @@ public class CoinFieldView : MonoBehaviour
     private float _keptRatio = 1f;
 
     // 처음 화면보다 몇 배 넓게 보고 있는지다. 화면에서의 크기와 거리를 지킬 때 곱한다.
-    private float ViewRatio => _camera.orthographicSize / _homeSize;
+    public float ViewRatio => _camera.orthographicSize / _homeSize;
+
+    // 동전이 눕는 땅의 왼쪽 끝이다.
+    public float LeftEdge => _hole.position.x + ((_ground.xMin - _hole.position.x) * ViewRatio);
 
     private void Awake()
     {
@@ -72,6 +80,63 @@ public class CoinFieldView : MonoBehaviour
         AdvanceCoins(deltaSeconds);
         MatchGroundMoney(arrivingAmount);
         SweepPointer();
+    }
+
+    public Vector2 FindRestPoint(int index) => (Vector2)_hole.position + (s_restOffsets[index] * ViewRatio);
+
+    public bool IsSamePile(Vector2 first, Vector2 second)
+    {
+        return Vector2.Distance(first, second) < HandDistance * 2f * ViewRatio;
+    }
+
+    public bool HasLyingNear(Vector2 point) => _lying.Exists(coin => IsInHand(coin, point));
+
+    // 손 닿는 거리 안의 돈을 더해 가장 큰 곳이다. 맡을 곳이 없으면 null이다.
+    public Vector2? FindRichestPoint(System.Predicate<Vector2> isTaken)
+    {
+        Vector2? richest = null;
+        decimal richestAmount = 0m;
+
+        foreach (CoinView coin in _lying)
+        {
+            decimal amount = isTaken(coin.Landing) ? 0m : SumNear(coin.Landing);
+
+            if (amount > richestAmount)
+            {
+                richest = coin.Landing;
+                richestAmount = amount;
+            }
+        }
+
+        return richest;
+    }
+
+    // 수금개미가 손 닿는 돈을 쌓인 몫만큼 가방에 넣는다. 못 주운 값은 동전에 남긴다. 주운 값을 돌려준다.
+    public decimal CollectNear(Vector2 point, Vector2 bag)
+    {
+        decimal total = 0m;
+
+        for (int i = _lying.Count - 1; i >= 0; i--)
+        {
+            CoinView coin = _lying[i];
+
+            if (!IsInHand(coin, point))
+            {
+                continue;
+            }
+
+            decimal collected = _game.CollectByCollector(coin.Amount);
+            coin.Reduce(collected);
+            total += collected;
+
+            if (coin.Amount == 0m)
+            {
+                _lying.RemoveAt(i);
+                coin.Leave(bag);
+            }
+        }
+
+        return total;
     }
 
     // 화면이 멀어져도 누운 동전이 구멍 위로 몰리지 않게, 구멍에서 같은 비율로 벌린다.
@@ -150,8 +215,7 @@ public class CoinFieldView : MonoBehaviour
         }
     }
 
-    // 화면의 돈이 모자라면 동전을 놓고, 수금개미가 주워 남으면 먼저 누운 동전부터 뺀다.
-    // 뺄 동전이 아직 오는 중이면 누운 뒤의 프레임에서 빠진다.
+    // 이어 연 판의 바닥 돈처럼 화면에 없는 돈은 동전으로 놓는다.
     private void MatchGroundMoney(decimal arrivingAmount)
     {
         decimal gap = _game.GroundMoney.Amount - arrivingAmount;
@@ -166,20 +230,6 @@ public class CoinFieldView : MonoBehaviour
             CoinView coin = Rent();
             coin.Lay(gap, PickLanding());
             _lying.Add(coin);
-        }
-
-        while (gap < 0m && _lying.Count > 0)
-        {
-            CoinView oldest = _lying[0];
-            decimal taken = System.Math.Min(-gap, oldest.Amount);
-            oldest.Reduce(taken);
-            gap += taken;
-
-            if (oldest.Amount == 0m)
-            {
-                _lying.RemoveAt(0);
-                oldest.Leave(oldest.Landing + new Vector2(0f, PopHeight * ViewRatio));
-            }
         }
     }
 
@@ -229,6 +279,23 @@ public class CoinFieldView : MonoBehaviour
         float ratio = path.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(point - from, path) / path.sqrMagnitude) : 0f;
 
         return Vector2.Distance(point, from + (path * ratio));
+    }
+
+    private bool IsInHand(CoinView coin, Vector2 point)
+    {
+        return Vector2.Distance(coin.Landing, point) <= HandDistance * ViewRatio;
+    }
+
+    private decimal SumNear(Vector2 point)
+    {
+        decimal amount = 0m;
+
+        foreach (CoinView coin in _lying)
+        {
+            amount += IsInHand(coin, point) ? coin.Amount : 0m;
+        }
+
+        return amount;
     }
 
     private CoinView Rent()

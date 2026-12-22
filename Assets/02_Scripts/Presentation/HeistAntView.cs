@@ -15,19 +15,22 @@ public class HeistAntView : MonoBehaviour
     private const int RightSlot = 1;
     private const int OrderPerUnit = 100;
     private const int TearCrumbs = 9;
-    // 발 가운데 바닥에서 벌린 턱 사이까지다.
-    private static readonly Vector2 s_mouthOffset = new(0.37f, 0.275f);
+    private const int FlyingOrderBoost = 1500; // 걷는 개미와 장물보다 앞에 그린다
     private static readonly int[] s_slotOrders = { 2, 2, 3 };
 
     [SerializeField] private AntBodyView _body;
     [SerializeField] private SortingGroup _sorting;
+    [SerializeField] private AntWings _wings; // 날개개미만 있다
+    [SerializeField] private float _size = 1f; // 일개미가 1이다
+    [SerializeField] private Vector2 _mouthOffset = new(0.37f, 0.275f); // 발 가운데 바닥에서 벌린 턱 사이까지다
 
     private readonly AntRoute _route = new();
     private CrumbView _crumbs;
     private HoleView _hole;
-    private AntTrail _trail;
+    private AntPathPlanner _planner;
+    private HelperCrew _helpers;
+    private HoneyPotAntView _receiver; // 조각을 구멍 대신 받아 줄 꿀단지개미다
     private int _lane;
-    private Vector2 _position;
     private float _emergeRatio;
     private float _dropRatio;
     private float _dropDuration;
@@ -42,9 +45,10 @@ public class HeistAntView : MonoBehaviour
     public LootBiteView Spot { get; private set; }
     public bool IsBiting => Ant.State == AntState.Biting;
     public bool IsDropping { get; private set; }
+    public bool IsFlying => _wings != null && _wings.IsFlying;
 
     // 비켜서기 전, 걷는 길 위의 발 자리다.
-    public Vector2 Foot => _position;
+    public Vector2 Foot => Position;
 
     // 비켜선 만큼이다. 걷는 길과 도착 시각에는 들어가지 않는다.
     public Vector2 Dodge { get; set; }
@@ -54,13 +58,9 @@ public class HeistAntView : MonoBehaviour
     // 엔진은 이미 받았지만 화면에서는 아직 입에 문 돈이다.
     public decimal ArrivingAmount => IsDropping && _isHolding ? _cargoAmount : 0m;
 
-    private Vector2 Position
-    {
-        get => _position;
-        set => _position = value;
-    }
+    private Vector2 Position { get; set; }
 
-    private Vector2 MouthPosition => transform.TransformPoint(s_mouthOffset);
+    private Vector2 MouthPosition => transform.TransformPoint(_mouthOffset);
 
     private float Facing => _slot == RightSlot ? -1f : 1f;
 
@@ -71,19 +71,22 @@ public class HeistAntView : MonoBehaviour
         _crumbs = crumbs;
         _chew = new AntChew(_body, crumbs);
         _hole = hole;
+        _planner = new AntPathPlanner(_route, hole, _wings != null);
         _shownState = ant.State;
         Position = hole.PickEmergePoint();
         transform.position = Position;
-        _body.SetPieceShown(false);
+        _body.ShowPieces(0);
         Face(1f);
     }
 
     // 길을 함께 쓰는 개미들 사이에서 몇 번째인지 받는다.
     public void UseTrail(AntTrail trail, int lane)
     {
-        _trail = trail;
+        _planner.UseTrail(trail, lane);
         _lane = lane;
     }
+
+    public void UseHelpers(HelperCrew helpers) => _helpers = helpers;
 
     // 이어 연 판에서만 부른다. 잡아 둔 길의 그만큼을 이미 걸은 것으로 옮긴다.
     public void SkipAhead(float pathRatio)
@@ -133,7 +136,7 @@ public class HeistAntView : MonoBehaviour
     public void HeadTo(int queueIndex)
     {
         _route.Clear();
-        _hole.AddQueuePath(_route.Points, Position, queueIndex);
+        _planner.PlanQueue(Position, queueIndex);
     }
 
     // 자리를 고르기 전에 부른다. 상태가 바뀌며 지우는 경로가 새로 잡은 경로를 덮지 않게 한다.
@@ -161,11 +164,11 @@ public class HeistAntView : MonoBehaviour
                 FollowWalk(deltaSeconds);
                 break;
             case AntState.Carrying:
-                PlanQueue(queueIndex);
+                _planner.PlanQueue(Position, queueIndex);
                 FollowWalk(deltaSeconds);
                 break;
             case AntState.Queuing:
-                PlanQueue(queueIndex);
+                _planner.PlanQueue(Position, queueIndex);
                 FollowSlot(deltaSeconds, _hole.FindQueueFacing(queueIndex));
                 break;
             case AntState.Biting:
@@ -186,7 +189,15 @@ public class HeistAntView : MonoBehaviour
         Vector2 previous = transform.position;
         transform.position = Position + Dodge;
         Face(transform.localScale.x);
-        _body.Advance(deltaSeconds, transform.InverseTransformVector((Vector2)transform.position - previous));
+        Vector2 movement = transform.InverseTransformVector((Vector2)transform.position - previous);
+
+        if (_wings != null)
+        {
+            // 함께 들 때는 남은 길이 있어도 내려앉아 걷는다.
+            _wings.Follow(deltaSeconds, Ant.State == AntState.Lifting ? 0f : RemainingLength);
+        }
+
+        _body.Advance(deltaSeconds, IsFlying ? Vector2.zero : movement);
         ApplyOrder();
     }
 
@@ -227,7 +238,7 @@ public class HeistAntView : MonoBehaviour
     {
         Vector2 mouth = MouthPosition;
         _body.SetMouthOpen(true);
-        _body.SetPieceShown(true);
+        _body.ShowPieces(Ant.CargoPieces);
         _isHolding = true;
         _cargoAmount = Ant.CargoAmount;
         _crumbs.Burst(mouth, Position.y, TearCrumbs);
@@ -237,13 +248,15 @@ public class HeistAntView : MonoBehaviour
             Spot.AddBite(mouth);
         }
 
-        PlanExit();
+        Vector2? rightSlotLoot = Spot != null && _slot == RightSlot ? Spot.transform.position : null;
+        _planner.PlanExit(Position, rightSlotLoot);
         ReleaseSpot();
     }
 
     private void StartDrop()
     {
         IsDropping = true;
+        _receiver = _helpers.FindReceiver();
         _dropRatio = 0f;
         _dropDuration = Mathf.Max(0.01f, Mathf.Min(DropSeconds, (float)Ant.RemainingSeconds * DropTimeRatio));
         _route.Clear();
@@ -254,6 +267,7 @@ public class HeistAntView : MonoBehaviour
         ReleasePiece();
         _hole.LeaveDropPlace(this);
         IsDropping = false;
+        _receiver = null;
     }
 
     private void ReleasePiece()
@@ -264,9 +278,16 @@ public class HeistAntView : MonoBehaviour
         }
 
         _isHolding = false;
-        _body.SetPieceShown(false);
+        _body.ShowPieces(0);
         _body.SetMouthOpen(false);
-        _hole.Drop(MouthPosition, _cargoAmount);
+
+        if (_receiver == null)
+        {
+            _hole.Drop(MouthPosition, _cargoAmount);
+            return;
+        }
+
+        _receiver.Catch(MouthPosition, _cargoAmount);
     }
 
     private void ReleaseSpot()
@@ -281,46 +302,15 @@ public class HeistAntView : MonoBehaviour
 
     private void PlanApproach()
     {
-        _route.Clear();
-        Vector2 loot = Spot.transform.position;
-
-        if (_hole.IsNear(Position))
-        {
-            _trail.AddOutbound(_route.Points, Position, loot, _lane);
-            _hole.AddAround(_route.Points, _route.FindEnd(Position), loot);
-        }
-
-        if (_slot == RightSlot && Position.x < loot.x)
-        {
-            _route.AddFrontDetour(loot, true);
-        }
-
+        _planner.PlanApproach(Position, Spot.transform.position, _slot == RightSlot);
         _route.Points.Add(CalculateStandPoint());
-    }
-
-    private void PlanExit()
-    {
-        _route.Clear();
-
-        if (Spot != null && _slot == RightSlot)
-        {
-            _route.AddFrontDetour(Spot.transform.position, false);
-        }
-
-        _trail.AddInbound(_route.Points, _route.FindEnd(Position), _lane);
-        _route.KeepSoFar();
-    }
-
-    // 모일 자리는 계속 바뀌므로 장물을 돌아 큰 길로 오는 데까지만 남기고 매번 다시 잇는다.
-    private void PlanQueue(int queueIndex)
-    {
-        _route.TrimToKept();
-        _hole.AddQueuePath(_route.Points, _route.FindEnd(Position), queueIndex);
     }
 
     private Vector2 CalculateStandPoint()
     {
-        return Spot.FindContact(_slot) - new Vector2((s_mouthOffset.x - BiteDepth) * Facing, s_mouthOffset.y);
+        float reach = (_mouthOffset.x * _size) - BiteDepth;
+
+        return Spot.FindContact(_slot) - new Vector2(reach * Facing, _mouthOffset.y * _size);
     }
 
     // 엔진이 정한 남은 시간에 딱 맞게 도착한다.
@@ -362,7 +352,10 @@ public class HeistAntView : MonoBehaviour
     // 앞 절반은 고개를 숙이고, 조각을 놓은 뒤 든다.
     private void FollowDrop(float deltaSeconds)
     {
-        if (!_hole.TryTakeDropPlace(this, out Vector2 point))
+        // 꿀단지개미에게는 선 자리에서 던져 준다.
+        Vector2 point = Position;
+
+        if (_receiver == null && !_hole.TryTakeDropPlace(this, out point))
         {
             return;
         }
@@ -375,7 +368,7 @@ public class HeistAntView : MonoBehaviour
             return;
         }
 
-        Face(_hole.FindQueueFacing(0));
+        Face(_receiver == null ? _hole.FindQueueFacing(0) : _receiver.Position.x - Position.x);
         _dropRatio += deltaSeconds / _dropDuration;
 
         if (_dropRatio < 0.5f)
@@ -448,7 +441,7 @@ public class HeistAntView : MonoBehaviour
             _body.Turn();
         }
 
-        float size = Mathf.Lerp(EmergeSize, 1f, _emergeRatio);
+        float size = _size * Mathf.Lerp(EmergeSize, 1f, _emergeRatio);
         transform.localScale = new Vector3(side * size, size, 1f);
     }
 
@@ -465,6 +458,6 @@ public class HeistAntView : MonoBehaviour
         float footY = transform.position.y;
         _sorting.sortingOrder = isAttached
             ? Spot.SortingOrder + s_slotOrders[_slot]
-            : -Mathf.RoundToInt(footY * OrderPerUnit);
+            : (IsFlying ? FlyingOrderBoost : 0) - Mathf.RoundToInt(footY * OrderPerUnit);
     }
 }

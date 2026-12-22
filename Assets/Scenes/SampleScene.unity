@@ -10092,6 +10092,54 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &1120607504
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1120607506}
+  - component: {fileID: 1120607505}
+  m_Layer: 0
+  m_Name: Helpers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1120607505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1120607504}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c38316eff25e7b345af718c5639dd6b0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HelperCrew
+  _collectorPrefab: {fileID: 3034800482291469870, guid: 0dc34371aaf073645b2e465f17c6e130, type: 3}
+  _honeyPotPrefab: {fileID: 6259566348377307679, guid: 57f9fc40aa73c5f4ea4c4239e06329f7, type: 3}
+  _hole: {fileID: 478185088}
+  _coins: {fileID: 109165599}
+--- !u!4 &1120607506
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1120607504}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1829671790}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1128185743
 GameObject:
   m_ObjectHideFlags: 0
@@ -15913,7 +15961,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeistScreen
   _shopPanel: {fileID: 1886620180}
   _sugarPrefab: {fileID: 7488920856392609358, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
-  _antPrefab: {fileID: 8585366090120305122, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
+  _antPrefabs:
+  - {fileID: 8585366090120305122, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
+  - {fileID: 657452424181327160, guid: 1efadde187ef7c94996ce0dcaf2e10ff, type: 3}
+  - {fileID: 7530809565442610140, guid: 2ba8443e6e41a4b4fbe1410c1ff169d6, type: 3}
+  _helpers: {fileID: 1120607505}
   _crumbs: {fileID: 1003136305}
   _hole: {fileID: 478185088}
   _zone: {fileID: 1645605407}
@@ -16012,6 +16064,7 @@ Transform:
   - {fileID: 1096239593}
   - {fileID: 2107009839}
   - {fileID: 1645605408}
+  - {fileID: 1120607506}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1829671791

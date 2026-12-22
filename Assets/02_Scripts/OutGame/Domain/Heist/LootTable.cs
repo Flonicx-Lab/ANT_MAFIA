@@ -71,10 +71,20 @@ public class LootTable
 
     public void RemoveEmpty() => _loots.RemoveAll(loot => loot.RemainingPieces == 0);
 
-    // 일개미는 구멍에서 가까운 장물을, 나머지는 뒤쪽 장물을 먼저 고른다.
+    // 일개미는 가까운 장물을, 장수개미는 많이 남은 장물을, 날개개미는 비싼 종류 가운데 먼 장물을 먼저 고른다.
     private static bool IsPreferred(ColonyAntKind antKind, Loot loot, Loot other)
     {
-        return antKind == ColonyAntKind.Worker ? loot.SpotIndex < other.SpotIndex : loot.Kind > other.Kind;
+        if (antKind == ColonyAntKind.Winged)
+        {
+            return loot.Kind == other.Kind ? loot.SpotIndex > other.SpotIndex : loot.Kind > other.Kind;
+        }
+
+        if (antKind == ColonyAntKind.Soldier && loot.RemainingPieces != other.RemainingPieces)
+        {
+            return loot.RemainingPieces > other.RemainingPieces;
+        }
+
+        return loot.SpotIndex < other.SpotIndex;
     }
 
     private int FindFreeSpotIndex()

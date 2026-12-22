@@ -130,6 +130,12 @@ public class AntTrail
 
     private static void Push(HeistAntView first, HeistAntView second, float maxStep)
     {
+        // 나는 개미는 걷는 개미 위를 지난다.
+        if (first.IsFlying || second.IsFlying)
+        {
+            return;
+        }
+
         Vector2 gap = second.Foot + second.Dodge - first.Foot - first.Dodge;
         float overlapX = BodyWidth - Mathf.Abs(gap.x);
         float overlapY = BodyHeight - Mathf.Abs(gap.y);

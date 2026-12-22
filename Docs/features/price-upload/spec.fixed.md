@@ -91,7 +91,7 @@
     "soldierBiteTimeRatio": 1.6,
     "wingedWalkTimeRatio": 0.4,
     "honeyRoadSpeedRatio": 1.25,
-    "holePerSecond": 1.2,
+    "holePerSecond": 1.3,
     "holeWidthRate": 0.7,
     "honeyPotRate": 0.6,
     "secondHoleRate": 1.5,

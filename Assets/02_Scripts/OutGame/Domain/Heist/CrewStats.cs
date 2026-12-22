@@ -91,11 +91,28 @@ public class CrewStats
 
     public double CalculateHoleRate()
     {
-        double widening = (_tuning.HoleWidthRate * _levels.GetCount(HeistPurchase.HoleWidth))
-            + (_tuning.HoneyPotRate * _levels.GetCount(HeistPurchase.HoneyPot))
-            + (_tuning.SecondHoleRate * _market.GetCount(ShopItem.SecondHole));
+        return _tuning.HolePerSecond * CalculateHoleRatio();
+    }
 
-        return _tuning.HolePerSecond * (1d + widening);
+    // 구멍이 받는 짐 가운데 꿀단지개미 덕에 더 받는 비율이다.
+    public double CalculateHoneyPotShare() => CalculateHoneyPotWidening() / CalculateHoleRatio();
+
+    // 수금개미가 모두 1초에 줍는 값이다.
+    public decimal CalculateCollectRate(decimal referenceAmount)
+    {
+        return _tuning.CollectorPiecesPerSecond * _levels.GetCount(HeistPurchase.Collector) * referenceAmount;
+    }
+
+    private double CalculateHoneyPotWidening()
+    {
+        return _tuning.HoneyPotRate * _levels.GetCount(HeistPurchase.HoneyPot);
+    }
+
+    private double CalculateHoleRatio()
+    {
+        return 1d + (_tuning.HoleWidthRate * _levels.GetCount(HeistPurchase.HoleWidth))
+            + CalculateHoneyPotWidening()
+            + (_tuning.SecondHoleRate * _market.GetCount(ShopItem.SecondHole));
     }
 
     private double CalculateWalkSpeed()

@@ -14,6 +14,8 @@ public class HoleView : MonoBehaviour
     // 아래는 모두 개미 발 사이의 거리다. 몸통이 겹치지 않는 값이다.
     private const float SlotWidth = 0.9f;
     private const float SlotHeight = 0.5f;
+    private const float HoneyPotWidth = 1.2f; // 몸이 큰 장수개미가 서도 배를 덮지 않는 값이다
+    private const float HoneyPotHeight = 0.75f;
     private const float EdgeMargin = 0.45f;
     private const float LootHalfWidth = 0.75f;
     private const float LootBelow = 0.25f;
@@ -26,6 +28,7 @@ public class HoleView : MonoBehaviour
     private const float RimGap = 1.5f;
     private const float BaseOpeningWidth = 1.9f;
     private const float FrontRimDepth = 0.5f;
+    private const int BackDropBlockCount = 4; // 꿀단지개미가 이만큼 서면 구멍 뒤쪽에서 놓을 자리가 없다
     // 아래는 모두 구멍 가운데에서 잰 자리다.
     private static readonly Vector2 s_headOffset = new(1.25f, -0.125f);
     private static readonly Vector2 s_ringRadius = new(1.8f, 1f); // 처음 크기 구멍의 안쪽 겹이다
@@ -34,6 +37,9 @@ public class HoleView : MonoBehaviour
     private static readonly Vector2 s_enterOffset = new(0.42f, -0.04f);
     private static readonly Vector2 s_sinkOffset = new(0.3f, -0.5f);
     private static readonly Vector2 s_emergeOffset = new(0.3f, -0.1f);
+    private static readonly Vector2 s_honeyPotGap = new(0.4f, 0.25f); // 테두리부터 꿀단지개미의 발까지다
+    // 산 순서대로 서는 각도다. 줄의 첫자리와 서로를 덮지 않는 값이다.
+    private static readonly int[] s_honeyPotDegrees = { 151, 107, 188, 73, 29 };
 
     [SerializeField] private PassageView _passage;
     [SerializeField] private Sprite _pieceArt;
@@ -51,6 +57,7 @@ public class HoleView : MonoBehaviour
     private float _widenRatio;
     private bool _isWidening;
     private float _sizeRatio = 1f;
+    private int _honeyPotCount;
 
     private struct Piece
     {
@@ -124,6 +131,22 @@ public class HoleView : MonoBehaviour
         transform.localScale = new Vector3(ratio, ratio, 1f);
     }
 
+    // 기다리는 무리는 꿀단지개미의 바깥에 선다.
+    public void ReserveHoneyPots(int count)
+    {
+        _honeyPotCount = count;
+        _slots.Clear();
+    }
+
+    // 구멍 테두리에 가장 가까이 붙은 자리다.
+    public Vector2 FindHoneyPotPoint(int index)
+    {
+        float angle = s_honeyPotDegrees[index] * Mathf.Deg2Rad;
+        Vector2 radius = (s_rimRadius * _sizeRatio) + s_honeyPotGap;
+
+        return Center + (new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+    }
+
     // 잇달아 나오는 개미가 포개지지 않게 좌우로 번갈아 나온다.
     public Vector2 PickEmergePoint()
     {
@@ -164,7 +187,9 @@ public class HoleView : MonoBehaviour
 
             if ((offset / radius).sqrMagnitude < 1f)
             {
-                path.Add(Center + new Vector2(0f, radius.y + (SlotHeight * 0.5f)));
+                // 꿀단지개미가 서 있으면 그 바깥으로 돈다.
+                float gap = _honeyPotCount > 0 ? s_honeyPotGap.y + HoneyPotHeight : SlotHeight * 0.5f;
+                path.Add(Center + new Vector2(0f, radius.y + gap));
                 return;
             }
         }
@@ -180,6 +205,11 @@ public class HoleView : MonoBehaviour
         if (place < 0)
         {
             place = System.Array.IndexOf(_droppers, null);
+        }
+
+        if (place == 1 && _honeyPotCount >= BackDropBlockCount && _droppers[1] == null)
+        {
+            place = -1;
         }
 
         point = place == 1 ? Center + (s_backDropOffset * _sizeRatio) : FindQueuePoint(0);
@@ -248,6 +278,11 @@ public class HoleView : MonoBehaviour
         }
     }
 
+    private static bool IsWithin(Vector2 gap, float width, float height)
+    {
+        return Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < height;
+    }
+
     private bool IsOpen(Vector2 point)
     {
         if (point.x < _standArea.xMin + EdgeMargin || point.x > _standArea.xMax || point.y > _standArea.yMax)
@@ -257,7 +292,15 @@ public class HoleView : MonoBehaviour
 
         foreach (Vector2 slot in _slots)
         {
-            if (Mathf.Abs(slot.x - point.x) < SlotWidth && Mathf.Abs(slot.y - point.y) < SlotHeight)
+            if (IsWithin(slot - point, SlotWidth, SlotHeight))
+            {
+                return false;
+            }
+        }
+
+        for (int i = 0; i < _honeyPotCount; i++)
+        {
+            if (IsWithin(FindHoneyPotPoint(i) - point, HoneyPotWidth, HoneyPotHeight))
             {
                 return false;
             }

@@ -16,6 +16,7 @@ public class ColonyAnt
     // 마지막으로 깨문 장물의 놓는 자리다. 기다리는 개미가 어디쯤 있는지 가늠한다.
     public int LastSpotIndex { get; private set; }
     public decimal CargoAmount { get; private set; }
+    public int CargoPieces { get; private set; }
 
     public ColonyAnt(ColonyAntKind kind, double walkSeconds)
     {
@@ -66,10 +67,11 @@ public class ColonyAnt
         RemainingSeconds = seconds;
     }
 
-    public void Carry(decimal cargoAmount, double walkSeconds)
+    public void Carry(int pieces, decimal cargoAmount, double walkSeconds)
     {
         _cargoKind = Target.Kind;
         ReleaseTarget();
+        CargoPieces = pieces;
         CargoAmount = cargoAmount;
         State = AntState.Carrying;
         RemainingSeconds = walkSeconds;
@@ -82,6 +84,7 @@ public class ColonyAnt
     {
         decimal delivered = CargoAmount;
         CargoAmount = 0m;
+        CargoPieces = 0;
         int lootIndex = (int)_cargoKind;
         bool canEvolve = Evolution == AntEvolution.None && _cargoKind != LootKind.Moon;
 
