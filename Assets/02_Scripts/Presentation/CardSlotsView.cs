@@ -1,8 +1,9 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 왼쪽 위의 막대, 카드 칸 여섯 개, 터져 있는 액티브 카드의 남은 시간을 보인다.
+// 지하 바닥에 막대, 가진 카드, 터져 있는 액티브 카드의 남은 시간을 보인다. 빈 칸은 보이지 않는다.
 public class CardSlotsView : MonoBehaviour
 {
     private const int CardsPerGroup = 6;
@@ -15,12 +16,19 @@ public class CardSlotsView : MonoBehaviour
     };
 
     [SerializeField] private RectTransform _barFill;
-    [SerializeField] private Image[] _slotFrames;
-    [SerializeField] private Image[] _slotArts;
+    [SerializeField] private CardMarkView[] _slots;
     [SerializeField] private Outline[] _slotGlows;
-    [SerializeField] private Sprite[] _frames; // 스킬, 짝, 진화 순서다
-    [SerializeField] private Sprite[] _arts; // CardKind 순서다
-    [SerializeField] private TMP_Text _activeLabel;
+    [SerializeField] private CardMarkView[] _actives;
+    [SerializeField] private TMP_Text[] _activeLabels;
+
+    private readonly List<CardKind> _shownCards = new();
+    private int _shownSynergyCount;
+
+    private void Awake()
+    {
+        System.Array.ForEach(_slots, slot => slot.Hide());
+        System.Array.ForEach(_actives, active => active.Hide());
+    }
 
     public void Show(HeistCards cards)
     {
@@ -30,24 +38,25 @@ public class CardSlotsView : MonoBehaviour
         ShowActives(cards.Actives);
     }
 
+    // 카드는 늘기만 하므로 장수가 그대로면 다시 그리지 않는다.
     private void ShowSlots(CardLoadout loadout)
     {
+        if (_shownCards.Count == loadout.Cards.Count && _shownSynergyCount == loadout.Synergies.Count)
+        {
+            return;
+        }
+
+        _shownCards.Clear();
+        _shownCards.AddRange(loadout.Cards);
+        _shownSynergyCount = loadout.Synergies.Count;
         int used = 0;
 
-        foreach (CardKind kind in loadout.Cards)
+        foreach (CardKind kind in _shownCards)
         {
-            if ((int)kind < CardsPerGroup * 2 && used < _slotFrames.Length)
+            if ((int)kind < CardsPerGroup * 2 && used < _slots.Length)
             {
                 ShowSlot(used++, kind, loadout);
             }
-        }
-
-        for (int i = used; i < _slotFrames.Length; i++)
-        {
-            _slotFrames[i].color = new Color(0f, 0f, 0f, 0.35f);
-            _slotFrames[i].sprite = null;
-            _slotArts[i].enabled = false;
-            _slotGlows[i].enabled = false;
         }
     }
 
@@ -56,11 +65,7 @@ public class CardSlotsView : MonoBehaviour
     {
         CardKind evolution = kind + (CardsPerGroup * 2);
         bool isEvolved = (int)kind < CardsPerGroup && loadout.Has(evolution);
-        CardKind shown = isEvolved ? evolution : kind;
-        _slotFrames[index].color = Color.white;
-        _slotFrames[index].sprite = _frames[(int)shown / CardsPerGroup];
-        _slotArts[index].enabled = true;
-        _slotArts[index].sprite = _arts[(int)shown];
+        _slots[index].Show(isEvolved ? evolution : kind);
         _slotGlows[index].enabled = false;
 
         for (int i = 0; i < s_synergies.Length; i++)
@@ -73,9 +78,10 @@ public class CardSlotsView : MonoBehaviour
         }
     }
 
+    // 먼저 터진 것과 상관없이 CardKind 순서로 왼쪽부터 채운다.
     private void ShowActives(CardActives actives)
     {
-        string text = string.Empty;
+        int used = 0;
 
         for (CardKind kind = CardKind.AllOut; kind <= CardKind.Whistle; kind++)
         {
@@ -83,14 +89,15 @@ public class CardSlotsView : MonoBehaviour
 
             if (seconds > 0d)
             {
-                text += $"{CardGuide.FindName(kind)} {Mathf.CeilToInt((float)seconds)}초\n";
+                _actives[used].Show(kind);
+                _activeLabels[used].SetText("{0}초", Mathf.CeilToInt((float)seconds));
+                used++;
             }
         }
 
-        // 남은 시간이 그대로면 글을 다시 만들지 않는다.
-        if (_activeLabel.text != text)
+        for (int i = used; i < _actives.Length; i++)
         {
-            _activeLabel.text = text;
+            _actives[i].Hide();
         }
     }
 }

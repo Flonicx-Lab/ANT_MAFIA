@@ -21,8 +21,7 @@ public class ShopPanel : MonoBehaviour
     [Header("묶음 단추 모습")]
     [SerializeField] private Sprite _selectedSurface;
     [SerializeField] private Sprite _unselectedSurface;
-    [SerializeField] private Color _selectedTextColor;
-    [SerializeField] private Color _unselectedTextColor;
+    [SerializeField] private UiPalette _palette;
 
     [Header("줄")]
     [SerializeField] private LootShopRow[] _lootRows;
@@ -97,7 +96,7 @@ public class ShopPanel : MonoBehaviour
         {
             bool isSelected = tabs[i] == selectedTab;
             tabs[i].image.sprite = isSelected ? _selectedSurface : _unselectedSurface;
-            _tabLabels[i].color = isSelected ? _selectedTextColor : _unselectedTextColor;
+            _tabLabels[i].color = _palette.Find(isSelected ? UiColor.PaperText : UiColor.LightText);
             _groups[i].SetActive(isSelected);
         }
 

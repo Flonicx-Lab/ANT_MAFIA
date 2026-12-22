@@ -25,10 +25,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private TMP_Text _countLabel;
 
     [Header("글 색")]
-    [SerializeField] private Color _paperTextColor;
-    [SerializeField] private Color _lockedTextColor;
-    [SerializeField] private Color _affordableColor;
-    [SerializeField] private Color _expensiveColor;
+    [SerializeField] private UiPalette _palette;
 
     [Header("설명 풍선")]
     [SerializeField] private GameObject _tipBubble;
@@ -63,7 +60,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void Show(ShopRowContent content)
     {
-        Color textColor = content.IsLocked ? _lockedTextColor : _paperTextColor;
+        Color textColor = _palette.Find(content.IsLocked ? UiColor.LockedText : UiColor.PaperText);
 
         _surface.sprite = content.IsLocked ? _lockedSurface : _openSurface;
         _icon.color = content.IsLocked ? Color.black : Color.white;
@@ -88,7 +85,8 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         }
 
         decimal shownCost = Math.Ceiling(content.Cost.Value * CentsPerDollar) / CentsPerDollar;
-        ShowText(_priceLabel, $"${shownCost:#,##0.##}", content.IsAffordable ? _affordableColor : _expensiveColor);
+        UiColor priceColor = content.IsAffordable ? UiColor.Affordable : UiColor.Expensive;
+        ShowText(_priceLabel, $"${shownCost:#,##0.##}", _palette.Find(priceColor));
     }
 
     private void ApplyTip()

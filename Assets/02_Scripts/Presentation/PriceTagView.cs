@@ -10,8 +10,7 @@ public class PriceTagView : MonoBehaviour
 
     [SerializeField] private Button _button;
     [SerializeField] private TMP_Text _priceLabel;
-    [SerializeField] private Color _affordableColor;
-    [SerializeField] private Color _expensiveColor;
+    [SerializeField] private UiPalette _palette;
 
     private decimal _shownCost = -1m;
 
@@ -31,7 +30,7 @@ public class PriceTagView : MonoBehaviour
     {
         gameObject.SetActive(true);
         transform.position = screenPoint;
-        _priceLabel.color = isAffordable ? _affordableColor : _expensiveColor;
+        _priceLabel.color = _palette.Find(isAffordable ? UiColor.Affordable : UiColor.Expensive);
 
         if (cost == _shownCost)
         {
