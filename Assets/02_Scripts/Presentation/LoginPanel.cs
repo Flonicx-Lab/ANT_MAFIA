@@ -13,22 +13,15 @@ public class LoginPanel : MonoBehaviour
     [SerializeField] private Button _signInButton;
     [SerializeField] private Button _retryButton;
     [SerializeField] private TMP_Text _messageLabel;
-    [SerializeField] private RunDirector _director;
-    [SerializeField] private ProgressSaver _saver;
-    [SerializeField] private RunFinisher _finisher;
-    [SerializeField] private ResultPanel _resultPanel;
+    [SerializeField] private HeistScreen _heistScreen;
 
     private AuthSession _session;
     private GameConfigRepository _configRepository;
-    private ProgressRepository _progressRepository;
-    private RunRecordRepository _recordRepository;
 
     private void Awake()
     {
         _session = new AuthSession();
         _configRepository = new GameConfigRepository(_session);
-        _progressRepository = new ProgressRepository(_session);
-        _recordRepository = new RunRecordRepository(_session);
     }
 
     private void OnEnable()
@@ -96,7 +89,7 @@ public class LoginPanel : MonoBehaviour
         }
         catch (InvalidDataException exception)
         {
-            Debug.LogError($"서버 자료를 쓸 수 없습니다. 기획표와 저장된 진행을 확인하세요. {exception.Message}", this);
+            Debug.LogError($"서버 자료를 쓸 수 없습니다. 기획표를 확인하세요. {exception.Message}", this);
             _messageLabel.text = "서버 자료에 문제가 있어 입장할 수 없습니다.";
             _retryButton.gameObject.SetActive(true);
         }
@@ -115,22 +108,7 @@ public class LoginPanel : MonoBehaviour
         _messageLabel.text = "가격표를 불러오는 중…";
         GameConfig config = await _configRepository.LoadLatestAsync(destroyCancellationToken);
 
-        // 진행을 못 불러오면 빈 판으로 시작하지 않는다. 새 판의 저장이 기존 기록을 덮기 때문이다.
-        _messageLabel.text = "저장된 진행을 불러오는 중…";
-        ProgressSnapshot snapshot = await _progressRepository.LoadAsync(destroyCancellationToken);
-
-        // 걸린 시간은 서버 시계로 잰다. 시작 시각을 남기지 못하면 기록할 수 없으므로 새 판에 들어가지 않는다.
-        if (snapshot == null)
-        {
-            _messageLabel.text = "새 판의 시작 시각을 남기는 중…";
-            await _recordRepository.BeginAsync(destroyCancellationToken);
-        }
-
-        // 끝난 판을 불러오면 Begin 안에서 바로 판 끝을 알리므로, 저장과 기록 창구를 먼저 넘긴다.
-        _saver.Begin(_progressRepository);
-        _finisher.Begin(_recordRepository);
-        _resultPanel.Begin(_recordRepository, _session);
-        _director.Begin(config, snapshot);
+        _heistScreen.Begin(config.HeistPrices);
         gameObject.SetActive(false);
     }
 

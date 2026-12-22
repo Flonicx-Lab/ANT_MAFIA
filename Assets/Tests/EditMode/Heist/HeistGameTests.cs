@@ -64,6 +64,22 @@ public class HeistGameTests
     }
 
     [Test]
+    public void PlacingWaitAloneFillsFreeCellsWithoutBiting()
+    {
+        HeistGame game = CreateGame();
+
+        for (int i = 0; i < 9; i++)
+        {
+            game.AdvancePlaceWait(0.15);
+            Assert.That(game.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
+        }
+
+        game.AdvancePlaceWait(0.15);
+        Assert.That(game.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.NotEnoughSpace));
+        Assert.That(game.Loots.Select(loot => loot.RemainingPieces), Is.All.EqualTo(12));
+    }
+
+    [Test]
     public void PlacingStopsAtCellLimit()
     {
         HeistGame game = CreateGame();

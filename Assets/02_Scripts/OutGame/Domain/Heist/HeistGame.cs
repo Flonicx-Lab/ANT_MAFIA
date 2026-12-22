@@ -64,13 +64,16 @@ public class HeistGame
             return;
         }
 
-        _placeWaitSeconds -= seconds;
+        AdvancePlaceWait(seconds);
         PlaceEarth();
         RunErrand();
         GroundMoney = GroundMoney.Add(new Money(_crew.Advance(seconds, Stage)));
         AdvanceLoots(seconds);
         RunCollectors(seconds);
     }
+
+    // 개미가 아직 없는 화면은 Advance 대신 놓는 간격만 흘려 장물이 줄지 않게 한다.
+    public void AdvancePlaceWait(double seconds) => _placeWaitSeconds -= seconds;
 
     public HeistFailure ExpandStage()
     {
