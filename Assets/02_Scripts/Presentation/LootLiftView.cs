@@ -302,7 +302,7 @@ public class LootLiftView : MonoBehaviour
         transform.position = _ride == null ? Vector2.Lerp(_from, _to, _carriedRatio) : _ride.Move(_carriedRatio);
 
         float swayStrength = rise * (1f - Mathf.Clamp01(TipRatio / SlideStartRatio));
-        float sway = Mathf.Sin(_stepPhase * Mathf.PI) * swayStrength * _swayPixels[(int)_loot.Loot.Kind];
+        float sway = Mathf.Sin(_stepPhase * Mathf.PI) * swayStrength * _swayPixels[(int)SideLoot.GetHome(Kind)];
         float heaved = Mathf.Clamp01((_elapsed - GatherSeconds) / HeaveSeconds);
         float raised = Mathf.Lerp(heaved * HeavedRatio, 1f, rise);
         float height = (CarryHeight * raised) + (CalculateHeave() * HeaveHeight) + (Mathf.Abs(sway) / PixelsPerUnit);
@@ -336,7 +336,7 @@ public class LootLiftView : MonoBehaviour
             _art.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         }
 
-        if (TipRatio > 0f && _loot.Loot.Kind >= LootKind.Watermelon)
+        if (TipRatio > 0f && SideLoot.GetHome(Kind) >= LootKind.Watermelon)
         {
             _hole.Widen();
         }

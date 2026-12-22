@@ -36,6 +36,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private StealCallView _stealCall;
     [SerializeField] private UpgradeCallView _upgradeCall;
     [SerializeField] private OwnerCryView _ownerCry;
+    [SerializeField] private LootAuraView _aura;
 
     private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
@@ -102,6 +103,7 @@ public class HeistScreen : MonoBehaviour
         _lootViews.ForEach(FollowMark);
         _ownerCry.Follow(_lootViews, Time.deltaTime);
         RemoveGoneLoots();
+        _aura.Follow(_lootViews, Time.deltaTime);
         _stealCall.Follow(_lootViews);
         LootBiteView beatLoot = _game.BeatLoot == null ? null : FindView(_game.BeatLoot);
         LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
@@ -166,6 +168,7 @@ public class HeistScreen : MonoBehaviour
         gameObject.SetActive(true);
         _zone.Begin(_game, prices);
         _stealCall.Begin(game);
+        _aura.Begin(game, prices.Tuning);
         _upgradeCall.Begin(game);
         _helpers.Begin(game);
         _antTip.Begin(prices.Tuning);
@@ -247,6 +250,7 @@ public class HeistScreen : MonoBehaviour
             LootBiteView view = Instantiate(_lootPrefabs[(int)loot.Kind], transform);
             view.Show(loot, _prices.Loots[(int)loot.Kind], _hole);
             view.transform.position = _placement.Find(view, _spots, _lootViews, _zone);
+            loot.StandAt(view.transform.position.x, view.transform.position.y);
             _lootViews.Add(view);
             AvoidLoots();
 
@@ -293,6 +297,14 @@ public class HeistScreen : MonoBehaviour
             if (view.Loot.IsBeingLifted)
             {
                 _hole.DropLoot(view.Lift, view.Loot.PaidAmount);
+                continue;
+            }
+
+            // 열린 가방은 돈을 쏟는 모습을 마저 보여 준 뒤 스스로 없어진다.
+            if (view.Lock != null)
+            {
+                _coins.Burst(view.Loot.PaidAmount, view.Center);
+                view.Lock.BreakOpen();
                 continue;
             }
 

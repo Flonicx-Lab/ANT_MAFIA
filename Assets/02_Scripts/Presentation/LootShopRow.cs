@@ -5,7 +5,7 @@ public class LootShopRow : MonoBehaviour
 {
     public const string PlacingClosedText = "달을 열어 더 놓지 않는다";
 
-    private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차", "달" };
+    private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차", "달", "치즈", "포도주병", "벌집", "현금 가방" };
 
     [SerializeField] private ShopRow _row;
     [SerializeField] private HoldButton _button;
@@ -16,7 +16,11 @@ public class LootShopRow : MonoBehaviour
     private bool _isPlacing;
     private HeistTuning _tuning;
 
-    private bool IsUnlocked => _kind <= _game.UnlockedLoot;
+    private bool IsUnlocked => _game.IsLootOpen(_kind);
+
+    private bool IsSide => SideLoot.IsSide(_kind);
+
+    private LootKind Home => SideLoot.GetHome(_kind);
 
     public static string FindName(LootKind kind) => s_lootNames[(int)kind];
 
@@ -62,19 +66,22 @@ public class LootShopRow : MonoBehaviour
             return;
         }
 
-        _game.UnlockNextLoot();
+        _ = IsSide ? _game.OpenSideLoot(_kind) : _game.UnlockNextLoot();
     }
 
     private ShopRowContent CreateContent()
     {
-        if (_game.StageIndex < (int)_kind)
+        if (_game.StageIndex < (int)Home)
         {
-            return CreateLockedContent(ShopRowContent.DescribeStageLock((int)_kind));
+            return CreateLockedContent(ShopRowContent.DescribeStageLock((int)Home));
         }
 
-        if (_kind > _game.UnlockedLoot + 1)
+        // 특수한 물건은 제 구역의 원래 장물 뒤에, 원래 장물은 앞 구역의 장물 뒤에 연다.
+        LootKind previous = IsSide ? Home : _kind - 1;
+
+        if (_kind != LootKind.Sugar && !_game.IsLootOpen(previous))
         {
-            return CreateLockedContent($"{s_lootNames[(int)_kind - 1]}부터 연다");
+            return CreateLockedContent($"{FindName(previous)}부터 연다");
         }
 
         if (_game.IsPlacingClosed && _kind != LootKind.Moon)
@@ -85,8 +92,8 @@ public class LootShopRow : MonoBehaviour
         ShopRowContent content = new()
         {
             Name = s_lootNames[(int)_kind],
-            Detail = $"조각 {_spec.Pieces:#,##0}개",
-            Tip = $"{_spec.Cells}칸을 차지하고 조각 하나에 ${_spec.PiecePrice:#,##0.##}이다{DescribeBlock()}{DescribeEvolution()}"
+            Detail = IsSide ? SideLootGuide.DescribeUse(_kind, _tuning) : $"조각 {_spec.Pieces:#,##0}개",
+            Tip = IsSide ? DescribeSide() : $"{DescribeSize()}{DescribeBlock()}{DescribeEvolution()}"
         };
 
         if (IsUnlocked && _kind == LootKind.Moon)
@@ -98,6 +105,20 @@ public class LootShopRow : MonoBehaviour
         ApplyOffer(content);
 
         return content;
+    }
+
+    private string DescribeSize()
+    {
+        string cells = $"{_spec.Cells}칸을 차지";
+
+        return SideLoot.IsSealed(_kind)
+            ? $"{cells}한다"
+            : $"{cells}하고 조각 하나에 ${_spec.PiecePrice:#,##0.##}이다";
+    }
+
+    private string DescribeSide()
+    {
+        return $"{SideLootGuide.DescribeEffect(_kind, _spec, _tuning)}\n{DescribeSize()}. 한 번에 하나만 놓는다";
     }
 
     // 무겁지 않은 장물은 구멍을 막는 시간도 짧아 알리지 않는다.
@@ -131,18 +152,20 @@ public class LootShopRow : MonoBehaviour
 
     private void ApplyOffer(ShopRowContent content)
     {
-        bool hasRoom = !IsUnlocked || _game.HasRoom(_kind);
+        // 원래 장물은 자리가 없어도 열고, 첫 하나를 나중에 놓는다.
+        bool hasRoom = (!IsUnlocked && !IsSide) || _game.HasRoom(_kind);
+        bool isPlaced = _game.IsAlreadyPlaced(_kind);
         decimal cost = IsUnlocked ? _spec.PlaceCost : _spec.OpenCost;
 
         content.Cost = cost;
         content.IsAffordable = _game.CanPay(new Money(cost));
         bool isOnCredit = IsUnlocked && _game.CanPlaceOnCredit(_kind);
-        content.IsAvailable = (content.IsAffordable || isOnCredit) && hasRoom;
+        content.IsAvailable = (content.IsAffordable || isOnCredit) && hasRoom && !isPlaced;
         content.CountText = isOnCredit ? "외상" : IsUnlocked ? "놓기" : "열기";
 
-        if (!hasRoom)
+        if (isPlaced || !hasRoom)
         {
-            content.CountText = "자리 없음";
+            content.CountText = isPlaced ? "놓임" : "자리 없음";
         }
     }
 

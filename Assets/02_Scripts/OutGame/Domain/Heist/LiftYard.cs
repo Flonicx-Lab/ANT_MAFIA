@@ -12,7 +12,8 @@ public class LiftYard
     private const double WeightPower = 3d; // 온전할수록 이만큼 가파르게 무거워, 절반보다 많으면 센 무리만 든다
 
     // 절반 남은 장물을 드는 힘이다. 그 종류를 여는 때의 빈 개미가 들 만한 값으로 재서 정했다.
-    private static readonly double[] s_halfStrengths = { 2d, 10d, 45d, 150d, 300d };
+    // 특수한 물건 가운데 병은 늘 온전해서 여덟 배인 24가 든다. 현금 가방의 칸은 쓰지 않는다.
+    private static readonly double[] s_halfStrengths = { 2d, 10d, 45d, 150d, 300d, 4d, 3d, 60d, 0d };
     private static readonly int[] s_beatCounts = { 4, 5, 6, 7, 8 }; // LootKind 순서다. 8번이 10초 안에 끝난다
 
     private readonly HeistPriceTable _prices;
@@ -55,6 +56,12 @@ public class LiftYard
     }
 
     public static int GetBeatCount(LootKind kind) => s_beatCounts[(int)kind];
+
+    // 온전한 것을 통째로 드는 데 필요한 힘이다.
+    public static double GetWholeStrength(LootKind kind)
+    {
+        return s_halfStrengths[(int)kind] * Math.Pow(1d / RevealPieceRatio, WeightPower);
+    }
 
     public void RequireBeat() => _isBeatRequired = true;
 
@@ -183,7 +190,8 @@ public class LiftYard
     // 누른 장물은 바로, 한 번 훔친 종류는 붉은 빛이 보일 만큼 기다렸다 저절로 든다. 달은 눌러야만 든다.
     public void LiftIfReady(Loot loot, int stageIndex)
     {
-        bool isAutoReady = HasLifted(loot.Kind) && loot.LiftableSeconds >= _prices.Tuning.BossDelaySeconds;
+        bool isAutoReady = (HasLifted(loot.Kind) || SideLoot.IsSide(loot.Kind))
+            && loot.LiftableSeconds >= _prices.Tuning.BossDelaySeconds;
 
         if (loot.Kind == LootKind.Moon || (!loot.IsMarked && !isAutoReady))
         {
@@ -201,16 +209,32 @@ public class LiftYard
         return BeatLeadSeconds + (GetBeatCount(kind) * BeatStepSeconds) + BeatTipSeconds;
     }
 
-    private bool NeedsBeat(LootKind kind) => _isBeatRequired && !_liftedKinds.Contains(kind);
+    private bool NeedsBeat(LootKind kind) => _isBeatRequired && !SideLoot.IsSide(kind) && !_liftedKinds.Contains(kind);
 
     private double CalculateHalfPieces(Loot loot) => _prices.Loots[(int)loot.Kind].Pieces * RevealPieceRatio;
 
     // 훔치기 전에는 절반 남은 진짜 장물과 달만 든다. 한 번 훔친 종류는 힘만 되면 얼마가 남았든 든다.
     private bool IsAllowed(Loot loot)
     {
+        if (SideLoot.IsSide(loot.Kind))
+        {
+            return IsSideAllowed(loot);
+        }
+
         bool isPrize = loot.IsTreasure || loot.Kind == LootKind.Moon;
 
         return HasLifted(loot.Kind) || (isPrize && loot.RemainingPieces <= CalculateHalfPieces(loot));
+    }
+
+    // 치즈와 벌집은 놓자마자 들려 가면 쓸모가 없어 절반까지는 남겨 둔다.
+    private bool IsSideAllowed(Loot loot)
+    {
+        if (SideLoot.IsSealed(loot.Kind))
+        {
+            return SideLoot.IsWholeOnly(loot.Kind);
+        }
+
+        return HasLifted(SideLoot.GetHome(loot.Kind)) && loot.RemainingPieces <= CalculateHalfPieces(loot);
     }
 
     private double CalculateNeededStrength(Loot loot)
@@ -219,7 +243,8 @@ public class LiftYard
             * Math.Pow(loot.RemainingPieces / CalculateHalfPieces(loot), WeightPower);
     }
 
-    private void Remember(LootKind kind)
+    // 자물쇠를 부순 가방도 훔친 것으로 친다.
+    public void Remember(LootKind kind)
     {
         _liftedKinds.Add(kind);
         _table.Treasures.MarkStolen(kind);

@@ -9,7 +9,7 @@ public class TrophyShelfView : MonoBehaviour
     [SerializeField] private PassageView _passage;
     [SerializeField] private Transform[] _trophies; // LootKind 순서다. 원점이 칸 바닥에 닿는 곳이다
 
-    private readonly float[] _ages = new float[(int)LootKind.Moon + 1];
+    private float[] _ages;
     private HeistGame _game;
 
     public bool HasTrophy { get; private set; }
@@ -18,6 +18,7 @@ public class TrophyShelfView : MonoBehaviour
     {
         _game = game;
         HasTrophy = false;
+        _ages = new float[_trophies.Length];
 
         for (int i = 0; i < _trophies.Length; i++)
         {

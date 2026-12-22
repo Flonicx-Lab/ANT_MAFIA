@@ -41,6 +41,15 @@ public class HeistTuning
     public double LiftWalkRatio { get; set; }
     public double BossDelaySeconds { get; set; }
 
+    // 치즈 냄새가 닿는 거리와, 냄새를 따라가는 빈 입 개미의 걸음에 곱하는 값이다.
+    public double AromaRadius { get; set; }
+    public double AromaSpeedRatio { get; set; }
+
+    // 꿀이 닿는 거리와 마르는 시간, 꿀을 밟은 개미의 걸음에 곱하는 값이다.
+    public double HoneyRadius { get; set; }
+    public double HoneySeconds { get; set; }
+    public double HoneySpeedRatio { get; set; }
+
     public double TributePeriodSeconds { get; set; }
 
     // 구역마다 차지한 값의 이만큼을 한 번에 바친다.

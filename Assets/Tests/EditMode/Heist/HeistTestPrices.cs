@@ -4,11 +4,12 @@ using System.Linq;
 // 확정 스펙의 값으로 채운 시험용 가격표를 만든다.
 public static class HeistTestPrices
 {
-    private static readonly double[] s_liftWeightRatios = { 1, 1.1, 1.25, 1.5, 2 };
+    private static readonly double[] s_liftWeightRatios = { 1, 1.1, 1.25, 1.5, 2, 1, 1.3, 1.25, 1 };
 
     private static readonly (double PieceWeightRatio, double HoleBlockSeconds)[] s_blockRules =
     {
-        (1, 0.2), (1.15, 0.4), (1.35, 1), (1.6, 2), (1.8, 0)
+        (1, 0.2), (1.15, 0.4), (1.35, 1), (1.6, 2), (1.8, 0),
+        (1, 0.2), (1, 0.6), (1.2, 0.8), (1, 0)
     };
 
     public static HeistPriceTable Create()
@@ -24,7 +25,9 @@ public static class HeistTestPrices
             {
                 Loot(0m, 1m, 1, 12, 1m, 2.0, 3), Loot(22m, 12m, 2, 60, 2m, 2.4, 6),
                 Loot(290m, 200m, 4, 400, 6m, 3.2, 10), Loot(3000m, 2000m, 8, 1200, 18m, 4.8, 16),
-                Loot(10000m, 0m, 16, 8000, 30m, 7.0, 30)
+                Loot(10000m, 0m, 16, 8000, 30m, 7.0, 30),
+                Loot(8m, 5m, 1, 24, 1m, 2.0, 3), Loot(60m, 40m, 2, 60, 4m, 1.0, 1),
+                Loot(500m, 250m, 3, 240, 7m, 3.0, 8), Loot(5000m, 1500m, 4, 600, 12m, 4.8, 12)
             }
             .Zip(s_liftWeightRatios, ApplyLiftWeight).Zip(s_blockRules, ApplyBlockRule).ToArray(),
             Purchases = CreatePurchases(),
@@ -81,6 +84,7 @@ public static class HeistTestPrices
             GoldenPriceRatio = 3m, CarriesToEvolve = 5, SugarWalkSpeedRatio = 1.3,
             StickyBiteAmount = 1, MerchantLiftRatio = 3, IronJawBiteTimeRatio = 0.5, LiftStrength = 2,
             SoldierLiftStrength = 4, LiftStrengthPerMouth = 0.5, LiftStartSeconds = 1.2, LiftWalkRatio = 1.5,
+            AromaRadius = 3, AromaSpeedRatio = 1.6, HoneyRadius = 3, HoneySeconds = 8, HoneySpeedRatio = 1.5,
             BossDelaySeconds = 0.2, TributePeriodSeconds = 30, TributeCostRatio = 0.05m, SafeInterestRatio = 0.1m,
             CapoMergeCount = 5, CapoLimit = 5, CapoWorkRatio = 6, CapoNearBiteRatio = 1.25,
             CardFirstPieces = 44, CardPieceGrowth = 2.05, CardSlotCount = 6,

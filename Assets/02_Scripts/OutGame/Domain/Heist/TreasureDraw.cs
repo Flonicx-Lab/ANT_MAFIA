@@ -4,7 +4,7 @@ using System.Collections.Generic;
 // 종류마다 몇 번째로 놓은 것이 진짜 장물인지 뽑는다. 한 번 훔친 종류는 더 뽑지 않는다.
 public class TreasureDraw
 {
-    // LootKind 순서다. 앞 번호부터 뒤 번호 사이에서 고르게 나오고, 뒤 번호에는 반드시 나온다. 달은 뽑지 않는다.
+    // LootKind 순서다. 앞 번호부터 뒤 번호 사이에서 고르게 나오고, 뒤 번호에는 반드시 나온다. 달과 특수한 물건은 뽑지 않는다.
     private static readonly (int First, int Last)[] s_ranges = { (2, 4), (2, 4), (2, 3), (1, 2) };
 
     private readonly Random _random;
@@ -39,7 +39,7 @@ public class TreasureDraw
     // 놓을 때마다 한 번만 부른다. 훔치기 전에 부서져 없어지면 다시 뽑고, 뒤 번호를 지났으면 바로 나온다.
     public bool Draw(LootKind kind, bool isAlreadyPlaced)
     {
-        if (kind == LootKind.Moon || _stolenKinds.Contains(kind))
+        if (kind >= LootKind.Moon || _stolenKinds.Contains(kind))
         {
             return false;
         }

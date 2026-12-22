@@ -479,7 +479,7 @@ public class HeistGameTests
     {
         HeistSnapshot snapshot = CreateGame().CreateSnapshot();
         snapshot.LiftedKinds = new[] { LootKind.Sugar, LootKind.Car };
-        snapshot.Loots = Enum.GetValues(typeof(LootKind)).Cast<LootKind>()
+        snapshot.Loots = Enum.GetValues(typeof(LootKind)).Cast<LootKind>().Where(kind => !SideLoot.IsSide(kind))
             .Select(kind => new HeistLootSnapshot { Kind = kind, RemainingPieces = 1 })
             .Append(new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 12 }).ToArray();
         snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 8).ToArray();

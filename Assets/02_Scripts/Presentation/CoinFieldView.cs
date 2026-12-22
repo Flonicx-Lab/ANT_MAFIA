@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public class CoinFieldView : MonoBehaviour
 {
     private const int MaxCoins = 60;
+    private const int BurstCoins = 14;
     private const int LandingTries = 8;
     private const float JoinDistance = 0.02f;
     private const float BundleMargin = 0.35f; // 돈다발이 값표를 가리지 않게 한다
@@ -65,6 +66,19 @@ public class CoinFieldView : MonoBehaviour
         {
             Rent().Launch(amount, from, PickLanding());
         }
+    }
+
+    // 가방에서 쏟아진 돈이다. 동전 여럿으로 나눠 흩뿌린다.
+    public void Burst(decimal amount, Vector2 from)
+    {
+        decimal share = System.Math.Floor(amount / BurstCoins);
+
+        for (int i = 1; i < BurstCoins; i++)
+        {
+            Launch(share, from);
+        }
+
+        Launch(amount - (share * (BurstCoins - 1)), from);
     }
 
     // 다음 Follow에서 보이는 동전을 모두 구멍으로 쓸어 보낸다. 돈은 엔진이 이미 옮겼다.

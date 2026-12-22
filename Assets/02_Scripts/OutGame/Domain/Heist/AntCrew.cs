@@ -14,6 +14,7 @@ public class AntCrew
     private readonly List<ColonyAnt> _ants = new();
     private readonly List<ColonyAnt> _holeQueue = new();
     private readonly SlideLane _slide = new();
+    private readonly bool[] _isLuredByKind = new bool[Enum.GetValues(typeof(ColonyAntKind)).Length];
     private double _holeBacklog;
     private double _holeBlockedSeconds;
 
@@ -29,17 +30,23 @@ public class AntCrew
 
     public bool IsHoleBlocked => _holeBlockedSeconds > 0d;
 
+    public LootAura Aura { get; }
+
     // 작은 구멍이 깨문 조각을 받았으면 참이다. 없으면(null) 모두 구멍까지 나른다.
     public Func<Loot, decimal, int, bool> TrySendBelow { get; set; }
 
     // 짐 하나가 큰 구멍에 들어갔다. 값은 조각 수다.
     public event Action<int> Delivered;
 
+    // 자물쇠를 다 부쉈다.
+    public event Action<Loot> LockBroken;
+
     public AntCrew(HeistPriceTable prices, CrewStats stats, LootTable table)
     {
         _prices = prices;
         _stats = stats;
         _table = table;
+        Aura = new LootAura(table, prices.Tuning);
         _hasBiteSpot = loot => loot.BiterCount < _prices.Loots[(int)loot.Kind].BiteSpots;
     }
 
@@ -72,6 +79,9 @@ public class AntCrew
             _prices.Tuning.HoleBacklogLimit,
             _holeBacklog + (_stats.CalculateHoleRate(IsHoleBlocked) * seconds));
         _holeBlockedSeconds = Math.Max(0d, _holeBlockedSeconds - seconds);
+
+        Aura.Advance(seconds);
+        FollowAroma();
 
         foreach (ColonyAnt ant in _ants)
         {
@@ -265,7 +275,7 @@ public class AntCrew
     {
         switch (ant.State)
         {
-            case AntState.Returning when ant.Elapse(seconds * _stats.Cards.WalkPace):
+            case AntState.Returning when ant.Elapse(seconds * CalculateWalkPace(ant)):
                 ant.Wait();
                 break;
             case AntState.Waiting:
@@ -274,10 +284,10 @@ public class AntCrew
             case AntState.Biting when ant.Elapse(seconds * _stats.CalculateBitePace(ant)):
                 FinishBite(ant, stage);
                 break;
-            case AntState.Carrying when ant.IsBoundForSlide && ant.Elapse(seconds * _stats.Cards.WalkPace):
+            case AntState.Carrying when ant.IsBoundForSlide && ant.Elapse(seconds * CalculateWalkPace(ant)):
                 DropOnSlide(ant, stage);
                 break;
-            case AntState.Carrying when !ant.IsBoundForSlide && ant.Elapse(seconds * _stats.Cards.WalkPace):
+            case AntState.Carrying when !ant.IsBoundForSlide && ant.Elapse(seconds * CalculateWalkPace(ant)):
                 ant.Queue();
                 _holeQueue.Add(ant);
                 break;
@@ -285,6 +295,24 @@ public class AntCrew
                 ant.Return(_stats.CalculateReturnSeconds(ant, stage));
                 break;
         }
+    }
+
+    // 돌아가는 개미는 아직 장물을 고르지 않았으므로, 지금 고른다면 냄새가 닿는 장물인지로 본다.
+    private void FollowAroma()
+    {
+        for (int i = 0; i < _isLuredByKind.Length; i++)
+        {
+            Loot target = _table.FindBiteTarget((ColonyAntKind)i, _hasBiteSpot);
+            _isLuredByKind[i] = target != null && Aura.IsSmelled(target);
+        }
+    }
+
+    private double CalculateWalkPace(ColonyAnt ant)
+    {
+        double pace = _stats.Cards.WalkPace * (ant.IsHoneyed ? _prices.Tuning.HoneySpeedRatio : 1d);
+        bool isLured = ant.State == AntState.Returning && _isLuredByKind[(int)ant.Kind];
+
+        return isLured ? pace * _prices.Tuning.AromaSpeedRatio : pace;
     }
 
     // 돈은 짐이 구멍에 들어간 뒤에 생긴다. 개미는 구멍까지 가지 않고 바로 돌아간다.
@@ -334,6 +362,28 @@ public class AntCrew
         {
             ant.Wait();
             return;
+        }
+
+        if (SideLoot.IsLocked(loot.Kind))
+        {
+            ant.Wait();
+
+            if (loot.RemainingPieces == 0)
+            {
+                LockBroken?.Invoke(loot);
+            }
+
+            return;
+        }
+
+        if (loot.Kind == LootKind.Hive)
+        {
+            Aura.Spill(loot);
+        }
+
+        if (Aura.IsHoneyed(loot))
+        {
+            ant.StepOnHoney();
         }
 
         LootSpec spec = _prices.Loots[(int)loot.Kind];

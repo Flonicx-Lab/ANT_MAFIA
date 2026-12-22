@@ -44,6 +44,7 @@ public class HeistAutoPlayer
         {
             PickCard();
             HireStaff();
+            UseSideLoots();
             PlaceByHand();
             _game.Advance(StepSeconds);
 
@@ -103,6 +104,19 @@ public class HeistAutoPlayer
         if (_game.UnlockedLoot >= LootKind.Watermelon)
         {
             _game.SelectErrandLoot(LootKind.Watermelon);
+        }
+    }
+
+    private void UseSideLoots()
+    {
+        if (_style != HeistPlayStyle.UsesSideLoots)
+        {
+            return;
+        }
+
+        foreach (LootKind kind in SideLoot.Kinds)
+        {
+            _ = _game.IsLootOpen(kind) ? _game.PlaceLoot(kind) : _game.OpenSideLoot(kind);
         }
     }
 

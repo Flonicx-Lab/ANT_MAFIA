@@ -109,10 +109,10 @@ public class CrewStats
         return _random.NextDouble() < critChance ? amount * _tuning.CritMultiplier : amount;
     }
 
-    // 미끄럼틀은 첫 구역 바깥의 장물에만 쓴다. 각설탕만 첫 구역의 자리에 놓인다.
+    // 미끄럼틀은 첫 구역 바깥의 장물에만 쓴다. 첫 구역의 물건만 첫 구역의 자리에 놓인다.
     public bool IsSlideLoot(Loot loot)
     {
-        bool isFar = loot.Kind != LootKind.Sugar || loot.SpotIndex >= _firstStageCells;
+        bool isFar = SideLoot.GetHome(loot.Kind) != LootKind.Sugar || loot.SpotIndex >= _firstStageCells;
 
         return isFar && _market.GetCount(ShopItem.Slide) > 0;
     }
