@@ -9,6 +9,12 @@ public class LootSpec
     public double BiteSeconds { get; set; }
     public int BiteSpots { get; set; }
 
+    // 이 장물의 조각을 물고 구멍까지 걷는 시간에 곱한다.
+    public double PieceWeightRatio { get; set; }
+
+    // 통째로 든 장물이 구멍을 지나며 구멍을 막는 시간이다.
+    public double HoleBlockSeconds { get; set; }
+
     // 무거울수록 커서 들고 가는 시간이 길다.
     public double LiftWeightRatio { get; set; }
 

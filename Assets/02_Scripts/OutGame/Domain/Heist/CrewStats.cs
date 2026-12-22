@@ -28,6 +28,11 @@ public class CrewStats
         return ant.Kind == ColonyAntKind.Winged ? seconds * _tuning.WingedWalkTimeRatio : seconds;
     }
 
+    public double CalculateCarrySeconds(ColonyAnt ant, StageSpec stage, LootSpec loot)
+    {
+        return CalculateWalkSeconds(ant, stage) * loot.PieceWeightRatio;
+    }
+
     public double CalculateBiteSeconds(ColonyAnt ant, LootSpec loot)
     {
         double seconds = loot.BiteSeconds / (1d + (_tuning.JawSpeedPerLevel * _levels.GetCount(HeistPurchase.Jaw)));
@@ -89,13 +94,19 @@ public class CrewStats
         return _tuning.LiftStartSeconds + (walkSeconds / CalculateWalkSpeed());
     }
 
-    public double CalculateHoleRate()
+    // 막힌 동안에는 첫 구멍을 뺀 꿀단지개미와 두 번째 구멍만 받는다.
+    public double CalculateHoleRate(bool isBlocked)
     {
-        return _tuning.HolePerSecond * CalculateHoleRatio();
+        return _tuning.HolePerSecond * CalculateHoleRatio(isBlocked);
     }
 
     // 구멍이 받는 짐 가운데 꿀단지개미 덕에 더 받는 비율이다.
-    public double CalculateHoneyPotShare() => CalculateHoneyPotWidening() / CalculateHoleRatio();
+    public double CalculateHoneyPotShare(bool isBlocked)
+    {
+        double ratio = CalculateHoleRatio(isBlocked);
+
+        return ratio > 0d ? CalculateHoneyPotWidening() / ratio : 0d;
+    }
 
     // 수금개미가 모두 1초에 줍는 값이다.
     public decimal CalculateCollectRate(decimal referenceAmount)
@@ -108,11 +119,13 @@ public class CrewStats
         return _tuning.HoneyPotRate * _levels.GetCount(HeistPurchase.HoneyPot);
     }
 
-    private double CalculateHoleRatio()
+    private double CalculateHoleRatio(bool isBlocked)
     {
-        return 1d + (_tuning.HoleWidthRate * _levels.GetCount(HeistPurchase.HoleWidth))
-            + CalculateHoneyPotWidening()
+        double firstHoleRatio = 1d + (_tuning.HoleWidthRate * _levels.GetCount(HeistPurchase.HoleWidth));
+        double helperRatio = CalculateHoneyPotWidening()
             + (_tuning.SecondHoleRate * _market.GetCount(ShopItem.SecondHole));
+
+        return isBlocked ? helperRatio : firstHoleRatio + helperRatio;
     }
 
     private double CalculateWalkSpeed()

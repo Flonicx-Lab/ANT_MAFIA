@@ -9,6 +9,11 @@ public static class HeistTestPrices
         (1, 1), (1.1, 2), (1.25, 3), (1.5, null), (2, null)
     };
 
+    private static readonly (double PieceWeightRatio, double HoleBlockSeconds)[] s_blockRules =
+    {
+        (1, 0.2), (1.15, 0.4), (1.35, 1), (1.6, 2), (1.8, 0)
+    };
+
     public static HeistPriceTable Create()
     {
         return new HeistPriceTable
@@ -24,7 +29,7 @@ public static class HeistTestPrices
                 Loot(90m, 200m, 4, 400, 6m, 3.2, 10), Loot(1000m, 2000m, 8, 1200, 18m, 4.8, 16),
                 Loot(10000m, 0m, 16, 8000, 30m, 7.0, 30)
             }
-            .Zip(s_liftRules, ApplyLiftRule).ToArray(),
+            .Zip(s_liftRules, ApplyLiftRule).Zip(s_blockRules, ApplyBlockRule).ToArray(),
             Purchases = CreatePurchases(),
             ShopItems = new[]
             {
@@ -75,7 +80,7 @@ public static class HeistTestPrices
             WingedWalkTimeRatio = 0.4, HoneyRoadSpeedRatio = 1.25, HolePerSecond = 1.3, HoleWidthRate = 0.7,
             HoneyPotRate = 0.6, SecondHoleRate = 1.5, HoleBacklogLimit = 3, CollectorPiecesPerSecond = 4.8m,
             BargainRatePerCount = 0.1m, BagBiteAmount = 1, CarriesToEvolve = 5, SugarWalkSpeedRatio = 1.3,
-            StickyBiteAmount = 1, MerchantLiftRatio = 3, IronJawBiteTimeRatio = 0.5, LiftStrength = 1.6,
+            StickyBiteAmount = 1, MerchantLiftRatio = 3, IronJawBiteTimeRatio = 0.5, LiftStrength = 2,
             SoldierLiftStrength = 4, LiftStrengthPerMouth = 0.5, LiftStartSeconds = 1.2, LiftWalkRatio = 1.5,
             BossDelaySeconds = 0.2
         };
@@ -100,6 +105,14 @@ public static class HeistTestPrices
     {
         loot.LiftWeightRatio = rule.WeightRatio;
         loot.AutoLiftStageIndex = rule.AutoStageIndex;
+
+        return loot;
+    }
+
+    private static LootSpec ApplyBlockRule(LootSpec loot, (double PieceWeightRatio, double HoleBlockSeconds) rule)
+    {
+        loot.PieceWeightRatio = rule.PieceWeightRatio;
+        loot.HoleBlockSeconds = rule.HoleBlockSeconds;
 
         return loot;
     }

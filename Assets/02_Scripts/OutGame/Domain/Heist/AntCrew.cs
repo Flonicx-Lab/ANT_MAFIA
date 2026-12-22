@@ -14,11 +14,14 @@ public class AntCrew
     private readonly List<ColonyAnt> _ants = new();
     private readonly List<ColonyAnt> _holeQueue = new();
     private double _holeBacklog;
+    private double _holeBlockedSeconds;
 
     public IReadOnlyList<ColonyAnt> Ants => _ants;
 
     // 먼저 온 개미가 앞이다.
     public IReadOnlyList<ColonyAnt> HoleQueue => _holeQueue;
+
+    public bool IsHoleBlocked => _holeBlockedSeconds > 0d;
 
     public AntCrew(HeistPriceTable prices, CrewStats stats, LootTable table)
     {
@@ -55,7 +58,8 @@ public class AntCrew
     {
         _holeBacklog = Math.Min(
             _prices.Tuning.HoleBacklogLimit,
-            _holeBacklog + (_stats.CalculateHoleRate() * seconds));
+            _holeBacklog + (_stats.CalculateHoleRate(IsHoleBlocked) * seconds));
+        _holeBlockedSeconds = Math.Max(0d, _holeBlockedSeconds - seconds);
 
         foreach (ColonyAnt ant in _ants)
         {
@@ -63,6 +67,18 @@ public class AntCrew
         }
 
         return DeliverQueue(stage);
+    }
+
+    // 겹쳐 들어오면 시간을 더하지 않고 긴 쪽만 남겨, 잇달아 들어도 구멍이 오래 멈추지 않는다.
+    public void BlockHole(double seconds)
+    {
+        if (seconds <= 0d)
+        {
+            return;
+        }
+
+        _holeBlockedSeconds = Math.Max(_holeBlockedSeconds, seconds);
+        _holeBacklog = 0d;
     }
 
     // 짐을 물었거나 이미 드는 개미는 힘을 보태지 못한다.
@@ -194,7 +210,8 @@ public class AntCrew
             return;
         }
 
-        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, _prices.Loots[(int)loot.Kind]);
-        ant.Carry(pieces, cargoAmount, _stats.CalculateWalkSeconds(ant, stage));
+        LootSpec spec = _prices.Loots[(int)loot.Kind];
+        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, spec);
+        ant.Carry(pieces, cargoAmount, _stats.CalculateCarrySeconds(ant, stage, spec));
     }
 }
