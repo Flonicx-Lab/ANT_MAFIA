@@ -317,6 +317,14 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: 0.24717
       objectReference: {fileID: 0}
+    - target: {fileID: 2960754555591592383, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2960754555591592383, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 3.1
+      objectReference: {fileID: 0}
     - target: {fileID: 3907406861220239674, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -335,7 +343,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 1ab552bc7d474414f9ce4a82be04ff62, type: 3}
     - target: {fileID: 4269404289677707592, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
       propertyPath: _extraPieces.Array.size
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 4269404289677707592, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
       propertyPath: '_extraPieces.Array.data[0]'
@@ -349,6 +357,10 @@ PrefabInstance:
       propertyPath: '_extraPieces.Array.data[2]'
       value: 
       objectReference: {fileID: 5995858300208827790}
+    - target: {fileID: 4269404289677707592, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
+      propertyPath: '_extraPieces.Array.data[3]'
+      value: 
+      objectReference: {fileID: 3292079126407860507}
     - target: {fileID: 4783348566870198156, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -443,6 +455,11 @@ PrefabInstance:
       addedObject: {fileID: 3986536006491749526}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
+--- !u!1 &3292079126407860507 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6022778360093404609, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
+  m_PrefabInstance: {fileID: 9095834769106812122}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7471553684173787722 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1840476889185169040, guid: b989a284d9fc5ec43a578e7260c79550, type: 3}
