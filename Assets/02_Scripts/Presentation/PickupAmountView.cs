@@ -13,7 +13,7 @@ public class PickupAmountView : MonoBehaviour
     private const float StartHeight = 0.35f;
     private const float PopSeconds = 0.1f;
     private const float PopRatio = 0.25f;
-    private const float LabelWidth = 1.3f;
+    private const float LabelWidth = 2f; // 다섯 자리 금액의 폭이다
     private const float LabelHeight = 0.42f;
 
     [SerializeField] private TMP_Text[] _labels; // 돌아가며 쓴다

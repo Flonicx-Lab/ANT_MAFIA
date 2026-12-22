@@ -199,7 +199,7 @@ public class CoinFieldView : MonoBehaviour
     {
         Vector2 best = PickGroundPoint();
 
-        if (_coins.Count > MaxCoins && _lying.Count > 0)
+        if (CountStaying() > MaxCoins && _lying.Count > 0)
         {
             return FindNearestLying(best).Landing;
         }
@@ -219,6 +219,19 @@ public class CoinFieldView : MonoBehaviour
         }
 
         return best;
+    }
+
+    // 주워져 사라지는 중인 동전은 자리를 차지하지 않는다.
+    private int CountStaying()
+    {
+        int count = 0;
+
+        foreach (CoinView coin in _coins)
+        {
+            count += coin.State == CoinState.Leaving ? 0 : 1;
+        }
+
+        return count;
     }
 
     private Vector2 PickGroundPoint()
