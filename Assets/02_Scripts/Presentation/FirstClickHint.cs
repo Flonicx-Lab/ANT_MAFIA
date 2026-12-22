@@ -19,6 +19,14 @@ public class FirstClickHint : MonoBehaviour
 
     private void LateUpdate()
     {
+        // 카드 화면 제목 뒤로 안내가 겹치지 않게 지운다. 가리키던 개미가 이미 없어도 글자는 남아 있을 수 있다.
+        if (_director.IsChoosingCard)
+        {
+            _carrier = null;
+            SetVisible(false);
+            return;
+        }
+
         if (_carrier == null)
         {
             return;
