@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 통로로 굴러떨어진 조각을 받침에 닿는 순간 동전으로 바꾼다. 그 충격에 받침이 눌리고 상인이 고개를 끄덕인다.
+// 통로로 굴러떨어진 조각과 통째로 든 장물을 받침에 닿는 순간 동전과 돈다발로 바꾼다. 그 충격에 받침이 눌리고 상인이 고개를 끄덕인다.
 public class PassageView : MonoBehaviour
 {
     private const float FallSeconds = 0.25f;
@@ -12,6 +12,9 @@ public class PassageView : MonoBehaviour
     private const float SquashRatio = 0.16f;
     private const float NodDegrees = 11f;
     private const float NodDrop = 0.05f;
+    private const float ThumpStrength = 2.2f; // 통째로 든 장물이 조각보다 크게 누르는 정도다
+    private const float DustSeconds = 0.4f;
+    private const float DustStartSize = 0.45f;
     // 통로의 위 끝에서 잰 자리다. 시작은 마스크에 가려진 곳이다.
     private static readonly Vector2 s_topOffset = new(0f, 0.25f);
     private static readonly Vector2 s_bottomOffset = new(0f, -2f);
@@ -23,18 +26,30 @@ public class PassageView : MonoBehaviour
     [SerializeField] private Transform _receiver;
     [SerializeField] private float _receiverHalfHeight = 0.42f; // 눌려도 밑면이 바닥에 붙어 있게 한다
     [SerializeField] private Transform _merchant;
+    [SerializeField] private SpriteRenderer _dust;
 
     private readonly List<Piece> _pieces = new();
+    private readonly List<FallingLoot> _loots = new();
     private Vector3 _receiverPosition;
     private Vector3 _receiverScale;
     private Vector3 _merchantPosition;
     private Quaternion _merchantRotation;
     private float _pressRatio;
     private bool _isPressing;
+    private float _pressStrength;
+    private Vector3 _dustScale;
+    private float _dustAge = DustSeconds;
 
     private struct Piece
     {
         public SpriteRenderer Renderer;
+        public decimal Amount;
+        public float Age;
+    }
+
+    private struct FallingLoot
+    {
+        public LootLiftView View;
         public decimal Amount;
         public float Age;
     }
@@ -50,6 +65,11 @@ public class PassageView : MonoBehaviour
                 amount += piece.Amount;
             }
 
+            foreach (FallingLoot loot in _loots)
+            {
+                amount += loot.Amount;
+            }
+
             return amount;
         }
     }
@@ -60,6 +80,8 @@ public class PassageView : MonoBehaviour
         _receiverScale = _receiver.localScale;
         _merchantPosition = _merchant.localPosition;
         _merchantRotation = _merchant.localRotation;
+        _dustScale = _dust.transform.localScale;
+        _dust.enabled = false;
     }
 
     private void Update()
@@ -69,7 +91,13 @@ public class PassageView : MonoBehaviour
             AdvancePiece(i, Time.deltaTime);
         }
 
+        for (int i = _loots.Count - 1; i >= 0; i--)
+        {
+            AdvanceLoot(i, Time.deltaTime);
+        }
+
         AdvancePress(Time.deltaTime);
+        AdvanceDust(Time.deltaTime);
     }
 
     public void Drop(decimal amount)
@@ -81,6 +109,13 @@ public class PassageView : MonoBehaviour
         piece.Renderer.enabled = true;
         _pieces[index] = piece;
         AdvancePiece(index, 0f);
+    }
+
+    // 받은 장물은 받침에 닿을 때 여기서 치운다.
+    public void DropLoot(LootLiftView view, decimal amount)
+    {
+        _loots.Add(new FallingLoot { View = view, Amount = amount });
+        AdvanceLoot(_loots.Count - 1, 0f);
     }
 
     private int FindIdle()
@@ -126,10 +161,48 @@ public class PassageView : MonoBehaviour
             _coins.Launch(piece.Amount, position);
             piece.Amount = 0m;
             piece.Renderer.enabled = false;
-            _isPressing = true;
+            Press(1f);
         }
 
         _pieces[index] = piece;
+    }
+
+    private void AdvanceLoot(int index, float deltaSeconds)
+    {
+        FallingLoot loot = _loots[index];
+        loot.Age += deltaSeconds;
+        float progress = Mathf.Clamp01(loot.Age / FallSeconds);
+        float passageRatio = transform.lossyScale.x;
+        Vector2 landing = transform.TransformPoint(Vector2.Lerp(s_topOffset, s_bottomOffset, progress * progress));
+
+        if (progress < 1f)
+        {
+            (float scale, float halfLength) = loot.View.FitInPassage(passageRatio);
+            loot.View.ShowFalling(landing + (Vector2.up * halfLength), scale, _pieceOrder);
+            _loots[index] = loot;
+            return;
+        }
+
+        _loots.RemoveAt(index);
+        Destroy(loot.View.gameObject);
+        _coins.LaunchBundle(loot.Amount, landing);
+        Press(ThumpStrength);
+        _dustAge = 0f;
+    }
+
+    private void Press(float strength)
+    {
+        _pressStrength = _isPressing ? Mathf.Max(_pressStrength, strength) : strength;
+        _isPressing = true;
+    }
+
+    private void AdvanceDust(float deltaSeconds)
+    {
+        _dustAge += deltaSeconds;
+        float progress = Mathf.Clamp01(_dustAge / DustSeconds);
+        _dust.enabled = progress < 1f;
+        _dust.color = new Color(1f, 1f, 1f, 1f - (progress * progress));
+        _dust.transform.localScale = _dustScale * Mathf.Lerp(DustStartSize, 1f, Mathf.Sqrt(progress));
     }
 
     // 조각이 몰려도 떨리지 않게 처음 자세로 돌아가지 않고 지금 눌린 데서 다시 누른다.
@@ -139,7 +212,7 @@ public class PassageView : MonoBehaviour
         _pressRatio = Mathf.MoveTowards(_pressRatio, goal, deltaSeconds / (_isPressing ? PressSeconds : ReleaseSeconds));
         _isPressing &= _pressRatio < 1f;
 
-        float press = Mathf.SmoothStep(0f, 1f, _pressRatio);
+        float press = Mathf.SmoothStep(0f, 1f, _pressRatio) * _pressStrength;
         float squash = SquashRatio * press;
         _receiver.localPosition = _receiverPosition + (Vector3.down * (_receiverHalfHeight * squash));
         _receiver.localScale = Vector3.Scale(_receiverScale, new Vector3(1f + (squash * 0.4f), 1f - squash, 1f));

@@ -1,8 +1,14 @@
 using System.Collections.Generic;
+using System.Linq;
 
 // 확정 스펙의 값으로 채운 시험용 가격표를 만든다.
 public static class HeistTestPrices
 {
+    private static readonly (double WeightRatio, int? AutoStageIndex)[] s_liftRules =
+    {
+        (1, 1), (1.1, 2), (1.25, 3), (1.5, null), (2, null)
+    };
+
     public static HeistPriceTable Create()
     {
         return new HeistPriceTable
@@ -17,7 +23,8 @@ public static class HeistTestPrices
                 Loot(0m, 0m, 1, 12, 1m, 2.0, 3), Loot(10m, 12m, 2, 60, 2m, 2.4, 6),
                 Loot(90m, 200m, 4, 400, 6m, 3.2, 10), Loot(1000m, 2000m, 8, 1200, 18m, 4.8, 16),
                 Loot(10000m, 0m, 16, 8000, 30m, 7.0, 30)
-            },
+            }
+            .Zip(s_liftRules, ApplyLiftRule).ToArray(),
             Purchases = CreatePurchases(),
             ShopItems = new[]
             {
@@ -87,6 +94,14 @@ public static class HeistTestPrices
             OpenCost = openCost, PlaceCost = placeCost, Cells = cells, Pieces = pieces, PiecePrice = price,
             BiteSeconds = biteSeconds, BiteSpots = spots
         };
+    }
+
+    private static LootSpec ApplyLiftRule(LootSpec loot, (double WeightRatio, int? AutoStageIndex) rule)
+    {
+        loot.LiftWeightRatio = rule.WeightRatio;
+        loot.AutoLiftStageIndex = rule.AutoStageIndex;
+
+        return loot;
     }
 
     private static PurchaseSpec Purchase(decimal firstCost, decimal growth, int maxCount, int stageIndex)

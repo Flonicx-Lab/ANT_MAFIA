@@ -28,7 +28,7 @@ public class LootTable
         _specs = specs;
     }
 
-    public void Place(LootKind kind) => _loots.Add(new Loot(kind, _specs[(int)kind].Pieces));
+    public void Place(LootKind kind) => _loots.Add(new Loot(kind, FindFreeSpotIndex(), _specs[(int)kind].Pieces));
 
     public void Restore(IReadOnlyList<HeistLootSnapshot> snapshots)
     {
@@ -36,7 +36,14 @@ public class LootTable
 
         foreach (HeistLootSnapshot snapshot in snapshots)
         {
-            _loots.Add(new Loot(snapshot.Kind, snapshot.RemainingPieces));
+            Loot loot = new(snapshot.Kind, FindFreeSpotIndex(), snapshot.RemainingPieces);
+
+            if (snapshot.IsMarked)
+            {
+                loot.ToggleMark();
+            }
+
+            _loots.Add(loot);
         }
     }
 
@@ -62,4 +69,16 @@ public class LootTable
     }
 
     public void RemoveEmpty() => _loots.RemoveAll(loot => loot.RemainingPieces == 0);
+
+    private int FindFreeSpotIndex()
+    {
+        int index = 0;
+
+        while (_loots.Exists(loot => loot.SpotIndex == index))
+        {
+            index++;
+        }
+
+        return index;
+    }
 }

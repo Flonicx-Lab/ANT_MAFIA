@@ -16,6 +16,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private Transform[] _spots; // 배열 순서대로 채운다
     [SerializeField] private HeistSaver _saver;
     [SerializeField] private GameObject _saveFailureNotice;
+    [SerializeField] private LootMarkPointer _markPointer;
 
     private readonly List<LootBiteView> _lootViews = new();
     private readonly List<HeistAntView> _antViews = new();
@@ -29,6 +30,13 @@ public class HeistScreen : MonoBehaviour
 
     private void Update()
     {
+        LootBiteView pressed = _markPointer.FindPressed(_lootViews);
+
+        if (pressed != null)
+        {
+            _game.ToggleMark(pressed.Loot);
+        }
+
         _game.Advance(Time.deltaTime);
     }
 
@@ -37,8 +45,10 @@ public class HeistScreen : MonoBehaviour
     private void LateUpdate()
     {
         SpawnNewLoots(true);
+        _lootViews.ForEach(view => view.Lift.Follow());
         SyncAnts();
         _lootViews.ForEach(view => view.ApplyBites());
+        _lootViews.ForEach(FollowMark);
         RemoveGoneLoots();
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
     }
@@ -111,9 +121,9 @@ public class HeistScreen : MonoBehaviour
                 continue;
             }
 
-            Transform spot = FindFreeSpot();
-            LootBiteView view = Instantiate(_sugarPrefab, spot.position, Quaternion.identity, transform);
-            view.Show(loot, spot, _prices.Loots[(int)loot.Kind].Pieces);
+            Vector3 position = _spots[loot.SpotIndex].position;
+            LootBiteView view = Instantiate(_sugarPrefab, position, Quaternion.identity, transform);
+            view.Show(loot, _prices.Loots[(int)loot.Kind].Pieces, _hole);
             _lootViews.Add(view);
 
             if (isDropping)
@@ -138,11 +148,26 @@ public class HeistScreen : MonoBehaviour
                 continue;
             }
 
-            _crumbs.Burst(view.Center, view.transform.position.y, GoneCrumbs);
             _antViews.ForEach(ant => LeaveIfAt(ant, view));
             _lootViews.RemoveAt(i);
+
+            // 통째로 든 장물은 통로를 마저 떨어진 뒤 통로가 치운다.
+            if (view.Loot.IsBeingLifted)
+            {
+                _hole.DropLoot(view.Lift, view.ShownPieces * _prices.Loots[(int)view.Loot.Kind].PiecePrice);
+                continue;
+            }
+
+            _crumbs.Burst(view.Center, view.transform.position.y, GoneCrumbs);
             Destroy(view.gameObject);
         }
+    }
+
+    // 지구는 직접 드는 때가 따로 있어 빛나지 않는다.
+    private void FollowMark(LootBiteView view)
+    {
+        bool isLiftable = view.Loot.Kind != LootKind.Earth && _game.CanLift(view.Loot);
+        view.Mark.Follow(Time.deltaTime, isLiftable);
     }
 
     private decimal CalculateArrivingAmount()
@@ -190,6 +215,12 @@ public class HeistScreen : MonoBehaviour
         if (ant.State == AntState.Biting)
         {
             view.TrySetSpot(FindView(ant.Target));
+            return;
+        }
+
+        if (ant.State == AntState.Lifting)
+        {
+            view.JoinLift(FindView(ant.LiftedLoot).Lift);
             return;
         }
 
@@ -269,25 +300,5 @@ public class HeistScreen : MonoBehaviour
         }
 
         return null;
-    }
-
-    private Transform FindFreeSpot()
-    {
-        foreach (Transform spot in _spots)
-        {
-            bool isTaken = false;
-
-            foreach (LootBiteView view in _lootViews)
-            {
-                isTaken |= view.Spot == spot && view.Loot.RemainingPieces > 0;
-            }
-
-            if (!isTaken)
-            {
-                return spot;
-            }
-        }
-
-        throw new System.InvalidOperationException("엔진의 장물이 놓을 자리보다 많다.");
     }
 }

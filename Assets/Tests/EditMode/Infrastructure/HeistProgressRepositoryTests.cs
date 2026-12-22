@@ -79,13 +79,28 @@ public class HeistProgressRepositoryTests
             game.Advance(0.1);
         }
 
-        Assert.That(game.Rally(sugar), Is.EqualTo(HeistFailure.None));
+        Assert.That(game.ToggleMark(sugar), Is.EqualTo(HeistFailure.None));
+        Assert.That(sugar.IsBeingLifted, Is.True);
 
         HeistGame reopened = Reopen(game);
 
         Assert.That(reopened.Loots.Single().IsBeingLifted, Is.False);
         Assert.That(reopened.Loots.Single().RemainingPieces, Is.EqualTo(sugar.RemainingPieces));
         Assert.That(reopened.Balance.Amount, Is.EqualTo(game.Balance.Amount));
+        Assert.That(reopened.GroundMoney.Amount, Is.EqualTo(game.CreateSnapshot().GroundMoney.Amount));
+    }
+
+    [Test]
+    public void MarkSurvivesReopenAndIsMissingInOldRecord()
+    {
+        HeistGame game = new(_prices, new Random(1));
+        game.ToggleMark(game.Loots[0]);
+        string oldRecord = Save(game).Replace(",\"isMarked\":true", "");
+
+        (HeistSnapshot oldSnapshot, _) = HeistProgressRepository.Parse(WrapRow(oldRecord));
+
+        Assert.That(Reopen(game).Loots.Single().IsMarked, Is.True);
+        Assert.That(oldSnapshot.Loots.Single().IsMarked, Is.False);
     }
 
     [Test]

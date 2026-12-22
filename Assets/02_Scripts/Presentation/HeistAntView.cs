@@ -39,6 +39,7 @@ public class HeistAntView : MonoBehaviour
     private AntState _shownState;
     private double _biteSeconds;
     private int _pullTurns;
+    private LootLiftView _lift;
 
     public ColonyAnt Ant { get; private set; }
     public LootBiteView Spot { get; private set; }
@@ -101,6 +102,12 @@ public class HeistAntView : MonoBehaviour
         return true;
     }
 
+    public void JoinLift(LootLiftView lift)
+    {
+        _lift = lift;
+        lift.Join(this);
+    }
+
     public void LeaveSpot()
     {
         ReleaseSpot();
@@ -149,6 +156,9 @@ public class HeistAntView : MonoBehaviour
             case AntState.Biting:
                 FollowBite(deltaSeconds);
                 break;
+            case AntState.Lifting:
+                FollowLift(deltaSeconds);
+                break;
         }
 
         Face(transform.localScale.x);
@@ -177,6 +187,15 @@ public class HeistAntView : MonoBehaviour
         if (Ant.State == AntState.Biting)
         {
             _biteSeconds = 0d;
+        }
+
+        // 들기가 끝난 장물은 곧 없어진다.
+        _lift = null;
+
+        if (Ant.State == AntState.Lifting)
+        {
+            _body.SetMouthOpen(false);
+            LeaveSpot();
         }
     }
 
@@ -357,6 +376,14 @@ public class HeistAntView : MonoBehaviour
         }
     }
 
+    private void FollowLift(float deltaSeconds)
+    {
+        Vector2 next = _lift.MoveHolder(this, Position, deltaSeconds);
+        Face(_lift.HasGathered || next == Position ? -1f : next.x - Position.x);
+        _lift.PoseHolder(_body, next != Position);
+        Position = next;
+    }
+
     // 자리에 닿고 장물이 땅에 내려앉은 뒤부터 깨문다.
     private void FollowBite(float deltaSeconds)
     {
@@ -459,6 +486,12 @@ public class HeistAntView : MonoBehaviour
     // 장물에 붙어 있으면 그 장물 앞에, 아니면 발 높이 순서로 그린다.
     private void ApplyOrder()
     {
+        if (_lift != null && _lift.HasGathered)
+        {
+            _sorting.sortingOrder = _lift.FindHolderOrder(this);
+            return;
+        }
+
         bool isAttached = Spot != null && _path.Count == 0;
         _sorting.sortingOrder = isAttached
             ? Spot.SortingOrder + s_slotOrders[_slot]
