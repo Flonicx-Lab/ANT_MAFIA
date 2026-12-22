@@ -1,0 +1,184 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+// 판을 멈추는 창을 여닫고, 그 안의 소리 크기, 전체 화면, 로그아웃을 처리한다.
+public class PauseMenu : MonoBehaviour
+{
+    private const string VolumeKey = "SoundVolume";
+    private const float PercentPerRatio = 100f;
+
+    [SerializeField] private Button _openButton;
+    [SerializeField] private GameObject _window;
+    [SerializeField] private Button _resumeButton;
+    [SerializeField] private Slider _volumeSlider;
+    [SerializeField] private TMP_Text _volumeLabel;
+    [SerializeField] private Toggle _fullScreenToggle;
+    [SerializeField] private Button _signOutButton;
+    [SerializeField] private TMP_Text _messageLabel;
+    [SerializeField] private HeistSaver _saver;
+
+    private AuthSession _session;
+    private float _timeScaleBeforeOpen;
+    private bool _isSigningOut;
+    private bool _canLeaveUnsaved;
+    private string _defaultMessage;
+
+    public bool IsOpen => _window.activeSelf;
+
+    private void Awake()
+    {
+        _defaultMessage = _messageLabel.text;
+        _volumeSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(VolumeKey, 1f));
+        ApplyVolume(_volumeSlider.value);
+    }
+
+    private void OnEnable()
+    {
+        _openButton.onClick.AddListener(Open);
+        _resumeButton.onClick.AddListener(Close);
+        _volumeSlider.onValueChanged.AddListener(OnVolumeSliderChanged);
+        _fullScreenToggle.onValueChanged.AddListener(OnFullScreenToggleChanged);
+        _signOutButton.onClick.AddListener(OnSignOutClicked);
+    }
+
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            Toggle();
+        }
+
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        // 브라우저나 운영체제가 전체 화면을 바꿀 수 있어 실제 상태를 따라간다.
+        _fullScreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
+
+        if (_isSigningOut)
+        {
+            FollowSignOut();
+        }
+    }
+
+    private void OnDisable()
+    {
+        _openButton.onClick.RemoveListener(Open);
+        _resumeButton.onClick.RemoveListener(Close);
+        _volumeSlider.onValueChanged.RemoveListener(OnVolumeSliderChanged);
+        _fullScreenToggle.onValueChanged.RemoveListener(OnFullScreenToggleChanged);
+        _signOutButton.onClick.RemoveListener(OnSignOutClicked);
+        Close();
+    }
+
+    // 로그인 없이 연 판에서는 부르지 않는다.
+    public void Begin(AuthSession session)
+    {
+        _session = session;
+    }
+
+    private void Toggle()
+    {
+        if (IsOpen)
+        {
+            Close();
+            return;
+        }
+
+        Open();
+    }
+
+    // 카드를 고르느라 이미 멈춘 판일 수 있어, 닫을 때 열기 전의 빠르기로 되돌린다.
+    private void Open()
+    {
+        _timeScaleBeforeOpen = Time.timeScale;
+        Time.timeScale = 0f;
+        AudioListener.pause = true;
+        _canLeaveUnsaved = false;
+        _messageLabel.text = _defaultMessage;
+        _window.SetActive(true);
+        // 뒤에 남은 상점 단추가 엔터를 받지 않게 한다.
+        _resumeButton.Select();
+    }
+
+    private void Close()
+    {
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        _isSigningOut = false;
+        _signOutButton.interactable = true;
+        _window.SetActive(false);
+        Time.timeScale = _timeScaleBeforeOpen;
+        AudioListener.pause = false;
+        PlayerPrefs.Save();
+
+        // 게임을 끄는 중에는 이벤트 시스템이 먼저 사라질 수 있다.
+        if (EventSystem.current != null)
+        {
+            EventSystem.current.SetSelectedGameObject(null);
+        }
+    }
+
+    private void OnVolumeSliderChanged(float ratio)
+    {
+        PlayerPrefs.SetFloat(VolumeKey, ratio);
+        ApplyVolume(ratio);
+    }
+
+    private void ApplyVolume(float ratio)
+    {
+        AudioListener.volume = ratio;
+        _volumeLabel.text = $"{Mathf.RoundToInt(ratio * PercentPerRatio)}%";
+    }
+
+    private void OnFullScreenToggleChanged(bool isOn) => Screen.fullScreen = isOn;
+
+    // 로그인 정보를 지우면 더 저장할 수 없으므로 마지막 저장이 끝난 뒤에 나간다.
+    private void OnSignOutClicked()
+    {
+        if (_canLeaveUnsaved)
+        {
+            Leave();
+            return;
+        }
+
+        _isSigningOut = true;
+        _signOutButton.interactable = false;
+        _messageLabel.text = "저장하는 중…";
+    }
+
+    private void FollowSignOut()
+    {
+        if (_saver.IsSettled)
+        {
+            Leave();
+            return;
+        }
+
+        if (_saver.Status != SaveStatus.Failed)
+        {
+            return;
+        }
+
+        _isSigningOut = false;
+        _canLeaveUnsaved = true;
+        _signOutButton.interactable = true;
+        _messageLabel.text = "마지막 진행을 저장하지 못했습니다.\n한 번 더 누르면 저장하지 않고 나갑니다.";
+    }
+
+    // 장면을 다시 열면 출입증 화면부터 시작한다.
+    private void Leave()
+    {
+        Close();
+        _session?.SignOut();
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}

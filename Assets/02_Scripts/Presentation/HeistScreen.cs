@@ -29,6 +29,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HideoutView _hideout;
     [SerializeField] private SkillEffectView _effects;
     [SerializeField] private CardFlow _cards;
+    [SerializeField] private PauseMenu _pause;
     [SerializeField] private MoonBridgeView _moonBridge;
 
     private readonly List<LootBiteView> _lootViews = new();
@@ -38,6 +39,8 @@ public class HeistScreen : MonoBehaviour
     private HeistPriceTable _prices;
 
     private IReadOnlyList<HeistAntView> Ants => _traffic.Ants;
+
+    private bool IsStopped => _pause.IsOpen || _cards.IsChoosing;
 
     private void Awake()
     {
@@ -53,8 +56,8 @@ public class HeistScreen : MonoBehaviour
 
     private void Update()
     {
-        // 장물을 누르던 손이 카드를 고르는 동안 지정을 바꾸지 않게 한다.
-        if (_cards.IsChoosing)
+        // 장물을 누르던 손이 멈춘 동안 지정을 바꾸지 않게 한다.
+        if (IsStopped)
         {
             return;
         }
@@ -68,6 +71,12 @@ public class HeistScreen : MonoBehaviour
     // 새로 놓인 장물을 개미보다 먼저 만들고, 없어진 장물은 마지막 조각을 문 개미를 처리한 뒤 치운다.
     private void LateUpdate()
     {
+        // 카드가 게임을 멈추고 푸는 일도 창을 닫은 뒤로 미뤄, 둘이 멈춤을 서로 풀지 않게 한다.
+        if (_pause.IsOpen)
+        {
+            return;
+        }
+
         _goods.ShowBought();
         _cards.Follow();
 
@@ -178,12 +187,13 @@ public class HeistScreen : MonoBehaviour
 
     private void OnCoinsFinalBundlePicked() => ShowResult();
 
-    // 상점, 가격표, 카드 칸은 결산보다 앞에 그려지므로 함께 치운다. 저장 실패 알림은 남긴다.
+    // 상점, 가격표, 카드 칸, 멈춤 단추는 결산보다 앞에 그려지므로 함께 치운다. 저장 실패 알림은 남긴다.
     private void ShowResult()
     {
         _shopPanel.gameObject.SetActive(false);
         _priceTags.SetActive(false);
         _cards.HideSlots();
+        _pause.gameObject.SetActive(false);
         _result.Show(_game.Ants);
     }
 
