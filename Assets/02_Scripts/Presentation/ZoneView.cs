@@ -11,6 +11,7 @@ public class ZoneView : MonoBehaviour
     private const float HoleHalfHeight = 0.53f;
     private const float TagGapPixels = 26f;
     private const float ExitMargin = 3f;
+    private const float SectionLineOffset = 1.625f; // 배율 1에서 구멍 가운데부터 단면선까지다
     // 구역 순서대로의 화면 배율이다.
     private static readonly float[] s_zooms = { 1f, 0.75f, 0.58f, 0.47f, 0.4f };
 
@@ -20,6 +21,7 @@ public class ZoneView : MonoBehaviour
     [SerializeField] private Transform _underground; // 구멍 자리에 둔다. 아래 것들은 화면이 멀어져도 그대로 보인다
     [SerializeField] private CrateRowView[] _rows; // 구역을 여는 순서다
     [SerializeField] private FogCover _fog;
+    [SerializeField] private ClothHemView _hem;
     [SerializeField] private GameObject _antPrefab;
     [SerializeField] private PriceTagView _zoneTag;
     [SerializeField] private PriceTagView _holeTag;
@@ -29,6 +31,7 @@ public class ZoneView : MonoBehaviour
     private Vector2 _cameraHome;
     private float _cameraSize;
     private float _zoom;
+    private float _hemShadeRatio; // 식탁보 구간이 잠겨 있으면 1이다
     private bool _isOpening;
 
     private int HoleMaxCount => _prices.Purchases[HeistPurchase.HoleWidth].MaxCount;
@@ -85,6 +88,7 @@ public class ZoneView : MonoBehaviour
         }
 
         _fog.Cover(FindRow(game.StageIndex));
+        _hemShadeRatio = game.StageIndex == 0 ? 1f : 0f;
         ApplyZoom(s_zooms[game.StageIndex]);
         ShowZoneTag();
         ShowHole();
@@ -141,10 +145,13 @@ public class ZoneView : MonoBehaviour
         for (float elapsed = 0f; elapsed < RevealSeconds; elapsed += Time.deltaTime)
         {
             _fog.Reveal(elapsed / RevealSeconds);
+            _hemShadeRatio = stageIndex == 1 ? 1f - (elapsed / RevealSeconds) : 0f;
+            ApplyZoom(_zoom);
             yield return null;
         }
 
         _fog.Reveal(1f);
+        _hemShadeRatio = 0f;
         float startZoom = _zoom;
 
         for (float elapsed = 0f; elapsed < ZoomSeconds; elapsed += Time.deltaTime)
@@ -168,6 +175,7 @@ public class ZoneView : MonoBehaviour
         _camera.orthographicSize = _cameraSize / zoom;
         _camera.transform.position = new Vector3(center.x, center.y, _camera.transform.position.z);
         _underground.localScale = new Vector3(1f / zoom, 1f / zoom, 1f);
+        _hem.Show(hole.y - (SectionLineOffset / zoom), zoom, _hemShadeRatio);
     }
 
     private void ShowZoneTag()
