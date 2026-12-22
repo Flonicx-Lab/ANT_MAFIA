@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 // 구역에 놓인 장물 목록과 차지한 칸을 관리한다.
@@ -34,6 +35,7 @@ public class LootTable
     {
         _loots.Clear();
 
+        // 자리 번호는 저장하지 않으므로 저장 순서대로 앞 번호부터 놓는다.
         foreach (HeistLootSnapshot snapshot in snapshots)
         {
             Loot loot = new(snapshot.Kind, FindFreeSpotIndex(), snapshot.RemainingPieces);
@@ -49,17 +51,16 @@ public class LootTable
 
     public Loot Find(LootKind kind) => _loots.Find(loot => loot.Kind == kind);
 
-    // 빈자리가 있는 장물 중 가장 뒤쪽 장물이다. 없으면 null이다.
-    public Loot FindBiteTarget()
+    // 그 유형의 개미가 고를 장물이다. 붙을 자리가 남았는지는 부르는 쪽이 답한다. 없으면 null이다.
+    public Loot FindBiteTarget(ColonyAntKind antKind, Predicate<Loot> hasRoom)
     {
         Loot target = null;
 
         foreach (Loot loot in _loots)
         {
-            bool hasSpot = !loot.IsBeingLifted && loot.RemainingPieces > 0
-                && loot.BiterCount < _specs[(int)loot.Kind].BiteSpots;
+            bool isCandidate = !loot.IsBeingLifted && loot.RemainingPieces > 0 && hasRoom(loot);
 
-            if (hasSpot && (target == null || loot.Kind > target.Kind))
+            if (isCandidate && (target == null || IsPreferred(antKind, loot, target)))
             {
                 target = loot;
             }
@@ -69,6 +70,12 @@ public class LootTable
     }
 
     public void RemoveEmpty() => _loots.RemoveAll(loot => loot.RemainingPieces == 0);
+
+    // 일개미는 구멍에서 가까운 장물을, 나머지는 뒤쪽 장물을 먼저 고른다.
+    private static bool IsPreferred(ColonyAntKind antKind, Loot loot, Loot other)
+    {
+        return antKind == ColonyAntKind.Worker ? loot.SpotIndex < other.SpotIndex : loot.Kind > other.Kind;
+    }
 
     private int FindFreeSpotIndex()
     {

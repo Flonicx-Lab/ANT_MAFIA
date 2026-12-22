@@ -3,7 +3,7 @@ public class Loot
 {
     public LootKind Kind { get; }
 
-    // 비어 있던 놓는 자리 가운데 가장 앞 번호다.
+    // 비어 있던 놓는 자리 가운데 가장 앞 번호다. 작을수록 구멍에서 가깝다.
     public int SpotIndex { get; }
     public int RemainingPieces { get; private set; }
     public int BiterCount { get; private set; }

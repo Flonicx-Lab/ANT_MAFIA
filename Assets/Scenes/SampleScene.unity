@@ -15919,69 +15919,69 @@ MonoBehaviour:
   _zone: {fileID: 1645605407}
   _coins: {fileID: 109165599}
   _spots:
-  - {fileID: 1067727265}
-  - {fileID: 866770198}
-  - {fileID: 2117239829}
   - {fileID: 384871676}
-  - {fileID: 1809640372}
-  - {fileID: 1821648984}
+  - {fileID: 866770198}
   - {fileID: 879462450}
-  - {fileID: 1065900841}
   - {fileID: 646195560}
+  - {fileID: 1067727265}
+  - {fileID: 1809640372}
   - {fileID: 514376187}
+  - {fileID: 1065900841}
+  - {fileID: 1821648984}
+  - {fileID: 2117239829}
+  - {fileID: 983645811}
+  - {fileID: 579524129}
   - {fileID: 899195566}
+  - {fileID: 834252526}
+  - {fileID: 1741159373}
   - {fileID: 1235923892}
   - {fileID: 2051751975}
-  - {fileID: 579524129}
-  - {fileID: 834252526}
-  - {fileID: 983645811}
-  - {fileID: 1741159373}
-  - {fileID: 475135525}
   - {fileID: 620096736}
+  - {fileID: 475135525}
   - {fileID: 724484773}
-  - {fileID: 1383408394}
-  - {fileID: 1728836336}
-  - {fileID: 1349253090}
   - {fileID: 636197163}
-  - {fileID: 1304370834}
+  - {fileID: 1383408394}
+  - {fileID: 1349253090}
   - {fileID: 458588252}
-  - {fileID: 592107498}
-  - {fileID: 36524591}
-  - {fileID: 1399896466}
+  - {fileID: 1728836336}
   - {fileID: 214338608}
-  - {fileID: 1729682386}
+  - {fileID: 36524591}
   - {fileID: 2112199981}
+  - {fileID: 592107498}
+  - {fileID: 1399896466}
+  - {fileID: 1729682386}
+  - {fileID: 1304370834}
+  - {fileID: 1022707744}
+  - {fileID: 275127395}
+  - {fileID: 550968009}
   - {fileID: 1799788012}
+  - {fileID: 1349579362}
+  - {fileID: 427507124}
   - {fileID: 1552348788}
   - {fileID: 475059952}
-  - {fileID: 1022707744}
-  - {fileID: 1322202888}
-  - {fileID: 427507124}
-  - {fileID: 275127395}
-  - {fileID: 150951664}
-  - {fileID: 1349579362}
-  - {fileID: 1991239531}
-  - {fileID: 550968009}
-  - {fileID: 433594858}
-  - {fileID: 1651020333}
-  - {fileID: 1607544816}
   - {fileID: 742571653}
+  - {fileID: 150951664}
+  - {fileID: 433594858}
+  - {fileID: 1607544816}
+  - {fileID: 1651020333}
+  - {fileID: 1991239531}
+  - {fileID: 1322202888}
   - {fileID: 1005065341}
-  - {fileID: 517237260}
-  - {fileID: 1971379208}
-  - {fileID: 1593387142}
   - {fileID: 1493155034}
-  - {fileID: 1564921644}
-  - {fileID: 1186840033}
-  - {fileID: 1904144333}
-  - {fileID: 1620882463}
-  - {fileID: 514898455}
-  - {fileID: 1022451900}
-  - {fileID: 823397606}
-  - {fileID: 216946562}
+  - {fileID: 517237260}
   - {fileID: 1020511774}
-  - {fileID: 1392243327}
+  - {fileID: 1620882463}
+  - {fileID: 1186840033}
+  - {fileID: 1593387142}
+  - {fileID: 1022451900}
+  - {fileID: 1971379208}
   - {fileID: 1479327077}
+  - {fileID: 1904144333}
+  - {fileID: 823397606}
+  - {fileID: 1392243327}
+  - {fileID: 514898455}
+  - {fileID: 1564921644}
+  - {fileID: 216946562}
   - {fileID: 999388062}
   _saver: {fileID: 1829671791}
   _saveFailureNotice: {fileID: 2146239074}

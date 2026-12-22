@@ -11,6 +11,8 @@ public class ZoneView : MonoBehaviour
     private const float HoleHalfHeight = 0.53f;
     private const float TagGapPixels = 26f;
     private const float ExitMargin = 3f;
+    private const float CrateClearance = 1.7f; // 상자 가운데부터 개미 발까지 비우는 폭이다
+    private const float HeadRoom = 0.7f; // 화면 위 끝부터 개미 발까지 비우는 높이다
     private const float SectionLineOffset = 1.625f; // 배율 1에서 구멍 가운데부터 단면선까지다
     // 구역 순서대로의 화면 배율이다.
     private static readonly float[] s_zooms = { 1f, 0.75f, 0.58f, 0.47f, 0.4f };
@@ -178,6 +180,20 @@ public class ZoneView : MonoBehaviour
         _hem.Show(hole.y - (SectionLineOffset / zoom), zoom, _hemShadeRatio);
     }
 
+    // 개미가 모일 수 있는 범위다. 화면 밖과 막는 상자 줄은 쓰지 않는다. 아래 끝은 구멍 쪽에서 정한다.
+    private Rect FindAntArea()
+    {
+        Vector2 center = _camera.transform.position;
+        float halfHeight = _camera.orthographicSize;
+        float left = center.x - (halfHeight * _camera.aspect);
+        CrateRowView row = FindRow(_game.StageIndex);
+        float right = row == null
+            ? center.x + (halfHeight * _camera.aspect)
+            : row.FindEdgeX(_hole.transform.position.y) - CrateClearance;
+
+        return Rect.MinMaxRect(left, center.y - halfHeight, right, center.y + halfHeight - HeadRoom);
+    }
+
     private void ShowZoneTag()
     {
         if (_isOpening || !HasNextStage || _game.IsFinished)
@@ -197,7 +213,7 @@ public class ZoneView : MonoBehaviour
         int count = _game.Levels.GetCount(HeistPurchase.HoleWidth);
         float growth = 1f + (HoleGrowthRatio * count / HoleMaxCount);
         float ratio = growth * Mathf.Max(_zoom, HoleMinRatio) / _zoom;
-        _hole.Resize(ratio);
+        _hole.Resize(ratio, FindAntArea());
 
         if (_game.IsFinished || _game.Levels.CheckOffer(HeistPurchase.HoleWidth, _game.StageIndex) != HeistFailure.None)
         {

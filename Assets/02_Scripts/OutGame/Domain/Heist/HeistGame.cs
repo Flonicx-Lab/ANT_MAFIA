@@ -190,6 +190,9 @@ public class HeistGame
         return failure;
     }
 
+    // 화면이 오는 개미를 미리 보낼 때도 엔진과 같은 순서로 고른다.
+    public Loot FindBiteTarget(ColonyAntKind antKind, Predicate<Loot> hasRoom) => _table.FindBiteTarget(antKind, hasRoom);
+
     public bool CanPay(Money cost) => !IsFinished && Balance.CanAfford(cost);
 
     public bool HasRoom(LootKind kind) => !IsEarthPending && _prices.Loots[(int)kind].Cells <= FreeCells;
