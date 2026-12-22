@@ -9,6 +9,7 @@ public class HeistGame
     private readonly LootTable _table;
     private readonly AntCrew _crew;
     private readonly CollectorAllowance _allowance = new();
+    private readonly LiftYard _lifts;
     private double _placeWaitSeconds;
 
     public Money Balance { get; private set; }
@@ -19,6 +20,12 @@ public class HeistGame
     public LootKind UnlockedLoot { get; private set; }
     public LootKind? ErrandLoot { get; private set; }
     public bool IsFinished { get; private set; }
+
+    // 달이 들어가며 바닥에 생긴 마지막 돈다발의 값이다. 이어 연 판에서는 0이다.
+    public decimal FinalAmount { get; private set; }
+
+    // 지금 박자를 맞추는 장물이다. 없으면 null이다.
+    public Loot BeatLoot => _lifts.BeatLoot;
     public CrewLevels Levels { get; }
     public BlackMarket Market { get; }
     public IReadOnlyList<Loot> Loots => _table.Loots;
@@ -55,6 +62,7 @@ public class HeistGame
         _stats = new CrewStats(prices.Tuning, Levels, Market, random);
         _table = new LootTable(prices.Loots);
         _crew = new AntCrew(prices, _stats, _table);
+        _lifts = new LiftYard(prices, _stats, _crew, _table, Levels, OnLootArrived);
         Balance = new Money(0m);
         GroundMoney = new Money(0m);
         _table.Place(LootKind.Sugar);
@@ -123,6 +131,7 @@ public class HeistGame
             UnlockedLoot = UnlockedLoot,
             ErrandLoot = ErrandLoot,
             IsFinished = IsFinished,
+            LiftedKinds = new List<LootKind>(_lifts.LiftedKinds),
             CountsByPurchase = countsByPurchase,
             Ants = ants,
             Loots = loots,
@@ -142,8 +151,9 @@ public class HeistGame
         _placeWaitSeconds -= seconds;
         PlaceMoon();
         RunErrand();
+        _lifts.Step(seconds);
         GroundMoney = GroundMoney.Add(new Money(_crew.Advance(seconds, Stage)));
-        AdvanceLoots(seconds);
+        _lifts.Advance(seconds, StageIndex);
         _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
     }
 
@@ -288,11 +298,7 @@ public class HeistGame
     // null이면 심부름꾼이 아무것도 놓지 않는다.
     public void SelectErrandLoot(LootKind? kind) => ErrandLoot = kind;
 
-    public bool CanLift(Loot loot)
-    {
-        return !loot.IsBeingLifted && loot.RemainingPieces > 0
-            && loot.RemainingPieces <= _crew.CalculateFreeStrength();
-    }
+    public bool CanLift(Loot loot) => _lifts.CanLift(loot);
 
     // 지정하면 들 수 있게 되는 순간 들고, 다시 부르면 지정을 거둔다. 이미 들 수 있으면 바로 든다.
     public HeistFailure ToggleMark(Loot loot)
@@ -308,26 +314,33 @@ public class HeistGame
         }
 
         loot.ToggleMark();
-        LiftIfReady(loot);
+        _lifts.LiftIfReady(loot, StageIndex);
 
         return HeistFailure.None;
     }
 
     public HeistFailure LiftMoon()
     {
+        if (IsFinished)
+        {
+            return HeistFailure.RunFinished;
+        }
+
         Loot moon = _table.Find(LootKind.Moon);
 
-        return moon == null ? HeistFailure.NotLiftable : StartLift(moon);
+        return moon == null ? HeistFailure.NotLiftable : _lifts.Start(moon, Stage);
     }
+
+    // 부르지 않으면 모든 장물이 박자 없이 옮겨진다. 박자를 입력받는 화면이 판을 열 때 부른다.
+    public void RequireBeat() => _lifts.RequireBeat();
+
+    public void AdvanceBeat(bool isLastBeat) => _lifts.AdvanceBeat(isLastBeat);
+
+    public void RestartBeat() => _lifts.RestartBeat();
 
     // 바닥에 있는 만큼만 잔액으로 옮기고 옮긴 값을 돌려준다.
     public decimal Collect(decimal amount)
     {
-        if (IsFinished)
-        {
-            return 0m;
-        }
-
         Money collected = new(Math.Min(amount, GroundMoney.Amount));
         GroundMoney = GroundMoney.Subtract(collected);
         Balance = Balance.Add(collected);
@@ -338,6 +351,12 @@ public class HeistGame
     // 수금개미가 동전에 닿았을 때 부른다. 쌓인 몫과 바닥 돈을 넘지 않는다.
     public decimal CollectByCollector(decimal amount)
     {
+        // 마지막 돈다발은 플레이어가 직접 줍는다.
+        if (IsFinished)
+        {
+            return 0m;
+        }
+
         decimal collected = Collect(Math.Min(amount, CollectorAllowance));
         _allowance.Spend(collected);
 
@@ -353,6 +372,7 @@ public class HeistGame
         UnlockedLoot = snapshot.UnlockedLoot;
         ErrandLoot = snapshot.ErrandLoot;
         IsFinished = snapshot.IsFinished;
+        _lifts.Restore(snapshot.LiftedKinds);
 
         foreach (KeyValuePair<HeistPurchase, int> pair in snapshot.CountsByPurchase)
         {
@@ -430,65 +450,21 @@ public class HeistGame
         }
     }
 
-    private void AdvanceLoots(double seconds)
+    // 통째로 든 값은 바닥 돈이 되어 주워야 한다. 달이 들어가면 판이 끝난다.
+    private void OnLootArrived(Loot loot, int pieces)
     {
-        foreach (Loot loot in _table.Loots)
-        {
-            if (loot.IsBeingLifted)
-            {
-                FinishLift(loot, seconds);
-                continue;
-            }
-
-            loot.AdvanceLiftable(CanLift(loot), seconds);
-            LiftIfReady(loot);
-        }
-
-        foreach (Loot loot in _table.Loots)
-        {
-            if (loot.RemainingPieces == 0)
-            {
-                _crew.Release(loot);
-            }
-        }
-
-        _table.RemoveEmpty();
-    }
-
-    // 통째로 든 값도 바닥 돈이 되어 주워야 한다. 달은 판이 끝나 더 주울 수 없으므로 바로 잔액이 된다.
-    private void FinishLift(Loot loot, double seconds)
-    {
-        int pieces = loot.AdvanceLift(seconds);
-
-        if (pieces == 0)
-        {
-            return;
-        }
-
         LootSpec spec = _prices.Loots[(int)loot.Kind];
         Money amount = new(pieces * spec.PiecePrice);
+        GroundMoney = GroundMoney.Add(amount);
 
-        if (loot.Kind == LootKind.Moon)
+        if (loot.Kind != LootKind.Moon)
         {
-            Balance = Balance.Add(amount);
-            IsFinished = true;
+            _crew.BlockHole(spec.HoleBlockSeconds);
             return;
         }
 
-        GroundMoney = GroundMoney.Add(amount);
-        _crew.BlockHole(spec.HoleBlockSeconds);
-    }
-
-    // 지정한 장물은 바로, 저절로 드는 장물은 붉은 빛이 보일 만큼 기다렸다 든다. 달은 직접 들어야 한다.
-    private void LiftIfReady(Loot loot)
-    {
-        bool isAuto = Levels.GetCount(HeistPurchase.Boss) > 0
-            || StageIndex >= _prices.Loots[(int)loot.Kind].AutoLiftStageIndex;
-        bool isAutoReady = isAuto && loot.LiftableSeconds >= _prices.Tuning.BossDelaySeconds;
-
-        if (loot.Kind != LootKind.Moon && (loot.IsMarked || isAutoReady))
-        {
-            StartLift(loot);
-        }
+        FinalAmount = amount.Amount;
+        IsFinished = true;
+        _crew.Dismiss(loot);
     }
 }

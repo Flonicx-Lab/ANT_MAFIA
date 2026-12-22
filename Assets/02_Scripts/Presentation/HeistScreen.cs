@@ -20,6 +20,9 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private GameObject _saveFailureNotice;
     [SerializeField] private LootMarkPointer _markPointer;
     [SerializeField] private AntTipView _antTip;
+    [SerializeField] private BeatLiftView _beat;
+    [SerializeField] private RunFinisher _finisher;
+    [SerializeField] private ResultPanel _result;
 
     private readonly List<LootBiteView> _lootViews = new();
     private readonly List<HeistAntView> _antViews = new();
@@ -37,17 +40,14 @@ public class HeistScreen : MonoBehaviour
     private void OnEnable()
     {
         _saver.StatusChanged += OnSaverStatusChanged;
+        _saver.FinishedRunSaved += OnSaverFinishedRunSaved;
+        _coins.FinalBundlePicked += OnCoinsFinalBundlePicked;
     }
 
     private void Update()
     {
-        LootBiteView pressed = _markPointer.FindPressed(_lootViews);
-
-        if (pressed != null)
-        {
-            _game.ToggleMark(pressed.Loot);
-        }
-
+        Press(_markPointer.FindPressed(_lootViews));
+        _beat.Follow(Time.deltaTime);
         _game.Advance(Time.deltaTime);
     }
 
@@ -64,11 +64,14 @@ public class HeistScreen : MonoBehaviour
         RemoveGoneLoots();
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(_antViews, _helpers);
+        _beat.Draw(_game.BeatLoot == null ? null : FindView(_game.BeatLoot));
     }
 
     private void OnDisable()
     {
         _saver.StatusChanged -= OnSaverStatusChanged;
+        _saver.FinishedRunSaved -= OnSaverFinishedRunSaved;
+        _coins.FinalBundlePicked -= OnCoinsFinalBundlePicked;
     }
 
     // 저장하지 않는 새 판이다. 로그인 없는 플레이 확인이 부른다.
@@ -83,11 +86,22 @@ public class HeistScreen : MonoBehaviour
             ? new HeistGame(prices, random)
             : HeistGame.Restore(prices, random, snapshot);
         Open(game, prices, snapshot == null);
-        _saver.Begin(repository, game, config.Version);
+        // 끝난 판은 저장하지 않는다. 기록이 확정되며 지워진 진행을 늦은 저장이 다시 만든다.
+        if (!game.IsFinished)
+        {
+            _saver.Begin(repository, game, config.Version);
+        }
 
         if (snapshot != null)
         {
             SpreadAnts();
+        }
+
+        // 끝난 판은 마지막 저장이 이미 서버에 있어 바로 기록을 확정한다.
+        if (game.IsFinished)
+        {
+            _finisher.Finish();
+            ShowResult();
         }
     }
 
@@ -96,6 +110,8 @@ public class HeistScreen : MonoBehaviour
     {
         _game = game;
         _prices = prices;
+        game.RequireBeat();
+        _beat.Begin(game);
         _shopPanel.Begin(game, prices);
         _coins.Begin(game, isNewRun);
         _hole.Avoid(_lootViews);
@@ -125,6 +141,39 @@ public class HeistScreen : MonoBehaviour
         if (_saver.Status != SaveStatus.Saving)
         {
             _saveFailureNotice.SetActive(_saver.Status == SaveStatus.Failed);
+        }
+    }
+
+    private void OnSaverFinishedRunSaved() => _finisher.Finish();
+
+    private void OnCoinsFinalBundlePicked() => ShowResult();
+
+    // 상점은 결산보다 앞에 그려지므로 함께 치운다.
+    private void ShowResult()
+    {
+        _shopPanel.gameObject.SetActive(false);
+        _result.Show(_game.Ants);
+    }
+
+    // 박자를 맞추는 장물은 누르는 것이 박자다. 달은 깃발 없이 바로 든다.
+    private void Press(LootBiteView pressed)
+    {
+        if (pressed == null)
+        {
+            return;
+        }
+
+        if (pressed.Loot == _game.BeatLoot)
+        {
+            _beat.Press();
+        }
+        else if (pressed.Loot.Kind == LootKind.Moon)
+        {
+            _game.LiftMoon();
+        }
+        else
+        {
+            _game.ToggleMark(pressed.Loot);
         }
     }
 
@@ -181,12 +230,7 @@ public class HeistScreen : MonoBehaviour
         }
     }
 
-    // 달은 직접 드는 때가 따로 있어 빛나지 않는다.
-    private void FollowMark(LootBiteView view)
-    {
-        bool isLiftable = view.Loot.Kind != LootKind.Moon && _game.CanLift(view.Loot);
-        view.Mark.Follow(Time.deltaTime, isLiftable);
-    }
+    private void FollowMark(LootBiteView view) => view.Mark.Follow(Time.deltaTime, _game.CanLift(view.Loot));
 
     private decimal CalculateArrivingAmount()
     {

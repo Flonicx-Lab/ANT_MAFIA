@@ -121,6 +121,30 @@ public class AntCrew
         Release(loot);
     }
 
+    // 박자를 놓치면 받치던 개미가 그대로 처음부터 다시 든다.
+    public void RestartLift(Loot loot, double liftSeconds)
+    {
+        foreach (ColonyAnt ant in _ants)
+        {
+            if (ant.LiftedLoot == loot)
+            {
+                ant.Lift(loot, liftSeconds);
+            }
+        }
+    }
+
+    // 판이 끝나면 시간이 멈추므로, 받치던 개미를 여기서 놓아준다.
+    public void Dismiss(Loot loot)
+    {
+        foreach (ColonyAnt ant in _ants)
+        {
+            if (ant.LiftedLoot == loot)
+            {
+                ant.Wait();
+            }
+        }
+    }
+
     public void Release(Loot loot)
     {
         foreach (ColonyAnt ant in _ants)
@@ -183,7 +207,7 @@ public class AntCrew
                 ant.Queue();
                 _holeQueue.Add(ant);
                 break;
-            case AntState.Lifting when ant.Elapse(seconds):
+            case AntState.Lifting when ant.Elapse(ant.LiftedLoot.StepSeconds):
                 ant.Return(_stats.CalculateWalkSeconds(ant, stage));
                 break;
         }

@@ -9,7 +9,19 @@ public class Loot
     public int BiterCount { get; private set; }
     public double LiftableSeconds { get; private set; }
     public double LiftRemainingSeconds { get; private set; }
+    public double LiftSeconds { get; private set; }
     public bool IsBeingLifted { get; private set; }
+
+    // 박자를 맞춘 만큼만 드는 시간이 흐른다.
+    public bool IsBeatLift { get; private set; }
+
+    // 이번 프레임에 드는 시간이 흐른 만큼이다. 장물과 드는 개미가 같은 값을 쓴다.
+    public double StepSeconds { get; private set; }
+
+    // 달이 마지막 몫이 되어 개미가 더 뜯지 않는다.
+    public bool IsKept { get; private set; }
+
+    private double _grantedSeconds;
 
     // 플레이어가 들라고 지정했다. 드는 도중에 저장해도 명령이 남게 들기 시작해도 지우지 않는다.
     public bool IsMarked { get; private set; }
@@ -41,16 +53,37 @@ public class Loot
         LiftableSeconds = isLiftable ? LiftableSeconds + seconds : 0d;
     }
 
+    public void Keep() => IsKept = true;
+
     public void StartLift(double seconds)
     {
         IsBeingLifted = true;
+        IsBeatLift = false;
+        LiftSeconds = seconds;
         LiftRemainingSeconds = seconds;
+        StepSeconds = 0d;
+    }
+
+    // 모여드는 시간만 먼저 흐르게 열어 두고, 나머지는 박자를 맞출 때마다 연다.
+    public void StartBeatLift(double seconds, double leadSeconds)
+    {
+        StartLift(seconds);
+        IsBeatLift = true;
+        _grantedSeconds = leadSeconds;
+    }
+
+    public void Grant(double seconds) => _grantedSeconds += seconds;
+
+    public void Step(double seconds)
+    {
+        StepSeconds = IsBeatLift ? System.Math.Min(seconds, _grantedSeconds) : seconds;
+        _grantedSeconds -= IsBeatLift ? StepSeconds : 0d;
     }
 
     // 이번에 구멍에 들어갔으면 남아 있던 조각 수를, 아니면 0을 돌려준다.
-    public int AdvanceLift(double seconds)
+    public int AdvanceLift()
     {
-        LiftRemainingSeconds -= seconds;
+        LiftRemainingSeconds -= StepSeconds;
 
         return LiftRemainingSeconds > 0d ? 0 : TakePieces(RemainingPieces);
     }

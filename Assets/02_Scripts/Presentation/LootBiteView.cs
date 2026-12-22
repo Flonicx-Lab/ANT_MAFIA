@@ -57,6 +57,9 @@ public class LootBiteView : MonoBehaviour
     public bool HasFreeSlot => System.Array.IndexOf(_ants, null) >= 0;
     public int ShownPieces => _shownPieces;
 
+    // 뜯기고 남은 부분의 가운데다.
+    public Vector2 RemainingCenter => _art.transform.TransformPoint(ToLocal(RemainingCenterCell));
+
     // 뜯기고 남은 부분의 크기다.
     public Vector2 RemainingSize => ToWorldSize(new Vector2(
         _shape.LastColumn - _shape.FirstColumn + 1,
@@ -175,7 +178,7 @@ public class LootBiteView : MonoBehaviour
     public bool Contains(Vector2 point)
     {
         Vector2 reach = (RemainingSize * 0.5f) + (Vector2.one * PressMargin);
-        Vector2 gap = point - (Vector2)_art.transform.TransformPoint(ToLocal(RemainingCenterCell));
+        Vector2 gap = point - RemainingCenter;
 
         return Mathf.Abs(gap.x) <= reach.x && Mathf.Abs(gap.y) <= reach.y;
     }

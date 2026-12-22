@@ -49,6 +49,10 @@ public class LootLiftView : MonoBehaviour
     private float _elapsed;
     private float _width;
     private float _stepPhase;
+    private bool _hasCarried;
+    private Vector3 _restPosition;
+    private Quaternion _restRotation;
+    private Vector3 _restScale;
 
     // 개미가 모두 모여 들어 올리기 시작했다.
     public bool HasGathered => _elapsed >= GatherSeconds;
@@ -78,6 +82,9 @@ public class LootLiftView : MonoBehaviour
     {
         _properties = new MaterialPropertyBlock();
         _shadowColor = _shadow.color;
+        _restPosition = _body.localPosition;
+        _restRotation = _body.localRotation;
+        _restScale = _body.localScale;
     }
 
     public void Begin(HoleView hole) => _hole = hole;
@@ -94,7 +101,7 @@ public class LootLiftView : MonoBehaviour
 
         if (_totalSeconds == 0f)
         {
-            _totalSeconds = (float)loot.LiftRemainingSeconds;
+            _totalSeconds = (float)loot.LiftSeconds;
             _width = _loot.RemainingSize.x;
             _from = transform.position;
             _to = _hole.FindTipPoint(_width);
@@ -106,6 +113,24 @@ public class LootLiftView : MonoBehaviour
         {
             ShowCarried();
         }
+        else if (_hasCarried)
+        {
+            // 박자를 놓치면 처음 자리에 내려놓고 다시 든다.
+            ShowResting();
+        }
+    }
+
+    private void ShowResting()
+    {
+        _hasCarried = false;
+        _art.sortingOrder = _loot.SortingOrder;
+        transform.position = _from;
+        _body.localPosition = _restPosition;
+        _body.localRotation = _restRotation;
+        _body.localScale = _restScale;
+        _art.maskInteraction = SpriteMaskInteraction.None;
+        ShowShadow(1f);
+        ApplyShade(0f);
     }
 
     public void Join(HeistAntView ant)
@@ -207,6 +232,7 @@ public class LootLiftView : MonoBehaviour
 
     private void ShowCarried()
     {
+        _hasCarried = true;
         float marchStart = GatherSeconds + HeaveSeconds;
         float marchSeconds = Mathf.Max(0.01f, _totalSeconds - TipSeconds - marchStart);
         float march = Mathf.Clamp01((_elapsed - marchStart) / marchSeconds);
