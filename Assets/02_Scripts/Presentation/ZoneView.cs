@@ -74,6 +74,14 @@ public class ZoneView : MonoBehaviour
         }
     }
 
+    // 그 높이에서 열린 땅의 오른쪽 끝이다. 다 열었으면 끝이 없다.
+    public float FindOpenRight(float y)
+    {
+        CrateRowView row = FindRow(_game.StageIndex);
+
+        return row == null ? float.PositiveInfinity : row.FindEdgeX(y);
+    }
+
     // 저장에서 이어 온 판은 연출 없이 그 구역의 모습으로 시작한다.
     public void Begin(HeistGame game, HeistPriceTable prices)
     {

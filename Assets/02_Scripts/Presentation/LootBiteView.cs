@@ -49,6 +49,7 @@ public class LootBiteView : MonoBehaviour
     public Sprite CargoArt => _cargoArt;
     public Color CrumbColor => _crumbColor;
     public float WholeHalfWidth => _wholeSize.x * 0.5f;
+    public Vector2 WholeSize => _wholeSize;
     public bool IsLanded => _drop.IsLanded;
     public int SortingOrder => _drop.RestingOrder;
     public int ArtOrder => _art.sortingOrder;

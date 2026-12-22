@@ -17,7 +17,7 @@ public class HoleView : MonoBehaviour
     private const float HoneyPotWidth = 1.2f; // 몸이 큰 장수개미가 서도 배를 덮지 않는 값이다
     private const float HoneyPotHeight = 0.75f;
     private const float EdgeMargin = 0.45f;
-    private const float LootHalfWidth = 0.75f;
+    private const float LootSideGap = 0.25f;
     private const float LootBelow = 0.25f;
     private const float LootAbove = 0.55f;
     private const float EnterSeconds = 0.1f;
@@ -48,7 +48,7 @@ public class HoleView : MonoBehaviour
 
     private readonly List<Piece> _pieces = new();
     private readonly List<Vector2> _slots = new(QueueCapacity);
-    private Transform[] _lootSpots;
+    private IReadOnlyList<LootBiteView> _loots;
     private Rect _standArea;
     private readonly HeistAntView[] _droppers = new HeistAntView[2]; // 줄 맨 앞, 구멍 뒤쪽 순서다
     private int _emergeCount;
@@ -112,9 +112,9 @@ public class HoleView : MonoBehaviour
     }
 
     // 무리는 장물 자리를 덮지 않는다.
-    public void Avoid(Transform[] lootSpots)
+    public void Avoid(IReadOnlyList<LootBiteView> loots)
     {
-        _lootSpots = lootSpots;
+        _loots = loots;
         _slots.Clear();
     }
 
@@ -308,11 +308,12 @@ public class HoleView : MonoBehaviour
             }
         }
 
-        foreach (Transform spot in _lootSpots)
+        foreach (LootBiteView loot in _loots)
         {
-            Vector2 offset = point - (Vector2)spot.position;
+            Vector2 offset = point - (Vector2)loot.transform.position;
+            float above = Mathf.Max(LootAbove, loot.WholeSize.y * 0.5f);
 
-            if (Mathf.Abs(offset.x) < LootHalfWidth && offset.y > -LootBelow && offset.y < LootAbove)
+            if (Mathf.Abs(offset.x) < loot.WholeHalfWidth + LootSideGap && offset.y > -LootBelow && offset.y < above)
             {
                 return false;
             }

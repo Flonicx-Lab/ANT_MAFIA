@@ -16255,6 +16255,7 @@ GameObject:
   - component: {fileID: 1829671789}
   - component: {fileID: 1829671791}
   - component: {fileID: 1829671792}
+  - component: {fileID: 1829671793}
   m_Layer: 0
   m_Name: HeistScreen
   m_TagString: Untagged
@@ -16355,6 +16356,7 @@ MonoBehaviour:
   - {fileID: 1564921644}
   - {fileID: 216946562}
   - {fileID: 999388062}
+  _placement: {fileID: 1829671793}
   _saver: {fileID: 1829671791}
   _saveFailureNotice: {fileID: 2146239074}
   _markPointer: {fileID: 1829671792}
@@ -16411,6 +16413,58 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LootMarkPointer
   _camera: {fileID: 519420031}
+--- !u!114 &1829671793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1829671788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1f4cb3e6f0fd76458f761b67b0d1466, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LootPlacement
+  _donutHomes:
+  - {x: -2.6, y: 2.2}
+  - {x: -0.8, y: 2.4}
+  - {x: -3.6, y: 3.8}
+  - {x: -1.8, y: 4}
+  - {x: 0, y: 4}
+  - {x: -0.4, y: 0.8}
+  - {x: -4.4, y: 2.2}
+  - {x: -5.4, y: 3.9}
+  - {x: -2.2, y: 0.6}
+  - {x: -7.2, y: 3.6}
+  _melonHomes:
+  - {x: 2.8, y: 5.2}
+  - {x: 5.1, y: 4.3}
+  - {x: 0.6, y: 6.1}
+  - {x: -1.7, y: 6.3}
+  - {x: 6.3, y: 2.1}
+  - {x: -4, y: 6.4}
+  - {x: -6.3, y: 6.2}
+  - {x: -8.6, y: 6}
+  - {x: -3.2, y: 8.7}
+  - {x: -0.8, y: 8.3}
+  - {x: 1.7, y: 7.7}
+  - {x: 4.3, y: 6.8}
+  - {x: -5.6, y: 9}
+  - {x: -8, y: 8.8}
+  - {x: 6.8, y: 5.6}
+  - {x: 4.6, y: 9.2}
+  _carHomes:
+  - {x: 11.8, y: -0.75}
+  - {x: 11.8, y: 2.1}
+  - {x: 11.8, y: -3.4}
+  - {x: 17.4, y: -0.75}
+  - {x: 17.4, y: 2.1}
+  - {x: 17.4, y: -3.4}
+  - {x: 23, y: -0.75}
+  - {x: 23, y: 2.1}
+  - {x: 23, y: -3.4}
+  _moonHomes:
+  - {x: 26.8, y: 4.6}
 --- !u!1 &1858577575
 GameObject:
   m_ObjectHideFlags: 0

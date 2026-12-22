@@ -14,7 +14,8 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HoleView _hole;
     [SerializeField] private ZoneView _zone;
     [SerializeField] private CoinFieldView _coins;
-    [SerializeField] private Transform[] _spots; // 배열 순서대로 채운다
+    [SerializeField] private Transform[] _spots; // 제 동네가 찬 장물이 배열 순서대로 쓴다
+    [SerializeField] private LootPlacement _placement;
     [SerializeField] private HeistSaver _saver;
     [SerializeField] private GameObject _saveFailureNotice;
     [SerializeField] private LootMarkPointer _markPointer;
@@ -95,7 +96,7 @@ public class HeistScreen : MonoBehaviour
         _prices = prices;
         _shopPanel.Begin(game, prices);
         _coins.Begin(game, isNewRun);
-        _hole.Avoid(_spots);
+        _hole.Avoid(_lootViews);
         gameObject.SetActive(true);
         _zone.Begin(_game, prices);
         _helpers.Begin(game);
@@ -133,10 +134,11 @@ public class HeistScreen : MonoBehaviour
                 continue;
             }
 
-            Vector3 position = _spots[loot.SpotIndex].position;
-            LootBiteView view = Instantiate(_lootPrefabs[(int)loot.Kind], position, Quaternion.identity, transform);
+            LootBiteView view = Instantiate(_lootPrefabs[(int)loot.Kind], transform);
             view.Show(loot, _prices.Loots[(int)loot.Kind], _hole);
+            view.transform.position = _placement.Find(view, _spots, _lootViews, _zone);
             _lootViews.Add(view);
+            _hole.Avoid(_lootViews);
 
             if (isDropping)
             {
@@ -162,6 +164,7 @@ public class HeistScreen : MonoBehaviour
 
             _antViews.ForEach(ant => LeaveIfAt(ant, view));
             _lootViews.RemoveAt(i);
+            _hole.Avoid(_lootViews);
 
             // 통째로 든 장물은 통로를 마저 떨어진 뒤 통로가 치운다.
             if (view.Loot.IsBeingLifted)
