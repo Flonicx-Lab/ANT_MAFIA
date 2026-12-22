@@ -143,7 +143,8 @@ public class HeistAntView : MonoBehaviour
     public void WaitByHole()
     {
         _route.Clear();
-        Hole = _traffic.PickIdleHole(_lane);
+        // 놓는 도중에 구멍을 바꾸면 맡아 둔 자리가 풀리지 않는다.
+        Hole = IsDropping ? Hole : _traffic.PickIdleHole(_lane);
         _planner.PlanQueue(Position, Hole, _traffic.TakeIdleIndex(Hole));
     }
 
