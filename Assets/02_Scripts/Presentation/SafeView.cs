@@ -1,43 +1,46 @@
+using System;
 using UnityEngine;
 
-// 보유 돈이 다음 목표 값에 얼마나 찼는지 금고 속 동전으로 보여 주고, 다 차면 금빛으로 빛낸다.
+// 금고에 모인 상납금과 이자를 동전 높이와 금액표로 보여 주고, 꺼낼 것이 있으면 금빛으로 빛낸다.
 public class SafeView : MonoBehaviour
 {
     private const float CoinSeconds = 0.05f; // 동전 하나가 놓이거나 빠지는 시간이다
     private const float GlowSeconds = 1.6f;
-    private const float GlowMinAlpha = 0.45f;
-    private const float GlowMaxAlpha = 0.95f;
+    private const float GlowMinAlpha = 0.35f;
+    private const float GlowMaxAlpha = 0.8f;
+    private const int RoundsToFill = 6; // 상납을 이만큼 꺼내지 않으면 가득 차 보인다
 
     [SerializeField] private SpriteRenderer[] _coins; // 아래부터 차오르는 순서다
     [SerializeField] private SpriteRenderer _glow;
+    [SerializeField] private ClickArea _area;
+    [SerializeField] private Transform _top; // 금액표와 풍선이 붙는 곳이다
+    [SerializeField] private PriceTagView _amountTag;
+    [SerializeField] private Camera _camera;
 
     private HeistGame _game;
-    private HeistPriceTable _prices;
     private int _shownCount;
     private float _coinWait;
 
-    // 달을 연 뒤에는 살 것이 없다.
-    private bool HasGoal => _game.UnlockedLoot != LootKind.Moon;
+    public event Action Pressed;
 
-    private bool HasReachedGoal => _game.Balance.CanAfford(new Money(GoalCost));
+    public ClickArea Area => _area;
+    public Transform Top => _top;
 
-    // 마지막 구역에서는 달을 여는 값이 목표다.
-    private decimal GoalCost
+    private void OnEnable()
     {
-        get
-        {
-            int next = _game.StageIndex + 1;
-
-            return next < _prices.Stages.Count
-                ? _prices.Stages[next].ExpandCost
-                : _prices.Loots[(int)LootKind.Moon].OpenCost;
-        }
+        _area.Pressed += OnAreaPressed;
+        _amountTag.Pressed += OnAmountTagPressed;
     }
 
-    public void Begin(HeistGame game, HeistPriceTable prices)
+    private void OnDisable()
+    {
+        _area.Pressed -= OnAreaPressed;
+        _amountTag.Pressed -= OnAmountTagPressed;
+    }
+
+    public void Begin(HeistGame game)
     {
         _game = game;
-        _prices = prices;
         _shownCount = CountCoins();
         Show();
     }
@@ -56,17 +59,20 @@ public class SafeView : MonoBehaviour
         Show();
     }
 
-    // 모자라는 동안에는 마지막 동전을 남겨 다 찬 것과 구별한다.
+    private void OnAreaPressed() => Pressed?.Invoke();
+
+    private void OnAmountTagPressed() => Pressed?.Invoke();
+
     private int CountCoins()
     {
-        if (!HasGoal || HasReachedGoal)
+        decimal round = _game.Safe.CalculateTribute(_game.StageIndex);
+
+        if (round == 0m)
         {
-            return _coins.Length;
+            return 0;
         }
 
-        int count = (int)decimal.Ceiling(_game.Balance.Amount / GoalCost * _coins.Length);
-
-        return Mathf.Min(count, _coins.Length - 1);
+        return (int)Math.Min(_coins.Length, Math.Ceiling(_game.Safe.Amount.Amount / (round * RoundsToFill) * _coins.Length));
     }
 
     private void Show()
@@ -76,10 +82,21 @@ public class SafeView : MonoBehaviour
             _coins[i].enabled = i < _shownCount;
         }
 
-        _glow.enabled = HasGoal && HasReachedGoal && _shownCount == _coins.Length;
+        decimal amount = _game.Safe.Amount.Amount;
+        bool hasMoney = amount > 0m && !_game.IsFinished;
+        _glow.enabled = hasMoney;
         float pulse = (Mathf.Sin(Time.time * Mathf.PI * 2f / GlowSeconds) + 1f) * 0.5f;
         Color color = _glow.color;
         color.a = Mathf.Lerp(GlowMinAlpha, GlowMaxAlpha, pulse);
         _glow.color = color;
+
+        if (hasMoney)
+        {
+            _amountTag.Show(amount, true, _camera.WorldToScreenPoint(_top.position));
+        }
+        else
+        {
+            _amountTag.Hide();
+        }
     }
 }

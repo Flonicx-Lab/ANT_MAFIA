@@ -138,6 +138,20 @@ public class HeistAntView : MonoBehaviour
         _route.Clear();
     }
 
+    // 놀이판에서 빠질 때 맡아 둔 자리를 모두 비운다.
+    // 놓던 조각은 마저 놓는다. 꿀단지개미가 받기로 한 짐이 오지 않으면 배를 쏟지 못하고 멈춘다.
+    public void LeaveCrew()
+    {
+        LeaveSpot();
+
+        if (IsDropping)
+        {
+            _drop.Finish(this);
+        }
+
+        Gear.EmptyBag();
+    }
+
     // 설 장물이 없을 때 기다릴 곳으로 간다.
     public void WaitByHole()
     {

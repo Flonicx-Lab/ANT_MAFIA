@@ -95,6 +95,37 @@ public class AntCrew
         _holeBacklog = 0d;
     }
 
+    // 함께 드는 중이 아닌 일개미만 잃을 수 있고, 처음 받은 수만큼은 남긴다.
+    public int CountExpendable()
+    {
+        int spare = Math.Max(0, _ants.Count - _prices.Tuning.StartingWorkerCount);
+
+        return Math.Min(spare, _ants.Count(IsExpendable));
+    }
+
+    // 진화하지 않은 개미부터, 그중에서는 나중에 온 개미부터 잃는다. 물고 있던 짐의 값을 돌려준다.
+    public decimal Lose(int count)
+    {
+        var lost = Enumerable.Reverse(_ants)
+            .Where(IsExpendable)
+            .OrderBy(ant => ant.Evolution != AntEvolution.None)
+            .Take(count)
+            .ToList();
+
+        foreach (ColonyAnt ant in lost)
+        {
+            if (_holeQueue.Remove(ant))
+            {
+                _slide.LetAntPass();
+            }
+
+            ant.Wait();
+            _ants.Remove(ant);
+        }
+
+        return lost.Sum(ant => ant.CargoAmount);
+    }
+
     // 짐을 물었거나 이미 드는 개미는 힘을 보태지 못한다.
     public double CalculateFreeStrength()
     {
@@ -168,6 +199,11 @@ public class AntCrew
                 ant.Wait();
             }
         }
+    }
+
+    private static bool IsExpendable(ColonyAnt ant)
+    {
+        return ant.Kind == ColonyAntKind.Worker && ant.State != AntState.Lifting;
     }
 
     private static bool IsFree(ColonyAnt ant)

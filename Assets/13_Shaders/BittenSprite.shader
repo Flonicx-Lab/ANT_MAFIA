@@ -27,6 +27,8 @@ Shader "AntMafia/BittenSprite"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
+            #include "SceneLight2D.hlsl"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -48,6 +50,7 @@ Shader "AntMafia/BittenSprite"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                float2 lightUV : TEXCOORD1;
             };
 
             // 밝기만 남겨 금색을 입히고, 빛 한 줄이 비스듬히 훑고 지나간다.
@@ -65,6 +68,7 @@ Shader "AntMafia/BittenSprite"
                 Varyings output;
                 output.positionCS = TransformObjectToHClip(input.positionOS);
                 output.uv = input.uv;
+                output.lightUV = FindLightUV(output.positionCS);
                 return output;
             }
 
@@ -80,7 +84,7 @@ Shader "AntMafia/BittenSprite"
                 half rim = isOuter ? mask.g : mask.a;
                 color.rgb = lerp(color.rgb, color.rgb * _InnerTint.rgb, smoothstep(0.35, 0.65, rim));
                 color.rgb *= lerp(1.0, half3(0.35, 0.25, 0.2), _Shade);
-                return color;
+                return ApplySceneLight(color, input.lightUV);
             }
             ENDHLSL
         }

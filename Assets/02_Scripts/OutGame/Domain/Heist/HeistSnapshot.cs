@@ -11,6 +11,10 @@ public class HeistSnapshot
 
     // 외상 장부로 놓고 아직 갚지 않은 돈이다.
     public Money Debt { get; set; }
+
+    // 금고에서 꺼내지 않은 상납금과 거기에 붙은 이자다.
+    public Money SafeTribute { get; set; }
+    public Money SafeInterest { get; set; }
     public LootKind UnlockedLoot { get; set; }
     public LootKind? ErrandLoot { get; set; }
 

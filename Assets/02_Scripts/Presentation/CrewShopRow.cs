@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 // 개미나 강화 하나를 사는 상점 줄이다.
@@ -80,6 +81,9 @@ public class CrewShopRow : MonoBehaviour
         return content;
     }
 
+    // 구역을 빼앗다 잃은 개미는 산 횟수에 남아 있으므로 살아 있는 수를 센다.
+    private int CountWorkers() => _game.Ants.Count(ant => ant.Kind == ColonyAntKind.Worker);
+
     private string DescribeTip()
     {
         string job = AntGuide.DescribeJob(_purchase, _tuning);
@@ -91,7 +95,7 @@ public class CrewShopRow : MonoBehaviour
     {
         return _purchase switch
         {
-            HeistPurchase.Worker => $"{_tuning.StartingWorkerCount + count}마리",
+            HeistPurchase.Worker => $"{CountWorkers() + count - _game.Levels.GetCount(_purchase)}마리",
             HeistPurchase.Jaw => $"{1d + (_tuning.JawSpeedPerLevel * count):0.##}배",
             HeistPurchase.Walk => $"{1d + (_tuning.WalkSpeedPerLevel * count):0.##}배",
             HeistPurchase.Mouth => $"{1 + count}조각",

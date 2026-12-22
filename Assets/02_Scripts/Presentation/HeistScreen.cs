@@ -340,6 +340,11 @@ public class HeistScreen : MonoBehaviour
 
     private void SyncAnts()
     {
+        for (HeistAntView lost = _traffic.TakeLost(); lost != null; lost = _traffic.TakeLost())
+        {
+            _zone.Fight.Join(lost);
+        }
+
         while (Ants.Count < _game.Ants.Count)
         {
             ColonyAnt ant = _game.Ants[Ants.Count];

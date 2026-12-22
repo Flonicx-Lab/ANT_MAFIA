@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // 개미마다 쓸 구멍과 큰 길, 구멍 앞에 설 차례를 정한다.
@@ -45,6 +46,21 @@ public class AntTraffic
     {
         _ants.Add(ant);
         _viewsByAnt.Add(ant.Ant, ant);
+    }
+
+    // 엔진에서 빠진 개미 하나를 떼어 돌려준다. 없으면 null이다.
+    public HeistAntView TakeLost()
+    {
+        if (_ants.Count <= _game.Ants.Count)
+        {
+            return null;
+        }
+
+        HeistAntView lost = _ants.Find(view => !_game.Ants.Contains(view.Ant));
+        _ants.Remove(lost);
+        _viewsByAnt.Remove(lost.Ant);
+
+        return lost;
     }
 
     public void OpenBridge(MoonBridgeView bridge) => Bridge = bridge;

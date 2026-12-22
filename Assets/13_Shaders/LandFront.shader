@@ -23,6 +23,8 @@ Shader "AntMafia/LandFront"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
+            #include "SceneLight2D.hlsl"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -40,6 +42,7 @@ Shader "AntMafia/LandFront"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float2 positionWS : TEXCOORD1;
+                float2 lightUV : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -49,6 +52,7 @@ Shader "AntMafia/LandFront"
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.uv = input.uv;
                 output.positionWS = positionWS.xy;
+                output.lightUV = FindLightUV(output.positionCS);
                 return output;
             }
 
@@ -58,7 +62,7 @@ Shader "AntMafia/LandFront"
                 float across = smoothstep(0.0, 1.0, (input.positionWS.x - _FogArea.x) / _FogArea.y);
                 float down = saturate(1.0 - ((_FogArea.z - input.positionWS.y) / _FogArea.w));
                 color.rgb = lerp(color.rgb, _FogColor.rgb, _FogColor.a * across * down);
-                return color;
+                return ApplySceneLight(color, input.lightUV);
             }
             ENDHLSL
         }

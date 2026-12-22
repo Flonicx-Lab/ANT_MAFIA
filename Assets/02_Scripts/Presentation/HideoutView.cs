@@ -4,6 +4,8 @@ using UnityEngine;
 public class HideoutView : MonoBehaviour
 {
     private const string RestingText = "쉬기";
+    private const decimal PercentScale = 100m;
+    private const float SafeAmountSize = 1.4f; // 바닥 돈을 줍는 글자보다 크게 띄운다
 
     [SerializeField] private Camera _camera;
     [SerializeField] private HideoutTipView _tip;
@@ -21,6 +23,7 @@ public class HideoutView : MonoBehaviour
     [SerializeField] private StaffView _boss;
     [SerializeField] private GearRackView _rack;
     [SerializeField] private SafeView _safe;
+    [SerializeField] private PickupAmountView _amounts;
     [SerializeField] private TrophyShelfView _shelf;
 
     [Header("직원 사기와 장물 고르기")]
@@ -44,6 +47,7 @@ public class HideoutView : MonoBehaviour
         _bossArea.Pressed += OnBossAreaPressed;
         _errandTag.Pressed += OnErrandTagPressed;
         _bossTag.Pressed += OnBossTagPressed;
+        _safe.Pressed += OnSafePressed;
     }
 
     private void OnDisable()
@@ -52,6 +56,7 @@ public class HideoutView : MonoBehaviour
         _bossArea.Pressed -= OnBossAreaPressed;
         _errandTag.Pressed -= OnErrandTagPressed;
         _bossTag.Pressed -= OnBossTagPressed;
+        _safe.Pressed -= OnSafePressed;
     }
 
     public void Begin(HeistGame game, HeistPriceTable prices)
@@ -61,13 +66,13 @@ public class HideoutView : MonoBehaviour
         _errand.Begin(game.ErrandPlacedCount);
         _boss.Begin(game.AutoLiftCount);
         _rack.Begin(game);
-        _safe.Begin(game, prices);
+        _safe.Begin(game);
         _shelf.Begin(game);
         _errandSpot.Begin(HasStaff(HeistPurchase.Errand));
         _bossSpot.Begin(HasStaff(HeistPurchase.Boss));
         _desk.Begin(_errandSpot.IsFilled || _bossSpot.IsFilled);
         _rackSpot.Begin(_rack.HasGear);
-        _safeSpot.Begin(HasEverCollected());
+        _safeSpot.Begin(game.StageIndex > 0);
         _shelfSpot.Begin(_shelf.HasTrophy);
         ShowOffers();
     }
@@ -91,7 +96,7 @@ public class HideoutView : MonoBehaviour
 
         _rack.Follow(deltaSeconds);
         _rackSpot.Follow(_rack.HasGear);
-        _safeSpot.Follow(_game.Balance.Amount > 0m);
+        _safeSpot.Follow(_game.StageIndex > 0);
         _safe.Follow(deltaSeconds);
         _shelf.Follow(deltaSeconds);
         _shelfSpot.Follow(_shelf.HasTrophy);
@@ -128,27 +133,17 @@ public class HideoutView : MonoBehaviour
         _game.Buy(HeistPurchase.Boss);
     }
 
-    private bool HasStaff(HeistPurchase staff) => _game.Levels.GetCount(staff) > 0;
-
-    // 돈을 다 쓴 채 저장했어도, 처음 돈을 주운 뒤에만 살 수 있는 것이 있으면 주운 적이 있다.
-    private bool HasEverCollected()
+    private void OnSafePressed()
     {
-        return _game.Balance.Amount > 0m || _game.StageIndex > 0
-            || _game.Ants.Count > _prices.Tuning.StartingWorkerCount || HasBoughtUpgrade();
-    }
+        Money amount = _game.EmptySafe();
 
-    private bool HasBoughtUpgrade()
-    {
-        foreach (HeistPurchase purchase in _prices.Purchases.Keys)
+        if (amount.Amount > 0m)
         {
-            if (HasStaff(purchase))
-            {
-                return true;
-            }
+            _amounts.Show(_safe.Top.position, amount.Amount, SafeAmountSize);
         }
-
-        return false;
     }
+
+    private bool HasStaff(HeistPurchase staff) => _game.Levels.GetCount(staff) > 0;
 
     private void ShowOffers()
     {
@@ -204,7 +199,24 @@ public class HideoutView : MonoBehaviour
             return DescribeStaff(HeistPurchase.Boss);
         }
 
+        if (_tip.IsPointing(_safe.Area))
+        {
+            target = _safe.Top;
+            return HideoutTipView.Compose("금고", DescribeSafe());
+        }
+
         return _rack.FindTip(_tip, out target);
+    }
+
+    private string DescribeSafe()
+    {
+        if (_game.StageIndex == 0)
+        {
+            return "구역을 차지하면 상납금이 들어온다";
+        }
+
+        return $"차지한 구역이 {_prices.Tuning.TributePeriodSeconds:0}초마다 상납금을 바친다\n"
+            + $"넣어 둔 상납금에는 그때마다 이자가 {_prices.Tuning.SafeInterestRatio * PercentScale:0.#}% 붙는다\n누르면 모두 꺼낸다";
     }
 
     private string DescribeStaff(HeistPurchase staff)

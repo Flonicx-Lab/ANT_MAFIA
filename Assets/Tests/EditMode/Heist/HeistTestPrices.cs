@@ -20,8 +20,8 @@ public static class HeistTestPrices
         {
             Stages = new[]
             {
-                Stage(0m, 10, 1.4), Stage(20m, 20, 1.8), Stage(600m, 32, 2.2), Stage(8000m, 48, 2.6),
-                Stage(60000m, 64, 3.0)
+                Stage(0m, 0, 10, 1.4), Stage(20m, 2, 20, 1.8), Stage(600m, 5, 32, 2.2),
+                Stage(8000m, 8, 48, 2.6), Stage(60000m, 12, 64, 3.0)
             },
             Loots = new[]
             {
@@ -84,7 +84,7 @@ public static class HeistTestPrices
             GoldenPriceRatio = 3m, CarriesToEvolve = 5, SugarWalkSpeedRatio = 1.3,
             StickyBiteAmount = 1, MerchantLiftRatio = 3, IronJawBiteTimeRatio = 0.5, LiftStrength = 2,
             SoldierLiftStrength = 4, LiftStrengthPerMouth = 0.5, LiftStartSeconds = 1.2, LiftWalkRatio = 1.5,
-            BossDelaySeconds = 0.2,
+            BossDelaySeconds = 0.2, TributePeriodSeconds = 30, TributeCostRatio = 0.05m, SafeInterestRatio = 0.1m,
             CardFirstPieces = 44, CardPieceGrowth = 2.05, CardSlotCount = 6,
             ChargePeriodSeconds = 12, ChargeSeconds = 3, ChargeSpeedRatio = 2,
             RaidPeriodSeconds = 10, RaidPieceRatio = 0.05, ShotPeriodSeconds = 8, ShotPieceRatio = 0.03,
@@ -98,9 +98,12 @@ public static class HeistTestPrices
         };
     }
 
-    private static StageSpec Stage(decimal expandCost, int cells, double walkSeconds)
+    private static StageSpec Stage(decimal expandCost, int seizeAntCount, int cells, double walkSeconds)
     {
-        return new StageSpec { ExpandCost = expandCost, Cells = cells, WalkSeconds = walkSeconds };
+        return new StageSpec
+        {
+            ExpandCost = expandCost, SeizeAntCount = seizeAntCount, Cells = cells, WalkSeconds = walkSeconds
+        };
     }
 
     private static LootSpec Loot(
