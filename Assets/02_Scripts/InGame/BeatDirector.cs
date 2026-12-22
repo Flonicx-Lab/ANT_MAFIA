@@ -27,12 +27,14 @@ public class BeatDirector : MonoBehaviour
     {
         _runDirector.RallyStarted += BeginBeat;
         _runDirector.StageChanged += EndBeat;
+        _runDirector.CardOfferChanged += EndBeat;
     }
 
     private void OnDisable()
     {
         _runDirector.RallyStarted -= BeginBeat;
         _runDirector.StageChanged -= EndBeat;
+        _runDirector.CardOfferChanged -= EndBeat;
     }
 
     private void Update()
