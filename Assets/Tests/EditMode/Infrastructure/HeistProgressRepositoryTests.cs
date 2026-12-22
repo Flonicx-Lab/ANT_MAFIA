@@ -22,7 +22,14 @@ public class HeistProgressRepositoryTests
     private HeistGame PlayMidRun()
     {
         HeistGame game = new(_prices, new Random(1));
-        new HeistAutoPlayer(_prices, game, HeistPlayStyle.Bottleneck).Play(MidRunSeconds);
+        HeistAutoPlayer player = new(_prices, game, HeistPlayStyle.Bottleneck);
+        player.Play(MidRunSeconds);
+
+        // 저장하는 순간에 짐을 문 개미가 있어야 짐의 값이 지켜지는지 볼 수 있다.
+        for (int i = 0; i < 100 && game.Ants.All(ant => ant.CargoAmount == 0m); i++)
+        {
+            player.Play(0.1);
+        }
 
         return game;
     }
@@ -58,6 +65,30 @@ public class HeistProgressRepositoryTests
         Assert.That(reopened.Ants.Sum(ant => ant.CargoAmount), Is.Zero);
         Assert.That(reopened.Buy(HeistPurchase.Jaw), Is.EqualTo(game.Buy(HeistPurchase.Jaw)));
         Assert.That(reopened.Balance.Amount, Is.EqualTo(game.Balance.Amount));
+    }
+
+    [Test]
+    public void ReopenedSafeKeepsTributeAndInterest()
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.SafeTribute = new Money(31m);
+        snapshot.SafeInterest = new Money(3.1m);
+
+        HeistGame reopened = Reopen(HeistGame.Restore(_prices, new Random(1), snapshot));
+
+        Assert.That(reopened.Safe.Tribute.Amount, Is.EqualTo(31m));
+        Assert.That(reopened.Safe.Interest.Amount, Is.EqualTo(3.1m));
+    }
+
+    [Test]
+    public void SaveWithoutSafeOpensWithEmptySafe()
+    {
+        JObject progress = JObject.Parse(Save(PlayMidRun()));
+        ((JObject)progress["heist"]).Remove("safe");
+
+        (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(progress.ToString()));
+
+        Assert.That(snapshot.SafeTribute.Amount + snapshot.SafeInterest.Amount, Is.Zero);
     }
 
     [Test]

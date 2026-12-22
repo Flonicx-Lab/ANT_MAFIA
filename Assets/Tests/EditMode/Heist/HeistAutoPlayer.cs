@@ -54,6 +54,7 @@ public class HeistAutoPlayer
 
             _game.CollectByCollector(_game.CollectorAllowance);
             CollectByHand();
+            _game.EmptySafe();
             LiftByHand();
             Shop();
         }
@@ -156,6 +157,11 @@ public class HeistAutoPlayer
     private void Shop()
     {
         decimal? goal = FindGoal(out bool isStageGoal);
+
+        if (_style == HeistPlayStyle.Seizes && isStageGoal && _game.SeizeStage() == HeistFailure.None)
+        {
+            return;
+        }
 
         if (goal.HasValue && _game.Balance.Amount >= goal.Value)
         {

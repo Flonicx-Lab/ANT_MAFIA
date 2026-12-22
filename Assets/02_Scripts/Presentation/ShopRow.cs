@@ -16,6 +16,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private Sprite _openSurface;
     [SerializeField] private Sprite _lockedSurface;
     [SerializeField] private Image _icon;
+    [SerializeField] private Image _iconPlate; // 어두운 줄에서도 검보라 개미가 보이게 받치는 밝은 바탕이다
 
     [Header("글")]
     [SerializeField] private TMP_Text _nameLabel;
@@ -64,6 +65,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
         _surface.sprite = content.IsLocked ? _lockedSurface : _openSurface;
         _icon.color = content.IsLocked ? Color.black : Color.white;
+        _iconPlate.enabled = _icon.enabled && !content.IsLocked;
         ShowText(_nameLabel, content.Name, textColor);
         ShowText(_detailLabel, content.Detail, textColor);
         ShowText(_noticeLabel, content.Notice, textColor);

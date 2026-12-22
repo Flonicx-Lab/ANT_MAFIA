@@ -96,7 +96,7 @@ public class ShopPanel : MonoBehaviour
         {
             bool isSelected = tabs[i] == selectedTab;
             tabs[i].image.sprite = isSelected ? _selectedSurface : _unselectedSurface;
-            _tabLabels[i].color = _palette.Find(isSelected ? UiColor.PaperText : UiColor.LightText);
+            _tabLabels[i].color = _palette.Find(isSelected ? UiColor.SelectedText : UiColor.LightText);
             _groups[i].SetActive(isSelected);
         }
 

@@ -20,5 +20,7 @@ public enum UiColor
     EvolutionCard,
     InstantCard,
     CardBarBack,
-    CardBarFill
+    CardBarFill,
+    SelectedText,
+    ScreenTint
 }

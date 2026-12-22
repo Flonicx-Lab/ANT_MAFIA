@@ -66,6 +66,12 @@ public class AntTipView : MonoBehaviour
         Vector2 screenPoint = pointer.position.ReadValue();
         FollowRest(screenPoint);
 
+        // 가리키던 개미를 잃으면 풍선만 남지 않게 거둔다.
+        if (_shown == null)
+        {
+            Hide();
+        }
+
         if (IsOverScreenUi(screenPoint))
         {
             Hide();

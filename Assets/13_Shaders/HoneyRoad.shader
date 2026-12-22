@@ -35,6 +35,8 @@ Shader "AntMafia/HoneyRoad"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
+            #include "SceneLight2D.hlsl"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -57,6 +59,7 @@ Shader "AntMafia/HoneyRoad"
                 float2 world : TEXCOORD1;
                 float across : TEXCOORD2;
                 half4 color : COLOR;
+                float2 lightUV : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input)
@@ -69,6 +72,7 @@ Shader "AntMafia/HoneyRoad"
                 output.world = world.xy;
                 output.across = input.uv.y;
                 output.color = input.color;
+                output.lightUV = FindLightUV(output.positionCS);
                 return output;
             }
 
@@ -88,7 +92,8 @@ Shader "AntMafia/HoneyRoad"
                 half alpha = saturate(_Tint.a + gloss * 0.2) * cover * input.color.a;
                 // 가장자리 안쪽을 살짝 어둡게 해 선 없이도 두께가 읽히게 한다.
                 half body = smoothstep(_Softness, _Softness + 0.3, inside);
-                return half4(honey.rgb * _Tint.rgb * lerp(0.8, 1.04, body) + gloss * 0.15, alpha);
+                half4 color = half4(honey.rgb * _Tint.rgb * lerp(0.8, 1.04, body) + gloss * 0.15, alpha);
+                return ApplySceneLight(color, input.lightUV);
             }
             ENDHLSL
         }

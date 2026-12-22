@@ -41,6 +41,14 @@ public class HeistTuning
     public double LiftWalkRatio { get; set; }
     public double BossDelaySeconds { get; set; }
 
+    public double TributePeriodSeconds { get; set; }
+
+    // 구역마다 차지한 값의 이만큼을 한 번에 바친다.
+    public decimal TributeCostRatio { get; set; }
+
+    // 상납이 들어올 때마다 금고에 남아 있던 상납금에 붙는다.
+    public decimal SafeInterestRatio { get; set; }
+
     // 아래는 카드의 값이다.
     public int CardFirstPieces { get; set; }
     public double CardPieceGrowth { get; set; }

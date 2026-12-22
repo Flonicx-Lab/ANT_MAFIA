@@ -25,6 +25,8 @@ Shader "AntMafia/EvolvedAnt"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
+            #include "SceneLight2D.hlsl"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -56,6 +58,7 @@ Shader "AntMafia/EvolvedAnt"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float2 positionWS : TEXCOORD1;
+                float2 lightUV : TEXCOORD2;
                 half4 color : COLOR;
             };
 
@@ -76,6 +79,7 @@ Shader "AntMafia/EvolvedAnt"
                 output.positionCS = TransformObjectToHClip(position);
                 output.positionWS = TransformObjectToWorld(position).xy;
                 output.uv = uv;
+                output.lightUV = FindLightUV(output.positionCS);
                 output.color = input.color;
                 return output;
             }
@@ -131,7 +135,8 @@ Shader "AntMafia/EvolvedAnt"
                 half3 result = lerp(original.rgb, dyed, spread);
                 result = lerp(result, half3(1.0, 1.0, 1.0), saturate(edge + _Flash * 0.75));
 
-                return half4(result * input.color.rgb, original.a * input.color.a);
+                half4 color = half4(result * input.color.rgb, original.a * input.color.a);
+                return ApplySceneLight(color, input.lightUV);
             }
             ENDHLSL
         }

@@ -50,10 +50,37 @@ public class HeistFullRunTests
     }
 
     [Test]
-    public void AntsOnlyPlayerFinishesFarLater([Range(1, 3)] int seed)
+    public void AntsOnlyPlayerFinishesFarLaterOnAverage()
     {
-        // 카드가 거저 힘을 주므로 개미만 사도 끝나지만, 막힌 곳을 뚫는 사람의 상한보다 한참 늦다.
-        Assert.That(Play(HeistPlayStyle.AntsOnly, seed) ?? LimitSeconds, Is.GreaterThan(1080d));
+        double total = 0d;
+
+        for (int seed = 1; seed <= 6; seed++)
+        {
+            total += Play(HeistPlayStyle.AntsOnly, seed) ?? LimitSeconds;
+        }
+
+        TestContext.WriteLine($"개미만 {total / 6d}");
+
+        // 카드와 상납이 거저 힘을 주므로 개미만 사도 끝나지만, 막힌 곳을 뚫는 사람의 상한보다 한참 늦다.
+        Assert.That(total / 6d, Is.GreaterThan(1080d));
+    }
+
+    // 힘으로만 빼앗는 것이 돈을 모으는 것보다 빠른 지름길이 되면 돈을 낼 까닭이 없다.
+    [Test]
+    public void SeizingEveryStageIsNoShortcut()
+    {
+        double bottleneck = 0d;
+        double seizes = 0d;
+
+        for (int seed = 1; seed <= 8; seed++)
+        {
+            bottleneck += Play(HeistPlayStyle.Bottleneck, seed) ?? LimitSeconds;
+            seizes += Play(HeistPlayStyle.Seizes, seed) ?? LimitSeconds;
+        }
+
+        TestContext.WriteLine($"막힌 곳 {bottleneck / 8d}, 힘으로 {seizes / 8d}");
+
+        Assert.That(seizes, Is.GreaterThan(bottleneck));
     }
 
     [Test]

@@ -5,5 +5,7 @@ public enum HeistPlayStyle
     Cheapest,
     AntsOnly,
     // 부두목과 심부름꾼을 사서 수박에 두고, 손으로도 빈칸을 계속 채운다.
-    KeepsFilling
+    KeepsFilling,
+    // 막힌 곳을 뚫되, 구역은 할 수 있는 순간마다 힘으로 빼앗는다.
+    Seizes
 }
