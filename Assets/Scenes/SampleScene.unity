@@ -291,7 +291,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 6dee29138c456b4478cfb92b07bac032, type: 3}
   - {fileID: 21300000, guid: 20b77e92f3544774a99dae7769c98d69, type: 3}
   - {fileID: 21300000, guid: 367d71ec288bc8f41a42c56587a93101, type: 3}
-  - {fileID: 21300000, guid: e099274fa710d9441b704488f73c07f6, type: 3}
+  - {fileID: 21300000, guid: 924e3b6130bfc9e429f3daadeda79b57, type: 3}
   - {fileID: 21300000, guid: 3a18b3f3b6c58d44aa00a77bd8d9d442, type: 3}
 --- !u!114 &10489308
 MonoBehaviour:
@@ -14532,7 +14532,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e099274fa710d9441b704488f73c07f6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 924e3b6130bfc9e429f3daadeda79b57, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -26390,7 +26390,7 @@ Transform:
   m_GameObject: {fileID: 1725543224}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0, y: 0.066892214, z: 0}
+  m_LocalPosition: {x: 0, y: 0.07428279, z: 0}
   m_LocalScale: {x: 0.0150828, y: 0.0150828, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -26445,7 +26445,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: e099274fa710d9441b704488f73c07f6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 924e3b6130bfc9e429f3daadeda79b57, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
