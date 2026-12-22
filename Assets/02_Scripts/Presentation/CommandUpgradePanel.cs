@@ -115,7 +115,8 @@ public class CommandUpgradePanel : MonoBehaviour
             .ThenBy(ant => ant.transform.position.x)
             .Take(count))
         {
-            carrier.GetComponent<AntView>().Glow();
+            // 빛은 평소에 꺼 두므로 꺼진 자식까지 찾는다.
+            carrier.GetComponentInChildren<AntGlowView>(true).Play();
         }
     }
 

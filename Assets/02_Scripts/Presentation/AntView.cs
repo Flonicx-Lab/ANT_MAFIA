@@ -1,16 +1,12 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// 개미의 그림, 운반끈, 방향, 짐, 앞뒤 겹침, 강화 반짝임과 걷고 달리고 구멍을 드나드는 몸놀림을 화면에 맞춘다.
+// 개미의 그림, 운반끈, 방향, 짐, 앞뒤 겹침과 걷고 달리고 구멍을 드나드는 몸놀림을 화면에 맞춘다.
 public class AntView : MonoBehaviour
 {
     private const float SortingOrdersPerUnit = 100f;
     private const float CrouchRatio = 0.2f; // 달리기 시간 중 움츠리는 몫
     private const float DustForwardOffset = 0.3f;
-    private const float GlowSeconds = 0.6f;
-    private const float GlowAlpha = 0.6f; // 개미 그림이 묻히지 않는 진하기
-    private const float GlowGrowth = 0.5f; // 처음 크기의 절반만큼 더 커지며 사라진다
 
     [SerializeField] private AntMotor _motor;
     [SerializeField] private CargoCarrier _carrier;
@@ -22,7 +18,6 @@ public class AntView : MonoBehaviour
     [SerializeField] private Sprite _soldierSprite;
     [SerializeField] private GameObject _carrierStrap; // 몸 모양이 달라 종류마다 자리와 크기를 따로 둔다
     [SerializeField] private GameObject _soldierStrap;
-    [SerializeField] private SpriteRenderer _glow; // 평소에는 꺼 둔다
     [SerializeField] private Transform _shadow;
     [SerializeField] private SpriteRenderer _dust;
 
@@ -58,13 +53,10 @@ public class AntView : MonoBehaviour
     private float _dustElapsed = float.PositiveInfinity;
     private float _exitElapsed = float.PositiveInfinity;
     private bool _isWalking;
-    private Coroutine _glowRoutine;
-    private Vector3 _glowScale;
 
     private void Awake()
     {
         _cargoScale = _cargo.transform.localScale;
-        _glowScale = _glow.transform.localScale;
         _shadowPosition = _shadow.localPosition;
         _dustColor = _dust.color;
         _dustScale = _dust.transform.localScale;
@@ -122,16 +114,6 @@ public class AntView : MonoBehaviour
     {
         _motor.Dashed -= OnMotorDashed;
         _motor.BurrowExitStarted -= OnMotorBurrowExitStarted;
-    }
-
-    public void Glow()
-    {
-        if (_glowRoutine != null)
-        {
-            StopCoroutine(_glowRoutine);
-        }
-
-        _glowRoutine = StartCoroutine(GlowRoutine());
     }
 
     public void SetCargoSprite(Sprite sprite, float scale)
@@ -292,22 +274,5 @@ public class AntView : MonoBehaviour
         Color color = _dustColor;
         color.a *= 1f - ratio;
         _dust.color = color;
-    }
-
-    private IEnumerator GlowRoutine()
-    {
-        Color color = _glow.color;
-        _glow.gameObject.SetActive(true);
-
-        for (float elapsed = 0f; elapsed < GlowSeconds; elapsed += Time.unscaledDeltaTime)
-        {
-            float ratio = elapsed / GlowSeconds;
-            color.a = GlowAlpha * (1f - ratio);
-            _glow.color = color;
-            _glow.transform.localScale = _glowScale * (1f + (GlowGrowth * ratio));
-            yield return null;
-        }
-
-        _glow.gameObject.SetActive(false);
     }
 }
