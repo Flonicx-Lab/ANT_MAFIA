@@ -60,11 +60,18 @@ public class AuthSession
         PlayerPrefs.Save();
     }
 
+    // 다시 시도하는 화면에 오래 머물면 로그인 정보가 만료되므로, 읽기도 한 번 새로 받고 다시 보낸다.
     public async Awaitable<string> GetAsync(string path, CancellationToken cancellationToken)
     {
-        using var request = UnityWebRequest.Get($"{ServerUrl}/rest/v1/{path}");
-        request.SetRequestHeader("Authorization", $"Bearer {_accessToken}");
-        return await SendAsync(request, cancellationToken);
+        try
+        {
+            return await SendGetAsync(path, cancellationToken);
+        }
+        catch (ServerException exception) when (exception.Code == ExpiredTokenCode)
+        {
+            await RefreshAsync(cancellationToken);
+            return await SendGetAsync(path, cancellationToken);
+        }
     }
 
     // 저장 요청과 서버 함수 호출에 쓴다. 서버가 처리했다는 응답이 오면 응답 본문을 돌려준다.
@@ -78,12 +85,24 @@ public class AuthSession
         }
         catch (ServerException exception) when (exception.Code == ExpiredTokenCode)
         {
-            await AuthenticateAsync(
-                "token?grant_type=refresh_token",
-                new { refresh_token = PlayerPrefs.GetString(RefreshTokenKey) },
-                cancellationToken);
+            await RefreshAsync(cancellationToken);
             return await SendPostAsync(path, jsonBody, preferHeader, cancellationToken);
         }
+    }
+
+    private async Awaitable RefreshAsync(CancellationToken cancellationToken)
+    {
+        await AuthenticateAsync(
+            "token?grant_type=refresh_token",
+            new { refresh_token = PlayerPrefs.GetString(RefreshTokenKey) },
+            cancellationToken);
+    }
+
+    private async Awaitable<string> SendGetAsync(string path, CancellationToken cancellationToken)
+    {
+        using var request = UnityWebRequest.Get($"{ServerUrl}/rest/v1/{path}");
+        request.SetRequestHeader("Authorization", $"Bearer {_accessToken}");
+        return await SendAsync(request, cancellationToken);
     }
 
     private async Awaitable<string> SendPostAsync(
