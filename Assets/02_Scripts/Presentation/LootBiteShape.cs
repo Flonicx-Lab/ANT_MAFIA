@@ -36,7 +36,7 @@ public class LootBiteShape
         MeasureExtent();
     }
 
-    // 뜯긴 비율만큼 될 때까지 문 자리에서 가까운 칸부터 파낸다.
+    // 뜯긴 비율만큼 될 때까지 문 쪽 위 칸부터 파낸다.
     public void Bite(float removedRatio, Vector2 center)
     {
         int removeCount = _count - Mathf.RoundToInt(TotalCount * (1f - Mathf.Clamp01(removedRatio)));
