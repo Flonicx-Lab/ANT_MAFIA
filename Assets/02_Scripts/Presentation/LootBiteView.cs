@@ -27,6 +27,7 @@ public class LootBiteView : MonoBehaviour
     [SerializeField] private Sprite _goldenCargoArt; // 달은 황금이 되지 않아 비운다
     [SerializeField] private Color _crumbColor = new(1f, 0.87f, 0.64f);
     [SerializeField] private LootWheelView[] _wheels; // 자동차만 둔다
+    [SerializeField] private LootLockView _lock; // 현금 가방만 둔다
 
     private readonly List<Vector2> _bitePoints = new();
     private HeistAntView[] _ants;
@@ -52,6 +53,7 @@ public class LootBiteView : MonoBehaviour
     public Loot Loot { get; private set; }
     public LootLiftView Lift => _lift;
     public LootMarkView Mark => _mark;
+    public LootLockView Lock => _lock;
     public Sprite CargoArt => Loot.IsGolden ? _goldenCargoArt : _cargoArt;
     public Color CrumbColor => Loot.IsGolden ? s_goldenColor : _crumbColor;
     public float WholeHalfWidth => _wholeSize.x * 0.5f;
@@ -117,6 +119,13 @@ public class LootBiteView : MonoBehaviour
         _spots = new LootSpotLayout(spec.BiteSpots, _wholeSize, loot.Kind == LootKind.Moon);
         ApplyMask();
         _mark.Begin(_mask);
+
+        // 남은 조각은 자물쇠의 것이라 가방은 파이지 않는다.
+        if (_lock != null)
+        {
+            _lock.Begin(_totalPieces);
+            return;
+        }
 
         // 문 자리는 저장하지 않으므로 처음 세 자리에 나눠 판다. 뜯긴 것이 없으면 그대로다.
         for (int i = 0; i < Mathf.Min(RestoredBiteCount, _ants.Length); i++)
@@ -208,8 +217,9 @@ public class LootBiteView : MonoBehaviour
     // 통째로 들어간 장물은 남은 조각이 0이 되어도 뜯긴 것이 아니므로 그대로 둔다.
     public void ApplyBites()
     {
-        if (Loot.IsBeingLifted && Loot.RemainingPieces == 0)
+        if ((Loot.IsBeingLifted && Loot.RemainingPieces == 0) || _lock != null)
         {
+            _bitePoints.Clear();
             return;
         }
 

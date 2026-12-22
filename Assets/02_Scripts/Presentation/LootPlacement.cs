@@ -36,6 +36,12 @@ public class LootPlacement : MonoBehaviour
         new(4.6f, -2.6f), new(4.8f, 0f), new(11.2f, 5.2f)
     }; // 주차 칸의 가로줄. 뒤 셋은 거리를 다 열기 전에 칸이 모자랄 때의 풀밭과 길가다
 
+    // 특수한 물건은 원래 장물 사이에 섞이되 줄을 맞추지 않는다. 냄새와 꿀이 곁의 장물에 닿는 자리다.
+    [SerializeField] private Vector2[] _cheeseHomes = { new(-4.6f, 1.2f) };
+    [SerializeField] private Vector2[] _wineHomes = { new(0.9f, 2.9f), new(-5.6f, 2.6f) };
+    [SerializeField] private Vector2[] _hiveHomes = { new(3.6f, 2.6f), new(-0.2f, 7.2f) };
+    [SerializeField] private Vector2[] _bagHomes = { new(8.5f, 2.9f), new(14.6f, 4.6f) };
+
     [SerializeField] private Vector2[] _moonHomes = { new(26f, 11.8f) }; // 밤 언덕 위의 하늘
     [SerializeField] private MapGoodsView _goods;
 
@@ -62,6 +68,10 @@ public class LootPlacement : MonoBehaviour
             LootKind.Watermelon => _melonHomes,
             LootKind.Car => _carHomes,
             LootKind.Moon => _moonHomes,
+            LootKind.Cheese => _cheeseHomes,
+            LootKind.Wine => _wineHomes,
+            LootKind.Hive => _hiveHomes,
+            LootKind.CashBag => _bagHomes,
             _ => System.Array.Empty<Vector2>()
         };
     }

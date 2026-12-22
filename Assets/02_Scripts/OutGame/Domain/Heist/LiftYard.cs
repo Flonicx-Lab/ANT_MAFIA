@@ -57,6 +57,12 @@ public class LiftYard
 
     public static int GetBeatCount(LootKind kind) => s_beatCounts[(int)kind];
 
+    // 온전한 것을 통째로 드는 데 필요한 힘이다.
+    public static double GetWholeStrength(LootKind kind)
+    {
+        return s_halfStrengths[(int)kind] * Math.Pow(1d / RevealPieceRatio, WeightPower);
+    }
+
     public void RequireBeat() => _isBeatRequired = true;
 
     public bool HasLifted(LootKind kind) => _liftedKinds.Contains(kind);

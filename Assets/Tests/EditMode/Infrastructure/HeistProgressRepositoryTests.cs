@@ -83,6 +83,24 @@ public class HeistProgressRepositoryTests
     }
 
     [Test]
+    public void ReopenedRunKeepsOpenedSideLootsAndOldSaveHasNone()
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.Balance = new Money(100m);
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        Assert.That(game.OpenSideLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.None));
+
+        HeistGame reopened = Reopen(game);
+        Assert.That(reopened.IsLootOpen(LootKind.Cheese), Is.True);
+        Assert.That(reopened.IsAlreadyPlaced(LootKind.Cheese), Is.True);
+
+        JObject old = JObject.Parse(Save(new HeistGame(_prices, new Random(1))));
+        ((JObject)old["heist"]).Remove("openedSideLoots");
+        (HeistSnapshot oldSnapshot, _) = HeistProgressRepository.Parse(WrapRow(old.ToString()));
+        Assert.That(oldSnapshot.OpenedSideLoots, Is.Empty);
+    }
+
+    [Test]
     public void ReopenedSafeKeepsTributeAndInterest()
     {
         HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
