@@ -80,6 +80,8 @@ public class AntBodyView : MonoBehaviour
     // 0과 2 사이를 돈다. 1마다 한 걸음이다.
     public float StepPhase => _stepRatio + _swingGroup;
 
+    public bool IsMouthOpen => _headArt.sprite == _openHead;
+
     private void Awake()
     {
         _headHome = _head.localPosition;

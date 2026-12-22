@@ -234,14 +234,15 @@ public class HeistAntView : MonoBehaviour
 
         if (_wings != null)
         {
-            // 함께 들 때는 남은 길이 있어도 내려앉아 걷는다.
-            _wings.Follow(deltaSeconds, Ant.State == AntState.Lifting ? 0f : RemainingLength);
+            // 함께 들거나 장물을 걸칠 때는 남은 길이 있어도 내려앉는다.
+            bool isGrounded = Ant.State == AntState.Lifting || _evolution.IsPuttingOn;
+            _wings.Follow(deltaSeconds, isGrounded ? 0f : RemainingLength);
         }
 
         // 바퀴 신발을 차면 빈 입으로 돌아갈 때 다리를 멈추고 미끄러진다.
         bool isGliding = _gear.HasShoes && Ant.State == AntState.Returning && !IsDropping;
         _body.Advance(deltaSeconds, IsFlying || isGliding ? Vector2.zero : movement);
-        FollowEvolution(deltaSeconds, movement);
+        FollowEvolution(deltaSeconds);
         ApplyOrder();
         _body.ShowShadow(!_traffic.IsAloft(this) && !_glide.IsEmerging);
     }
@@ -260,15 +261,15 @@ public class HeistAntView : MonoBehaviour
         _glide.Follow(_route, Dodge, deltaSeconds, SizeRatio);
     }
 
-    // 엔진은 짐이 구멍에 들어갈 때 진화시키지만, 색은 조각이 입을 떠난 뒤에 바꾼다.
-    private void FollowEvolution(float deltaSeconds, Vector2 movement)
+    // 엔진은 짐이 구멍에 들어갈 때 진화시키지만, 장물은 조각이 입을 떠난 뒤에 걸친다.
+    private void FollowEvolution(float deltaSeconds)
     {
         if (!_cargo.IsHeld)
         {
-            _evolution.Apply(Ant.Evolution);
+            _evolution.PutOn(Ant.Evolution, Ant.RemainingSeconds);
         }
 
-        _evolution.Follow(deltaSeconds, Ant.State, movement.sqrMagnitude > 0.000001f);
+        _evolution.Follow(deltaSeconds, Ant.State);
     }
 
     private void ApplyStateChange(AntState previous)
@@ -376,6 +377,13 @@ public class HeistAntView : MonoBehaviour
     // 엔진이 정한 남은 시간에 딱 맞게 도착한다.
     private void FollowWalk(float deltaSeconds)
     {
+        // 늦은 만큼은 남은 시간으로 다시 나눠 걷는다.
+        if (_evolution.IsPuttingOn && Ant.State == AntState.Returning)
+        {
+            _evolution.Pose();
+            return;
+        }
+
         if (_route.Points.Count == 0)
         {
             return;

@@ -228,7 +228,7 @@ public class AntTipView : MonoBehaviour
         if (ant.Evolution != AntEvolution.None)
         {
             string skill = AntGuide.DescribeSkill(ant.Evolution, _tuning);
-            text += $"\n{LootShopRow.FindName((LootKind)((int)ant.Evolution - 1))}에 물든 {skill}";
+            text += $"\n{LootShopRow.FindName((LootKind)((int)ant.Evolution - 1))} 조각을 걸친 {skill}";
         }
 
         _label.text = text;

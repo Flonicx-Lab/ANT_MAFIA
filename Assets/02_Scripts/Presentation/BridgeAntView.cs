@@ -33,7 +33,7 @@ public class BridgeAntView : MonoBehaviour
         _body.ShowPieces(0);
     }
 
-    // 막 다리에 닿은 개미의 자리와 색으로 나타나 제자리로 붙는다.
+    // 막 다리에 닿은 개미의 자리에서 같은 장물을 걸치고 나타나 제자리로 붙는다.
     public void Begin(Vector2 from, AntEvolution evolution)
     {
         _evolution.Restore(evolution);
@@ -87,7 +87,7 @@ public class BridgeAntView : MonoBehaviour
         }
 
         _walker.Present(deltaSeconds);
-        _evolution.Follow(deltaSeconds, AntState.Waiting, false);
+        _evolution.Follow(deltaSeconds, AntState.Waiting);
         float degrees = hasArrived && !IsCheering ? _slotDegrees : 0f;
         transform.rotation = Quaternion.RotateTowards(
             transform.rotation, Quaternion.Euler(0f, 0f, degrees), TurnSpeed * deltaSeconds);
