@@ -3,5 +3,7 @@ public enum HeistPlayStyle
 {
     Bottleneck,
     Cheapest,
-    AntsOnly
+    AntsOnly,
+    // 부두목과 심부름꾼을 사서 수박에 두고, 손으로도 빈칸을 계속 채운다.
+    KeepsFilling
 }

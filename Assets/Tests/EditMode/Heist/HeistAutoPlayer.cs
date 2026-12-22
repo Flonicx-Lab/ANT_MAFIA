@@ -43,6 +43,7 @@ public class HeistAutoPlayer
         for (int step = 1; step * StepSeconds <= limitSeconds; step++)
         {
             PickCard();
+            HireStaff();
             PlaceByHand();
             _game.Advance(StepSeconds);
 
@@ -88,11 +89,30 @@ public class HeistAutoPlayer
         return _game.Cards.Loadout.Has(pair) ? 1 : 2;
     }
 
+    private void HireStaff()
+    {
+        if (_style != HeistPlayStyle.KeepsFilling)
+        {
+            return;
+        }
+
+        _game.Buy(HeistPurchase.Boss);
+        _game.Buy(HeistPurchase.Errand);
+
+        if (_game.UnlockedLoot >= LootKind.Watermelon)
+        {
+            _game.SelectErrandLoot(LootKind.Watermelon);
+        }
+    }
+
     private void PlaceByHand()
     {
         int spots = _game.Loots.Sum(loot => _prices.Loots[(int)loot.Kind].BiteSpots);
 
-        if (_game.FreeCells <= 0 || (_game.Loots.Count > 0 && spots >= _game.Ants.Count * 0.9))
+        bool hasEnoughSpots = _style != HeistPlayStyle.KeepsFilling
+            && _game.Loots.Count > 0 && spots >= _game.Ants.Count * 0.9;
+
+        if (_game.FreeCells <= 0 || hasEnoughSpots)
         {
             return;
         }
