@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
@@ -61,6 +62,47 @@ public class HeistGameTests
         Run(game, 3.0);
         Assert.That(game.GroundMoney.Amount, Is.EqualTo(2m));
         Assert.That(game.Balance.Amount, Is.Zero);
+    }
+
+    [Test]
+    public void HoleTakesPiecesInArrivalOrder()
+    {
+        _prices.Tuning.StartingWorkerCount = 6;
+        _prices.Tuning.HolePerSecond = 0.3;
+        HeistGame game = CreateGame();
+        List<ColonyAnt> arrived = new();
+        int deliveredCount = 0;
+
+        for (int i = 0; i < 600; i++)
+        {
+            AntState[] previousStates = game.Ants.Select(ant => ant.State).ToArray();
+            game.PlaceLoot(LootKind.Sugar);
+            game.Advance(0.1);
+
+            for (int j = 0; j < previousStates.Length; j++)
+            {
+                if (previousStates[j] == AntState.Carrying && game.Ants[j].State != AntState.Carrying)
+                {
+                    arrived.Add(game.Ants[j]);
+                }
+            }
+
+            for (int j = 0; j < previousStates.Length; j++)
+            {
+                bool wasLoaded = previousStates[j] is AntState.Carrying or AntState.Queuing;
+
+                if (wasLoaded && game.Ants[j].State == AntState.Returning)
+                {
+                    Assert.That(game.Ants[j], Is.SameAs(arrived[0]));
+                    arrived.RemoveAt(0);
+                    deliveredCount++;
+                }
+            }
+
+            Assert.That(game.HoleQueue, Is.EqualTo(arrived));
+        }
+
+        Assert.That(deliveredCount, Is.GreaterThan(12));
     }
 
     [Test]

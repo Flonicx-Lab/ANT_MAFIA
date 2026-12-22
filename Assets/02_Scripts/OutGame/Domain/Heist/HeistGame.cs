@@ -22,6 +22,7 @@ public class HeistGame
     public BlackMarket Market { get; }
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
+    public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
     public int FreeCells => Stage.Cells - _table.UsedCells;
 
     // 줍는 속도의 기준으로, 지구를 뺀 가장 뒤쪽 장물의 한 입 값이다.

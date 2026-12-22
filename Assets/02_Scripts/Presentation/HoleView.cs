@@ -1,0 +1,223 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// 구멍 하나의 앞 줄 자리와 드나드는 길, 구멍 속으로 떨어지는 조각을 맡는다.
+public class HoleView : MonoBehaviour
+{
+    public const int QueueCapacity = 30;
+
+    private const int ShortRows = 3;
+    private const int ShortColumns = 4;
+    private const int LongColumns = 6;
+    private const int LongFirstColumn = -3;
+    private const float ColumnGap = 0.89f;
+    private const float RowGap = 0.583f;
+    private const float QueueEntryX = 4.35f;
+    private const float NearDistance = 1.6f;
+    private const float SameColumn = 0.05f;
+    private const float EnterSeconds = 0.12f;
+    private const float SinkSeconds = 0.2f;
+    private const int FallingOrder = 600;
+    // 아래는 모두 구멍 가운데에서 잰 자리다.
+    private static readonly Vector2 s_headOffset = new(1.25f, -0.125f);
+    private static readonly Vector2 s_exitOffset = new(1.85f, -0.6f);
+    private static readonly Vector2 s_exitTurnOffset = new(4.42f, -0.51f);
+    private static readonly Vector2 s_backDropOffset = new(0.85f, 0.5f);
+    private static readonly Vector2 s_enterOffset = new(0.42f, -0.04f);
+    private static readonly Vector2 s_sinkOffset = new(0.3f, -0.5f);
+    private static readonly Vector2 s_emergeOffset = new(0.3f, -0.1f);
+
+    [SerializeField] private Sprite _pieceArt;
+    [SerializeField] private float _pieceScale = 0.044f;
+    [SerializeField] private int _insideOrder = -1005; // 어두운 속보다 앞, 테두리보다 뒤다
+
+    private readonly List<Piece> _pieces = new();
+    private readonly HeistAntView[] _droppers = new HeistAntView[2]; // 줄 맨 앞, 구멍 뒤쪽 순서다
+    private int _emergeCount;
+
+    private struct Piece
+    {
+        public SpriteRenderer Renderer;
+        public Vector2 From;
+        public float Age;
+    }
+
+    // 맨 앞자리에서 놓는 개미가 비킬 때까지 줄은 한 칸 뒤에 선다.
+    public int QueueShift => _droppers[0] == null ? 0 : 1;
+
+    private Vector2 Center => transform.position;
+
+    private void Update()
+    {
+        for (int i = 0; i < _pieces.Count; i++)
+        {
+            AdvancePiece(i, Time.deltaTime);
+        }
+    }
+
+    // 잇달아 나오는 개미가 포개지지 않게 좌우로 번갈아 나온다.
+    public Vector2 PickEmergePoint()
+    {
+        float side = _emergeCount++ % 2 == 0 ? 1f : -1f;
+
+        return Center + new Vector2(s_emergeOffset.x * side, s_emergeOffset.y);
+    }
+
+    // 줄은 구멍에서 오른쪽으로 뻗고 위로 꺾인다. 구멍보다 위로 올라간 줄은 왼쪽 끝까지 쓴다.
+    public Vector2 FindQueuePoint(int index)
+    {
+        int row = FindRow(index);
+        bool isShort = row < ShortRows;
+        int columns = isShort ? ShortColumns : LongColumns;
+        int step = isShort ? index % ShortColumns : (index - (ShortRows * ShortColumns)) % LongColumns;
+        int firstColumn = isShort ? 0 : LongFirstColumn;
+        int column = firstColumn + (IsLeftward(row) ? columns - 1 - step : step);
+
+        return Center + s_headOffset + new Vector2(column * ColumnGap, row * RowGap);
+    }
+
+    public float FindQueueFacing(int index) => IsLeftward(FindRow(index)) ? 1f : -1f;
+
+    // 왼쪽으로 뻗는 줄의 끝에는 비어 있는 윗줄을 지나 내려선다. 선 개미를 뚫고 가지 않는다.
+    public void AddQueuePath(List<Vector2> path, Vector2 from, int index)
+    {
+        Vector2 goal = FindQueuePoint(index);
+        int row = FindRow(index);
+
+        if (IsLeftward(row))
+        {
+            float laneY = goal.y + RowGap;
+            float entryX = Center.x + QueueEntryX;
+
+            if (from.x > entryX + SameColumn)
+            {
+                path.Add(new Vector2(entryX, laneY));
+            }
+
+            if (from.x > goal.x + SameColumn)
+            {
+                path.Add(new Vector2(goal.x, laneY));
+            }
+        }
+
+        path.Add(goal);
+    }
+
+    public bool IsNear(Vector2 point) => Vector2.Distance(point, Center + s_headOffset) < NearDistance;
+
+    // 나가는 개미는 줄 아래로 비켜 간다. 위쪽 장물에는 줄의 오른쪽 끝을 돌아서 간다.
+    public void AddExitPath(List<Vector2> path, Vector2 goal)
+    {
+        Vector2 exit = Center + s_exitOffset;
+        path.Add(exit);
+
+        if (goal.y < exit.y)
+        {
+            return;
+        }
+
+        Vector2 turn = Center + s_exitTurnOffset;
+        path.Add(turn);
+
+        if (goal.x < turn.x)
+        {
+            path.Add(new Vector2(turn.x, goal.y));
+        }
+    }
+
+    // 거의 동시에 받은 두 마리는 앞과 뒤에서 나눠 놓는다. 둘 다 차 있으면 거짓이다.
+    public bool TryTakeDropPlace(HeistAntView ant, out Vector2 point)
+    {
+        int place = System.Array.IndexOf(_droppers, ant);
+
+        if (place < 0)
+        {
+            place = System.Array.IndexOf(_droppers, null);
+        }
+
+        point = place == 1 ? Center + s_backDropOffset : FindQueuePoint(0);
+
+        if (place < 0)
+        {
+            return false;
+        }
+
+        _droppers[place] = ant;
+
+        return true;
+    }
+
+    public void LeaveDropPlace(HeistAntView ant)
+    {
+        int place = System.Array.IndexOf(_droppers, ant);
+
+        if (place >= 0)
+        {
+            _droppers[place] = null;
+        }
+    }
+
+    public void Drop(Vector2 from)
+    {
+        int index = FindIdle();
+        Piece piece = _pieces[index];
+        piece.From = from;
+        piece.Age = 0f;
+        piece.Renderer.enabled = true;
+        _pieces[index] = piece;
+        AdvancePiece(index, 0f);
+    }
+
+    private static int FindRow(int index)
+    {
+        int shortCount = ShortRows * ShortColumns;
+
+        return index < shortCount ? index / ShortColumns : ShortRows + ((index - shortCount) / LongColumns);
+    }
+
+    private static bool IsLeftward(int row) => row % 2 == 1;
+
+    private int FindIdle()
+    {
+        for (int i = 0; i < _pieces.Count; i++)
+        {
+            if (!_pieces[i].Renderer.enabled)
+            {
+                return i;
+            }
+        }
+
+        SpriteRenderer renderer = new GameObject("FallingPiece").AddComponent<SpriteRenderer>();
+        renderer.transform.SetParent(transform);
+        renderer.sprite = _pieceArt;
+        _pieces.Add(new Piece { Renderer = renderer });
+
+        return _pieces.Count - 1;
+    }
+
+    // 구멍 안에 들어선 뒤부터 가려서, 앞 테두리 아래 바닥에 조각이 비치지 않게 한다.
+    private void AdvancePiece(int index, float deltaSeconds)
+    {
+        Piece piece = _pieces[index];
+
+        if (!piece.Renderer.enabled)
+        {
+            return;
+        }
+
+        piece.Age += deltaSeconds;
+        _pieces[index] = piece;
+        bool isInside = piece.Age >= EnterSeconds;
+        float enter = Mathf.Clamp01(piece.Age / EnterSeconds);
+        float sink = Mathf.Clamp01((piece.Age - EnterSeconds) / SinkSeconds);
+        var inside = Vector2.Lerp(Center + s_enterOffset, Center + s_sinkOffset, sink * sink);
+        Vector2 position = isInside ? inside : Vector2.Lerp(piece.From, Center + s_enterOffset, enter);
+
+        piece.Renderer.transform.position = position;
+        piece.Renderer.transform.localScale = Vector3.one * (_pieceScale * Mathf.Lerp(1f, 0.7f, sink));
+        piece.Renderer.color = Color.Lerp(Color.white, new Color(0.35f, 0.25f, 0.2f), sink);
+        piece.Renderer.maskInteraction = isInside ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;
+        piece.Renderer.sortingOrder = isInside ? _insideOrder : FallingOrder;
+        piece.Renderer.enabled = sink < 1f;
+    }
+}
