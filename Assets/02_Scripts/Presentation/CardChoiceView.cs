@@ -16,10 +16,12 @@ public class CardChoiceView : MonoBehaviour, IPointerEnterHandler, IPointerExitH
 
     public Button Button => _button;
 
-    public void Show(CardKind kind, Sprite frame, Sprite art)
+    public void Show(CardKind kind, Sprite frame, Sprite art, Color tint)
     {
         _frame.sprite = frame;
+        _frame.color = tint;
         _art.sprite = art;
+        _art.enabled = art != null;
         _nameLabel.text = CardGuide.FindName(kind);
         _effectLabel.text = CardGuide.Describe(kind);
         transform.localScale = Vector3.one;

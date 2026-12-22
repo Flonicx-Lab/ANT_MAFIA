@@ -13,20 +13,21 @@ public class CardSkillsTests
     public void SetUp()
     {
         _prices = HeistTestPrices.Create();
+        _prices.Tuning.CardFirstPieces = 1000000; // 효과만 보려고 카드 화면을 띄우지 않는다
     }
 
     [Test]
     public void ChargeDoublesPaceForThreeSecondsEveryTwelve()
     {
         HeistGame game = Open(LootKind.Sugar, 0);
-        game.Cards.Add(CardKind.Charge);
+        game.Cards.Loadout.Add(CardKind.Charge);
 
         Run(game, 11.9);
-        Assert.That(game.Cards.WalkPace, Is.EqualTo(1d));
+        Assert.That(game.Cards.Loadout.WalkPace, Is.EqualTo(1d));
         Run(game, 0.2);
-        Assert.That(game.Cards.WalkPace, Is.EqualTo(2d));
+        Assert.That(game.Cards.Loadout.WalkPace, Is.EqualTo(2d));
         Run(game, 3d);
-        Assert.That(game.Cards.WalkPace, Is.EqualTo(1d));
+        Assert.That(game.Cards.Loadout.WalkPace, Is.EqualTo(1d));
     }
 
     // 도넛 60조각의 5%는 3개, 3%는 1개다.
@@ -35,7 +36,7 @@ public class CardSkillsTests
     public void SkillTakesShareAndPaysOnlyAfterFlight(CardKind kind, double periodSeconds, int remaining)
     {
         HeistGame game = Open(LootKind.Donut, 0);
-        game.Cards.Add(kind);
+        game.Cards.Loadout.Add(kind);
 
         Run(game, periodSeconds + Step);
 
@@ -49,7 +50,7 @@ public class CardSkillsTests
     public void SnapshotCountsFlyingPieces()
     {
         HeistGame game = Open(LootKind.Donut, 0);
-        game.Cards.Add(CardKind.Raid);
+        game.Cards.Loadout.Add(CardKind.Raid);
 
         Run(game, 10d + Step);
 
@@ -60,21 +61,21 @@ public class CardSkillsTests
     public void TunnelTakesPiecesOfItsLootOnly()
     {
         HeistGame game = Open(LootKind.Donut, 6);
-        game.Cards.Add(CardKind.Tunnel);
+        game.Cards.Loadout.Add(CardKind.Tunnel);
 
         Run(game, 15d + Step);
 
-        Assert.That(game.Skills.Tunnels.OpenLoots, Is.EquivalentTo(new[] { game.Loots[0] }));
+        Assert.That(game.Cards.Skills.Tunnels.OpenLoots, Is.EquivalentTo(new[] { game.Loots[0] }));
         Run(game, 5d);
-        Assert.That(game.Skills.Tunnels.OpenLoots, Is.Empty);
+        Assert.That(game.Cards.Skills.Tunnels.OpenLoots, Is.Empty);
     }
 
     [Test]
     public void BroomSweepsGroundMoney()
     {
         HeistGame game = Open(LootKind.Donut, 0);
-        game.Cards.Add(CardKind.Raid);
-        game.Cards.Add(CardKind.Broom);
+        game.Cards.Loadout.Add(CardKind.Raid);
+        game.Cards.Loadout.Add(CardKind.Broom);
 
         Run(game, 20d + Step);
 
@@ -85,8 +86,8 @@ public class CardSkillsTests
     public void MoneyWhirlCollectsAsSoonAsMoneyDrops()
     {
         HeistGame game = Open(LootKind.Donut, 0);
-        game.Cards.Add(CardKind.Raid);
-        game.Cards.Add(CardKind.MoneyWhirl);
+        game.Cards.Loadout.Add(CardKind.Raid);
+        game.Cards.Loadout.Add(CardKind.MoneyWhirl);
 
         Run(game, 11d);
 
@@ -97,8 +98,8 @@ public class CardSkillsTests
     [Test]
     public void MatesChangeCrewNumbers()
     {
-        CardLoadout plain = new(new CardTuning());
-        CardLoadout mates = new(new CardTuning());
+        CardLoadout plain = new(_prices.Tuning);
+        CardLoadout mates = new(_prices.Tuning);
 
         foreach (CardKind kind in new[] { CardKind.Overtime, CardKind.Jaws, CardKind.Might, CardKind.Shovel })
         {
@@ -123,11 +124,12 @@ public class CardSkillsTests
     [Test]
     public void GoldPieceAndBigPalmFollowLoadout()
     {
-        CardLoadout cards = new(new CardTuning { GoldChance = 1d });
+        _prices.Tuning.CardGoldChance = 1d;
+        CardLoadout cards = new(_prices.Tuning);
         cards.Add(CardKind.GoldPiece);
         cards.Add(CardKind.BigPalm);
 
-        Assert.That(CreateStats(cards).CalculatePieceAmount(10, _prices.Loots[1]), Is.EqualTo(60m));
+        Assert.That(CreateStats(cards).CalculatePieceAmount(10, new Loot(new HeistLootSnapshot { Kind = LootKind.Donut, RemainingPieces = 60 }, 0), _prices.Loots[1]), Is.EqualTo(60m));
         Assert.That(cards.PickupRadiusRatio, Is.EqualTo(1.5));
     }
 
@@ -136,51 +138,51 @@ public class CardSkillsTests
     {
         HeistGame four = Open(LootKind.Donut, 4, AntEvolution.Sticky);
         HeistGame five = Open(LootKind.Donut, 5, AntEvolution.Sticky);
-        four.Cards.Add(CardKind.Slingshot);
-        five.Cards.Add(CardKind.GoldCannon);
+        four.Cards.Loadout.Add(CardKind.Slingshot);
+        five.Cards.Loadout.Add(CardKind.GoldCannon);
 
         Run(four, Step);
         Run(five, Step);
 
-        Assert.That(four.Cards.Has(SynergyKind.StickyCrumbs), Is.False);
-        Assert.That(five.Cards.Has(SynergyKind.StickyCrumbs), Is.True);
+        Assert.That(four.Cards.Loadout.Has(SynergyKind.StickyCrumbs), Is.False);
+        Assert.That(five.Cards.Loadout.Has(SynergyKind.StickyCrumbs), Is.True);
     }
 
     [Test]
     public void SugarRushExtendsChargeUpToSixSeconds()
     {
         HeistGame game = Open(LootKind.Donut, 20, AntEvolution.Sugar);
-        game.Cards.Add(CardKind.Charge);
+        game.Cards.Loadout.Add(CardKind.Charge);
 
         Run(game, 12d + Step);
         Run(game, 3.2);
-        Assert.That(game.Cards.WalkPace, Is.EqualTo(2d));
+        Assert.That(game.Cards.Loadout.WalkPace, Is.EqualTo(2d));
         Run(game, 3d);
-        Assert.That(game.Cards.WalkPace, Is.EqualTo(1d));
+        Assert.That(game.Cards.Loadout.WalkPace, Is.EqualTo(1d));
     }
 
     [Test]
     public void EndlessMarchWithSugarRushRunsFaster()
     {
         HeistGame game = Open(LootKind.Donut, 5, AntEvolution.Sugar);
-        game.Cards.Add(CardKind.EndlessMarch);
+        game.Cards.Loadout.Add(CardKind.EndlessMarch);
 
         Run(game, 1d);
 
-        Assert.That(game.Cards.WalkPace, Is.EqualTo(2.5));
+        Assert.That(game.Cards.Loadout.WalkPace, Is.EqualTo(2.5));
     }
 
     [Test]
     public void CrackDoublesBitePaceForFiveSeconds()
     {
         HeistGame game = Open(LootKind.Donut, 5, AntEvolution.IronJaw);
-        game.Cards.Add(CardKind.Raid);
+        game.Cards.Loadout.Add(CardKind.Raid);
 
         Run(game, 10d + Step);
         Run(game, Step);
-        Assert.That(game.Cards.BitePace, Is.EqualTo(2d));
+        Assert.That(game.Cards.Loadout.BitePace, Is.EqualTo(2d));
         Run(game, 5d);
-        Assert.That(game.Cards.BitePace, Is.EqualTo(1d));
+        Assert.That(game.Cards.Loadout.BitePace, Is.EqualTo(1d));
     }
 
     // 각설탕 12조각을 일개미가 들면 가장 가까운 도넛의 25%가 부서진다.
@@ -188,7 +190,7 @@ public class CardSkillsTests
     public void DominoBreaksNearestLootAndSparesMoon()
     {
         HeistGame game = Open(new[] { LootKind.Sugar, LootKind.Moon, LootKind.Donut }, 6, AntEvolution.None);
-        game.Cards.Add(CardKind.Domino);
+        game.Cards.Loadout.Add(CardKind.Domino);
 
         game.ToggleMark(game.Loots[0]);
         Run(game, 8d, loot => loot.Kind == LootKind.Donut && loot.RemainingPieces < 60);
@@ -201,12 +203,12 @@ public class CardSkillsTests
     {
         LootKind[] kinds = { LootKind.Sugar, LootKind.Sugar, LootKind.Sugar, LootKind.Sugar };
         HeistGame game = Open(kinds, 40, AntEvolution.Merchant);
-        game.Cards.Add(CardKind.ChainHeist);
+        game.Cards.Loadout.Add(CardKind.ChainHeist);
 
         game.ToggleMark(game.Loots[0]);
         Run(game, 30d);
 
-        Assert.That(game.Cards.Has(SynergyKind.Earthquake), Is.True);
+        Assert.That(game.Cards.Loadout.Has(SynergyKind.Earthquake), Is.True);
         Assert.That(game.Loots, Is.Empty);
     }
 
@@ -214,7 +216,7 @@ public class CardSkillsTests
     {
         Random random = new(1);
 
-        return new CrewStats(_prices.Tuning, new CrewLevels(_prices.Purchases),
+        return new CrewStats(_prices, new CrewLevels(_prices.Purchases),
             new BlackMarket(_prices.ShopItems, random), random, cards);
     }
 
@@ -252,7 +254,8 @@ public class CardSkillsTests
             Ants = ants,
             Loots = loots,
             CountsByItem = new Dictionary<ShopItem, int>(),
-            EquipmentByKind = new Dictionary<ColonyAntKind, ShopItem>()
+            EquipmentByKind = new Dictionary<ColonyAntKind, ShopItem>(),
+            TheftsByLoot = new Dictionary<LootKind, int>()
         };
 
         return HeistGame.Restore(_prices, new Random(1), snapshot);

@@ -8,9 +8,11 @@ using NUnit.Framework;
 // 서버 기획표의 값이 온전할 때만 받아들이는지 확인한다.
 public class GameConfigTests
 {
+    // 암시장 물건 열 가지를 모두 판다.
     private static readonly ShopItem[] s_effectiveShopItems =
     {
-        ShopItem.LeatherBag, ShopItem.HoneyRoad, ShopItem.SecondHole, ShopItem.Bargain
+        ShopItem.LeatherBag, ShopItem.SteelTeeth, ShopItem.WheelShoes, ShopItem.HoneyRoad, ShopItem.SecondHole,
+        ShopItem.Slide, ShopItem.Bargain, ShopItem.Ledger, ShopItem.GoldenOrder, ShopItem.BottomDeal
     };
 
     private const string ValidJson = @"[{""version"":2,
@@ -73,6 +75,12 @@ public class GameConfigTests
             ""collectorPiecesPerSecond"": 4.8,
             ""bargainRatePerCount"": 0.1,
             ""bagBiteAmount"": 1,
+            ""steelTeethBiteAmount"": 1,
+            ""wheelShoesWalkTimeRatio"": 0.5,
+            ""slideWalkRatio"": 0.5,
+            ""slideRollSeconds"": 1.2,
+            ""theftsToGold"": 3,
+            ""goldenPriceRatio"": 3,
             ""carriesToEvolve"": 5,
             ""sugarWalkSpeedRatio"": 1.3,
             ""stickyBiteAmount"": 1,
@@ -83,7 +91,43 @@ public class GameConfigTests
             ""liftStrengthPerMouth"": 0.5,
             ""liftStartSeconds"": 1.2,
             ""liftWalkRatio"": 1.5,
-            ""bossDelaySeconds"": 0.2
+            ""bossDelaySeconds"": 0.2,
+            ""cardFirstPieces"": 40,
+            ""cardPieceGrowth"": 2,
+            ""cardSlotCount"": 6,
+            ""chargePeriodSeconds"": 12,
+            ""chargeSeconds"": 3,
+            ""chargeSpeedRatio"": 2,
+            ""raidPeriodSeconds"": 10,
+            ""raidPieceRatio"": 0.05,
+            ""shotPeriodSeconds"": 8,
+            ""shotPieceRatio"": 0.03,
+            ""tunnelPeriodSeconds"": 15,
+            ""tunnelSeconds"": 5,
+            ""tunnelPerSecond"": 1.2,
+            ""sweepPeriodSeconds"": 10,
+            ""dominoPieceRatio"": 0.25,
+            ""flightSeconds"": 0.8,
+            ""overtimeSpeedRatio"": 1.1,
+            ""jawsBiteTimeRatio"": 0.9,
+            ""cardGoldChance"": 0.1,
+            ""cardGoldMultiplier"": 3,
+            ""shovelPerSecond"": 1,
+            ""bigPalmRadiusRatio"": 1.5,
+            ""mightLiftRatio"": 1.2,
+            ""synergyAntCount"": 5,
+            ""rushExtendSeconds"": 0.1,
+            ""rushLimitSeconds"": 6,
+            ""endlessRushSpeedRatio"": 2.5,
+            ""quakePieceRatio"": 0.15,
+            ""crackSeconds"": 5,
+            ""crackBiteRatio"": 2,
+            ""allOutSeconds"": 8,
+            ""allOutBiteRatio"": 2,
+            ""premiumSeconds"": 10,
+            ""premiumPriceRatio"": 2,
+            ""whistleSeconds"": 5,
+            ""whistleSpeedRatio"": 1.5
           }
         }}]";
 

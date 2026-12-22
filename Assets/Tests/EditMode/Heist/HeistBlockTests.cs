@@ -17,7 +17,7 @@ public class HeistBlockTests
     public void HeavierPieceStillEarnsMorePerAntAndPerCell([Range(1, 4)] int lootIndex, [Values(0, 6)] int walkCount)
     {
         CrewLevels levels = new(_prices.Purchases);
-        CrewStats stats = new(_prices.Tuning, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
+        CrewStats stats = new(_prices, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
 
         for (int i = 0; i < walkCount; i++)
         {
@@ -52,7 +52,7 @@ public class HeistBlockTests
     {
         CrewLevels levels = new(_prices.Purchases);
         levels.Add(purchase);
-        CrewStats stats = new(_prices.Tuning, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
+        CrewStats stats = new(_prices, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
         LootTable table = new(_prices.Loots);
         table.Place(LootKind.Sugar);
         AntCrew crew = new(_prices, stats, table);

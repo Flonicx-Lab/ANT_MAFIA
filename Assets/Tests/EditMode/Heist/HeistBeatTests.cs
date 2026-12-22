@@ -100,6 +100,8 @@ public class HeistBeatTests
             StageIndex = (int)LootKind.Moon,
             Balance = new Money(0m),
             GroundMoney = new Money(0m),
+            Debt = new Money(0m),
+            TheftsByLoot = new Dictionary<LootKind, int>(),
             UnlockedLoot = LootKind.Moon,
             CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.Boss, 1 } },
             Ants = Enumerable.Range(0, 30).Select(_ => new HeistAntSnapshot

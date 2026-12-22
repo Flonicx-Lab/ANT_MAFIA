@@ -13,6 +13,7 @@ public class AntCrew
     private readonly Predicate<Loot> _hasBiteSpot;
     private readonly List<ColonyAnt> _ants = new();
     private readonly List<ColonyAnt> _holeQueue = new();
+    private readonly SlideLane _slide = new();
     private double _holeBacklog;
     private double _holeBlockedSeconds;
 
@@ -21,13 +22,15 @@ public class AntCrew
     // 먼저 온 개미가 앞이다.
     public IReadOnlyList<ColonyAnt> HoleQueue => _holeQueue;
 
+    public IReadOnlyList<SlideCargo> SlideCargos => _slide.Cargos;
+
     public bool IsHoleBlocked => _holeBlockedSeconds > 0d;
 
     // 작은 구멍이 깨문 조각을 받았으면 참이다. 없으면(null) 모두 구멍까지 나른다.
-    public Func<Loot, decimal, bool> TrySendBelow { get; set; }
+    public Func<Loot, decimal, int, bool> TrySendBelow { get; set; }
 
-    // 개미 한 마리의 짐이 큰 구멍에 들어갔다.
-    public event Action Delivered;
+    // 짐 하나가 큰 구멍에 들어갔다. 값은 조각 수다.
+    public event Action<int> Delivered;
 
     public AntCrew(HeistPriceTable prices, CrewStats stats, LootTable table)
     {
@@ -40,7 +43,7 @@ public class AntCrew
     public void Add(ColonyAntKind kind, StageSpec stage)
     {
         ColonyAnt ant = new(kind, 0d);
-        ant.Return(_stats.CalculateWalkSeconds(ant, stage));
+        ant.Return(_stats.CalculateReturnSeconds(ant, stage));
         _ants.Add(ant);
     }
 
@@ -54,7 +57,7 @@ public class AntCrew
         {
             ColonyAnt ant = new(snapshots[i].Kind, 0d);
             ant.Restore(snapshots[i]);
-            ant.Return(_stats.CalculateWalkSeconds(ant, stage) * (i + 1) / snapshots.Count);
+            ant.Return(_stats.CalculateReturnSeconds(ant, stage) * (i + 1) / snapshots.Count);
             _ants.Add(ant);
         }
     }
@@ -71,6 +74,8 @@ public class AntCrew
         {
             AdvanceAnt(ant, seconds, stage);
         }
+
+        _slide.Advance(seconds, _holeQueue.Count);
 
         return DeliverQueue(stage);
     }
@@ -184,14 +189,24 @@ public class AntCrew
     {
         decimal delivered = 0m;
 
-        while (_holeQueue.Count > 0 && _holeBacklog >= 1d)
+        while ((_holeQueue.Count > 0 || _slide.IsNext) && _holeBacklog >= 1d)
         {
+            _holeBacklog -= 1d;
+
+            if (_slide.IsNext)
+            {
+                Delivered?.Invoke(_slide.NextPieces);
+                delivered += _slide.TakeNext();
+                continue;
+            }
+
             ColonyAnt ant = _holeQueue[0];
             _holeQueue.RemoveAt(0);
-            _holeBacklog -= 1d;
+            _slide.LetAntPass();
+            int pieces = ant.CargoPieces;
             delivered += ant.Deliver(_prices.Tuning.CarriesToEvolve);
-            ant.Return(_stats.CalculateWalkSeconds(ant, stage));
-            Delivered?.Invoke();
+            ant.Return(_stats.CalculateReturnSeconds(ant, stage));
+            Delivered?.Invoke(pieces);
         }
 
         return delivered;
@@ -210,23 +225,54 @@ public class AntCrew
             case AntState.Biting when ant.Elapse(seconds * _stats.Cards.BitePace):
                 FinishBite(ant, stage);
                 break;
-            case AntState.Carrying when ant.Elapse(seconds * _stats.Cards.WalkPace):
+            case AntState.Carrying when ant.IsBoundForSlide && ant.Elapse(seconds * _stats.Cards.WalkPace):
+                DropOnSlide(ant, stage);
+                break;
+            case AntState.Carrying when !ant.IsBoundForSlide && ant.Elapse(seconds * _stats.Cards.WalkPace):
                 ant.Queue();
                 _holeQueue.Add(ant);
                 break;
             case AntState.Lifting when ant.Elapse(ant.LiftedLoot.StepSeconds):
-                ant.Return(_stats.CalculateWalkSeconds(ant, stage));
+                ant.Return(_stats.CalculateReturnSeconds(ant, stage));
                 break;
         }
     }
 
+    // 돈은 짐이 구멍에 들어간 뒤에 생긴다. 개미는 구멍까지 가지 않고 바로 돌아간다.
+    private void DropOnSlide(ColonyAnt ant, StageSpec stage)
+    {
+        int pieces = ant.CargoPieces;
+        _slide.Add(ant.Deliver(_prices.Tuning.CarriesToEvolve), _prices.Tuning.SlideRollSeconds, pieces);
+        ant.Return(_stats.CalculateReturnSeconds(ant, stage) * _prices.Tuning.SlideWalkRatio);
+    }
+
     private void StartBite(ColonyAnt ant)
     {
-        Loot loot = _table.FindBiteTarget(ant.Kind, _hasBiteSpot);
+        Loot loot = FindRushTarget() ?? _table.FindBiteTarget(ant.Kind, _hasBiteSpot);
 
         if (loot != null)
         {
             ant.Bite(loot, _stats.CalculateBiteSeconds(ant, _prices.Loots[(int)loot.Kind]));
+        }
+    }
+
+    // 총공격 중에는 유형을 가리지 않고 그 장물의 뜯는 자리부터 채운다.
+    private Loot FindRushTarget()
+    {
+        Loot rush = _stats.Cards.RushLoot;
+
+        return rush != null && !rush.IsBeingLifted && rush.RemainingPieces > 0 && _hasBiteSpot(rush) ? rush : null;
+    }
+
+    // 다른 장물을 깨물던 개미가 자리를 비운다.
+    public void AbandonBitesExcept(Loot loot)
+    {
+        foreach (ColonyAnt ant in _ants)
+        {
+            if (ant.State == AntState.Biting && ant.Target != loot)
+            {
+                ant.Wait();
+            }
         }
     }
 
@@ -242,13 +288,25 @@ public class AntCrew
         }
 
         LootSpec spec = _prices.Loots[(int)loot.Kind];
-        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, spec);
-        ant.Carry(pieces, cargoAmount, _stats.CalculateCarrySeconds(ant, stage, spec));
+        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, loot, spec);
 
-        if (TrySendBelow != null && TrySendBelow(loot, cargoAmount))
+        if (TrySendBelow != null && TrySendBelow(loot, cargoAmount, pieces))
         {
+            ant.Carry(pieces, cargoAmount, 0d);
             ant.Deliver(_prices.Tuning.CarriesToEvolve);
             ant.Wait();
+            return;
         }
+
+        double carrySeconds = _stats.CalculateCarrySeconds(ant, stage, spec);
+
+        if (!_stats.UsesSlide(ant, loot))
+        {
+            ant.Carry(pieces, cargoAmount, carrySeconds);
+            return;
+        }
+
+        ant.Carry(pieces, cargoAmount, carrySeconds * _prices.Tuning.SlideWalkRatio);
+        ant.HeadForSlide();
     }
 }

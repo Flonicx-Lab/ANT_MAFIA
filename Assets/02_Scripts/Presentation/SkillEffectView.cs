@@ -57,10 +57,10 @@ public class SkillEffectView : MonoBehaviour
             return;
         }
 
-        _game.Skills.Fired -= OnSkillsFired;
-        _game.Skills.Arrived -= OnSkillsArrived;
-        _game.Skills.Swept -= OnSkillsSwept;
-        _game.Skills.SynergyActivated -= OnSkillsSynergyActivated;
+        _game.Cards.Skills.Fired -= OnSkillsFired;
+        _game.Cards.Skills.Arrived -= OnSkillsArrived;
+        _game.Cards.Skills.Swept -= OnSkillsSwept;
+        _game.Cards.Skills.SynergyActivated -= OnSkillsSynergyActivated;
     }
 
     public void Begin(HeistGame game, Func<Loot, LootBiteView> findLoot, Transform hole)
@@ -68,10 +68,10 @@ public class SkillEffectView : MonoBehaviour
         _game = game;
         _findLoot = findLoot;
         _hole = hole;
-        game.Skills.Fired += OnSkillsFired;
-        game.Skills.Arrived += OnSkillsArrived;
-        game.Skills.Swept += OnSkillsSwept;
-        game.Skills.SynergyActivated += OnSkillsSynergyActivated;
+        game.Cards.Skills.Fired += OnSkillsFired;
+        game.Cards.Skills.Arrived += OnSkillsArrived;
+        game.Cards.Skills.Swept += OnSkillsSwept;
+        game.Cards.Skills.SynergyActivated += OnSkillsSynergyActivated;
     }
 
     public void Follow(float deltaSeconds, IReadOnlyList<HeistAntView> ants)
@@ -81,17 +81,27 @@ public class SkillEffectView : MonoBehaviour
         FollowCrack();
         FollowWinds(ants);
         _synergyLeftSeconds -= deltaSeconds;
-        _synergyLabel.gameObject.SetActive(_synergyLeftSeconds > 0f);
+        // 글 뒤의 종이까지 함께 보이고 숨긴다.
+        _synergyLabel.transform.parent.gameObject.SetActive(_synergyLeftSeconds > 0f);
     }
 
-    private void OnSkillsArrived(decimal amount) => _coins.Launch(amount, _hole.position);
+    // 시너지와 액티브의 이름을 크게 띄운다.
+    public void Announce(string title)
+    {
+        _synergyLabel.text = title;
+        _synergyLeftSeconds = SynergySeconds;
+    }
+
+    private void OnSkillsArrived(decimal amount, int pieces)
+    {
+        _coins.Launch(amount * _game.Cards.Loadout.PriceRatio, _hole.position);
+    }
 
     private void OnSkillsSwept() => _coins.RequestSweep();
 
     private void OnSkillsSynergyActivated(SynergyKind kind)
     {
-        _synergyLabel.text = CardGuide.FindName(kind);
-        _synergyLeftSeconds = SynergySeconds;
+        Announce(CardGuide.FindName(kind));
     }
 
     private void OnSkillsFired(CardKind kind, Loot loot)
@@ -111,7 +121,7 @@ public class SkillEffectView : MonoBehaviour
         }
 
         Vector2 foot = view.transform.position;
-        float flight = (float)_game.Cards.Tuning.FlightSeconds;
+        float flight = (float)_game.Cards.Loadout.Tuning.FlightSeconds;
 
         switch (kind)
         {
@@ -188,7 +198,7 @@ public class SkillEffectView : MonoBehaviour
     // 구멍 하나는 어두운 속과 흙 테두리 두 장이고, 목록에 그 순서로 담는다.
     private void FollowHoles()
     {
-        IReadOnlyList<Loot> loots = _game.Skills.Tunnels.OpenLoots;
+        IReadOnlyList<Loot> loots = _game.Cards.Skills.Tunnels.OpenLoots;
 
         while (_holes.Count > loots.Count * 2)
         {
@@ -217,7 +227,7 @@ public class SkillEffectView : MonoBehaviour
 
     private void FollowCrack()
     {
-        LootBiteView view = _game.Skills.IsCracked ? _findLoot(_game.Skills.CrackedLoot) : null;
+        LootBiteView view = _game.Cards.Skills.IsCracked ? _findLoot(_game.Cards.Skills.CrackedLoot) : null;
 
         if (view == null)
         {
@@ -244,7 +254,10 @@ public class SkillEffectView : MonoBehaviour
     {
         int used = 0;
 
-        for (int i = 0; _game.Skills.IsCharging && i < ants.Count; i++)
+        bool isFast = _game.Cards.Skills.IsCharging
+            || _game.Cards.Actives.GetRemainingSeconds(CardKind.Whistle) > 0d;
+
+        for (int i = 0; isFast && i < ants.Count; i++)
         {
             if (!ants[i].IsWalking)
             {

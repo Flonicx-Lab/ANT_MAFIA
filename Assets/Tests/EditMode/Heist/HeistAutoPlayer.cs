@@ -42,6 +42,7 @@ public class HeistAutoPlayer
     {
         for (int step = 1; step * StepSeconds <= limitSeconds; step++)
         {
+            PickCard();
             PlaceByHand();
             _game.Advance(StepSeconds);
 
@@ -57,6 +58,34 @@ public class HeistAutoPlayer
         }
 
         return null;
+    }
+
+    // 진화, 시너지 짝, 아무 카드 순으로 고른다.
+    private void PickCard()
+    {
+        CardDeck deck = _game.Cards.Deck;
+
+        while (deck.IsChoosing)
+        {
+            deck.Pick(deck.Offer.OrderBy(RankCard).First());
+        }
+    }
+
+    private int RankCard(CardKind kind)
+    {
+        if (kind >= CardKind.AllOut)
+        {
+            return 3;
+        }
+
+        if (kind >= CardKind.EndlessMarch)
+        {
+            return 0;
+        }
+
+        CardKind pair = (int)kind < 6 ? kind + 6 : kind - 6;
+
+        return _game.Cards.Loadout.Has(pair) ? 1 : 2;
     }
 
     private void PlaceByHand()

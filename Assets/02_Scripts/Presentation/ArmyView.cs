@@ -24,7 +24,8 @@ public class ArmyView : MonoBehaviour
         Canvas.ForceUpdateCanvases();
         Rect army = FindWorldRect(_armySlot);
         int rows = Mathf.Max(1, Mathf.CeilToInt(ants.Count / (float)Columns));
-        var cell = new Vector2(army.width / Columns, army.height / rows);
+        // 줄이 적어도 첫 개미와 같은 높이에서 시작하게 줄 높이를 칸 너비까지로 막는다.
+        var cell = new Vector2(army.width / Columns, Mathf.Min(army.height / rows, army.width / Columns));
         float scale = Mathf.Min(cell.x, cell.y) * FillRatio / AntWidth;
 
         for (int i = 0; i < ants.Count; i++)

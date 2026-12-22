@@ -20,6 +20,9 @@ public class LiftYard
 
     public IReadOnlyCollection<LootKind> LiftedKinds => _liftedKinds;
 
+    // 지정하지 않았는데 저절로 든 횟수다.
+    public int AutoLiftCount { get; private set; }
+
     public Loot BeatLoot
     {
         get
@@ -50,6 +53,8 @@ public class LiftYard
     public static int GetBeatCount(LootKind kind) => s_beatCounts[(int)kind];
 
     public void RequireBeat() => _isBeatRequired = true;
+
+    public bool HasLifted(LootKind kind) => _liftedKinds.Contains(kind);
 
     public void Restore(IReadOnlyList<LootKind> liftedKinds)
     {
@@ -166,9 +171,14 @@ public class LiftYard
             || stageIndex >= _prices.Loots[(int)loot.Kind].AutoLiftStageIndex);
         bool isAutoReady = isAuto && loot.LiftableSeconds >= _prices.Tuning.BossDelaySeconds;
 
-        if (loot.Kind != LootKind.Moon && (loot.IsMarked || isAutoReady))
+        if (loot.Kind == LootKind.Moon || (!loot.IsMarked && !isAutoReady))
         {
-            Start(loot, _prices.Stages[stageIndex]);
+            return;
+        }
+
+        if (Start(loot, _prices.Stages[stageIndex]) == HeistFailure.None && !loot.IsMarked)
+        {
+            AutoLiftCount++;
         }
     }
 

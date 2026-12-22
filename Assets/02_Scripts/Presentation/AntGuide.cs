@@ -1,4 +1,4 @@
-// 개미 유형과 진화 재주를 처음 하는 사람도 알아듣는 말로 만든다. 상점과 놀이판이 함께 쓴다.
+// 개미 유형과 직원, 진화 재주를 처음 하는 사람도 알아듣는 말로 만든다. 상점과 놀이판이 함께 쓴다.
 public static class AntGuide
 {
     private const double PercentScale = 100d;
@@ -13,6 +13,8 @@ public static class AntGuide
             HeistPurchase.Soldier => "장수개미",
             HeistPurchase.HoneyPot => "꿀단지개미",
             HeistPurchase.Winged => "날개개미",
+            HeistPurchase.Errand => "심부름꾼",
+            HeistPurchase.Boss => "부두목",
             _ => null
         };
     }
@@ -26,6 +28,19 @@ public static class AntGuide
             HeistPurchase.Soldier => $"느리게 뜯지만 {tuning.SoldierBiteAmount}배를 물어 온다",
             HeistPurchase.HoneyPot => "구멍 옆에서 조각을 받아 한꺼번에 넣는다",
             HeistPurchase.Winged => "날아서 빠르게 오간다",
+            HeistPurchase.Errand => "빈자리에 고른 장물을 놓는다",
+            HeistPurchase.Boss => "붉게 빛나면 바로 집결시킨다",
+            _ => null
+        };
+    }
+
+    public static string FindName(ColonyAntKind kind)
+    {
+        return kind switch
+        {
+            ColonyAntKind.Worker => FindName(HeistPurchase.Worker),
+            ColonyAntKind.Soldier => FindName(HeistPurchase.Soldier),
+            ColonyAntKind.Winged => FindName(HeistPurchase.Winged),
             _ => null
         };
     }

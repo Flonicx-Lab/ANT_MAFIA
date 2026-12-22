@@ -9,6 +9,8 @@ public class LootBiteView : MonoBehaviour
     private const float InnerLagRatio = 0.3f; // 속은 겉보다 이만큼 늦게 파인다
     private const int RestoredBiteCount = 3;
     private static readonly int s_biteMaskId = Shader.PropertyToID("_BiteMask");
+    private static readonly int s_goldId = Shader.PropertyToID("_Gold");
+    private static readonly Color s_goldenColor = new(1f, 0.8f, 0.25f);
     private static readonly int s_innerId = Shader.PropertyToID("_InnerTex");
     private static readonly Dictionary<Texture, bool[]> s_solidByTexture = new();
 
@@ -20,6 +22,7 @@ public class LootBiteView : MonoBehaviour
     [SerializeField] private float _width = 1.02f; // 온전할 때 화면에 보이는 폭이다
     [SerializeField] private Texture2D _innerArt; // 겉 그림과 크기, 자리가 같다. 각설탕은 없다
     [SerializeField] private Sprite _cargoArt;
+    [SerializeField] private Sprite _goldenCargoArt; // 달은 황금이 되지 않아 비운다
     [SerializeField] private Color _crumbColor = new(1f, 0.87f, 0.64f);
     [SerializeField] private LootWheelView[] _wheels; // 자동차만 둔다
 
@@ -46,8 +49,8 @@ public class LootBiteView : MonoBehaviour
     public Loot Loot { get; private set; }
     public LootLiftView Lift => _lift;
     public LootMarkView Mark => _mark;
-    public Sprite CargoArt => _cargoArt;
-    public Color CrumbColor => _crumbColor;
+    public Sprite CargoArt => Loot.IsGolden ? _goldenCargoArt : _cargoArt;
+    public Color CrumbColor => Loot.IsGolden ? s_goldenColor : _crumbColor;
     public float WholeHalfWidth => _wholeSize.x * 0.5f;
     public Vector2 WholeSize => _wholeSize;
     public bool IsLanded => _drop.IsLanded;
@@ -251,7 +254,7 @@ public class LootBiteView : MonoBehaviour
             _wheelCells[i] = new Vector2Int(column, (_shape.FindTopRow(column) + archRow) / 2);
             float wheelBottom = _artHome.y + (_wheels[i].BottomInArt * _art.transform.localScale.y);
             _wheelClearance = Mathf.Max(_wheelClearance, -wheelBottom);
-            _wheels[i].Begin(_art);
+            _wheels[i].Begin(_art, Loot.IsGolden ? s_goldenColor : Color.white);
         }
     }
 
@@ -295,6 +298,7 @@ public class LootBiteView : MonoBehaviour
         _mask.Apply(false);
         _art.GetPropertyBlock(_properties);
         _properties.SetTexture(s_biteMaskId, _mask);
+        _properties.SetFloat(s_goldId, Loot.IsGolden ? 1f : 0f);
 
         if (_innerArt != null)
         {

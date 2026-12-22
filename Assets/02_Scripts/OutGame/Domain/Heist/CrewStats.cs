@@ -4,17 +4,19 @@ using System;
 public class CrewStats
 {
     private readonly HeistTuning _tuning;
+    private readonly int _firstStageCells;
     private readonly CrewLevels _levels;
     private readonly BlackMarket _market;
     private readonly Random _random;
 
     public CardLoadout Cards { get; }
 
-    public CrewStats(HeistTuning tuning, CrewLevels levels, BlackMarket market, Random random,
+    public CrewStats(HeistPriceTable prices, CrewLevels levels, BlackMarket market, Random random,
         CardLoadout cards = null)
     {
-        Cards = cards ?? new CardLoadout(new CardTuning());
-        _tuning = tuning;
+        Cards = cards ?? new CardLoadout(prices.Tuning);
+        _tuning = prices.Tuning;
+        _firstStageCells = prices.Stages[0].Cells;
         _levels = levels;
         _market = market;
         _random = random;
@@ -30,6 +32,16 @@ public class CrewStats
         }
 
         return ant.Kind == ColonyAntKind.Winged ? seconds * _tuning.WingedWalkTimeRatio : seconds;
+    }
+
+    // 빈 입으로 장물에 돌아가는 시간이다. 바퀴 신발은 여기에만 든다.
+    public double CalculateReturnSeconds(ColonyAnt ant, StageSpec stage)
+    {
+        double seconds = CalculateWalkSeconds(ant, stage);
+
+        return _market.HasEquipment(ant.Kind, ShopItem.WheelShoes)
+            ? seconds * _tuning.WheelShoesWalkTimeRatio
+            : seconds;
     }
 
     public double CalculateCarrySeconds(ColonyAnt ant, StageSpec stage, LootSpec loot)
@@ -71,30 +83,51 @@ public class CrewStats
             amount += _tuning.BagBiteAmount;
         }
 
+        if (_market.HasEquipment(ant.Kind, ShopItem.SteelTeeth))
+        {
+            amount += _tuning.SteelTeethBiteAmount;
+        }
+
         double critChance = _tuning.CritChancePerLevel * _levels.GetCount(HeistPurchase.Crit);
 
         return _random.NextDouble() < critChance ? amount * _tuning.CritMultiplier : amount;
     }
 
+    // 미끄럼틀은 첫 구역 바깥의 장물에만 쓴다. 각설탕만 첫 구역의 자리에 놓인다.
+    public bool IsSlideLoot(Loot loot)
+    {
+        bool isFar = loot.Kind != LootKind.Sugar || loot.SpotIndex >= _firstStageCells;
+
+        return isFar && _market.GetCount(ShopItem.Slide) > 0;
+    }
+
+    // 날아서 나르는 개미는 땅 위의 시설을 쓰지 않는다.
+    public bool UsesSlide(ColonyAnt ant, Loot loot) => ant.Kind != ColonyAntKind.Winged && IsSlideLoot(loot);
+
+    public decimal CalculatePiecePrice(Loot loot, LootSpec spec)
+    {
+        return loot.IsGolden ? spec.PiecePrice * _tuning.GoldenPriceRatio : spec.PiecePrice;
+    }
+
     // 흥정은 입에 물고 나른 조각에만 붙는다. 통째로 든 값에는 쓰지 않는다.
-    public decimal CalculateCargoAmount(int pieces, LootSpec loot)
+    public decimal CalculateCargoAmount(int pieces, Loot loot, LootSpec spec)
     {
         decimal bargainRate = _tuning.BargainRatePerCount * _market.GetCount(ShopItem.Bargain);
 
-        return CalculatePieceAmount(pieces, loot) + (pieces * loot.PiecePrice * bargainRate);
+        return CalculatePieceAmount(pieces, loot, spec) + (pieces * CalculatePiecePrice(loot, spec) * bargainRate);
     }
 
-    // 황금 조각 카드는 조각마다 추첨하므로 값이 정해질 때 한 번만 부른다.
-    public decimal CalculatePieceAmount(int pieces, LootSpec loot)
+    // 황금 조각 카드는 조각마다 추첨하므로 값이 정해질 때 한 번만 부른다. 황금 장물에는 겹치지 않는다.
+    public decimal CalculatePieceAmount(int pieces, Loot loot, LootSpec spec)
     {
         int paidPieces = pieces;
 
-        for (int i = 0; Cards.Has(CardKind.GoldPiece) && i < pieces; i++)
+        for (int i = 0; !loot.IsGolden && Cards.Has(CardKind.GoldPiece) && i < pieces; i++)
         {
-            paidPieces += _random.NextDouble() < Cards.Tuning.GoldChance ? Cards.Tuning.GoldMultiplier - 1 : 0;
+            paidPieces += _random.NextDouble() < _tuning.CardGoldChance ? _tuning.CardGoldMultiplier - 1 : 0;
         }
 
-        return paidPieces * loot.PiecePrice;
+        return paidPieces * CalculatePiecePrice(loot, spec);
     }
 
     public double CalculateLiftStrength(ColonyAnt ant)

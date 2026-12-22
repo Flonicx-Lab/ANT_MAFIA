@@ -9,5 +9,6 @@ public enum HeistFailure
     NotEnoughSpace,
     PlacingTooSoon,
     NotLiftable,
-    NotOffered
+    NotOffered,
+    NotEquipped
 }

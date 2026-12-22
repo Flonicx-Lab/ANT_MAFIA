@@ -16,6 +16,8 @@ public class LootShopRow : MonoBehaviour
 
     private bool IsUnlocked => _kind <= _game.UnlockedLoot;
 
+    public static string FindName(LootKind kind) => s_lootNames[(int)kind];
+
     private void OnEnable()
     {
         _button.Pressed += OnButtonPressed;
@@ -126,8 +128,9 @@ public class LootShopRow : MonoBehaviour
 
         content.Cost = cost;
         content.IsAffordable = _game.CanPay(new Money(cost));
-        content.IsAvailable = content.IsAffordable && hasRoom;
-        content.CountText = IsUnlocked ? "놓기" : "열기";
+        bool isOnCredit = IsUnlocked && _game.CanPlaceOnCredit(_kind);
+        content.IsAvailable = (content.IsAffordable || isOnCredit) && hasRoom;
+        content.CountText = isOnCredit ? "외상" : IsUnlocked ? "놓기" : "열기";
 
         if (!hasRoom)
         {

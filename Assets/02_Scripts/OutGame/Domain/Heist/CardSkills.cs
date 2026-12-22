@@ -16,8 +16,8 @@ public class CardSkills
     private double _chargeTotalSeconds;
     private double _crackLeftSeconds;
 
-    // 조각이 구멍에 닿아 바닥 돈이 될 값을 알린다.
-    public event Action<decimal> Arrived;
+    // 조각이 구멍에 닿아 바닥 돈이 될 값과 조각 수를 알린다.
+    public event Action<decimal, int> Arrived;
 
     // 바닥 돈을 한 번에 쓸 때다.
     public event Action Swept;
@@ -35,35 +35,29 @@ public class CardSkills
     // 금이 간 자리의 장물이다. 금이 없으면 마지막 값이 남는다.
     public Loot CrackedLoot { get; private set; }
 
-    private CardTuning Tuning => _cards.Tuning;
+    private HeistTuning Tuning => _cards.Tuning;
 
-    public CardSkills(HeistPriceTable prices, CardLoadout cards, CrewStats stats, AntCrew crew,
-        LootTable table, LiftYard lifts)
+    public CardSkills(HeistPriceTable prices, CrewStats stats, AntCrew crew, LootTable table, LiftYard lifts)
     {
         _prices = prices;
-        _cards = cards;
+        _cards = stats.Cards;
         _stats = stats;
         _crew = crew;
         _table = table;
-        _shock = new CardShock(cards, table, lifts);
-        Tunnels = new CardTunnels(cards.Tuning.TunnelPerSecond);
+        _shock = new CardShock(_cards, table, lifts);
+        Tunnels = new CardTunnels(_cards.Tuning.TunnelPerSecond);
         crew.TrySendBelow = TrySendBelow;
         crew.Delivered += OnCrewDelivered;
     }
 
-    public void Advance(double seconds)
+    public void Advance(double seconds, CardActives actives)
     {
-        decimal arrived = _flights.Advance(seconds);
-
-        if (arrived > 0m)
-        {
-            Arrived?.Invoke(arrived);
-        }
-
+        Deliver(_flights.Advance(seconds));
         ActivateSynergies();
         AdvanceCharge(seconds);
         _crackLeftSeconds = Math.Max(0d, _crackLeftSeconds - seconds);
-        _cards.SetPace(CalculateWalkPace(), IsCracked ? Tuning.CrackBiteRatio : 1d);
+        double crackPace = IsCracked ? Tuning.CrackBiteRatio : 1d;
+        _cards.SetPace(CalculateWalkPace() * actives.WalkPace, crackPace * actives.BitePace);
         AdvanceRaid(seconds);
         AdvanceShot(seconds);
         AdvanceTunnels(seconds);
@@ -71,9 +65,17 @@ public class CardSkills
     }
 
     // 판이 끝날 때 날아가던 조각을 모두 내려놓는다.
-    public decimal Land() => _flights.Advance(double.MaxValue);
+    public void Land() => Deliver(_flights.Advance(double.MaxValue));
 
     public void Strike(Loot arrived, StageSpec stage) => _shock.Strike(arrived, stage, OnShockBroken);
+
+    private void Deliver((decimal Amount, int Pieces) arrived)
+    {
+        if (arrived.Pieces > 0)
+        {
+            Arrived?.Invoke(arrived.Amount, arrived.Pieces);
+        }
+    }
 
     private void ActivateSynergies()
     {
@@ -143,7 +145,7 @@ public class CardSkills
         return isEndlessRush ? Tuning.EndlessRushSpeedRatio : Tuning.ChargeSpeedRatio;
     }
 
-    private void OnCrewDelivered()
+    private void OnCrewDelivered(int pieces)
     {
         if (!_cards.Has(SynergyKind.SugarRush) || _chargeLeftSeconds <= 0d)
         {
@@ -191,7 +193,7 @@ public class CardSkills
             return;
         }
 
-        Fly(_stats.CalculatePieceAmount(pieces, _prices.Loots[(int)loot.Kind]));
+        Fly(_stats.CalculatePieceAmount(pieces, loot, _prices.Loots[(int)loot.Kind]), pieces);
 
         if (_cards.Has(SynergyKind.Crack))
         {
@@ -225,10 +227,11 @@ public class CardSkills
         }
 
         LootSpec spec = _prices.Loots[(int)loot.Kind];
-        decimal amount = _cards.Has(CardKind.GoldCannon)
-            ? pieces * spec.PiecePrice * Tuning.GoldMultiplier
-            : _stats.CalculatePieceAmount(pieces, spec);
-        Fly(amount);
+        bool isCannon = _cards.Has(CardKind.GoldCannon) && !loot.IsGolden;
+        decimal amount = isCannon
+            ? pieces * spec.PiecePrice * Tuning.CardGoldMultiplier
+            : _stats.CalculatePieceAmount(pieces, loot, spec);
+        Fly(amount, pieces);
         Fired?.Invoke(CardKind.Slingshot, loot);
     }
 
@@ -287,27 +290,27 @@ public class CardSkills
         }
     }
 
-    private bool TrySendBelow(Loot loot, decimal amount)
+    private bool TrySendBelow(Loot loot, decimal amount, int pieces)
     {
         if (!Tunnels.TryEnter(loot))
         {
             return false;
         }
 
-        Fly(amount);
+        Fly(amount, pieces);
         Fired?.Invoke(CardKind.TunnelNet, loot);
-        OnCrewDelivered();
+        OnCrewDelivered(pieces);
 
         return true;
     }
 
     private void OnShockBroken(Loot loot, int pieces)
     {
-        Fly(_stats.CalculatePieceAmount(pieces, _prices.Loots[(int)loot.Kind]));
+        Fly(_stats.CalculatePieceAmount(pieces, loot, _prices.Loots[(int)loot.Kind]), pieces);
         Fired?.Invoke(CardKind.Domino, loot);
     }
 
-    private void Fly(decimal amount) => _flights.Launch(amount, Tuning.FlightSeconds);
+    private void Fly(decimal amount, int pieces) => _flights.Launch(amount, pieces, Tuning.FlightSeconds);
 
     // 개미가 뒤쪽 장물을 늦게 먹으므로 카드는 가장 뒤쪽을 고른다. 없으면 null이다.
     private Loot FindRearLoot()

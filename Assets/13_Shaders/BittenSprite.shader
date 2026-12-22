@@ -8,6 +8,7 @@ Shader "AntMafia/BittenSprite"
         [PerRendererData] _BiteMask ("Bite Mask", 2D) = "white" {}
         [PerRendererData] _Shade ("Shade", Range(0, 1)) = 0
         [PerRendererData] _InnerTex ("Inner Sprite", 2D) = "white" {}
+        [PerRendererData] _Gold ("Gold", Range(0, 1)) = 0
         _InnerTint ("Inner Tint", Color) = (0.74, 0.57, 0.47, 1)
     }
 
@@ -34,6 +35,7 @@ Shader "AntMafia/BittenSprite"
             TEXTURE2D(_InnerTex);
             SAMPLER(sampler_InnerTex);
             float _Shade;
+            float _Gold;
             half4 _InnerTint;
 
             struct Attributes
@@ -47,6 +49,16 @@ Shader "AntMafia/BittenSprite"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
             };
+
+            // 밝기만 남겨 금색을 입히고, 빛 한 줄이 비스듬히 훑고 지나간다.
+            half3 Gild(half3 color, float2 uv)
+            {
+                half light = saturate(dot(color, half3(0.3, 0.59, 0.11)) * 1.15);
+                half3 gold = lerp(half3(0.36, 0.19, 0.04), half3(0.96, 0.7, 0.16), smoothstep(0.05, 0.6, light));
+                gold = lerp(gold, half3(1.0, 0.96, 0.72), smoothstep(0.6, 1.0, light));
+                float sweep = frac((uv.x + (uv.y * 0.5) - (_Time.y * 0.6)) * 0.5);
+                return gold + (half3(0.5, 0.42, 0.2) * smoothstep(0.08, 0.0, abs(sweep - 0.5)));
+            }
 
             Varyings Vert(Attributes input)
             {
@@ -64,6 +76,7 @@ Shader "AntMafia/BittenSprite"
                 half4 inner = SAMPLE_TEXTURE2D(_InnerTex, sampler_InnerTex, input.uv);
                 bool isOuter = mask.r >= 0.5;
                 half4 color = isOuter ? outer : inner;
+                color.rgb = _Gold > 0.5 ? Gild(color.rgb, input.uv) : color.rgb;
                 half rim = isOuter ? mask.g : mask.a;
                 color.rgb = lerp(color.rgb, color.rgb * _InnerTint.rgb, smoothstep(0.35, 0.65, rim));
                 color.rgb *= lerp(1.0, half3(0.35, 0.25, 0.2), _Shade);

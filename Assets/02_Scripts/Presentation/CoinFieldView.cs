@@ -313,7 +313,7 @@ public class CoinFieldView : MonoBehaviour
 
     private void Sweep(Vector2 from, Vector2 to)
     {
-        float reach = ViewRatio * (float)_game.Cards.PickupRadiusRatio;
+        float reach = ViewRatio * (float)_game.Cards.Loadout.PickupRadiusRatio;
 
         for (int i = _lying.Count - 1; i >= 0; i--)
         {

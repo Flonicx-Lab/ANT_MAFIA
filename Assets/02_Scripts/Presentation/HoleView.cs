@@ -31,6 +31,7 @@ public class HoleView : MonoBehaviour
     private const int BackDropBlockCount = 4; // 꿀단지개미가 이만큼 서면 구멍 뒤쪽에서 놓을 자리가 없다
     // 아래는 모두 구멍 가운데에서 잰 자리다.
     private static readonly Vector2 s_headOffset = new(1.25f, -0.125f);
+    private static readonly Vector2 s_headBesideSlide = new(1.3f, 0.3f); // 미끄럼틀 끝이 오른쪽 아래에 닿는다
     private static readonly Vector2 s_ringRadius = new(1.8f, 1f); // 처음 크기 구멍의 안쪽 겹이다
     private static readonly Vector2 s_rimRadius = new(1.15f, 0.55f);
     private static readonly Vector2 s_backDropOffset = new(0.85f, 0.5f);
@@ -57,6 +58,9 @@ public class HoleView : MonoBehaviour
     private bool _isWidening;
     private float _sizeRatio = 1f;
     private int _honeyPotCount;
+    private HoleView _neighbor;
+    private Vector2 _neighborCenter;
+    private SlideView _slide;
 
     private struct Piece
     {
@@ -89,12 +93,15 @@ public class HoleView : MonoBehaviour
     // 장물의 처진 끝이 들어서는 곳이다.
     public Vector2 EntryPoint => Center + (new Vector2(0.15f, -0.1f) * _sizeRatio);
 
+    // 땅에서 차지하는 자리다.
+    public Rect Area => new(Center - (s_rimRadius * _sizeRatio), s_rimRadius * (_sizeRatio * 2f));
+
     public float OpeningWidth => BaseOpeningWidth * _sizeRatio;
 
     private Vector2 Center => transform.position;
 
     // 구멍이 커지면 줄의 첫자리와 줄이 그만큼 함께 밀린다.
-    private Vector2 QueueHead => Center + (s_headOffset * _sizeRatio);
+    private Vector2 QueueHead => Center + ((_slide == null ? s_headOffset : s_headBesideSlide) * _sizeRatio);
 
     private void Awake()
     {
@@ -129,6 +136,26 @@ public class HoleView : MonoBehaviour
         _sizeRatio = ratio;
         _standArea = standArea;
         transform.localScale = new Vector3(ratio, ratio, 1f);
+    }
+
+    // 구멍이 둘이면 저마다 가까운 쪽 땅에만 무리를 세운다.
+    public void ShareWith(HoleView neighbor)
+    {
+        if (_neighbor != neighbor || _neighborCenter != neighbor.Center)
+        {
+            _neighbor = neighbor;
+            _neighborCenter = neighbor.Center;
+            _slots.Clear();
+        }
+    }
+
+    public void MakeRoomFor(SlideView slide)
+    {
+        if (_slide != slide)
+        {
+            _slide = slide;
+            _slots.Clear();
+        }
     }
 
     // 기다리는 무리는 꿀단지개미의 바깥에 선다.
@@ -168,13 +195,6 @@ public class HoleView : MonoBehaviour
 
     // 모인 개미는 구멍을 바라본다.
     public float FindQueueFacing(int index) => FindQueuePoint(index).x > Center.x ? -1f : 1f;
-
-    public void AddQueuePath(List<Vector2> path, Vector2 from, int index)
-    {
-        Vector2 goal = FindQueuePoint(index);
-        AddAround(path, from, goal);
-        path.Add(goal);
-    }
 
     // 곧장 가면 구멍 위를 지나는 길은 구멍 뒤쪽으로 돌아간다.
     public void AddAround(List<Vector2> path, Vector2 from, Vector2 goal)
@@ -292,6 +312,11 @@ public class HoleView : MonoBehaviour
             return false;
         }
 
+        if ((_slide != null && _slide.Area.Contains(point)) || IsNeighborCloser(point))
+        {
+            return false;
+        }
+
         foreach (Vector2 slot in _slots)
         {
             if (IsWithin(slot - point, SlotWidth, SlotHeight))
@@ -320,6 +345,20 @@ public class HoleView : MonoBehaviour
         }
 
         return true;
+    }
+
+    // 두 무리의 경계에서 몸이 겹치지 않게 몸 하나만큼 비운다.
+    private bool IsNeighborCloser(Vector2 point)
+    {
+        if (_neighbor == null)
+        {
+            return false;
+        }
+
+        float own = ((point - Center) / (s_ringRadius * _sizeRatio)).magnitude;
+        float other = ((point - _neighbor.Center) / (s_ringRadius * _neighbor._sizeRatio)).magnitude;
+
+        return own + (SlotWidth * 0.5f / s_ringRadius.x) > other;
     }
 
     private void AdvanceWidening(float deltaSeconds)

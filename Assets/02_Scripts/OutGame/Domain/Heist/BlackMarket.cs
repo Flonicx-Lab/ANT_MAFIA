@@ -21,9 +21,36 @@ public class BlackMarket
 
     public int GetCount(ShopItem item) => _countsByItem.GetValueOrDefault(item);
 
-    public bool HasEquipment(ColonyAntKind kind, ShopItem item)
+    public Dictionary<ShopItem, int> CopyCounts() => new(_countsByItem);
+
+    public bool HasEquipment(ColonyAntKind kind, ShopItem item) => FindEquipment(kind) == item;
+
+    // 그 유형이 찬 장비다. 맨몸이면 null이다.
+    public ShopItem? FindEquipment(ColonyAntKind kind)
     {
-        return _equipmentByKind.TryGetValue(kind, out ShopItem equipped) && equipped == item;
+        return _equipmentByKind.TryGetValue(kind, out ShopItem item) ? item : null;
+    }
+
+    // 장비를 일개미, 장수개미, 날개개미 순으로 다음 유형에 옮긴다. 그 유형이 이미 찼으면 서로 바꾼다.
+    // 옮길 장비가 없으면 거짓이다.
+    public bool TryMoveEquipment(ColonyAntKind from)
+    {
+        if (!_equipmentByKind.Remove(from, out ShopItem moved))
+        {
+            return false;
+        }
+
+        int kindCount = Enum.GetValues(typeof(ColonyAntKind)).Length;
+        var to = (ColonyAntKind)(((int)from + 1) % kindCount);
+
+        if (_equipmentByKind.TryGetValue(to, out ShopItem swapped))
+        {
+            _equipmentByKind[from] = swapped;
+        }
+
+        _equipmentByKind[to] = moved;
+
+        return true;
     }
 
     // 다음에 사는 장비를 찰 유형이다. 모두 찼으면 null이다.

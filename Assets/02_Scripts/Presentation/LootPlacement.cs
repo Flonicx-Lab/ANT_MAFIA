@@ -36,6 +36,7 @@ public class LootPlacement : MonoBehaviour
     }; // 주차 칸의 가로줄. 뒤 셋은 거리를 다 열기 전에 칸이 모자랄 때의 풀밭과 길가다
 
     [SerializeField] private Vector2[] _moonHomes = { new(26.8f, 4.6f) }; // 밤 언덕
+    [SerializeField] private MapGoodsView _goods;
 
     // 제 동네가 찼으면 엔진의 자리 가운데 빈 곳에 놓는다. 칸이 남은 장물은 반드시 놓여야 한다.
     public Vector2 Find(LootBiteView loot, Transform[] spots, IReadOnlyList<LootBiteView> others, ZoneView zone)
@@ -72,9 +73,10 @@ public class LootPlacement : MonoBehaviour
         };
     }
 
-    private static bool IsFree(Vector2 point, Vector2 size, IReadOnlyList<LootBiteView> others, ZoneView zone)
+    private bool IsFree(Vector2 point, Vector2 size, IReadOnlyList<LootBiteView> others, ZoneView zone)
     {
-        if (point.x + (size.x * 0.5f) > zone.FindOpenRight(point.y + (size.y * EdgeHeightRatio)) - CrateGap)
+        if (point.x + (size.x * 0.5f) > zone.FindOpenRight(point.y + (size.y * EdgeHeightRatio)) - CrateGap
+            || _goods.Covers(point, size))
         {
             return false;
         }

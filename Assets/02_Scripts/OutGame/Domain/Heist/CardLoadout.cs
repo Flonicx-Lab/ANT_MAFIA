@@ -5,10 +5,19 @@ public class CardLoadout
 {
     private const int CardsPerGroup = 6;
 
-    private readonly HashSet<CardKind> _cards = new();
+    private readonly List<CardKind> _cards = new(); // 얻은 순서가 칸의 순서다
     private readonly HashSet<SynergyKind> _synergies = new();
 
-    public CardTuning Tuning { get; }
+    public HeistTuning Tuning { get; }
+
+    // 총공격이 달려드는 장물이다. 없으면 null이다.
+    public Loot RushLoot { get; private set; }
+
+    // 구멍에 들어가는 돈의 배수다. 웃돈 거래가 바꾼다.
+    public decimal PriceRatio { get; private set; } = 1m;
+
+    public IReadOnlyCollection<CardKind> Cards => _cards;
+    public IReadOnlyCollection<SynergyKind> Synergies => _synergies;
 
     // 걷는 시간과 깨무는 시간이 평소의 몇 배로 흐르는지다. 돌격과 금 간 자리가 바꾼다.
     public double WalkPace { get; private set; } = 1d;
@@ -20,7 +29,7 @@ public class CardLoadout
     public double HoleBonusPerSecond => Has(CardKind.Shovel) ? Tuning.ShovelPerSecond : 0d;
     public double PickupRadiusRatio => Has(CardKind.BigPalm) ? Tuning.BigPalmRadiusRatio : 1d;
 
-    public CardLoadout(CardTuning tuning)
+    public CardLoadout(HeistTuning tuning)
     {
         Tuning = tuning;
     }
@@ -35,10 +44,20 @@ public class CardLoadout
 
     public bool Has(SynergyKind kind) => _synergies.Contains(kind);
 
-    public void Add(CardKind kind) => _cards.Add(kind);
+    public void Add(CardKind kind)
+    {
+        if (!_cards.Contains(kind))
+        {
+            _cards.Add(kind);
+        }
+    }
 
     // 처음 켜질 때만 참이다.
     public bool Activate(SynergyKind kind) => _synergies.Add(kind);
+
+    public void SetRush(Loot loot) => RushLoot = loot;
+
+    public void SetPriceRatio(decimal ratio) => PriceRatio = ratio;
 
     public void SetPace(double walkPace, double bitePace)
     {
