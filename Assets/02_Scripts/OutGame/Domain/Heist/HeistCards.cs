@@ -46,5 +46,5 @@ public class HeistCards
         Deck.CountPieces(pieces);
     }
 
-    private void OnSkillsSwept() => _purse.PickUp(_purse.GroundMoney.Amount);
+    private void OnSkillsSwept() => _purse.PickUp(_purse.GroundMoney.Amount, Loadout.PickupMoneyRatio);
 }

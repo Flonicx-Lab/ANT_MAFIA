@@ -11,6 +11,9 @@ public class Loot
     public bool IsTreasure { get; }
     public int RemainingPieces { get; private set; }
     public int BiterCount { get; private set; }
+
+    // 간부가 뜯고 있어 곁의 개미가 빨라진다.
+    public bool HasCapo => _capoCount > 0;
     public double LiftableSeconds { get; private set; }
     public double LiftRemainingSeconds { get; private set; }
     public double LiftSeconds { get; private set; }
@@ -29,6 +32,7 @@ public class Loot
     public decimal PaidAmount { get; private set; }
 
     private double _grantedSeconds;
+    private int _capoCount;
 
     // 플레이어가 훔치라고 눌렀다. 드는 도중에 저장해도 명령이 남게 들기 시작해도 지우지 않는다.
     public bool IsMarked { get; private set; }
@@ -58,6 +62,10 @@ public class Loot
     public void AddBiter() => BiterCount++;
 
     public void RemoveBiter() => BiterCount--;
+
+    public void AddCapo() => _capoCount++;
+
+    public void RemoveCapo() => _capoCount--;
 
     public void Mark() => IsMarked = true;
 

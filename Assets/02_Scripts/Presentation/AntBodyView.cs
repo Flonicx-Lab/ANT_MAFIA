@@ -74,6 +74,9 @@ public class AntBodyView : MonoBehaviour
     // 걸음의 길이와 숨 쉬는 빠르기다. 개미마다 조금씩 다르게 둔다.
     public float Rhythm { get; set; } = 1f;
 
+    // 입에 문 조각의 크기다. 일개미가 1이다.
+    public float LoadSize { get; set; } = 1f;
+
     // 0과 2 사이를 돈다. 1마다 한 걸음이다.
     public float StepPhase => _stepRatio + _swingGroup;
 
@@ -253,7 +256,8 @@ public class AntBodyView : MonoBehaviour
         float sway = Mathf.Sin((_stepRatio + _swingGroup) * Mathf.PI) * PieceSway;
         _piece.transform.localRotation = Quaternion.Euler(0f, 0f, sway);
         _pieceRatio = Mathf.MoveTowards(_pieceRatio, 1f, deltaSeconds / PieceGrowSeconds);
-        _piece.transform.localScale = _pieceScale * Mathf.Lerp(PieceStartSize, 1f, Mathf.SmoothStep(0f, 1f, _pieceRatio));
+        float growth = Mathf.Lerp(PieceStartSize, 1f, Mathf.SmoothStep(0f, 1f, _pieceRatio));
+        _piece.transform.localScale = _pieceScale * (LoadSize * growth);
 
         for (int i = 0; i < _legs.Length; i++)
         {

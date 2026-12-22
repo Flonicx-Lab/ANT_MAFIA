@@ -30,6 +30,7 @@ public class AntTipView : MonoBehaviour
     private Component _shown;
     private SortingGroup _shownSorting;
     private AntEvolution _writtenEvolution;
+    private bool _isWrittenCapo;
     private Vector2 _restPoint;
     private float _restSeconds;
 
@@ -38,6 +39,7 @@ public class AntTipView : MonoBehaviour
         public Transform Body;
         public HeistPurchase Type;
         public AntEvolution Evolution;
+        public bool IsCapo;
         public float Lift; // 나는 개미의 몸이 발 자리에서 뜬 높이다
     }
 
@@ -183,6 +185,7 @@ public class AntTipView : MonoBehaviour
         {
             ant.Type = worker.Type;
             ant.Evolution = worker.ShownEvolution;
+            ant.IsCapo = worker.IsCapo;
             ant.Lift = worker.BodyLift;
         }
 
@@ -216,9 +219,11 @@ public class AntTipView : MonoBehaviour
     private void Write(Ant ant)
     {
         _writtenEvolution = ant.Evolution;
+        _isWrittenCapo = ant.IsCapo;
         // 무슨 개미인지가 먼저 보이게 이름만 키우고 금빛으로 적는다.
-        string name = $"<size=125%><color=#FFD65A>{AntGuide.FindName(ant.Type)}</color></size>";
-        string text = $"{name}\n{AntGuide.DescribeJob(ant.Type, _tuning)}";
+        string name = ant.IsCapo ? AntGuide.CapoName : AntGuide.FindName(ant.Type);
+        string job = ant.IsCapo ? AntGuide.DescribeCapo(_tuning) : AntGuide.DescribeJob(ant.Type, _tuning);
+        string text = HideoutTipView.Compose(name, job);
 
         if (ant.Evolution != AntEvolution.None)
         {
@@ -243,7 +248,7 @@ public class AntTipView : MonoBehaviour
 
     private void Place(Ant ant)
     {
-        if (ant.Evolution != _writtenEvolution)
+        if (ant.Evolution != _writtenEvolution || ant.IsCapo != _isWrittenCapo)
         {
             Write(ant);
         }

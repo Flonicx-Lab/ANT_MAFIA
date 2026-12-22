@@ -63,6 +63,8 @@ public class AntTraffic
         return lost;
     }
 
+    public HeistAntView FindView(ColonyAnt ant) => _viewsByAnt[ant];
+
     public void OpenBridge(MoonBridgeView bridge) => Bridge = bridge;
 
     public bool IsOnBridge(Vector2 point) => Bridge != null && Bridge.Curve.IsOn(point);

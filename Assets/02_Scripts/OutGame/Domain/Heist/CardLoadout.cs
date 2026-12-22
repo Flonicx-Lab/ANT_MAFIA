@@ -27,7 +27,7 @@ public class CardLoadout
     public double BiteTimeRatio => Has(CardKind.Jaws) ? Tuning.JawsBiteTimeRatio : 1d;
     public double LiftStrengthRatio => Has(CardKind.Might) ? Tuning.MightLiftRatio : 1d;
     public double HoleBonusPerSecond => Has(CardKind.Shovel) ? Tuning.ShovelPerSecond : 0d;
-    public double PickupRadiusRatio => Has(CardKind.BigPalm) ? Tuning.BigPalmRadiusRatio : 1d;
+    public decimal PickupMoneyRatio => Has(CardKind.Bundle) ? Tuning.BundleMoneyRatio : 1m;
 
     public CardLoadout(HeistTuning tuning)
     {

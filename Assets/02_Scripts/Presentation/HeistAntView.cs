@@ -16,6 +16,7 @@ public class HeistAntView : MonoBehaviour
     [SerializeField] private AntWings _wings; // 날개개미만 있다
     [SerializeField] private AntEvolutionView _evolution;
     [SerializeField] private AntGearView _gear;
+    [SerializeField] private AntCapoView _capo;
     [SerializeField] private float _size = 1f; // 일개미가 1이다
     [SerializeField] private Vector2 _mouthOffset = new(0.37f, 0.275f); // 발 가운데 바닥에서 벌린 턱 사이까지다
 
@@ -46,6 +47,7 @@ public class HeistAntView : MonoBehaviour
     public bool IsCarriedAloft => _lift != null && _lift.HasGathered && _lift.IsAloft;
 
     public AntEvolution ShownEvolution => _evolution.Shown;
+    public bool IsCapo => _capo.IsShown;
     public float BodyLift => _wings != null ? _wings.Height * transform.localScale.y : 0f;
 
     public HeistPurchase Type => Ant.Kind switch
@@ -70,6 +72,7 @@ public class HeistAntView : MonoBehaviour
     public Vector2 MouthPosition => transform.TransformPoint(_mouthOffset);
 
     private Vector2 Position { get; set; }
+    private float SizeRatio => _evolution.SizeRatio * _capo.SizeRatio;
 
     private float Facing => Spot != null && Spot.IsRightSide(_slot) ? -1f : 1f;
 
@@ -87,6 +90,7 @@ public class HeistAntView : MonoBehaviour
         _pace.Restart(ant.RemainingSeconds);
         _shownState = ant.State;
         _evolution.Restore(ant.Evolution);
+        _capo.Restore(ant.IsCapo);
         Position = Hole.PickEmergePoint();
         _cargo = new AntCargo(_body, _gear);
         _glide = new AntGlide(_body, _size);
@@ -94,6 +98,8 @@ public class HeistAntView : MonoBehaviour
         _glide.PlaceAt(Position);
         _glide.EmergeFrom(Hole.transform.position);
     }
+
+    public void PutOnHat() => _capo.PutOnHat();
 
     // 이어 연 판에서만 부른다. 잡아 둔 길의 그만큼을 이미 걸은 것으로 옮긴다.
     public void SkipAhead(float pathRatio)
@@ -221,6 +227,7 @@ public class HeistAntView : MonoBehaviour
             return;
         }
 
+        _capo.Follow(deltaSeconds);
         transform.rotation = _traffic.FindTilt(this, TiltSpeed * deltaSeconds);
         Glide(deltaSeconds);
         Vector2 movement = _glide.LocalMovement;
@@ -246,11 +253,11 @@ public class HeistAntView : MonoBehaviour
 
         if ((IsOnBridge && !IsFlying) || (_lift != null && _lift.HasGathered))
         {
-            _glide.Ride(Dodge, deltaSeconds, _evolution.SizeRatio);
+            _glide.Ride(Dodge, deltaSeconds, SizeRatio);
             return;
         }
 
-        _glide.Follow(_route, Dodge, deltaSeconds, _evolution.SizeRatio);
+        _glide.Follow(_route, Dodge, deltaSeconds, SizeRatio);
     }
 
     // 엔진은 짐이 구멍에 들어갈 때 진화시키지만, 색은 조각이 입을 떠난 뒤에 바꾼다.
@@ -359,8 +366,9 @@ public class HeistAntView : MonoBehaviour
 
     private Vector2 CalculateStandPoint()
     {
-        float reach = (_mouthOffset.x * _size) - BiteDepth;
-        Vector2 stand = Spot.FindContact(_slot) - new Vector2(reach * Facing, _mouthOffset.y * _size);
+        float size = _size * _capo.SizeRatio;
+        float reach = (_mouthOffset.x * size) - BiteDepth;
+        Vector2 stand = Spot.FindContact(_slot) - new Vector2(reach * Facing, _mouthOffset.y * size);
 
         return _planner.IsCutOff(Spot) ? _planner.FindWaitPoint() : stand;
     }
