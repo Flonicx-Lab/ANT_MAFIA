@@ -86,14 +86,18 @@ public class HeistScreen : MonoBehaviour
             ? new HeistGame(prices, random)
             : HeistGame.Restore(prices, random, snapshot);
         Open(game, prices, snapshot == null);
-        _saver.Begin(repository, game, config.Version);
+        // 끝난 판은 저장하지 않는다. 기록이 확정되며 지워진 진행을 늦은 저장이 다시 만든다.
+        if (!game.IsFinished)
+        {
+            _saver.Begin(repository, game, config.Version);
+        }
 
         if (snapshot != null)
         {
             SpreadAnts();
         }
 
-        // 끝난 판은 마지막 저장이 이미 서버에 있다.
+        // 끝난 판은 마지막 저장이 이미 서버에 있어 바로 기록을 확정한다.
         if (game.IsFinished)
         {
             _finisher.Finish();
