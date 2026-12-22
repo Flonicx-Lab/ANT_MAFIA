@@ -110,6 +110,7 @@ public class HeistCrewTests
     [Test]
     public void OnlyUnpressedLiftsCountForBoss()
     {
+        _prices.Tuning.BossDelaySeconds = 0.2;
         HeistSnapshot snapshot = Open(LootKind.Sugar).CreateSnapshot();
         snapshot.Loots = new[]
         {

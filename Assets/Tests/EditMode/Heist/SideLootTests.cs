@@ -83,8 +83,8 @@ public class SideLootTests
     [Test]
     public void WineIsNeverBittenAndIsLiftedOnceAntsGather()
     {
-        HeistGame few = Open(LootKind.Donut, 11, Whole(LootKind.Wine, 60));
-        HeistGame enough = Open(LootKind.Donut, 12, Whole(LootKind.Wine, 60));
+        HeistGame few = Open(LootKind.Donut, 23, Whole(LootKind.Wine, 60));
+        HeistGame enough = Open(LootKind.Donut, 24, Whole(LootKind.Wine, 60));
 
         Run(few, 20d);
         Run(enough, 20d);

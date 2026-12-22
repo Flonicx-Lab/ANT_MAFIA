@@ -53,6 +53,7 @@ public class HeistMarketGoodsTests
         ColonyAnt soldier = new(ColonyAntKind.Soldier, 0d);
         ColonyAnt winged = new(ColonyAntKind.Winged, 0d);
         StageSpec stage = _prices.Stages[2];
+        double walk = stage.WalkSeconds;
 
         for (int i = 0; i < 3; i++)
         {
@@ -62,9 +63,9 @@ public class HeistMarketGoodsTests
         Assert.That(_stats.RollBiteAmount(worker), Is.EqualTo(2));
         Assert.That(_stats.RollBiteAmount(soldier), Is.EqualTo(5));
         Assert.That(_stats.RollBiteAmount(winged), Is.EqualTo(1));
-        Assert.That(_stats.CalculateReturnSeconds(worker, stage), Is.EqualTo(2.2).Within(0.001));
-        Assert.That(_stats.CalculateReturnSeconds(winged, stage), Is.EqualTo(2.2 * 0.4 * 0.5).Within(0.001));
-        Assert.That(_stats.CalculateCarrySeconds(winged, stage, _prices.Loots[0]), Is.EqualTo(2.2 * 0.4).Within(0.001));
+        Assert.That(_stats.CalculateReturnSeconds(worker, stage), Is.EqualTo(walk).Within(0.001));
+        Assert.That(_stats.CalculateReturnSeconds(winged, stage), Is.EqualTo(walk * 0.4 * 0.5).Within(0.001));
+        Assert.That(_stats.CalculateCarrySeconds(winged, stage, _prices.Loots[0]), Is.EqualTo(walk * 0.4).Within(0.001));
     }
 
     [Test]
