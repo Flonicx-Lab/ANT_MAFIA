@@ -35,6 +35,7 @@ public class CoinView : MonoBehaviour
     private Vector2 _leaveTarget;
     private float _age;
 
+    public float ViewRatio { private get; set; } = 1f;
     public CoinState State { get; private set; }
     public decimal Amount { get; private set; }
 
@@ -56,6 +57,11 @@ public class CoinView : MonoBehaviour
         ResetTo(amount, landing, CoinState.Flying);
         _from = from;
         Advance(0f);
+    }
+
+    public void Spread(Vector2 center, float factor)
+    {
+        Landing = center + ((Landing - center) * factor);
     }
 
     public void Lay(decimal amount, Vector2 landing)
@@ -136,8 +142,8 @@ public class CoinView : MonoBehaviour
     private void ShowRising(float progress)
     {
         Vector2 hole = _hole.position;
-        var position = Vector2.Lerp(_from, hole + new Vector2(0f, HoleTopY), progress);
-        bool isInHole = position.y > hole.y + InsideHoleY;
+        var position = Vector2.Lerp(_from, hole + new Vector2(0f, HoleTopY * ViewRatio), progress);
+        bool isInHole = position.y > hole.y + (InsideHoleY * ViewRatio);
         _art.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         _art.sortingOrder = isInHole ? InsideHoleOrder : PassageOrder;
         ShowSpinning(position);
@@ -146,12 +152,12 @@ public class CoinView : MonoBehaviour
 
     private void ShowInAir(float progress)
     {
-        Vector2 start = (Vector2)_hole.position + new Vector2(0f, HoleTopY);
+        Vector2 start = (Vector2)_hole.position + new Vector2(0f, HoleTopY * ViewRatio);
         var ground = Vector2.Lerp(start, Landing, progress);
         transform.position = ground;
         _art.maskInteraction = SpriteMaskInteraction.None;
         _art.sortingOrder = FlyingOrder;
-        ShowSpinning(ground + new Vector2(0f, ArcHeight * 4f * progress * (1f - progress)));
+        ShowSpinning(ground + new Vector2(0f, ArcHeight * ViewRatio * 4f * progress * (1f - progress)));
 
         // 구멍 위에는 그림자가 질 바닥이 없다.
         ShowShadow(Mathf.Clamp01((progress - 0.6f) / 0.4f));
@@ -192,7 +198,7 @@ public class CoinView : MonoBehaviour
     private void ShowLeaving(float progress)
     {
         var position = Vector2.Lerp(Landing, _leaveTarget, progress);
-        position.y += LeaveHop * Mathf.Sin(progress * Mathf.PI);
+        position.y += LeaveHop * ViewRatio * Mathf.Sin(progress * Mathf.PI);
 
         // 한꺼번에 주운 동전은 박자가 같아 돌리면 모두 함께 얇아진다.
         ShowFace(position, Vector2.one * Mathf.Lerp(1f, LeaveSize, progress));

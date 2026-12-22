@@ -54,8 +54,6 @@ public class PassageView : MonoBehaviour
         }
     }
 
-    private Vector2 Top => transform.position;
-
     private void Awake()
     {
         _receiverPosition = _receiver.localPosition;
@@ -117,8 +115,10 @@ public class PassageView : MonoBehaviour
 
         piece.Age += deltaSeconds;
         float progress = Mathf.Clamp01(piece.Age / FallSeconds);
-        var position = Vector2.Lerp(Top + s_topOffset, Top + s_bottomOffset, progress * progress);
-        position.x += SwayDistance * Mathf.Sin(progress * Mathf.PI * 2f);
+        // 화면이 멀어지면 지하를 거꾸로 키우므로 통로 안의 자리도 통로의 크기를 따른다.
+        var local = Vector2.Lerp(s_topOffset, s_bottomOffset, progress * progress);
+        local.x += SwayDistance * Mathf.Sin(progress * Mathf.PI * 2f);
+        Vector2 position = transform.TransformPoint(local);
         piece.Renderer.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, RollDegrees * progress));
 
         if (progress >= 1f)
