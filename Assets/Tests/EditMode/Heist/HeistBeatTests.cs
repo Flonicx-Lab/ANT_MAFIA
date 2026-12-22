@@ -84,6 +84,25 @@ public class HeistBeatTests
         CollectionAssert.AreEqual(new[] { LootKind.Moon }, snapshot.LiftedKinds);
     }
 
+    [Test]
+    public void 달은_절반이_남으면_더_뜯지_않고_들린다()
+    {
+        HeistGame game = CreateMoonGame(true, 400);
+        Loot moon = game.Loots.Single();
+        moon.TakePieces(int.MaxValue);
+        game.Advance(StepSeconds);
+        game.Advance(StepSeconds);
+        Loot fresh = game.Loots.Single();
+        fresh.TakePieces(fresh.RemainingPieces / 2 - 1);
+
+        Assert.IsFalse(game.CanLift(fresh));
+
+        Run(game, 600d);
+
+        Assert.IsTrue(fresh.IsKept);
+        Assert.That(fresh.RemainingPieces, Is.InRange(3900, 4000));
+    }
+
     private static void Run(HeistGame game, double seconds)
     {
         for (double elapsed = 0d; elapsed < seconds; elapsed += StepSeconds)
@@ -93,7 +112,7 @@ public class HeistBeatTests
     }
 
     // 달 열 조각만 남고 개미가 충분해 바로 들 수 있는 마지막 구역의 판이다.
-    private HeistGame CreateMoonGame(bool isBeatRequired)
+    private HeistGame CreateMoonGame(bool isBeatRequired, int antCount = 30)
     {
         var snapshot = new HeistSnapshot
         {
@@ -104,7 +123,7 @@ public class HeistBeatTests
             TheftsByLoot = new Dictionary<LootKind, int>(),
             UnlockedLoot = LootKind.Moon,
             CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.Boss, 1 } },
-            Ants = Enumerable.Range(0, 30).Select(_ => new HeistAntSnapshot
+            Ants = Enumerable.Range(0, antCount).Select(_ => new HeistAntSnapshot
             {
                 Kind = ColonyAntKind.Worker,
                 Evolution = AntEvolution.None,
