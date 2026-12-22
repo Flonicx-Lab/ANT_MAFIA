@@ -21,7 +21,7 @@
 | 결정 | 근거 | 보이면 틀린 것 |
 | --- | --- | --- |
 | 최대 크기는 1920x1080에서 가장 크게 보일 때보다 큰 2의 거듭제곱이다 | 화면 픽셀보다 촘촘한 원화는 보이지 않는다 | 고치기 전보다 흐리다 |
-| 줄인 크기가 2의 거듭제곱인 그림만 압축한다 | 여백을 더하지 않아도 된다. 나머지는 줄인 것만으로 작다 | 윤곽선에 네모 얼룩이 있다 |
+| 밉맵이 있으면 2의 거듭제곱, 없으면 4의 배수로 줄어드는 그림만 압축한다 | 여백을 더하지 않아도 된다. 나머지는 줄인 것만으로 작다 | 윤곽선에 네모 얼룩이 있다 |
 | 원본 그림에 투명 여백을 더하지 않는다 | 셰이더가 그림 좌표 0~1을 그림 끝으로 읽어 물린 자국과 빛이 어긋난다 | 빛이 그림에서 떨어진다 |
 | 가림막으로만 쓰는 `Floor_TableCorner`는 32로 줄인다 | 불투명한 네모 모양만 쓴다 | 땅이 단면 아래로 비친다 |
 | 거의 1대1로 보이는 `Underground`, `Front_*`, UI_R5는 그대로 둔다 | 줄이면 흐려진다 | - |
@@ -30,13 +30,13 @@
 
 | 잰 것 | 전 | 후 |
 | --- | --- | --- |
-| 빌드에 들어가는 그림의 메모리 | 327.6MB | 99.1MB |
-| 그중 땅 그림을 뺀 나머지 | 266.0MB | 37.5MB |
+| 빌드에 들어가는 그림의 메모리 | 377.8MB | 105.6MB |
+| 그중 땅 그림을 뺀 나머지 | 316.2MB | 44.0MB |
 | 빌드에 들어가는 글꼴 그림 | 14.2MB | 5.1MB |
 
 - 에디터에서 잰 값이다. 웹 빌드의 실제 용량은 빌드해야 안다. 고치기 전 웹 빌드의 압축된 데이터는 123.6MB였다.
 - 줄인 그림의 월드 크기 차이는 가장 큰 것이 0.8%(꿀단지개미 다리)이고, 대부분 0.2% 아래다.
-- 남은 그림의 62%가 땅 그림 한 장이다. 기준 C에 따라 그대로 둔다.
+- 남은 그림의 58%가 땅 그림 한 장이다. 기준 C에 따라 그대로 둔다.
 
 ## 빌드에서 뺀 글꼴
 
@@ -48,14 +48,16 @@
 빌드에 들어가지 않으므로 웹 용량과는 관계없다. 지우지 않았다.
 
 - `Assets/07_Fonts/NotoSansKR` 폴더: 쓰는 곳이 없다.
-- `Art/Environment`: Cloth, Decor_Leaves, Garden_Edge, Hole_Manhole, Hole_Soil, Plate, Shade_Edge, Space, Stage01_Integrated, Street
+- `Art/Environment`: Cloth, Decor_Leaves, Garden_Edge, Hole_Manhole, Plate, Shade_Edge, Space, Stage01_Integrated, Street
 - `Art/Ants/Gear_Strap`, `Art/Market`: Crest_Ant, Market_Dock
 - `Art/UI_R5/Icons`: Icon_Contract, Icon_Pheromone, Icon_Recruit, Icon_Strength
+- `Art/Cards/Effect_CoinClink`
 - `Temp`: T_Ring, T_Square, T_Triangle
 
 ## 새 그림을 넣을 때
 
-- 최대 크기는 1920x1080에서 가장 크게 보일 때보다 큰 2의 거듭제곱으로 둔다. 카드 그림도 같다.
+- 최대 크기는 1920x1080에서 가장 크게 보일 때보다 큰 2의 거듭제곱으로 둔다.
+- 밉맵이 없는 그림은 줄인 가로세로가 모두 4의 배수가 되는 최대 크기를 고른다. 카드와 카드 효과가 그렇게 압축된다.
 - 상점의 개미 아이콘 둘은 192다. 128은 밉맵 단계가 어긋나 흐려졌다.
 
 ## 그림별 측정
@@ -72,6 +74,9 @@
 | Table_Front | 1628x199 | 1416 | 1628x199 | RGBA32 | 1684 |
 | Target_Sugar | 1312x1199 | 197 | 512x468 | RGBA32 | 1248 |
 | Front_Night | 940x234 | 818 | 940x234 | RGBA32 | 1145 |
+| Card_Legendary | 416x604 | 450 | 416x604 | RGBA32 | 982 |
+| Card_Rare | 413x604 | 450 | 413x604 | RGBA32 | 974 |
+| Card_Common | 411x604 | 450 | 411x604 | RGBA32 | 970 |
 | Market_Station | 1536x1024 | 447 | 512x341 | RGBA32 | 908 |
 | Market_StationFront | 1536x1024 | 447 | 512x341 | RGBA32 | 908 |
 | Market_Crate | 1536x1024 | 464 | 512x341 | RGBA32 | 908 |
@@ -101,19 +106,41 @@
 | Hideout_DeskPhone | 500x392 | 179 | 256x201 | RGBA32 | 268 |
 | Hideout_Desk | 500x392 | 168 | 256x201 | RGBA32 | 268 |
 | Honey_Road | 1024x46 | 재지 않음 | 1024x46 | RGBA32 | 244 |
+| Card_Jaws | 580x566 | 338 | 496x484 | DXT5 | 234 |
+| Card_EndlessMarch | 629x661 | 314 | 472x496 | DXT5 | 229 |
 | Ant_Merchant | 1536x1024 | 230 | 256x171 | RGBA32 | 227 |
+| Card_Broom | 589x594 | 327 | 472x476 | DXT5 | 219 |
 | Icon_Hand | 215x256 | 81 | 215x256 | RGBA32 | 215 |
+| Card_AllOut | 1028x887 | 345 | 496x428 | DXT5 | 207 |
+| Card_Whistle | 849x812 | 345 | 460x440 | DXT5 | 198 |
 | Evolution_Wind | 700x400 | 87 | 256x146 | RGBA32 | 194 |
+| Card_Premium | 906x843 | 345 | 460x428 | DXT5 | 192 |
 | Gear_Bag | 192x191 | 30 | 192x191 | RGBA32 | 191 |
+| Card_AntRain | 646x664 | 321 | 432x444 | DXT5 | 187 |
 | Market_Receiver | 1774x887 | 268 | 512x256 | DXT5 | 171 |
 | Target_Car_Inner | 1774x887 | 290 | 512x256 | DXT5 | 171 |
 | Target_Car_Whole | 1774x887 | 170 | 512x256 | DXT5 | 171 |
 | Target_Car | 1774x887 | 290 | 512x256 | DXT5 | 171 |
+| Card_Shovel | 548x586 | 309 | 404x432 | DXT5 | 170 |
+| Card_MoneyWhirl | 622x616 | 333 | 416x412 | DXT5 | 167 |
+| Card_Overtime | 574x603 | 314 | 396x416 | DXT5 | 161 |
+| Card_Raid | 487x674 | 238 | 344x476 | DXT5 | 160 |
+| Card_TunnelNet | 696x563 | 345 | 440x356 | DXT5 | 153 |
+| Card_Slingshot | 527x595 | 292 | 372x420 | DXT5 | 153 |
+| Card_GoldPiece | 550x533 | 341 | 388x376 | DXT5 | 142 |
+| Card_Charge | 748x539 | 345 | 444x320 | DXT5 | 139 |
+| Card_BigPalm | 565x565 | 330 | 376x376 | DXT5 | 138 |
+| Card_GoldCannon | 685x596 | 345 | 400x348 | DXT5 | 136 |
+| Card_ChainHeist | 680x518 | 345 | 420x320 | DXT5 | 131 |
 | Ant_Soldier | 1536x1024 | 78 | 192x128 | RGBA32 | 128 |
 | Ant_Worker | 1536x1024 | 78 | 192x128 | RGBA32 | 128 |
+| Card_Tunnel | 713x482 | 345 | 432x292 | DXT5 | 123 |
 | Gear_Teeth | 160x145 | 16 | 160x145 | RGBA32 | 121 |
 | Coin_Face | 152x150 | 39 | 152x150 | RGBA32 | 119 |
+| Card_Might | 441x588 | 248 | 288x384 | DXT5 | 108 |
+| Card_Domino | 679x481 | 345 | 384x272 | DXT5 | 102 |
 | Mafia_Pin | 153x160 | 16 | 153x160 | RGBA32 | 96 |
+| Effect_ShockRing | 792x371 | 324 | 444x208 | DXT5 | 90 |
 | Coin_Flat | 158x106 | 39 | 158x106 | RGBA32 | 87 |
 | Cargo_Stage2to5_Atlas | 1254x1254 | 94 | 256x256 | DXT5 | 85 |
 | Cargo_Sugar_Gold | 256x256 | 74 | 256x256 | DXT5 | 85 |
@@ -163,9 +190,13 @@
 | Collector_Part_Abdomen | 561x393 | 27 | 128x90 | RGBA32 | 60 |
 | Winged_Part_Abdomen | 462x321 | 19 | 128x89 | RGBA32 | 59 |
 | Shop_Walk | 256x177 | 78 | 128x89 | RGBA32 | 59 |
+| Shop_BottomDeal | 485x436 | 78 | 128x115 | RGBA32 | 58 |
 | Shop_Slide | 256x218 | 78 | 128x109 | RGBA32 | 55 |
 | Winged_Part_WingOpen | 522x323 | 21 | 128x79 | RGBA32 | 52 |
+| Effect_Crack | 722x380 | 273 | 304x160 | DXT5 | 48 |
 | Evolution_Glint | 85x102 | 재지 않음 | 85x102 | RGBA32 | 45 |
+| Hole_Soil | 1774x887 | 140 | 256x128 | DXT5 | 43 |
+| Effect_Burst | 607x562 | 173 | 216x200 | DXT5 | 42 |
 | Winged_Part_WingFolded | 546x244 | 22 | 128x57 | RGBA32 | 38 |
 | Shadow_Wide | 256x128 | 120 | 256x128 | DXT5 | 32 |
 | Shadow_Contact | 256x128 | 479 | 256x128 | DXT5 | 32 |
@@ -174,6 +205,7 @@
 | Collector_Part_LegStraight | 178x506 | 10 | 45x128 | RGBA32 | 30 |
 | Ant_Part_LegStraight | 179x514 | 24 | 45x128 | RGBA32 | 30 |
 | Soldier_Part_LegStraight | 181x523 | 14 | 44x128 | RGBA32 | 29 |
+| Effect_Dust | 734x321 | 216 | 256x112 | DXT5 | 28 |
 | Winged_Part_HeadClosed | 592x591 | 22 | 128x128 | DXT5 | 21 |
 | Hideout_Glow | 128x128 | 242 | 128x128 | DXT5 | 21 |
 | Cargo_Sugar | 1254x1254 | 74 | 128x128 | DXT5 | 21 |
@@ -182,6 +214,7 @@
 | Crumb_2 | 206x186 | 9 | 64x58 | RGBA32 | 19 |
 | Crumb_3 | 197x172 | 9 | 64x56 | RGBA32 | 19 |
 | Crumb_1 | 137x164 | 9 | 53x64 | RGBA32 | 18 |
+| Effect_Wind | 691x393 | 86 | 176x100 | DXT5 | 17 |
 | Cargo_Moon | 1254x1254 | 34 | 128x128 | DXT5 | 16 |
 | Shop_Ledger | 256x232 | 78 | 128x116 | DXT5 | 15 |
 | Crumb_4 | 190x190 | 9 | 64x64 | DXT5 | 5 |
