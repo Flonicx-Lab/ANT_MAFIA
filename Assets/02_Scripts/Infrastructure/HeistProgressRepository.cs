@@ -1,0 +1,202 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+// 새 엔진의 저장 형식을 서버에 남기고 읽고 검사한다.
+public class HeistProgressRepository
+{
+    private const string SavePath = "run_progress?on_conflict=user_id";
+    private const string LoadPath = "run_progress?select=progress";
+    private const string MergeAndSkipResponse = "resolution=merge-duplicates,return=minimal";
+
+    private readonly AuthSession _session;
+
+    public HeistProgressRepository(AuthSession session)
+    {
+        _session = session;
+    }
+
+    // 이어 갈 기록이 없으면 Snapshot이 null이다. 값이 온전하지 않으면 InvalidDataException을 던진다.
+    public async Awaitable<(HeistSnapshot Snapshot, int ConfigVersion)> LoadAsync(CancellationToken cancellationToken)
+    {
+        string json = await _session.GetAsync(LoadPath, cancellationToken);
+        return Parse(json);
+    }
+
+    // 서버가 받았다는 응답이 와야 끝난다. 실패하면 ServerException을 던진다.
+    public async Awaitable SaveAsync(HeistSnapshot snapshot, int configVersion, CancellationToken cancellationToken)
+    {
+        var body = new
+        {
+            progress = new JRaw(CreateProgressJson(snapshot, configVersion)),
+            updated_at = DateTime.UtcNow,
+        };
+
+        await _session.PostAsync(SavePath, JsonConvert.SerializeObject(body), MergeAndSkipResponse, cancellationToken);
+    }
+
+    // stageIndex는 서버의 판 끝내기 함수가 읽으므로 progress 바로 아래에 둔다.
+    public static string CreateProgressJson(HeistSnapshot snapshot, int configVersion)
+    {
+        var progress = new
+        {
+            stageIndex = snapshot.StageIndex,
+            configVersion,
+            heist = new
+            {
+                balance = snapshot.Balance.Amount,
+                groundMoney = snapshot.GroundMoney.Amount,
+                unlockedLoot = snapshot.UnlockedLoot.ToString(),
+                errandLoot = snapshot.ErrandLoot?.ToString(),
+                isFinished = snapshot.IsFinished,
+                purchases = snapshot.CountsByPurchase.ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
+                ants = snapshot.Ants.Select(ant => new
+                {
+                    kind = ant.Kind.ToString(),
+                    evolution = ant.Evolution.ToString(),
+                    carries = ant.CarryCounts,
+                }),
+                loots = snapshot.Loots.Select(loot => new
+                {
+                    kind = loot.Kind.ToString(),
+                    pieces = loot.RemainingPieces,
+                }),
+                market = new
+                {
+                    counts = snapshot.CountsByItem.ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
+                    equipment = snapshot.EquipmentByKind.ToDictionary(
+                        pair => pair.Key.ToString(),
+                        pair => pair.Value.ToString()),
+                    ruleOffer = snapshot.RuleOffer?.ToString(),
+                },
+            },
+        };
+
+        return JsonConvert.SerializeObject(progress);
+    }
+
+    // heist가 없는 옛 형식 기록은 기록 없음으로 읽는다.
+    public static (HeistSnapshot Snapshot, int ConfigVersion) Parse(string json)
+    {
+        try
+        {
+            JArray rows = ReadRows(json);
+            if (rows.Count == 0)
+            {
+                return default;
+            }
+
+            var progress = (JObject)rows[0]["progress"];
+            JToken heist = progress["heist"];
+            if (heist == null)
+            {
+                return default;
+            }
+
+            int configVersion = (int)progress["configVersion"];
+            HeistSnapshot snapshot = ParseSnapshot((int)progress["stageIndex"], heist);
+            Validate(snapshot, configVersion);
+
+            return (snapshot, configVersion);
+        }
+        catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
+            or InvalidCastException or FormatException or InvalidOperationException or OverflowException)
+        {
+            throw new InvalidDataException("저장된 진행에 빠졌거나 형식이 틀린 값이 있습니다.", exception);
+        }
+    }
+
+    // 돈이 double을 거치며 달라지지 않도록 소수를 decimal로 읽는다.
+    private static JArray ReadRows(string json)
+    {
+        using var reader = new JsonTextReader(new StringReader(json)) { FloatParseHandling = FloatParseHandling.Decimal };
+
+        return JArray.Load(reader);
+    }
+
+    private static HeistSnapshot ParseSnapshot(int stageIndex, JToken heist)
+    {
+        JToken market = heist["market"];
+
+        return new HeistSnapshot
+        {
+            StageIndex = stageIndex,
+            Balance = new Money((decimal)heist["balance"]),
+            GroundMoney = new Money((decimal)heist["groundMoney"]),
+            UnlockedLoot = ParseName<LootKind>((string)heist["unlockedLoot"]),
+            ErrandLoot = ParseOptionalName<LootKind>(heist["errandLoot"]),
+            IsFinished = (bool)heist["isFinished"],
+            CountsByPurchase = ((JObject)heist["purchases"]).Properties().ToDictionary(
+                property => ParseName<HeistPurchase>(property.Name),
+                property => (int)property.Value),
+            Ants = ((JArray)heist["ants"]).Select(ParseAnt).ToArray(),
+            Loots = ((JArray)heist["loots"]).Select(ParseLoot).ToArray(),
+            CountsByItem = ((JObject)market["counts"]).Properties().ToDictionary(
+                property => ParseName<ShopItem>(property.Name),
+                property => (int)property.Value),
+            EquipmentByKind = ((JObject)market["equipment"]).Properties().ToDictionary(
+                property => ParseName<ColonyAntKind>(property.Name),
+                property => ParseName<ShopItem>((string)property.Value)),
+            RuleOffer = ParseOptionalName<ShopItem>(market["ruleOffer"])
+        };
+    }
+
+    private static HeistAntSnapshot ParseAnt(JToken ant)
+    {
+        return new HeistAntSnapshot
+        {
+            Kind = ParseName<ColonyAntKind>((string)ant["kind"]),
+            Evolution = ParseName<AntEvolution>((string)ant["evolution"]),
+            CarryCounts = ((JArray)ant["carries"]).Select(count => (int)count).ToArray()
+        };
+    }
+
+    private static HeistLootSnapshot ParseLoot(JToken loot)
+    {
+        return new HeistLootSnapshot
+        {
+            Kind = ParseName<LootKind>((string)loot["kind"]),
+            RemainingPieces = (int)loot["pieces"]
+        };
+    }
+
+    // 값이 가격표의 최대를 넘는 것은 거절하지 않는다. 더 사거나 놓지 못할 뿐이다.
+    private static void Validate(HeistSnapshot snapshot, int configVersion)
+    {
+        bool hasUsableStage = snapshot.StageIndex >= 0 && snapshot.StageIndex <= (int)LootKind.Earth
+            && (int)snapshot.UnlockedLoot <= snapshot.StageIndex;
+        bool hasUsableAnts = snapshot.Ants.Count > 0 && snapshot.Ants.All(ant =>
+            ant.CarryCounts.Count == (int)LootKind.Earth && ant.CarryCounts.All(count => count >= 0));
+        IEnumerable<int> counts = snapshot.CountsByPurchase.Values.Concat(snapshot.CountsByItem.Values);
+        bool hasUsableCounts = counts.All(count => count >= 0)
+            && snapshot.Loots.All(loot => loot.RemainingPieces >= 1);
+
+        if (configVersion < 1 || !hasUsableStage || !hasUsableAnts || !hasUsableCounts)
+        {
+            throw new InvalidDataException("저장된 진행의 구역, 개미, 횟수, 남은 조각이 맞지 않습니다.");
+        }
+    }
+
+    // 값이 비어 있는 것은 받고, 항목 자체가 빠진 것은 거절한다.
+    private static T? ParseOptionalName<T>(JToken token) where T : struct, Enum
+    {
+        return token?.Type == JTokenType.Null ? null : ParseName<T>((string)token);
+    }
+
+    // 숫자나 쉼표 목록은 정의되지 않은 값이 될 수 있어 이름만 받는다.
+    private static T ParseName<T>(string name) where T : struct, Enum
+    {
+        if (name == null || !Enum.TryParse(name, out T value) || !Enum.IsDefined(typeof(T), value)
+            || value.ToString() != name)
+        {
+            throw new InvalidDataException($"알 수 없는 값입니다: {name}");
+        }
+
+        return value;
+    }
+}
