@@ -4,11 +4,11 @@
 
 ## 코드 규칙
 
-- 코드를 쓰거나 고치기 전에 Docs/코드스타일_요약.md를 읽고 따른다. 코드 이름, 구조, 주석, 형식, 승인과 보고, 커밋이 여기에 있다. 판단이 애매할 때만 Docs/코드스타일_규칙서.md에서 해당 번호 항목을 읽는다.
-- 코드를 쓰거나 고치기 전에 루트의 .editorconfig도 읽는다. 정적 필드 `s_` 접두사 같은 이름 규칙이 여기에 있다. 요약에는 다 들어 있지 않다.
-- Claude는 요약과 .editorconfig를 읽기 전에는 훅이 .cs 쓰기와 수정을 막는다.
+- 코드를 쓰거나 고치기 전에 Docs/코드스타일_요약.md를 읽고 따른다. 요약이 가리키는 상황이거나 판단이 애매할 때만 Docs/코드스타일_규칙서.md에서 그 번호 항목을 읽는다.
+- .editorconfig는 읽지 않는다. 서식 도구와 커밋 검사가 대신 확인하고, 틀린 곳만 알려 준다.
+- Claude는 요약을 Read 도구로 읽기 전에는 훅이 .cs 쓰기와 수정을 막는다.
 
-- 구조도(9.6)는 Docs/구조도.md에 둔다.
+- 구조도(9.6)는 Docs/구조도.md에 둔다. 전체를 읽지 않고 고칠 클래스 이름으로 찾아 그 줄만 읽는다.
 
 ### 규칙서 예외
 
@@ -28,7 +28,7 @@
 
 1. 메시지 첫 줄은 `종류: 한국어 제목`이다. 종류는 feat, fix, refactor, perf, docs, test, chore, style, asset, build, ci, revert 중 하나다.
 2. 첫 줄 다음에 빈 줄을 두고, 왜 바꿨는지 본문을 1줄 이상 쓴다.
-3. Assets/02_Scripts의 .cs 파일이 들어가면 `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`을 먼저 실행해 통과시킨다.
+3. Assets/02_Scripts의 .cs 파일이 들어가면 `dotnet format Tools/Lint/Lint.csproj --severity warn`을 먼저 실행한다. 고칠 수 있는 것은 도구가 고치고, 남은 이름 경고만 직접 고친다.
 4. 씬(.unity)은 Force Text(YAML)로 저장된 것만 커밋한다. 파일 첫 줄이 `%YAML`이어야 한다.
 
 - 훅(.husky/pre-commit, .husky/commit-msg)을 건너뛰지 않는다.
