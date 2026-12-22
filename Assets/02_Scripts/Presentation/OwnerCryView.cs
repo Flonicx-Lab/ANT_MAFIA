@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-// 진짜 장물이 들려 갈 때 막힌 땅의 주인이 지르는 말을 풍선으로 띄운다.
+// 진짜 장물이 들려 갈 때 다음 구역의 주인이 지르는 말을 풍선으로 띄운다.
 public class OwnerCryView : MonoBehaviour
 {
     private const float ShowSeconds = 2.8f;
@@ -12,6 +13,7 @@ public class OwnerCryView : MonoBehaviour
     private const float ShakeSpeed = 55f;
     private const float ShakeSeconds = 0.6f;
     private const float MarginPixels = 14f;
+    private const float TailInset = 34f; // 꼬리가 풍선의 둥근 모서리까지 가지 않게 남기는 폭이다
     private const float PlayAreaRatio = 0.7375f; // 상점이 덮지 않는 왼쪽 화면이다
 
     // LootKind 순서다. 달에는 주인이 없다.
@@ -24,6 +26,7 @@ public class OwnerCryView : MonoBehaviour
     [SerializeField] private Canvas _canvas;
     [SerializeField] private ZoneView _zone;
     [SerializeField] private RectTransform _bubble;
+    [SerializeField] private RectTransform _tail;
     [SerializeField] private CanvasGroup _group;
     [SerializeField] private TMP_Text _label;
 
@@ -42,8 +45,7 @@ public class OwnerCryView : MonoBehaviour
             if (loot.Loot.IsTreasure && loot.Loot != _stolen && loot.Loot.IsBeingLifted && loot.Lift.HasGathered)
             {
                 _stolen = loot.Loot;
-                _age = 0f;
-                _label.text = s_cries[(int)loot.Loot.Kind];
+                Cry(s_cries[(int)loot.Loot.Kind]);
             }
         }
 
@@ -56,6 +58,15 @@ public class OwnerCryView : MonoBehaviour
         }
     }
 
+    // 꺼진 풍선은 글에 맞춰 커지지 않으므로 켠 뒤에 적는다.
+    private void Cry(string text)
+    {
+        _age = 0f;
+        _bubble.gameObject.SetActive(true);
+        _label.text = text;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
+    }
+
     private void ShowBubble()
     {
         float scale = _canvas.scaleFactor;
@@ -65,6 +76,9 @@ public class OwnerCryView : MonoBehaviour
         float shake = Mathf.Sin(_age * ShakeSpeed) * ShakePixels * scale * Mathf.Clamp01(1f - (_age / ShakeSeconds));
         float x = Mathf.Clamp(mouth.x, half.x + margin, (Screen.width * PlayAreaRatio) - half.x - margin);
         float y = Mathf.Clamp(mouth.y + half.y, half.y + margin, Screen.height - half.y - margin);
+        float tailReach = (_bubble.rect.width * 0.5f) - TailInset;
+        float tailX = Mathf.Clamp((mouth.x - x) / scale, -tailReach, tailReach);
+        _tail.anchoredPosition = new Vector2(tailX, _tail.anchoredPosition.y);
         _bubble.position = new Vector2(x + shake, y);
         _bubble.localScale = Vector3.one * Mathf.SmoothStep(0.4f, 1f, _age / PopSeconds);
         _group.alpha = Mathf.Clamp01((ShowSeconds - _age) / FadeSeconds);

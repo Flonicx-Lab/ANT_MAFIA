@@ -475,7 +475,7 @@ public class HeistGameTests
     }
 
     [Test]
-    public void StolenKindsAreLiftedByThemselvesFromHalf()
+    public void StolenKindsAreLiftedByThemselvesWhenStrongEnough()
     {
         HeistSnapshot snapshot = CreateGame().CreateSnapshot();
         snapshot.LiftedKinds = new[] { LootKind.Sugar, LootKind.Car };
@@ -490,6 +490,12 @@ public class HeistGameTests
         Assert.That(game.Loots.Where(loot => loot.IsBeingLifted).Select(loot => loot.Kind),
             Is.EqualTo(new[] { LootKind.Sugar, LootKind.Car }));
         Assert.That(game.Loots.Last().IsBeingLifted, Is.False);
+
+        snapshot.Loots = new[] { snapshot.Loots[snapshot.Loots.Count - 1] };
+        snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 20).ToArray();
+        HeistGame strong = HeistGame.Restore(_prices, new Random(1), snapshot);
+        Run(strong, 0.5);
+        Assert.That(strong.Loots[0].IsBeingLifted, Is.True);
     }
 
     [Test]
@@ -504,10 +510,10 @@ public class HeistGameTests
             game.Advance(0.1);
         }
 
-        // 12조각이 절반이 되게 해 진짜 장물을 드러낸다. 다섯 마리가 들 수 있는 힘이다.
+        // 12조각이 절반이 되게 해 진짜 장물을 드러낸다. 필요한 힘의 세 배를 부르므로 다섯 마리가 온다.
         _prices.Loots[0].Pieces = 24;
         _prices.Loots[0].BiteSeconds = 100;
-        _prices.Tuning.LiftStrength = 0.41;
+        _prices.Tuning.LiftStrength = 1.21;
         game.Advance(0.01);
         Loot last = game.Loots[2];
         Assert.That(game.Steal(last), Is.EqualTo(HeistFailure.None));

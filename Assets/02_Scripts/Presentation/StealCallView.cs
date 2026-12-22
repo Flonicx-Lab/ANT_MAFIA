@@ -20,8 +20,8 @@ public class StealCallView : MonoBehaviour
     private float _closeUpRatio;
     private bool _isSlow;
 
-    // 다른 신호가 겹쳐 뜨지 않게 하는 데 쓴다.
-    public bool IsCalling => _target != null;
+    // 지금 부르는 장물이다. 없으면 null이다.
+    public LootBiteView Target => _target;
 
     // 아직 아무것도 통째로 훔치지 않은 판이다.
     private bool IsFirst
@@ -42,7 +42,13 @@ public class StealCallView : MonoBehaviour
 
     private void OnDisable() => ApplySlow(false);
 
-    public void Begin(HeistGame game) => _game = game;
+    // 느린 화면에서 멈춤 창으로 나갔다 오면 멈춤 창이 느린 빠르기를 되돌려 놓을 수 있어, 새 판은 늘 제 빠르기로 연다.
+    public void Begin(HeistGame game)
+    {
+        _game = game;
+        _isSlow = false;
+        Time.timeScale = 1f;
+    }
 
     // 멈춤 창이나 카드가 게임을 멈춘 동안에는 부르지 않는다. 멈춤을 이 느린 화면이 풀지 않게 한다.
     public void Follow(IReadOnlyList<LootBiteView> loots)
@@ -72,7 +78,9 @@ public class StealCallView : MonoBehaviour
         MoveCamera(isCloseUp);
     }
 
-    private static bool IsWaiting(Loot loot) => loot.IsTreasure && loot.IsKept && !loot.IsBeingLifted && !loot.IsMarked;
+    // 판이 끝나면 눌러도 들리지 않으므로 부르지 않는다.
+    private bool IsWaiting(Loot loot) => !_game.IsFinished
+        && loot.IsTreasure && loot.IsKept && !loot.IsBeingLifted && !loot.IsMarked;
 
     // 둘이 함께 기다리면 먼저 부르던 것을 끝까지 부른다.
     private LootBiteView FindTarget(IReadOnlyList<LootBiteView> loots)

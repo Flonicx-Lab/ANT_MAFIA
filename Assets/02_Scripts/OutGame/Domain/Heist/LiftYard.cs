@@ -7,7 +7,9 @@ public class LiftYard
     public const double BeatLeadSeconds = 1.2d; // 모여들고 들썩이는 화면 시간이다
     private const double BeatStepSeconds = 0.25d;
     private const double BeatTipSeconds = 0.5d; // 구멍 앞에서 기우는 화면 시간이다
-    private const double LiftablePieceRatio = 0.5d; // 이만큼 남았을 때부터 들 수 있다
+    private const double RevealPieceRatio = 0.5d; // 진짜 장물은 이만큼 남았을 때 드러난다
+    private const double TreasureCrewRatio = 3d; // 진짜 장물에는 필요한 힘보다 많이 불러 다 함께 훔친다
+    private const double WeightPower = 3d; // 온전할수록 이만큼 가파르게 무거워, 절반보다 많으면 센 무리만 든다
 
     // 절반 남은 장물을 드는 힘이다. 그 종류를 여는 때의 빈 개미가 들 만한 값으로 재서 정했다. 달은 남은 조각만큼 든다.
     private static readonly double[] s_halfStrengths = { 2d, 10d, 45d, 150d };
@@ -81,7 +83,7 @@ public class LiftYard
             return strength > 0d;
         }
 
-        return IsWhole(loot) && CalculateNeededStrength(loot) <= strength;
+        return IsAllowed(loot) && CalculateNeededStrength(loot) <= strength;
     }
 
     // 박자는 한 번에 하나만 맞출 수 있다.
@@ -107,7 +109,8 @@ public class LiftYard
             loot.StartLift(liftSeconds);
         }
 
-        _crew.Rally(loot, CalculateNeededStrength(loot), liftSeconds);
+        double crewRatio = loot.IsTreasure ? TreasureCrewRatio : 1d;
+        _crew.Rally(loot, CalculateNeededStrength(loot) * crewRatio, liftSeconds);
 
         return HeistFailure.None;
     }
@@ -200,17 +203,13 @@ public class LiftYard
 
     private bool NeedsBeat(LootKind kind) => _isBeatRequired && !_liftedKinds.Contains(kind);
 
-    // 훔치기 전에는 진짜 장물만, 훔친 뒤에는 그 종류를 모두 절반이 남았을 때부터 든다.
-    private bool IsWhole(Loot loot)
+    private double CalculateHalfPieces(Loot loot) => _prices.Loots[(int)loot.Kind].Pieces * RevealPieceRatio;
+
+    // 훔치기 전에는 절반 남은 진짜 장물만 든다. 한 번 훔친 종류는 힘만 되면 얼마가 남았든 든다.
+    private bool IsAllowed(Loot loot)
     {
-        if (loot.Kind == LootKind.Moon)
-        {
-            return true;
-        }
-
-        bool isAllowed = loot.IsTreasure || HasLifted(loot.Kind);
-
-        return isAllowed && loot.RemainingPieces <= _prices.Loots[(int)loot.Kind].Pieces * LiftablePieceRatio;
+        return loot.Kind == LootKind.Moon || HasLifted(loot.Kind)
+            || (loot.IsTreasure && loot.RemainingPieces <= CalculateHalfPieces(loot));
     }
 
     private double CalculateNeededStrength(Loot loot)
@@ -220,9 +219,8 @@ public class LiftYard
             return loot.RemainingPieces;
         }
 
-        double halfPieces = _prices.Loots[(int)loot.Kind].Pieces * LiftablePieceRatio;
-
-        return s_halfStrengths[(int)loot.Kind] * loot.RemainingPieces / halfPieces;
+        return s_halfStrengths[(int)loot.Kind]
+            * Math.Pow(loot.RemainingPieces / CalculateHalfPieces(loot), WeightPower);
     }
 
     private void Remember(LootKind kind)

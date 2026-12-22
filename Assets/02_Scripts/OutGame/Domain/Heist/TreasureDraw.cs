@@ -36,7 +36,7 @@ public class TreasureDraw
 
     public void MarkStolen(LootKind kind) => _stolenKinds.Add(kind);
 
-    // 놓을 때마다 한 번만 부른다. 훔치기 전에 부서져 없어진 장물은 다음에 놓을 때 바로 다시 나온다.
+    // 놓을 때마다 한 번만 부른다. 훔치기 전에 부서져 없어지면 다시 뽑고, 뒤 번호를 지났으면 바로 나온다.
     public bool Draw(LootKind kind, bool isAlreadyPlaced)
     {
         if (kind == LootKind.Moon || _stolenKinds.Contains(kind))

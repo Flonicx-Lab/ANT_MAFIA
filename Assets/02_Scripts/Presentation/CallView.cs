@@ -15,7 +15,8 @@ public class CallView : MonoBehaviour
     private const int HandOrder = 1950;
     private const float TapSpeed = 6f;
     private const float TapHeight = 0.28f;
-    private const float LabelGapPixels = 34f;
+    private const float HandTop = 1.05f; // 손끝부터 가장 높이 든 손의 위 끝까지다
+    private const float LabelGapPixels = 22f;
     private const float LabelMarginPixels = 12f;
     private const float PlayAreaRatio = 0.7375f; // 상점이 덮지 않는 왼쪽 화면이다
     private const float PopSeconds = 0.18f;
@@ -105,7 +106,7 @@ public class CallView : MonoBehaviour
         _hand.transform.localScale = Vector3.one * (_handScale * viewRatio);
     }
 
-    // 위에 자리가 없으면 아래에 적는다. 손 그림은 늘 위에서 내려오므로 손이 있으면 아래가 먼저다.
+    // 고리와 손 그림 위에 적고, 화면에 자리가 없으면 아래에 적는다.
     private void ShowLabel(Vector2 point, Vector2 radius, string text)
     {
         _label.enabled = text != null;
@@ -121,8 +122,9 @@ public class CallView : MonoBehaviour
         float margin = LabelMarginPixels * scale;
         float gap = (LabelGapPixels * scale) + half.y;
         float below = _camera.WorldToScreenPoint(point + (Vector2.down * radius.y)).y - gap;
-        float above = _camera.WorldToScreenPoint(point + (Vector2.up * radius.y)).y + gap;
-        bool isBelow = _hand.enabled || above + half.y + margin > Screen.height;
+        float handTop = _hand.enabled ? HandTop * _camera.orthographicSize / _homeSize : 0f;
+        float above = _camera.WorldToScreenPoint(point + (Vector2.up * Mathf.Max(radius.y, handTop))).y + gap;
+        bool isBelow = above + half.y + margin > Screen.height;
         float right = (Screen.width * PlayAreaRatio) - half.x - margin;
         float x = Mathf.Clamp(_camera.WorldToScreenPoint(point).x, half.x + margin, right);
         float pop = 1f + (PopRatio * (1f - Mathf.Clamp01(_age / PopSeconds)));

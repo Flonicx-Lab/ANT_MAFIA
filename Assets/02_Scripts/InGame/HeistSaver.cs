@@ -9,7 +9,7 @@ public class HeistSaver : MonoBehaviour
     private HeistProgressRepository _repository;
     private HeistGame _game;
     private int _configVersion;
-    private (decimal, decimal, int, int, int, LootKind?, bool, int, int) _seenState;
+    private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) _seenState;
     private bool _hasUnsavedChange;
     private bool _isSaving;
     private float _secondsSinceFailure;
@@ -54,7 +54,7 @@ public class HeistSaver : MonoBehaviour
             return;
         }
 
-        (decimal, decimal, int, int, int, LootKind?, bool, int, int) state = ReadState();
+        (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) state = ReadState();
 
         if (state != _seenState)
         {
@@ -71,10 +71,10 @@ public class HeistSaver : MonoBehaviour
         _seenState = ReadState();
     }
 
-    private (decimal, decimal, int, int, int, LootKind?, bool, int, int) ReadState()
+    private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) ReadState()
     {
-        return (_game.Balance.Amount, _game.GroundMoney.Amount, _game.StageIndex, _game.Loots.Count,
-            CountMarkedLoots(), _game.ErrandLoot, _game.IsFinished, ReadEquipment(), _game.Cards.Deck.Revision);
+        return (_game.Balance.Amount, _game.GroundMoney.Amount, _game.Safe.Amount.Amount, _game.StageIndex,
+            _game.Loots.Count, CountMarkedLoots(), _game.ErrandLoot, _game.IsFinished, ReadEquipment(), _game.Cards.Deck.Revision);
     }
 
     // 장비를 옮기는 데는 돈이 들지 않아 따로 살핀다. 유형마다 한 자리를 쓴다.

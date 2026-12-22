@@ -100,12 +100,15 @@ public class HeistScreen : MonoBehaviour
         _ownerCry.Follow(_lootViews, Time.deltaTime);
         RemoveGoneLoots();
         _stealCall.Follow(_lootViews);
-        _upgradeCall.Follow(_stealCall.IsCalling || _game.BeatLoot != null, Time.deltaTime);
+        LootBiteView beatLoot = _game.BeatLoot == null ? null : FindView(_game.BeatLoot);
+        LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
+        _zone.KeepClear(pressable);
+        _upgradeCall.Follow(pressable != null, Time.deltaTime);
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(Ants, _helpers);
         _hideout.Follow(Time.deltaTime);
         _effects.Follow(Time.deltaTime, Ants);
-        _beat.Draw(_game.BeatLoot == null ? null : FindView(_game.BeatLoot));
+        _beat.Draw(beatLoot);
     }
 
     private void OnDisable()
@@ -348,6 +351,11 @@ public class HeistScreen : MonoBehaviour
 
     private void SyncAnts()
     {
+        for (HeistAntView lost = _traffic.TakeLost(); lost != null; lost = _traffic.TakeLost())
+        {
+            _zone.Fight.Join(lost);
+        }
+
         while (Ants.Count < _game.Ants.Count)
         {
             ColonyAnt ant = _game.Ants[Ants.Count];

@@ -19,7 +19,7 @@ public class CrateRowView : MonoBehaviour
     [SerializeField] private Transform _tagAnchor;
     [SerializeField] private SortingGroup _sorting;
 
-    private readonly List<AntBodyView> _carriers = new();
+    private readonly List<ExtraAnt> _carriers = new();
     private Vector3[] _homes;
 
     public Vector2 TagPoint => _tagAnchor.position;
@@ -76,7 +76,7 @@ public class CrateRowView : MonoBehaviour
             for (int i = 0; i < _crates.Length; i++)
             {
                 Vector2 foot = (Vector2)_crates[i].position + (Vector2.down * CarrierDrop);
-                Step(_carriers[i], Vector2.Lerp(hole, foot, elapsed / ReachSeconds));
+                _carriers[i].WalkTo(Vector2.Lerp(hole, foot, elapsed / ReachSeconds));
             }
 
             yield return null;
@@ -95,7 +95,7 @@ public class CrateRowView : MonoBehaviour
             {
                 var position = new Vector2(Mathf.Lerp(starts[i].x, exitX, progress * progress), starts[i].y);
                 _crates[i].position = position + (Vector2.up * LiftHeight);
-                Step(_carriers[i], position + (Vector2.down * CarrierDrop));
+                _carriers[i].WalkTo(position + (Vector2.down * CarrierDrop));
             }
 
             yield return null;
@@ -124,20 +124,15 @@ public class CrateRowView : MonoBehaviour
 
         for (int i = 0; i < _crates.Length; i++)
         {
-            GameObject carrier = Instantiate(antPrefab, hole, Quaternion.identity, transform.parent);
-
-            // 연출용 개미는 엔진의 개미가 아니므로 몸만 쓴다.
-            carrier.GetComponent<HeistAntView>().enabled = false;
-            AntBodyView body = carrier.GetComponent<AntBodyView>();
-            body.ShowPieces(0);
-            carrier.GetComponentInChildren<SortingGroup>().sortingOrder = CarrierOrder;
-            _carriers.Add(body);
+            ExtraAnt carrier = new(antPrefab, hole, transform.parent);
+            carrier.SetOrder(CarrierOrder);
+            _carriers.Add(carrier);
         }
     }
 
     private void ClearCarriers()
     {
-        _carriers.ForEach(carrier => Destroy(carrier.gameObject));
+        _carriers.ForEach(carrier => carrier.Remove());
         _carriers.Clear();
     }
 
@@ -145,23 +140,5 @@ public class CrateRowView : MonoBehaviour
     private static void HideShadow(Transform crate)
     {
         crate.GetChild(0).gameObject.SetActive(false);
-    }
-
-    private static void Step(AntBodyView carrier, Vector2 position)
-    {
-        Transform ant = carrier.transform;
-        Vector2 moved = position - (Vector2)ant.position;
-        float side = moved.x < 0f ? -1f : 1f;
-
-        if (side * ant.localScale.x < 0f)
-        {
-            carrier.Turn();
-        }
-
-        ant.localScale = new Vector3(side, 1f, 1f);
-        ant.position = position;
-        carrier.Stand();
-        carrier.Walk();
-        carrier.Advance(Time.deltaTime, ant.InverseTransformVector(moved));
     }
 }

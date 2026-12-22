@@ -103,7 +103,7 @@ public class GameConfig
     {
         IEnumerable<double> stageNumbers = Stages
             .SelectMany(stage => new[] { stage.Cells, stage.WalkSeconds })
-            .Concat(Stages.Skip(1).Select(stage => (double)stage.ExpandCost));
+            .Concat(Stages.Skip(1).SelectMany(stage => new[] { (double)stage.ExpandCost, stage.SeizeAntCount }));
         IEnumerable<double> lootNumbers = Heist.Loots
             .SelectMany(loot => new[]
             {
@@ -130,6 +130,7 @@ public class GameConfig
                 .Select(stage => new StageSpec
                 {
                     ExpandCost = stage.ExpandCost,
+                    SeizeAntCount = stage.SeizeAntCount,
                     Cells = stage.Cells,
                     WalkSeconds = stage.WalkSeconds
                 })
@@ -150,6 +151,9 @@ public class GameConfig
 
         [JsonProperty("expandCost", Required = Required.Always)]
         public decimal ExpandCost { get; private set; }
+
+        [JsonProperty("seizeAntCount", Required = Required.Always)]
+        public int SeizeAntCount { get; private set; }
 
         [JsonProperty("cells", Required = Required.Always)]
         public int Cells { get; private set; }

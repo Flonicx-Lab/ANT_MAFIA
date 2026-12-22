@@ -55,6 +55,11 @@ public class HeistProgressRepository
                 balance = snapshot.Balance.Amount,
                 groundMoney = snapshot.GroundMoney.Amount,
                 debt = snapshot.Debt.Amount,
+                safe = new
+                {
+                    tribute = snapshot.SafeTribute.Amount,
+                    interest = snapshot.SafeInterest.Amount,
+                },
                 unlockedLoot = ToSavedName(snapshot.UnlockedLoot),
                 errandLoot = snapshot.ErrandLoot.HasValue ? ToSavedName(snapshot.ErrandLoot.Value) : null,
                 owedLoot = snapshot.OwedLoot.HasValue ? ToSavedName(snapshot.OwedLoot.Value) : null,
@@ -151,6 +156,9 @@ public class HeistProgressRepository
 
             // 외상, 훔친 횟수, 황금은 그 물건이 생기기 전에 저장한 기록에 없다.
             Debt = new Money((decimal?)heist["debt"] ?? 0m),
+            // 상납이 생기기 전에 저장한 기록에는 금고가 없다.
+            SafeTribute = new Money((decimal?)heist["safe"]?["tribute"] ?? 0m),
+            SafeInterest = new Money((decimal?)heist["safe"]?["interest"] ?? 0m),
             UnlockedLoot = ParseLootKind((string)heist["unlockedLoot"]),
             ErrandLoot = ParseOptionalLootKind(heist["errandLoot"]),
             // 첫 하나를 거저 놓기 전에 저장한 기록에는 없다.

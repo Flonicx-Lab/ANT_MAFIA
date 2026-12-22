@@ -17,11 +17,11 @@ public class GameConfigTests
 
     private const string ValidJson = @"[{""version"":2,
         ""stages"":[
-            {""id"":""sugar"",""expandCost"":0,""cells"":10,""walkSeconds"":1.4},
-            {""id"":""donut"",""expandCost"":20,""cells"":20,""walkSeconds"":1.8},
-            {""id"":""melon"",""expandCost"":600,""cells"":32,""walkSeconds"":2.2},
-            {""id"":""car"",""expandCost"":8000,""cells"":48,""walkSeconds"":2.6},
-            {""id"":""earth"",""expandCost"":60000,""cells"":64,""walkSeconds"":3.0}],
+            {""id"":""sugar"",""expandCost"":0,""seizeAntCount"":0,""cells"":10,""walkSeconds"":1.4},
+            {""id"":""donut"",""expandCost"":20,""seizeAntCount"":2,""cells"":20,""walkSeconds"":1.8},
+            {""id"":""melon"",""expandCost"":600,""seizeAntCount"":5,""cells"":32,""walkSeconds"":2.2},
+            {""id"":""car"",""expandCost"":8000,""seizeAntCount"":8,""cells"":48,""walkSeconds"":2.6},
+            {""id"":""earth"",""expandCost"":60000,""seizeAntCount"":12,""cells"":64,""walkSeconds"":3.0}],
         ""heist"":{
           ""loots"": [
             {""openCost"": 0, ""placeCost"": 1, ""cells"": 1, ""pieces"": 12, ""piecePrice"": 1, ""biteSeconds"": 2.0, ""biteSpots"": 3, ""liftWeightRatio"": 1, ""pieceWeightRatio"": 1, ""holeBlockSeconds"": 0.2, ""autoLiftStageIndex"": 1},
@@ -58,6 +58,9 @@ public class GameConfigTests
           ],
           ""tuning"": {
             ""startingWorkerCount"": 2,
+            ""tributePeriodSeconds"": 30,
+            ""tributeCostRatio"": 0.05,
+            ""safeInterestRatio"": 0.1,
             ""placeIntervalSeconds"": 0.15,
             ""jawSpeedPerLevel"": 0.25,
             ""walkSpeedPerLevel"": 0.2,
@@ -204,7 +207,7 @@ public class GameConfigTests
 
     [TestCase(@"""version"":2,", "", TestName = "Parse_MissingValue_Throws")]
     [TestCase(@"""version"":2,", @"""version"":0,", TestName = "Parse_ZeroVersion_Throws")]
-    [TestCase(@"{""id"":""donut"",""expandCost"":20,""cells"":20,""walkSeconds"":1.8},", "",
+    [TestCase(@"{""id"":""donut"",""expandCost"":20,""seizeAntCount"":2,""cells"":20,""walkSeconds"":1.8},", "",
         TestName = "Parse_MissingStage_Throws")]
     [TestCase(@"""cells"":20,", @"""cells"":""많이"",", TestName = "Parse_WrongType_Throws")]
     public void Parse_BrokenJson_Throws(string original, string broken)

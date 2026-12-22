@@ -15,12 +15,13 @@ public class HeistGame
     private readonly ErrandDesk _errand = new();
     private readonly FreeLootDesk _freeLoot = new();
     private readonly LiftYard _lifts;
+    private readonly Turf _turf;
     private double _placeWaitSeconds;
 
     public Money Balance => _purse.Balance;
     public Money GroundMoney => _purse.GroundMoney;
     public Money Debt => _purse.Debt;
-    public int StageIndex { get; private set; }
+    public int StageIndex => _turf.StageIndex;
     public LootKind UnlockedLoot { get; private set; }
     public LootKind? ErrandLoot => IsPlacingClosed ? null : _errand.Loot;
 
@@ -40,6 +41,7 @@ public class HeistGame
     public CrewLevels Levels { get; }
     public HeistCards Cards { get; }
     public BlackMarket Market { get; }
+    public TributeSafe Safe { get; }
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
@@ -52,7 +54,7 @@ public class HeistGame
     public decimal CollectorAllowance => _allowance.Amount;
 
     // 거저 놓을 장물이 밀려 있으면 그 자리를 비워 둔다. 자리가 모자란 동안은 음수다.
-    public int FreeCells => Stage.Cells - _table.UsedCells
+    public int FreeCells => _turf.Current.Cells - _table.UsedCells
         - (_freeLoot.Owed.HasValue ? _prices.Loots[(int)_freeLoot.Owed].Cells : 0);
 
     // 줍는 속도의 기준으로, 달을 뺀 가장 뒤쪽 장물의 한 입 값이다.
@@ -66,8 +68,6 @@ public class HeistGame
         }
     }
 
-    private StageSpec Stage => _prices.Stages[StageIndex];
-
     // 놓인 장물도, 들어올 돈도, 각설탕을 놓을 돈도 없어 아무것도 할 수 없는 판이다.
     private bool IsStranded => !IsPlacingClosed && _table.Loots.Count == 0 && UnpaidMoney.Amount == 0m
         && !CanPay(new Money(_prices.Loots[(int)LootKind.Sugar].PlaceCost)) && !CanPlaceOnCredit(LootKind.Sugar);
@@ -78,6 +78,8 @@ public class HeistGame
     public HeistGame(HeistPriceTable prices, Random random)
     {
         _prices = prices;
+        _turf = new Turf(prices.Stages);
+        Safe = new TributeSafe(prices);
         Levels = new CrewLevels(prices.Purchases);
         Market = new BlackMarket(prices.ShopItems, random);
         _stats = new CrewStats(prices, Levels, Market, random, new CardLoadout(prices.Tuning));
@@ -91,7 +93,7 @@ public class HeistGame
 
         for (int i = 0; i < prices.Tuning.StartingWorkerCount; i++)
         {
-            _crew.Add(ColonyAntKind.Worker, Stage);
+            _crew.Add(ColonyAntKind.Worker, _turf.Current);
         }
     }
 
@@ -114,6 +116,8 @@ public class HeistGame
             Cards = Cards.CreateSnapshot(),
             GroundMoney = UnpaidMoney,
             Debt = Debt,
+            SafeTribute = Safe.Tribute,
+            SafeInterest = Safe.Interest,
             UnlockedLoot = UnlockedLoot,
             ErrandLoot = ErrandLoot,
             OwedLoot = _freeLoot.Owed,
@@ -142,9 +146,10 @@ public class HeistGame
         PlaceFreeLoot();
         RunErrand();
         _lifts.Step(seconds);
-        _purse.DropToGround(new Money(_crew.Advance(seconds, Stage)));
+        _purse.DropToGround(new Money(_crew.Advance(seconds, _turf.Current)));
         Cards.Advance(seconds);
         _lifts.Advance(seconds, StageIndex);
+        Safe.Advance(seconds, StageIndex);
 
         // 달이 들어간 판은 카드가 결산을 가리고, 박자를 맞추는 동안은 카드가 박자를 끊으므로 띄우지 않는다.
         if (!IsFinished && BeatLoot == null)
@@ -155,27 +160,12 @@ public class HeistGame
         _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
     }
 
-    public HeistFailure ExpandStage()
-    {
-        if (IsFinished)
-        {
-            return HeistFailure.RunFinished;
-        }
+    public HeistFailure ExpandStage() => IsFinished ? HeistFailure.RunFinished : _turf.Buy(_purse);
 
-        if (StageIndex == _prices.Stages.Count - 1)
-        {
-            return HeistFailure.MaxReached;
-        }
+    // 돈을 내지 않고 일개미를 잃는다. 잃은 개미는 돌아오지 않고, 산 횟수와 다음 값도 그대로다.
+    public HeistFailure SeizeStage() => IsFinished ? HeistFailure.RunFinished : _turf.Seize(_crew, _purse);
 
-        HeistFailure failure = Pay(new Money(_prices.Stages[StageIndex + 1].ExpandCost));
-
-        if (failure == HeistFailure.None)
-        {
-            StageIndex++;
-        }
-
-        return failure;
-    }
+    public bool CanSeizeStage() => !IsFinished && _turf.CheckSeize(_crew) == HeistFailure.None;
 
     public HeistFailure UnlockNextLoot()
     {
@@ -331,7 +321,7 @@ public class HeistGame
 
         Loot moon = _table.Find(LootKind.Moon);
 
-        return moon == null ? HeistFailure.NotLiftable : _lifts.Start(moon, Stage);
+        return moon == null ? HeistFailure.NotLiftable : _lifts.Start(moon, _turf.Current);
     }
 
     // 부르지 않으면 모든 장물이 박자 없이 옮겨진다. 박자를 입력받는 화면이 판을 열 때 부른다.
@@ -340,6 +330,15 @@ public class HeistGame
     public void AdvanceBeat(bool isLastBeat) => _lifts.AdvanceBeat(isLastBeat);
 
     public void RestartBeat() => _lifts.RestartBeat();
+
+    // 금고의 상납금과 이자를 모두 꺼낸다. 외상이 있으면 그것부터 줄어든다.
+    public Money EmptySafe()
+    {
+        Money amount = IsFinished ? new Money(0m) : Safe.Empty();
+        _purse.Receive(amount);
+
+        return amount;
+    }
 
     // 바닥에 있는 만큼만 줍고 주운 값을 돌려준다. 외상이 있으면 그것부터 줄어든다.
     public decimal Collect(decimal amount) => _purse.PickUp(amount);
@@ -364,7 +363,8 @@ public class HeistGame
     {
         _purse.Restore(snapshot);
         _goldenOrder.Restore(snapshot.TheftsByLoot);
-        StageIndex = snapshot.StageIndex;
+        _turf.Restore(snapshot.StageIndex);
+        Safe.Restore(snapshot);
         UnlockedLoot = snapshot.UnlockedLoot;
         _errand.Select(snapshot.ErrandLoot);
         _freeLoot.Restore(snapshot.OwedLoot);
@@ -373,7 +373,7 @@ public class HeistGame
         Levels.Restore(snapshot.CountsByPurchase);
         Market.Restore(snapshot);
         _table.Restore(snapshot);
-        _crew.Restore(snapshot.Ants, Stage);
+        _crew.Restore(snapshot.Ants, _turf.Current);
         Cards.Deck.Restore(snapshot.Cards ?? new CardSnapshot());
     }
 
@@ -426,13 +426,13 @@ public class HeistGame
         switch (purchase)
         {
             case HeistPurchase.Worker:
-                _crew.Add(ColonyAntKind.Worker, Stage);
+                _crew.Add(ColonyAntKind.Worker, _turf.Current);
                 break;
             case HeistPurchase.Soldier:
-                _crew.Add(ColonyAntKind.Soldier, Stage);
+                _crew.Add(ColonyAntKind.Soldier, _turf.Current);
                 break;
             case HeistPurchase.Winged:
-                _crew.Add(ColonyAntKind.Winged, Stage);
+                _crew.Add(ColonyAntKind.Winged, _turf.Current);
                 break;
             case HeistPurchase.Errand:
                 _errand.SelectNewest(UnlockedLoot);
@@ -488,7 +488,7 @@ public class HeistGame
         if (loot.Kind != LootKind.Moon)
         {
             _crew.BlockHole(_prices.Loots[(int)loot.Kind].HoleBlockSeconds);
-            Cards.Skills.Strike(loot, Stage);
+            Cards.Skills.Strike(loot, _turf.Current);
             return;
         }
 
