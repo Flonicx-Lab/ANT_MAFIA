@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+
+// 암시장의 진열 순서와 산 물건, 장비를 찬 개미 유형을 기억한다.
+public class BlackMarket
+{
+    private readonly IReadOnlyList<ShopItemSpec> _specs;
+    private readonly Random _random;
+    private readonly Dictionary<ShopItem, int> _countsByItem = new();
+    private readonly Dictionary<ColonyAntKind, ShopItem> _equipmentByKind = new();
+    private ShopItemSpec _ruleOffer;
+
+    public BlackMarket(IReadOnlyList<ShopItemSpec> specs, Random random)
+    {
+        _specs = specs;
+        _random = random;
+        DrawRule();
+    }
+
+    public int GetCount(ShopItem item) => _countsByItem.GetValueOrDefault(item);
+
+    public bool HasEquipment(ColonyAntKind kind, ShopItem item)
+    {
+        return _equipmentByKind.TryGetValue(kind, out ShopItem equipped) && equipped == item;
+    }
+
+    // 다 팔린 종류는 null이다.
+    public ShopItem? FindOffer(ShopCategory category) => FindOfferSpec(category)?.Item;
+
+    public Money GetCost(ShopCategory category)
+    {
+        ShopItemSpec spec = FindOfferSpec(category);
+        decimal cost = spec.FirstCost;
+
+        for (int i = 0; i < GetCount(spec.Item); i++)
+        {
+            cost *= spec.CostGrowth;
+        }
+
+        return new Money(cost);
+    }
+
+    public void Take(ShopCategory category)
+    {
+        ShopItem item = FindOfferSpec(category).Item;
+        _countsByItem[item] = GetCount(item) + 1;
+
+        if (category == ShopCategory.Equipment)
+        {
+            Equip(item);
+        }
+
+        if (category == ShopCategory.Rule)
+        {
+            DrawRule();
+        }
+    }
+
+    private ShopItemSpec FindOfferSpec(ShopCategory category)
+    {
+        if (category == ShopCategory.Rule)
+        {
+            return _ruleOffer;
+        }
+
+        foreach (ShopItemSpec spec in _specs)
+        {
+            if (spec.Category == category && GetCount(spec.Item) < spec.MaxCount)
+            {
+                return spec;
+            }
+        }
+
+        return null;
+    }
+
+    // 규칙 칸은 순서 없이 남은 것 가운데 하나를 뽑는다. 방금 산 흥정도 다시 나올 수 있다.
+    private void DrawRule()
+    {
+        List<ShopItemSpec> remaining = new();
+
+        foreach (ShopItemSpec spec in _specs)
+        {
+            if (spec.Category == ShopCategory.Rule && GetCount(spec.Item) < spec.MaxCount)
+            {
+                remaining.Add(spec);
+            }
+        }
+
+        _ruleOffer = remaining.Count == 0 ? null : remaining[_random.Next(remaining.Count)];
+    }
+
+    private void Equip(ShopItem item)
+    {
+        foreach (ColonyAntKind kind in Enum.GetValues(typeof(ColonyAntKind)))
+        {
+            if (_equipmentByKind.TryAdd(kind, item))
+            {
+                return;
+            }
+        }
+    }
+}
