@@ -22,6 +22,9 @@ public class Loot
     // 달이 마지막 몫이 되어 개미가 더 뜯지 않는다.
     public bool IsKept { get; private set; }
 
+    // 통째로 든 값에 웃돈까지 붙은 값이다. 구멍에 들어가기 전에는 0이다.
+    public decimal PaidAmount { get; private set; }
+
     private double _grantedSeconds;
 
     // 플레이어가 들라고 지정했다. 드는 도중에 저장해도 명령이 남게 들기 시작해도 지우지 않는다.
@@ -93,6 +96,8 @@ public class Loot
         StepSeconds = IsBeatLift ? System.Math.Min(seconds, _grantedSeconds) : seconds;
         _grantedSeconds -= IsBeatLift ? StepSeconds : 0d;
     }
+
+    public void Pay(decimal amount) => PaidAmount = amount;
 
     // 이번에 구멍에 들어갔으면 남아 있던 조각 수를, 아니면 0을 돌려준다.
     public int AdvanceLift()

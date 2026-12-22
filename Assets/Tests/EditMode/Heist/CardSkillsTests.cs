@@ -71,6 +71,21 @@ public class CardSkillsTests
     }
 
     [Test]
+    public void TunnelClosesWhenLootIsLifted()
+    {
+        HeistGame game = Open(LootKind.Donut, 80);
+        game.Cards.Loadout.Add(CardKind.TunnelNet);
+        Run(game, Step);
+        Assert.That(game.Cards.Skills.Tunnels.OpenLoots, Is.EquivalentTo(new[] { game.Loots[0] }));
+
+        game.ToggleMark(game.Loots[0]);
+        Assert.That(game.Loots[0].IsBeingLifted, Is.True);
+        Run(game, Step);
+
+        Assert.That(game.Cards.Skills.Tunnels.OpenLoots, Is.Empty);
+    }
+
+    [Test]
     public void BroomSweepsGroundMoney()
     {
         HeistGame game = Open(LootKind.Donut, 0);

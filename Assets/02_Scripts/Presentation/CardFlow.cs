@@ -53,6 +53,8 @@ public class CardFlow : MonoBehaviour
         _panel.Show(deck.Offer, canReroll);
     }
 
+    public void HideSlots() => _slots.gameObject.SetActive(false);
+
     private void Resume()
     {
         if (!_isPaused)

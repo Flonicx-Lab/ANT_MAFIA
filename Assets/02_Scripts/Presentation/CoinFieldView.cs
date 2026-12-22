@@ -282,7 +282,8 @@ public class CoinFieldView : MonoBehaviour
         }
 
         _isSweepRequested = false;
-        _sweptAmount = arrivingAmount;
+        // 지금 바닥 돈은 엔진이 쓸고 난 뒤에 들어온 돈이라 쓸린 몫이 아니다.
+        _sweptAmount = System.Math.Max(0m, arrivingAmount - _game.GroundMoney.Amount);
         _lying.Clear();
 
         foreach (CoinView coin in _coins)
