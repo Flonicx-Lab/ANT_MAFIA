@@ -7,17 +7,26 @@ using UnityEngine.UI;
 public class PriceTagView : MonoBehaviour
 {
     private const decimal CentsPerDollar = 100m;
+    // 살 수 없는 값표는 판까지 어두워져 살 수 있는 것만 눈에 띈다.
+    private static readonly Color s_dimmed = new(0.42f, 0.34f, 0.36f);
 
     [SerializeField] private Button _button;
     [SerializeField] private TMP_Text _priceLabel;
     [SerializeField] private UiPalette _palette;
+    [SerializeField] private UiColor _affordableText = UiColor.Affordable; // 밝은 판에는 어두운 글을 쓴다
     [SerializeField] private string _caption; // 값 위에 작게 적는 하는 일이다. 없으면 값만 적는다
 
     private decimal _shownCost = -1m;
+    private Color _plateColor;
 
     public event Action Pressed;
 
     public bool IsAffordable { get; private set; }
+
+    private void Awake()
+    {
+        _plateColor = _button.image.color;
+    }
 
     private void OnEnable()
     {
@@ -34,7 +43,8 @@ public class PriceTagView : MonoBehaviour
         IsAffordable = isAffordable;
         gameObject.SetActive(true);
         transform.position = screenPoint;
-        _priceLabel.color = _palette.Find(isAffordable ? UiColor.Affordable : UiColor.Expensive);
+        _priceLabel.color = _palette.Find(isAffordable ? _affordableText : UiColor.Expensive);
+        _button.image.color = isAffordable ? _plateColor : _plateColor * s_dimmed;
 
         if (cost == _shownCost)
         {

@@ -6,14 +6,19 @@ using UnityEngine.UI;
 // 다음 구역의 주인 곁에 두 가지 길을 나란히 보인다. 돈을 주고 넘겨받거나, 개미를 잃고 빼앗는다.
 public class TurfOfferView : MonoBehaviour
 {
-    private const float EdgePixels = 10f;
+    private const float EdgePixels = 22f; // 상점 가장자리의 그림자까지 비운다
+    private const float NeighborGapPixels = 5f;
+    // 고를 수 없는 길은 판까지 어두워져 고를 수 있는 길만 눈에 띈다.
+    private static readonly Color s_dimmed = new(0.42f, 0.34f, 0.36f);
 
     [SerializeField] private Button _buyButton;
+    [SerializeField] private TMP_Text _buyCaption;
     [SerializeField] private TMP_Text _priceLabel;
     [SerializeField] private Button _seizeButton;
     [SerializeField] private TMP_Text _seizeLabel;
     [SerializeField] private UiPalette _palette;
     [SerializeField] private RectTransform _shop; // 이 왼쪽까지가 놀이판이다
+    [SerializeField] private RectTransform _neighbor; // 구멍 곁의 단추다. 떠 있는 동안 덮지 않는다
 
     private readonly Vector3[] _corners = new Vector3[4];
 
@@ -42,7 +47,8 @@ public class TurfOfferView : MonoBehaviour
         var size = Vector2.Scale(rect.rect.size, rect.lossyScale);
         _shop.GetWorldCorners(_corners);
         float halfWidth = (size.x * 0.5f) + EdgePixels;
-        float x = Mathf.Clamp(screenPoint.x, halfWidth, _corners[0].x - halfWidth);
+        float right = _corners[0].x - halfWidth;
+        float x = Mathf.Clamp(screenPoint.x, Mathf.Min(FindLeftEdge() + (size.x * 0.5f), right), right);
         float y = Mathf.Clamp(screenPoint.y, size.y + EdgePixels, Screen.height - EdgePixels);
         rect.position = new Vector2(x, y);
         bool isBlocking = KeptClear is Rect area
@@ -50,16 +56,26 @@ public class TurfOfferView : MonoBehaviour
         gameObject.SetActive(!isBlocking);
 
         _priceLabel.text = $"${stage.ExpandCost:#,##0.##}";
-        _priceLabel.color = FindColor(canBuy);
+        _buyButton.image.color = canBuy ? Color.white : s_dimmed;
+        _buyCaption.color = _palette.Find(canBuy ? UiColor.SelectedText : UiColor.LightText);
+        _priceLabel.color = _palette.Find(canBuy ? UiColor.SelectedText : UiColor.Expensive);
         _seizeLabel.text = $"일개미 {stage.SeizeAntCount}마리를 잃는다";
-        _seizeLabel.color = FindColor(canSeize);
+        _seizeButton.image.color = canSeize ? Color.white : s_dimmed;
+        _seizeLabel.color = _palette.Find(canSeize ? UiColor.Affordable : UiColor.Expensive);
     }
 
     public void Hide() => gameObject.SetActive(false);
 
-    private Color FindColor(bool isPossible)
+    private float FindLeftEdge()
     {
-        return _palette.Find(isPossible ? UiColor.Affordable : UiColor.Expensive);
+        if (!_neighbor.gameObject.activeInHierarchy)
+        {
+            return EdgePixels;
+        }
+
+        _neighbor.GetWorldCorners(_corners);
+
+        return _corners[2].x + NeighborGapPixels;
     }
 
     private void OnBuyButtonClicked() => BuyPressed?.Invoke();

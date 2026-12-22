@@ -75,7 +75,7 @@ public class CrateRowView : MonoBehaviour
         {
             for (int i = 0; i < _crates.Length; i++)
             {
-                Vector2 foot = (Vector2)_crates[i].position + (Vector2.down * CarrierDrop);
+                Vector2 foot = (Vector2)_crates[i].position + FindCarrierDrop(i);
                 _carriers[i].WalkTo(Vector2.Lerp(hole, foot, elapsed / ReachSeconds));
             }
 
@@ -94,8 +94,8 @@ public class CrateRowView : MonoBehaviour
             for (int i = 0; i < _crates.Length; i++)
             {
                 var position = new Vector2(Mathf.Lerp(starts[i].x, exitX, progress * progress), starts[i].y);
-                _crates[i].position = position + (Vector2.up * LiftHeight);
-                _carriers[i].WalkTo(position + (Vector2.down * CarrierDrop));
+                _crates[i].position = position + (Vector2.up * (LiftHeight * _crates[i].localScale.y));
+                _carriers[i].WalkTo(position + FindCarrierDrop(i));
             }
 
             yield return null;
@@ -104,6 +104,9 @@ public class CrateRowView : MonoBehaviour
         ClearCarriers();
         gameObject.SetActive(false);
     }
+
+    // 상자마다 크기가 달라 밑면까지의 깊이도 다르다.
+    private Vector2 FindCarrierDrop(int index) => Vector2.down * (CarrierDrop * _crates[index].localScale.y);
 
     private void RememberHomes()
     {

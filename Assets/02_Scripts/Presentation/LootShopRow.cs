@@ -73,7 +73,10 @@ public class LootShopRow : MonoBehaviour
     {
         if (_game.StageIndex < (int)Home)
         {
-            return CreateLockedContent(ShopRowContent.DescribeStageLock((int)Home));
+            // 바로 위의 원래 장물 줄이 같은 까닭을 이미 적어 이름만 적는다.
+            return IsSide
+                ? new ShopRowContent { Notice = s_lootNames[(int)_kind], IsLocked = true }
+                : CreateLockedContent(ShopRowContent.DescribeStageLock((int)Home));
         }
 
         // 특수한 물건은 제 구역의 원래 장물 뒤에, 원래 장물은 앞 구역의 장물 뒤에 연다.
