@@ -108,7 +108,7 @@ public class MoonBridgeView : MonoBehaviour
 
         foreach (BridgeAntView ant in _ants)
         {
-            ant.Follow(deltaSeconds, _loadX);
+            ant.Follow(deltaSeconds, _loadX, Curve.IsOn(ant.Position));
         }
     }
 

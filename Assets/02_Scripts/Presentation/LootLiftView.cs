@@ -60,6 +60,9 @@ public class LootLiftView : MonoBehaviour
 
     public LootKind Kind => _loot.Loot.Kind;
 
+    // 장물이 아직 하늘에 있다.
+    public bool IsAloft => _bridge != null && (_ride == null || _ride.GroundRatio <= 0f);
+
     // 개미가 모두 모여 들어 올리기 시작했다.
     public bool HasGathered => _elapsed >= GatherSeconds;
 
@@ -81,7 +84,8 @@ public class LootLiftView : MonoBehaviour
                 return HoleView.SinkingOrder;
             }
 
-            int order = -Mathf.RoundToInt(transform.position.y * OrderPerUnit);
+            int order = -Mathf.RoundToInt(transform.position.y * OrderPerUnit)
+                + (_bridge != null ? LootBiteView.SkyOrderBoost : 0);
 
             return HasGathered ? order + CarriedOrderBoost : order;
         }
@@ -231,8 +235,8 @@ public class LootLiftView : MonoBehaviour
     {
         int index = _holders.IndexOf(ant);
         int depth = HolderOrderGap + FindLayer(index);
-        bool isOnBridge = _ride != null && _ride.GroundRatio <= 0f;
-        bool isInFront = isOnBridge ? _ride.IsInFront(index, _holders.Count) : IsFront(index);
+        // 하늘에서 온 장물은 다리에서 끄는 개미만 앞에 둔다. 남은 조각이 얇아 땅에서도 받치는 개미에 묻힌다.
+        bool isInFront = _ride == null ? IsFront(index) : IsAloft && _ride.IsInFront(index, _holders.Count);
 
         return BaseOrder + (isInFront ? depth : -depth);
     }
