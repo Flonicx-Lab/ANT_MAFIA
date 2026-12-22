@@ -19,6 +19,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HeistSaver _saver;
     [SerializeField] private GameObject _saveFailureNotice;
     [SerializeField] private LootMarkPointer _markPointer;
+    [SerializeField] private AntTipView _antTip;
 
     private readonly List<LootBiteView> _lootViews = new();
     private readonly List<HeistAntView> _antViews = new();
@@ -62,6 +63,7 @@ public class HeistScreen : MonoBehaviour
         _lootViews.ForEach(FollowMark);
         RemoveGoneLoots();
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
+        _antTip.Follow(_antViews, _helpers);
     }
 
     private void OnDisable()
@@ -100,6 +102,7 @@ public class HeistScreen : MonoBehaviour
         gameObject.SetActive(true);
         _zone.Begin(_game, prices);
         _helpers.Begin(game);
+        _antTip.Begin(prices.Tuning);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
         SpawnNewLoots(false);

@@ -19,6 +19,9 @@ public class HelperCrew : MonoBehaviour
     private double _share;
     private int _receiverIndex;
 
+    public IReadOnlyList<CollectorAntView> Collectors => _collectors;
+    public IReadOnlyList<HoneyPotAntView> HoneyPots => _honeyPots;
+
     // 꿀단지개미의 배에 있거나 배로 날아가는 돈이다.
     public decimal ArrivingAmount
     {

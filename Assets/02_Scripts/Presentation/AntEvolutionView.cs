@@ -41,6 +41,9 @@ public class AntEvolutionView : MonoBehaviour
     // 장사 개미는 함께 들 때 몸이 커진다.
     public float SizeRatio { get; private set; } = 1f;
 
+    // 화면에 물든 진화다. 엔진보다 조각을 놓는 만큼 늦다.
+    public AntEvolution Shown => _shown;
+
     private void Awake()
     {
         _block = new MaterialPropertyBlock();

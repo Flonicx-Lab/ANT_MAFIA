@@ -78,9 +78,9 @@ public class MarketShopRow : MonoBehaviour
     {
         return _game.Market.FindUnequippedKind() switch
         {
-            ColonyAntKind.Worker => "일개미",
-            ColonyAntKind.Soldier => "장수개미",
-            ColonyAntKind.Winged => "날개개미",
+            ColonyAntKind.Worker => AntGuide.FindName(HeistPurchase.Worker),
+            ColonyAntKind.Soldier => AntGuide.FindName(HeistPurchase.Soldier),
+            ColonyAntKind.Winged => AntGuide.FindName(HeistPurchase.Winged),
             _ => null
         };
     }
