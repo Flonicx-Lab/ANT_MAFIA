@@ -1,0 +1,111 @@
+using UnityEngine;
+
+// 장물 하나를 열고 놓는 상점 줄이다.
+public class LootShopRow : MonoBehaviour
+{
+    private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차", "지구" };
+
+    [SerializeField] private ShopRow _row;
+    [SerializeField] private HoldButton _button;
+    [SerializeField] private LootKind _kind;
+
+    private HeistGame _game;
+    private LootSpec _spec;
+    private bool _isPlacing;
+
+    private bool IsUnlocked => _kind <= _game.UnlockedLoot;
+
+    private void OnEnable()
+    {
+        _button.Pressed += OnButtonPressed;
+    }
+
+    private void Update()
+    {
+        if (_isPlacing && _button.IsHeld)
+        {
+            _game.PlaceLoot(_kind);
+        }
+    }
+
+    private void OnDisable()
+    {
+        _button.Pressed -= OnButtonPressed;
+    }
+
+    public void Begin(HeistGame game, HeistPriceTable prices)
+    {
+        _game = game;
+        _spec = prices.Loots[(int)_kind];
+    }
+
+    public void Refresh()
+    {
+        _row.Show(CreateContent());
+    }
+
+    // 여는 누름을 떼지 않았을 때 이어서 놓지 않도록, 누르는 순간에 할 일을 정한다.
+    private void OnButtonPressed()
+    {
+        _isPlacing = IsUnlocked;
+
+        if (_isPlacing)
+        {
+            _game.PlaceLoot(_kind);
+            return;
+        }
+
+        _game.UnlockNextLoot();
+    }
+
+    private ShopRowContent CreateContent()
+    {
+        if (_game.StageIndex < (int)_kind)
+        {
+            return CreateLockedContent(ShopRowContent.DescribeStageLock((int)_kind));
+        }
+
+        if (_kind > _game.UnlockedLoot + 1)
+        {
+            return CreateLockedContent($"{s_lootNames[(int)_kind - 1]}부터 연다");
+        }
+
+        ShopRowContent content = new()
+        {
+            Name = s_lootNames[(int)_kind],
+            Detail = $"조각 {_spec.Pieces:#,##0}개",
+            Tip = $"{_spec.Cells}칸을 차지하고 조각 하나에 ${_spec.PiecePrice:#,##0.##}이다"
+        };
+
+        if (IsUnlocked && _kind == LootKind.Earth)
+        {
+            content.PriceText = "열었다";
+            return content;
+        }
+
+        ApplyOffer(content);
+
+        return content;
+    }
+
+    private void ApplyOffer(ShopRowContent content)
+    {
+        bool hasRoom = !IsUnlocked || _game.HasRoom(_kind);
+        decimal cost = IsUnlocked ? _spec.PlaceCost : _spec.OpenCost;
+
+        content.Cost = cost;
+        content.IsAffordable = _game.CanPay(new Money(cost));
+        content.IsAvailable = content.IsAffordable && hasRoom;
+        content.CountText = IsUnlocked ? "놓기" : "열기";
+
+        if (!hasRoom)
+        {
+            content.CountText = "자리 없음";
+        }
+    }
+
+    private ShopRowContent CreateLockedContent(string reason)
+    {
+        return new ShopRowContent { Name = s_lootNames[(int)_kind], Detail = reason, IsLocked = true };
+    }
+}

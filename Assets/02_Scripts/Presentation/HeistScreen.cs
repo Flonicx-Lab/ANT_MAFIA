@@ -1,44 +1,34 @@
-using TMPro;
 using UnityEngine;
 
-// 새 놀이 화면에서 각설탕 단추의 요청을 엔진에 전하고 엔진에 놓인 장물을 그대로 보여 준다.
+// 새 놀이 화면에서 판을 시작하고 엔진에 놓인 장물을 그대로 보여 준다.
 public class HeistScreen : MonoBehaviour
 {
-    [SerializeField] private HoldButton _sugarButton;
-    [SerializeField] private TMP_Text _sugarCostLabel;
+    [SerializeField] private ShopPanel _shopPanel;
     [SerializeField] private LootDropView _sugarPrefab;
     [SerializeField] private Transform[] _spots; // 배열 순서대로 채운다
 
     private HeistGame _game;
-    private int _sugarCells;
     private int _shownCount;
-
-    private void OnEnable()
-    {
-        _sugarButton.Pressed += OnSugarButtonPressed;
-    }
 
     private void Update()
     {
         _game.AdvancePlaceWait(Time.deltaTime);
-
-        if (_sugarButton.IsHeld)
-        {
-            PlaceSugar();
-        }
     }
 
-    private void OnDisable()
+    // 상점이 이번 프레임에 놓은 장물을 바로 떨어뜨린다.
+    private void LateUpdate()
     {
-        _sugarButton.Pressed -= OnSugarButtonPressed;
+        while (_shownCount < _game.Loots.Count)
+        {
+            SpawnNextView().Drop();
+        }
     }
 
     // 화면은 판을 시작할 때 켜지므로 켜져 있는 동안에는 판이 늘 있다.
     public void Begin(HeistPriceTable prices)
     {
         _game = new HeistGame(prices, new System.Random());
-        _sugarCells = prices.Loots[(int)LootKind.Sugar].Cells;
-        _sugarCostLabel.text = $"${prices.Loots[(int)LootKind.Sugar].PlaceCost:0.##}";
+        _shopPanel.Begin(_game, prices);
         gameObject.SetActive(true);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
@@ -46,24 +36,6 @@ public class HeistScreen : MonoBehaviour
         {
             SpawnNextView().Rest();
         }
-
-        ApplyAvailability();
-    }
-
-    private void OnSugarButtonPressed()
-    {
-        PlaceSugar();
-    }
-
-    private void PlaceSugar()
-    {
-        if (_game.PlaceLoot(LootKind.Sugar) != HeistFailure.None)
-        {
-            return;
-        }
-
-        SpawnNextView().Drop();
-        ApplyAvailability();
     }
 
     private LootDropView SpawnNextView()
@@ -72,10 +44,5 @@ public class HeistScreen : MonoBehaviour
         _shownCount++;
 
         return view;
-    }
-
-    private void ApplyAvailability()
-    {
-        _sugarButton.SetAvailable(_game.FreeCells >= _sugarCells);
     }
 }

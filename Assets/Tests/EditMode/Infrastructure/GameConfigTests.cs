@@ -1,10 +1,18 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json;
 using NUnit.Framework;
 
 // 서버 기획표의 값이 온전할 때만 받아들이는지 확인한다.
 public class GameConfigTests
 {
+    private static readonly ShopItem[] s_effectiveShopItems =
+    {
+        ShopItem.LeatherBag, ShopItem.HoneyRoad, ShopItem.SecondHole, ShopItem.Bargain
+    };
+
     private const double HireCostTolerance = 0.0001;
     private const string ValidJson = @"[{""version"":2,
         ""hire"":{""costIncrease"":3.25,""stageDecay"":0.81},
@@ -111,9 +119,29 @@ public class GameConfigTests
     public void Parse_ValidJson_BuildsSpecHeistPrices()
     {
         HeistPriceTable prices = GameConfig.Parse(ValidJson).HeistPrices;
+        HeistPriceTable expected = HeistTestPrices.Create();
+        expected.ShopItems = expected.ShopItems.Where(spec => s_effectiveShopItems.Contains(spec.Item)).ToArray();
 
-        Assert.That(JsonConvert.SerializeObject(prices),
-            Is.EqualTo(JsonConvert.SerializeObject(HeistTestPrices.Create())));
+        Assert.That(JsonConvert.SerializeObject(prices), Is.EqualTo(JsonConvert.SerializeObject(expected)));
+    }
+
+    [Test]
+    public void Parse_ValidJson_MarketOffersOnlyEffectiveItems()
+    {
+        BlackMarket market = new(GameConfig.Parse(ValidJson).HeistPrices.ShopItems, new Random(1));
+        var offers = new HashSet<ShopItem>();
+
+        foreach (ShopCategory category in Enum.GetValues(typeof(ShopCategory)))
+        {
+            while (market.FindOffer(category) is ShopItem offer)
+            {
+                offers.Add(offer);
+                market.Take(category);
+            }
+        }
+
+        Assert.That(offers, Is.EquivalentTo(s_effectiveShopItems));
+        Assert.That(market.GetCount(ShopItem.Bargain), Is.EqualTo(5));
     }
 
     [TestCase(@"""heist"":", @"""other"":", TestName = "Parse_MissingHeist_Throws")]

@@ -1,0 +1,117 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// 보유 돈과 켜진 묶음의 줄을 엔진의 지금 상태에 맞춰 보여 준다.
+public class ShopPanel : MonoBehaviour
+{
+    private const decimal CentsPerDollar = 100m;
+
+    [SerializeField] private TMP_Text _balanceLabel;
+
+    [Header("묶음. 단추, 글, 줄 모음의 순서가 같다")]
+    [SerializeField] private Button _lootTab;
+    [SerializeField] private Button _crewTab;
+    [SerializeField] private Button _marketTab;
+    [SerializeField] private TMP_Text[] _tabLabels;
+    [SerializeField] private GameObject[] _groups;
+
+    [Header("묶음 단추 모습")]
+    [SerializeField] private Sprite _selectedSurface;
+    [SerializeField] private Sprite _unselectedSurface;
+    [SerializeField] private Color _selectedTextColor;
+    [SerializeField] private Color _unselectedTextColor;
+
+    [Header("줄")]
+    [SerializeField] private LootShopRow[] _lootRows;
+    [SerializeField] private CrewShopRow[] _crewRows;
+    [SerializeField] private MarketShopRow[] _marketRows;
+
+    private HeistGame _game;
+    private decimal _shownBalance;
+    private int _shownFreeCells;
+    private int _shownStageIndex;
+    private bool _isShownFinished;
+
+    private bool IsOutdated => _shownBalance != _game.Balance.Amount
+        || _shownFreeCells != _game.FreeCells
+        || _shownStageIndex != _game.StageIndex
+        || _isShownFinished != _game.IsFinished;
+
+    private void OnEnable()
+    {
+        _lootTab.onClick.AddListener(OnLootTabClicked);
+        _crewTab.onClick.AddListener(OnCrewTabClicked);
+        _marketTab.onClick.AddListener(OnMarketTabClicked);
+    }
+
+    // 사기, 놓기, 열기는 모두 돈이나 빈칸을 바꾼다. 줄이 처리한 같은 프레임에 보이도록 늦게 확인한다.
+    private void LateUpdate()
+    {
+        if (IsOutdated)
+        {
+            Refresh();
+        }
+    }
+
+    private void OnDisable()
+    {
+        _lootTab.onClick.RemoveListener(OnLootTabClicked);
+        _crewTab.onClick.RemoveListener(OnCrewTabClicked);
+        _marketTab.onClick.RemoveListener(OnMarketTabClicked);
+    }
+
+    public void Begin(HeistGame game, HeistPriceTable prices)
+    {
+        _game = game;
+        Array.ForEach(_lootRows, row => row.Begin(game, prices));
+        Array.ForEach(_crewRows, row => row.Begin(game, prices));
+        Array.ForEach(_marketRows, row => row.Begin(game, prices));
+        SelectTab(_lootTab);
+    }
+
+    private void OnLootTabClicked()
+    {
+        SelectTab(_lootTab);
+    }
+
+    private void OnCrewTabClicked()
+    {
+        SelectTab(_crewTab);
+    }
+
+    private void OnMarketTabClicked()
+    {
+        SelectTab(_marketTab);
+    }
+
+    private void SelectTab(Button selectedTab)
+    {
+        Button[] tabs = { _lootTab, _crewTab, _marketTab };
+
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            bool isSelected = tabs[i] == selectedTab;
+            tabs[i].image.sprite = isSelected ? _selectedSurface : _unselectedSurface;
+            _tabLabels[i].color = isSelected ? _selectedTextColor : _unselectedTextColor;
+            _groups[i].SetActive(isSelected);
+        }
+
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        _shownBalance = _game.Balance.Amount;
+        _shownFreeCells = _game.FreeCells;
+        _shownStageIndex = _game.StageIndex;
+        _isShownFinished = _game.IsFinished;
+
+        // 모자란 돈이 넉넉해 보이지 않게 센트 아래를 버린다.
+        _balanceLabel.text = $"${Math.Floor(_shownBalance * CentsPerDollar) / CentsPerDollar:#,##0.##}";
+        Array.ForEach(_lootRows, row => row.Refresh());
+        Array.ForEach(_crewRows, row => row.Refresh());
+        Array.ForEach(_marketRows, row => row.Refresh());
+    }
+}
