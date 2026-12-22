@@ -90,7 +90,7 @@ public class GameConfig
             throw new InvalidDataException("기획표의 새 값에 0 이하의 값이 있습니다.");
         }
 
-        // 처음 구역, 처음 장물, 마지막 장물(지구)은 내지 않는 값이 있어 0을 받는다.
+        // 처음 구역, 처음 장물, 마지막 장물(달)은 내지 않는 값이 있어 0을 받는다.
         decimal[] freeCosts =
         {
             Stages[0].ExpandCost, Heist.Loots[0].OpenCost, Heist.Loots[0].PlaceCost, Heist.Loots[LootCount - 1].PlaceCost
@@ -149,6 +149,7 @@ public class GameConfig
     // 구역 하나의 값을 담는다.
     public class Stage
     {
+        // 마지막 장물은 달이지만 서버 가격표에 올라간 id는 earth 그대로다.
         [JsonProperty("id", Required = Required.Always)]
         public string Id { get; private set; }
 
