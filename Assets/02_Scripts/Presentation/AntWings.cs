@@ -26,6 +26,9 @@ public class AntWings : MonoBehaviour
 
     public bool IsFlying { get; private set; }
 
+    // 몸이 바닥에서 뜬 높이다. 개미 크기 1일 때의 값이다.
+    public float Height => _parts.localPosition.y;
+
     private void Awake()
     {
         _shadowScale = _shadow.localScale;
