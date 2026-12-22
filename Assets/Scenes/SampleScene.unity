@@ -1582,7 +1582,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c165dbe97c56d14b8f1a179385d93eb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResultPanel
-  _director: {fileID: 0}
   _finisher: {fileID: 623508087}
   _panel: {fileID: 1297295816}
   _firstAnt: {fileID: 773396687}
@@ -1593,9 +1592,6 @@ MonoBehaviour:
   - {fileID: 2016909309}
   - {fileID: 885358017}
   - {fileID: 1501449968}
-  _revenueLabel: {fileID: 0}
-  _peakSquadLabel: {fileID: 0}
-  _maturityLabel: {fileID: 0}
   _clearTimeLabel: {fileID: 1803007002}
   _retryButton: {fileID: 1807962258}
   _newRunButton: {fileID: 1732053733}
@@ -1700,8 +1696,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cadc93caa462ff447bd37b12435b9614, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunFinisher
-  _director: {fileID: 0}
-  _saver: {fileID: 0}
 --- !u!1 &638813307
 GameObject:
   m_ObjectHideFlags: 0
