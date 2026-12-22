@@ -65,6 +65,7 @@ public class CapoOfferView : MonoBehaviour
         _panel.position = point + (s_gapPixels * (_camera.pixelHeight / BaseScreenHeight));
         _stateLabel.text = missing > 0 ? $"{missing}마리 모자란다" : string.Empty;
         _stateLabel.color = _palette.Find(UiColor.LightText);
+        _button.interactable = missing == 0;
         ShowHats(count, missing == 0);
         ShowTip();
     }
