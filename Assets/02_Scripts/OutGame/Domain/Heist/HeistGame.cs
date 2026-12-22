@@ -24,7 +24,10 @@ public class HeistGame
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
-    public double HoneyPotShare => _stats.CalculateHoneyPotShare();
+    public double HoneyPotShare => _stats.CalculateHoneyPotShare(IsHoleBlocked);
+
+    // 통째로 든 장물이 첫 구멍을 지나는 중이다.
+    public bool IsHoleBlocked => _crew.IsHoleBlocked;
 
     public decimal CollectorAllowance => _allowance.Amount;
     public int FreeCells => Stage.Cells - _table.UsedCells;
@@ -462,7 +465,8 @@ public class HeistGame
             return;
         }
 
-        Money amount = new(pieces * _prices.Loots[(int)loot.Kind].PiecePrice);
+        LootSpec spec = _prices.Loots[(int)loot.Kind];
+        Money amount = new(pieces * spec.PiecePrice);
 
         if (loot.Kind == LootKind.Moon)
         {
@@ -472,6 +476,7 @@ public class HeistGame
         }
 
         GroundMoney = GroundMoney.Add(amount);
+        _crew.BlockHole(spec.HoleBlockSeconds);
     }
 
     // 지정한 장물은 바로, 저절로 드는 장물은 붉은 빛이 보일 만큼 기다렸다 든다. 달은 직접 들어야 한다.
