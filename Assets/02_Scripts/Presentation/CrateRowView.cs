@@ -117,7 +117,7 @@ public class CrateRowView : MonoBehaviour
             // 연출용 개미는 엔진의 개미가 아니므로 몸만 쓴다.
             carrier.GetComponent<HeistAntView>().enabled = false;
             AntBodyView body = carrier.GetComponent<AntBodyView>();
-            body.SetPieceShown(false);
+            body.ShowPieces(0);
             carrier.GetComponentInChildren<SortingGroup>().sortingOrder = CarrierOrder;
             _carriers.Add(body);
         }

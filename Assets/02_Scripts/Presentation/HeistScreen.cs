@@ -8,7 +8,8 @@ public class HeistScreen : MonoBehaviour
 
     [SerializeField] private ShopPanel _shopPanel;
     [SerializeField] private LootBiteView _sugarPrefab;
-    [SerializeField] private HeistAntView _antPrefab;
+    [SerializeField] private HeistAntView[] _antPrefabs; // ColonyAntKind 순서다
+    [SerializeField] private HelperCrew _helpers;
     [SerializeField] private CrumbView _crumbs;
     [SerializeField] private HoleView _hole;
     [SerializeField] private ZoneView _zone;
@@ -55,6 +56,7 @@ public class HeistScreen : MonoBehaviour
         SpawnNewLoots(true);
         _lootViews.ForEach(view => view.Lift.Follow());
         SyncAnts();
+        _helpers.Follow(Time.deltaTime);
         _lootViews.ForEach(view => view.ApplyBites());
         _lootViews.ForEach(FollowMark);
         RemoveGoneLoots();
@@ -96,6 +98,7 @@ public class HeistScreen : MonoBehaviour
         _hole.Avoid(_spots);
         gameObject.SetActive(true);
         _zone.Begin(_game, prices);
+        _helpers.Begin(game);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
         SpawnNewLoots(false);
@@ -181,7 +184,7 @@ public class HeistScreen : MonoBehaviour
 
     private decimal CalculateArrivingAmount()
     {
-        decimal amount = _hole.ArrivingAmount;
+        decimal amount = _hole.ArrivingAmount + _helpers.ArrivingAmount;
 
         foreach (HeistAntView view in _antViews)
         {
@@ -203,9 +206,11 @@ public class HeistScreen : MonoBehaviour
     {
         while (_antViews.Count < _game.Ants.Count)
         {
-            HeistAntView view = Instantiate(_antPrefab, transform);
-            view.Begin(_game.Ants[_antViews.Count], _crumbs, _hole);
+            ColonyAnt ant = _game.Ants[_antViews.Count];
+            HeistAntView view = Instantiate(_antPrefabs[(int)ant.Kind], transform);
+            view.Begin(ant, _crumbs, _hole);
             view.UseTrail(_trail, _antViews.Count);
+            view.UseHelpers(_helpers);
             _antViews.Add(view);
         }
 

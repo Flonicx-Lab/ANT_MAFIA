@@ -18,6 +18,7 @@ public class AntBodyView : MonoBehaviour
     private const float MoveSpeed = 1.2f;
     private const float TurnSpeed = 120f;
     private const float BowTurnSpeed = 320f;
+    private const float TuckReach = 0.5f; // 다 접으면 발이 다리 길이의 이만큼 몸 쪽으로 붙는다
 
     [SerializeField] private Transform _head;
     [SerializeField] private Transform _thorax;
@@ -26,6 +27,7 @@ public class AntBodyView : MonoBehaviour
     [SerializeField] private Sprite _closedHead;
     [SerializeField] private Sprite _openHead;
     [SerializeField] private GameObject _piece;
+    [SerializeField] private GameObject[] _extraPieces; // 한 번에 여러 조각을 무는 개미만 둔다
     [SerializeField] private Transform[] _legs; // 원점이 발바닥이다
     [SerializeField] private Vector2[] _hips; // 다리와 같은 순서의, 서 있을 때 다리 윗끝
 
@@ -49,6 +51,7 @@ public class AntBodyView : MonoBehaviour
     private float _angle;
     private float _angleGoal;
     private float _turnSpeed = TurnSpeed;
+    private float _tuckRatio;
 
     // 0과 2 사이를 돈다. 1마다 한 걸음이다.
     public float StepPhase => _stepRatio + _swingGroup;
@@ -152,7 +155,19 @@ public class AntBodyView : MonoBehaviour
 
     public void SetMouthOpen(bool isOpen) => _headArt.sprite = isOpen ? _openHead : _closedHead;
 
-    public void SetPieceShown(bool isShown) => _piece.SetActive(isShown);
+    // 가진 그림보다 많이 물었으면 가진 만큼만 보인다.
+    public void ShowPieces(int count)
+    {
+        _piece.SetActive(count > 0);
+
+        for (int i = 0; i < _extraPieces.Length; i++)
+        {
+            _extraPieces[i].SetActive(count > i + 1);
+        }
+    }
+
+    // 나는 동안 다리를 접는다. 0이면 딛고 1이면 다 접는다.
+    public void TuckLegs(float ratio) => _tuckRatio = ratio;
 
     // 이번에 몸이 나아간 만큼만 다리를 움직인다. 걸음을 시간으로 돌리면 발이 미끄러진다.
     public void Advance(float deltaSeconds, Vector2 movement)
@@ -275,6 +290,7 @@ public class AntBodyView : MonoBehaviour
     private void StretchLeg(int index)
     {
         Vector2 foot = _footHomes[index] + _footOffsets[index] + (Vector2.up * _footLifts[index]);
+        foot = Vector2.Lerp(foot, _hips[index], _tuckRatio * TuckReach);
         Vector2 rest = _hips[index] - _footHomes[index];
         Vector2 moved = _hips[index] + _thoraxOffset - foot;
         _legs[index].localPosition = foot;

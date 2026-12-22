@@ -39,6 +39,41 @@ public class HeistGameTests
         }
     }
 
+    private LootTable PlaceLoots(params LootKind[] kinds)
+    {
+        LootTable table = new(_prices.Loots);
+
+        foreach (LootKind kind in kinds)
+        {
+            table.Place(kind);
+        }
+
+        return table;
+    }
+
+    private static void AssertBiteOrder(LootTable table, ColonyAntKind antKind, params int[] spotIndexes)
+    {
+        HashSet<Loot> full = new();
+
+        foreach (int spotIndex in spotIndexes)
+        {
+            Loot target = table.FindBiteTarget(antKind, loot => !full.Contains(loot));
+            Assert.That(target.SpotIndex, Is.EqualTo(spotIndex));
+            full.Add(target);
+        }
+    }
+
+    private HeistGame CreateGameWithCollector()
+    {
+        HeistGame game = CreateGame();
+        Earn(game, 20m);
+        game.ExpandStage();
+        Earn(game, 130m);
+        Assert.That(game.Buy(HeistPurchase.Collector), Is.EqualTo(HeistFailure.None));
+
+        return game;
+    }
+
     [Test]
     public void StartsWithNothingToSpend()
     {
@@ -121,18 +156,78 @@ public class HeistGameTests
     }
 
     [Test]
-    public void WorkerTakesNearestLootAndOthersTakeRearLoot()
+    public void WorkerTakesNearestLoot()
     {
-        LootTable table = new(_prices.Loots);
-        table.Place(LootKind.Sugar);
-        table.Place(LootKind.Donut);
-        Loot near = table.Loots[0];
-        Loot far = table.Loots[1];
+        LootTable table = PlaceLoots(LootKind.Sugar, LootKind.Donut);
 
-        Assert.That(table.FindBiteTarget(ColonyAntKind.Worker, _ => true), Is.SameAs(near));
-        Assert.That(table.FindBiteTarget(ColonyAntKind.Worker, loot => loot != near), Is.SameAs(far));
-        Assert.That(table.FindBiteTarget(ColonyAntKind.Soldier, _ => true), Is.SameAs(far));
-        Assert.That(table.FindBiteTarget(ColonyAntKind.Winged, _ => true), Is.SameAs(far));
+        AssertBiteOrder(table, ColonyAntKind.Worker, 0, 1);
+    }
+
+    // 자리가 찬 장물을 하나씩 빼며 다음에 고르는 것까지 본다.
+    [Test]
+    public void SoldierTakesLootWithMostPiecesLeft()
+    {
+        LootTable table = PlaceLoots(LootKind.Sugar, LootKind.Watermelon, LootKind.Donut, LootKind.Sugar);
+        table.Loots[1].TakePieces(395);
+
+        AssertBiteOrder(table, ColonyAntKind.Soldier, 2, 0, 3, 1);
+    }
+
+    [Test]
+    public void WingedTakesFarthestLootOfMostExpensiveKind()
+    {
+        LootTable table = PlaceLoots(LootKind.Donut, LootKind.Sugar, LootKind.Donut, LootKind.Sugar);
+        table.Loots[2].TakePieces(50);
+
+        AssertBiteOrder(table, ColonyAntKind.Winged, 2, 0, 3, 1);
+    }
+
+    [Test]
+    public void CollectorAllowanceDoesNotTouchBalanceUntilPickedUp()
+    {
+        HeistGame game = CreateGameWithCollector();
+        decimal balance = game.Balance.Amount;
+
+        Run(game, 1.0);
+        Assert.That(game.Balance.Amount, Is.EqualTo(balance));
+        Assert.That(game.CollectorAllowance, Is.EqualTo(4.8m * game.ReferenceAmount));
+
+        Run(game, 10.0);
+        Assert.That(game.Balance.Amount, Is.EqualTo(balance));
+        Assert.That(game.CollectorAllowance, Is.EqualTo(3m * 4.8m * game.ReferenceAmount));
+    }
+
+    [Test]
+    public void CollectorCannotPickMoreThanAllowanceOrGround()
+    {
+        HeistGame game = CreateGameWithCollector();
+        game.Collect(game.GroundMoney.Amount);
+        decimal balance = game.Balance.Amount;
+
+        Run(game, 3.0);
+        decimal ground = game.GroundMoney.Amount;
+        decimal allowance = game.CollectorAllowance;
+        decimal picked = game.CollectByCollector(1000m);
+
+        Assert.That(picked, Is.EqualTo(Math.Min(ground, allowance)));
+        Assert.That(game.CollectorAllowance, Is.EqualTo(allowance - picked));
+        Assert.That(game.GroundMoney.Amount, Is.EqualTo(ground - picked));
+        Assert.That(game.Balance.Amount, Is.EqualTo(balance + picked));
+        Assert.That(game.CollectByCollector(1000m), Is.Zero);
+    }
+
+    [Test]
+    public void HoneyPotShareFollowsHoleRate()
+    {
+        CrewLevels levels = new(_prices.Purchases);
+        CrewStats stats = new(_prices.Tuning, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
+
+        Assert.That(stats.CalculateHoneyPotShare(), Is.Zero);
+
+        levels.Add(HeistPurchase.HoneyPot);
+        levels.Add(HeistPurchase.HoleWidth);
+
+        Assert.That(stats.CalculateHoneyPotShare(), Is.EqualTo(0.6 / 2.3).Within(0.0001));
     }
 
     [Test]

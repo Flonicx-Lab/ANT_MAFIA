@@ -195,6 +195,6 @@ public class AntCrew
         }
 
         decimal cargoAmount = _stats.CalculateCargoAmount(pieces, _prices.Loots[(int)loot.Kind]);
-        ant.Carry(cargoAmount, _stats.CalculateWalkSeconds(ant, stage));
+        ant.Carry(pieces, cargoAmount, _stats.CalculateWalkSeconds(ant, stage));
     }
 }

@@ -50,6 +50,7 @@ public class HeistAutoPlayer
                 return step * StepSeconds;
             }
 
+            _game.CollectByCollector(_game.CollectorAllowance);
             CollectByHand();
             LiftByHand();
             Shop();
