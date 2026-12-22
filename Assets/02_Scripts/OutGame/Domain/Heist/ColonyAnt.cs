@@ -18,6 +18,9 @@ public class ColonyAnt
     public decimal CargoAmount { get; private set; }
     public int CargoPieces { get; private set; }
 
+    // 문 짐을 구멍이 아니라 미끄럼틀 위 끝에 내려놓으러 간다.
+    public bool IsBoundForSlide { get; private set; }
+
     public ColonyAnt(ColonyAntKind kind, double walkSeconds)
     {
         Kind = kind;
@@ -67,8 +70,12 @@ public class ColonyAnt
         RemainingSeconds = seconds;
     }
 
+    // 개미가 문 짐을 미끄럼틀로 보낼지는 물자마자 정한다. 나르는 도중에 미끄럼틀을 사도 바뀌지 않는다.
+    public void HeadForSlide() => IsBoundForSlide = true;
+
     public void Carry(int pieces, decimal cargoAmount, double walkSeconds)
     {
+        IsBoundForSlide = false;
         _cargoKind = Target.Kind;
         ReleaseTarget();
         CargoPieces = pieces;

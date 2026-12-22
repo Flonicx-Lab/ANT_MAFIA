@@ -14,28 +14,27 @@ public class HeistAntView : MonoBehaviour
     private const float EmergeSize = 0.25f;
     private const int OrderPerUnit = 100;
     private const int TearCrumbs = 9;
+    private const float NextBiteGap = 0.42f; // 강철 이빨이 함께 뜯는 옆자리까지다
     private const int FlyingOrderBoost = 1500; // 걷는 개미와 장물보다 앞에 그린다
 
     [SerializeField] private AntBodyView _body;
     [SerializeField] private SortingGroup _sorting;
     [SerializeField] private AntWings _wings; // 날개개미만 있다
     [SerializeField] private AntEvolutionView _evolution;
+    [SerializeField] private AntGearView _gear;
     [SerializeField] private float _size = 1f; // 일개미가 1이다
     [SerializeField] private Vector2 _mouthOffset = new(0.37f, 0.275f); // 발 가운데 바닥에서 벌린 턱 사이까지다
 
     private readonly AntRoute _route = new();
     private CrumbView _crumbs;
-    private HoleView _hole;
+    private AntTraffic _traffic;
     private AntPathPlanner _planner;
-    private HelperCrew _helpers;
     private HoneyPotAntView _receiver; // 조각을 구멍 대신 받아 줄 꿀단지개미다
     private int _lane;
     private float _emergeRatio;
     private float _dropRatio;
     private float _dropDuration;
-    private bool _isHolding;
-    private decimal _cargoAmount;
-    private Sprite _cargoArt;
+    private AntCargo _cargo;
     private int _slot;
     private AntState _shownState;
     private AntChew _chew;
@@ -43,6 +42,10 @@ public class HeistAntView : MonoBehaviour
 
     public ColonyAnt Ant { get; private set; }
     public LootBiteView Spot { get; private set; }
+    public AntGearView Gear => _gear;
+
+    // 짐을 놓거나 곁에서 기다릴 구멍이다.
+    public HoleView Hole { get; private set; }
     public bool IsBiting => Ant.State == AntState.Biting;
     public bool IsDropping { get; private set; }
     public bool IsFlying => _wings != null && _wings.IsFlying;
@@ -66,7 +69,7 @@ public class HeistAntView : MonoBehaviour
     public float RemainingLength => _route.CalculateLength(Position);
 
     // 엔진은 이미 받았지만 화면에서는 아직 입에 문 돈이다.
-    public decimal ArrivingAmount => IsDropping && _isHolding ? _cargoAmount : 0m;
+    public decimal ArrivingAmount => IsDropping && _cargo.IsHeld ? _cargo.Amount : 0m;
 
     private Vector2 Position { get; set; }
 
@@ -75,29 +78,22 @@ public class HeistAntView : MonoBehaviour
     private float Facing => Spot != null && Spot.IsRightSide(_slot) ? -1f : 1f;
 
     // 새 개미는 구멍 속에서 작게 시작해 걸어 나온다.
-    public void Begin(ColonyAnt ant, CrumbView crumbs, HoleView hole)
+    public void Begin(ColonyAnt ant, CrumbView crumbs, AntTraffic traffic)
     {
         Ant = ant;
         _crumbs = crumbs;
         _chew = new AntChew(_body, crumbs);
-        _hole = hole;
-        _planner = new AntPathPlanner(_route, hole, _wings != null);
+        _traffic = traffic;
+        Hole = traffic.FirstHole;
+        _lane = traffic.Ants.Count;
+        _planner = new AntPathPlanner(_route, traffic, _lane, _wings != null);
         _shownState = ant.State;
         _evolution.Restore(ant.Evolution);
-        Position = hole.PickEmergePoint();
+        Position = Hole.PickEmergePoint();
         transform.position = Position;
-        _body.ShowPieces(0);
+        _cargo = new AntCargo(_body, _gear);
         Face(1f);
     }
-
-    // 길을 함께 쓰는 개미들 사이에서 몇 번째인지 받는다.
-    public void UseTrail(AntTrail trail, int lane)
-    {
-        _planner.UseTrail(trail, lane);
-        _lane = lane;
-    }
-
-    public void UseHelpers(HelperCrew helpers) => _helpers = helpers;
 
     // 이어 연 판에서만 부른다. 잡아 둔 길의 그만큼을 이미 걸은 것으로 옮긴다.
     public void SkipAhead(float pathRatio)
@@ -144,10 +140,11 @@ public class HeistAntView : MonoBehaviour
     }
 
     // 설 장물이 없을 때 기다릴 곳으로 간다.
-    public void HeadTo(int queueIndex)
+    public void WaitByHole()
     {
         _route.Clear();
-        _planner.PlanQueue(Position, queueIndex);
+        Hole = _traffic.PickIdleHole(_lane);
+        _planner.PlanQueue(Position, Hole, _traffic.TakeIdleIndex(Hole));
     }
 
     // 자리를 고르기 전에 부른다. 상태가 바뀌며 지우는 경로가 새로 잡은 경로를 덮지 않게 한다.
@@ -160,8 +157,7 @@ public class HeistAntView : MonoBehaviour
         }
     }
 
-    // 줄의 차례는 짐을 문 개미만 쓴다.
-    public void Follow(float deltaSeconds, int queueIndex)
+    public void Follow(float deltaSeconds)
     {
         _emergeRatio = Mathf.MoveTowards(_emergeRatio, 1f, deltaSeconds / EmergeSeconds);
         _body.Stand();
@@ -174,13 +170,18 @@ public class HeistAntView : MonoBehaviour
             case AntState.Returning:
                 FollowWalk(deltaSeconds);
                 break;
+            case AntState.Carrying when Ant.IsBoundForSlide:
+                _planner.PlanSlide();
+                FollowWalk(deltaSeconds);
+                break;
             case AntState.Carrying:
-                _planner.PlanQueue(Position, queueIndex);
+                _planner.PlanQueue(Position, Hole, _traffic.FindQueueIndex(this));
                 FollowWalk(deltaSeconds);
                 break;
             case AntState.Queuing:
-                _planner.PlanQueue(Position, queueIndex);
-                FollowSlot(deltaSeconds, _hole.FindQueueFacing(queueIndex));
+                int queueIndex = _traffic.FindQueueIndex(this);
+                _planner.PlanQueue(Position, Hole, queueIndex);
+                FollowSlot(deltaSeconds, Hole.FindQueueFacing(queueIndex));
                 break;
             case AntState.Biting:
                 FollowBite(deltaSeconds);
@@ -208,7 +209,9 @@ public class HeistAntView : MonoBehaviour
             _wings.Follow(deltaSeconds, Ant.State == AntState.Lifting ? 0f : RemainingLength);
         }
 
-        _body.Advance(deltaSeconds, IsFlying ? Vector2.zero : movement);
+        // 바퀴 신발을 차면 빈 입으로 돌아갈 때 다리를 멈추고 미끄러진다.
+        bool isGliding = _gear.HasShoes && Ant.State == AntState.Returning && !IsDropping;
+        _body.Advance(deltaSeconds, IsFlying || isGliding ? Vector2.zero : movement);
         FollowEvolution(deltaSeconds, movement);
         ApplyOrder();
     }
@@ -216,7 +219,7 @@ public class HeistAntView : MonoBehaviour
     // 엔진은 짐이 구멍에 들어갈 때 진화시키지만, 색은 조각이 입을 떠난 뒤에 바꾼다.
     private void FollowEvolution(float deltaSeconds, Vector2 movement)
     {
-        if (!_isHolding)
+        if (!_cargo.IsHeld)
         {
             _evolution.Apply(Ant.Evolution);
         }
@@ -237,7 +240,7 @@ public class HeistAntView : MonoBehaviour
             TearOff();
         }
 
-        if (_isHolding && Ant.State is not (AntState.Carrying or AntState.Queuing))
+        if (_cargo.IsHeld && Ant.State is not (AntState.Carrying or AntState.Queuing))
         {
             StartDrop();
         }
@@ -260,35 +263,42 @@ public class HeistAntView : MonoBehaviour
     private void TearOff()
     {
         Vector2 mouth = MouthPosition;
-        _body.SetMouthOpen(true);
-        _body.ShowPieces(Ant.CargoPieces);
-        _isHolding = true;
-        _cargoAmount = Ant.CargoAmount;
-        Vector2? rightSlotLoot = null;
-        float halfWidth = 0f;
+        _cargo.Take(Ant, Spot != null ? Spot.CargoArt : null);
+        bool isRightSlot = Spot != null && Spot.IsRightSide(_slot);
 
         if (Spot != null)
         {
-            _cargoArt = Spot.CargoArt;
-            _body.SetPieceArt(_cargoArt);
             _crumbs.Burst(mouth, Position.y, TearCrumbs, Spot.CrumbColor);
             Spot.AddBite(mouth);
-            halfWidth = Spot.WholeHalfWidth;
 
-            if (Spot.IsRightSide(_slot))
+            if (_gear.HasTeeth)
             {
-                rightSlotLoot = Spot.transform.position;
+                Spot.AddBite(mouth + (Vector2.right * (NextBiteGap * Facing)));
             }
         }
 
-        _planner.PlanExit(Position, rightSlotLoot, halfWidth);
+        _planner.PlanExit(Position, Spot, isRightSlot);
         ReleaseSpot();
+        Hole = _traffic.PickHole();
     }
 
     private void StartDrop()
     {
+        if (Ant.IsBoundForSlide)
+        {
+            _cargo.PutOn(_traffic.Slide, MouthPosition);
+            _route.Clear();
+            return;
+        }
+
         IsDropping = true;
-        _receiver = _helpers.FindReceiver();
+        _receiver = _traffic.FindReceiver(Hole);
+
+        if (_receiver == null)
+        {
+            Hole = _traffic.FindOpenHole(Hole);
+        }
+
         _dropRatio = 0f;
         _dropDuration = Mathf.Max(0.01f, Mathf.Min(DropSeconds, (float)Ant.RemainingSeconds * DropTimeRatio));
         _route.Clear();
@@ -297,30 +307,12 @@ public class HeistAntView : MonoBehaviour
     private void FinishDrop()
     {
         ReleasePiece();
-        _hole.LeaveDropPlace(this);
+        Hole.LeaveDropPlace(this);
         IsDropping = false;
         _receiver = null;
     }
 
-    private void ReleasePiece()
-    {
-        if (!_isHolding)
-        {
-            return;
-        }
-
-        _isHolding = false;
-        _body.ShowPieces(0);
-        _body.SetMouthOpen(false);
-
-        if (_receiver == null)
-        {
-            _hole.Drop(MouthPosition, _cargoAmount, _cargoArt);
-            return;
-        }
-
-        _receiver.Catch(MouthPosition, _cargoAmount, _cargoArt);
-    }
+    private void ReleasePiece() => _cargo.Drop(MouthPosition, Hole, _receiver);
 
     private void ReleaseSpot()
     {
@@ -334,7 +326,7 @@ public class HeistAntView : MonoBehaviour
 
     private void PlanApproach()
     {
-        _planner.PlanApproach(Position, Spot.transform.position, Spot.IsRightSide(_slot), Spot.WholeHalfWidth);
+        _planner.PlanApproach(Position, Spot, Spot.IsRightSide(_slot));
         _route.Points.Add(CalculateStandPoint());
     }
 
@@ -387,7 +379,7 @@ public class HeistAntView : MonoBehaviour
         // 꿀단지개미에게는 선 자리에서 던져 준다.
         Vector2 point = Position;
 
-        if (_receiver == null && !_hole.TryTakeDropPlace(this, out point))
+        if (_receiver == null && !Hole.TryTakeDropPlace(this, out point))
         {
             return;
         }
@@ -400,7 +392,7 @@ public class HeistAntView : MonoBehaviour
             return;
         }
 
-        Face(_receiver == null ? _hole.FindQueueFacing(0) : _receiver.Position.x - Position.x);
+        Face(_receiver == null ? Hole.FindQueueFacing(0) : _receiver.Position.x - Position.x);
         _dropRatio += deltaSeconds / _dropDuration;
 
         if (_dropRatio < 0.5f)
@@ -483,6 +475,14 @@ public class HeistAntView : MonoBehaviour
         if (_lift != null && _lift.HasGathered)
         {
             _sorting.sortingOrder = _lift.FindHolderOrder(this);
+            return;
+        }
+
+        SlideView slide = _traffic.Slide;
+
+        if (slide != null && Ant.IsBoundForSlide && !IsFlying && slide.IsNear(transform.position))
+        {
+            _sorting.sortingOrder = slide.AntSortingOrder;
             return;
         }
 

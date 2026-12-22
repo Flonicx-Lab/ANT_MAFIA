@@ -9,6 +9,7 @@ public class ShopPanel : MonoBehaviour
     private const decimal CentsPerDollar = 100m;
 
     [SerializeField] private TMP_Text _balanceLabel;
+    [SerializeField] private TMP_Text _debtLabel;
 
     [Header("묶음. 단추, 글, 줄 모음의 순서가 같다")]
     [SerializeField] private Button _lootTab;
@@ -30,11 +31,13 @@ public class ShopPanel : MonoBehaviour
 
     private HeistGame _game;
     private decimal _shownBalance;
+    private decimal _shownDebt;
     private int _shownFreeCells;
     private int _shownStageIndex;
     private bool _isShownFinished;
 
     private bool IsOutdated => _shownBalance != _game.Balance.Amount
+        || _shownDebt != _game.Debt.Amount
         || _shownFreeCells != _game.FreeCells
         || _shownStageIndex != _game.StageIndex
         || _isShownFinished != _game.IsFinished;
@@ -104,12 +107,16 @@ public class ShopPanel : MonoBehaviour
     private void Refresh()
     {
         _shownBalance = _game.Balance.Amount;
+        _shownDebt = _game.Debt.Amount;
         _shownFreeCells = _game.FreeCells;
         _shownStageIndex = _game.StageIndex;
         _isShownFinished = _game.IsFinished;
 
         // 모자란 돈이 넉넉해 보이지 않게 센트 아래를 버린다.
         _balanceLabel.text = $"${Math.Floor(_shownBalance * CentsPerDollar) / CentsPerDollar:#,##0.##}";
+        // 남은 외상이 없어 보이지 않게 센트 아래를 올린다.
+        _debtLabel.enabled = _shownDebt > 0m;
+        _debtLabel.text = $"외상 ${Math.Ceiling(_shownDebt * CentsPerDollar) / CentsPerDollar:#,##0.##}";
         Array.ForEach(_lootRows, row => row.Refresh());
         Array.ForEach(_crewRows, row => row.Refresh());
         Array.ForEach(_marketRows, row => row.Refresh());

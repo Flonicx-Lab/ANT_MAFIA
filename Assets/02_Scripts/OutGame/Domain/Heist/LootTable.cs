@@ -29,7 +29,15 @@ public class LootTable
         _specs = specs;
     }
 
-    public void Place(LootKind kind) => _loots.Add(new Loot(kind, FindFreeSpotIndex(), _specs[(int)kind].Pieces));
+    public void Place(LootKind kind, bool isGolden = false)
+    {
+        Add(new HeistLootSnapshot
+        {
+            Kind = kind,
+            RemainingPieces = _specs[(int)kind].Pieces,
+            IsGolden = isGolden
+        });
+    }
 
     public void Restore(IReadOnlyList<HeistLootSnapshot> snapshots)
     {
@@ -38,14 +46,7 @@ public class LootTable
         // 자리 번호는 저장하지 않으므로 저장 순서대로 앞 번호부터 놓는다.
         foreach (HeistLootSnapshot snapshot in snapshots)
         {
-            Loot loot = new(snapshot.Kind, FindFreeSpotIndex(), snapshot.RemainingPieces);
-
-            if (snapshot.IsMarked)
-            {
-                loot.ToggleMark();
-            }
-
-            _loots.Add(loot);
+            Add(snapshot);
         }
     }
 
@@ -70,6 +71,8 @@ public class LootTable
     }
 
     public void RemoveEmpty() => _loots.RemoveAll(loot => loot.RemainingPieces == 0);
+
+    private void Add(HeistLootSnapshot snapshot) => _loots.Add(new Loot(snapshot, FindFreeSpotIndex()));
 
     // 일개미는 가까운 장물을, 장수개미는 많이 남은 장물을, 날개개미는 비싼 종류 가운데 먼 장물을 먼저 고른다.
     private static bool IsPreferred(ColonyAntKind antKind, Loot loot, Loot other)

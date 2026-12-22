@@ -1,0 +1,221 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+// 암시장 물건마다 사면 달라지는 계산을 확인한다.
+public class HeistMarketGoodsTests
+{
+    private HeistPriceTable _prices;
+    private BlackMarket _market;
+    private CrewStats _stats;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _prices = HeistTestPrices.Create();
+        _market = new BlackMarket(_prices.ShopItems, new Random(1));
+        _stats = new CrewStats(_prices, new CrewLevels(_prices.Purchases), _market, new Random(1));
+    }
+
+    private HeistGame Open(Action<HeistSnapshot> change, params ShopItem[] items)
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.StageIndex = 4;
+        snapshot.UnlockedLoot = LootKind.Car;
+        snapshot.CountsByItem = items.ToDictionary(item => item, _ => 1);
+        change(snapshot);
+
+        return HeistGame.Restore(_prices, new Random(1), snapshot);
+    }
+
+    private static HeistLootSnapshot CreateLoot(LootKind kind, int pieces, bool isGolden = false)
+    {
+        return new HeistLootSnapshot { Kind = kind, RemainingPieces = pieces, IsGolden = isGolden };
+    }
+
+    private static void RunUntil(HeistGame game, Func<bool> isDone)
+    {
+        for (int i = 0; i < 3000 && !isDone(); i++)
+        {
+            game.Advance(0.1);
+        }
+
+        Assert.That(isDone(), Is.True);
+    }
+
+    [Test]
+    public void EachEquipmentChangesOnlyItsWearer()
+    {
+        ColonyAnt worker = new(ColonyAntKind.Worker, 0d);
+        ColonyAnt soldier = new(ColonyAntKind.Soldier, 0d);
+        ColonyAnt winged = new(ColonyAntKind.Winged, 0d);
+        StageSpec stage = _prices.Stages[2];
+
+        for (int i = 0; i < 3; i++)
+        {
+            _market.Take(ShopCategory.Equipment);
+        }
+
+        Assert.That(_stats.RollBiteAmount(worker), Is.EqualTo(2));
+        Assert.That(_stats.RollBiteAmount(soldier), Is.EqualTo(5));
+        Assert.That(_stats.RollBiteAmount(winged), Is.EqualTo(1));
+        Assert.That(_stats.CalculateReturnSeconds(worker, stage), Is.EqualTo(2.2).Within(0.001));
+        Assert.That(_stats.CalculateReturnSeconds(winged, stage), Is.EqualTo(2.2 * 0.4 * 0.5).Within(0.001));
+        Assert.That(_stats.CalculateCarrySeconds(winged, stage, _prices.Loots[0]), Is.EqualTo(2.2 * 0.4).Within(0.001));
+    }
+
+    [Test]
+    public void MovedEquipmentGoesToNextKindOrSwaps()
+    {
+        _market.Take(ShopCategory.Equipment);
+        Assert.That(_market.TryMoveEquipment(ColonyAntKind.Soldier), Is.False);
+        Assert.That(_market.TryMoveEquipment(ColonyAntKind.Worker), Is.True);
+        Assert.That(_market.EquipmentByKind.Keys, Is.EquivalentTo(new[] { ColonyAntKind.Soldier }));
+
+        _market.Take(ShopCategory.Equipment);
+        _market.TryMoveEquipment(ColonyAntKind.Worker);
+
+        Assert.That(_market.HasEquipment(ColonyAntKind.Worker, ShopItem.LeatherBag), Is.True);
+        Assert.That(_market.HasEquipment(ColonyAntKind.Soldier, ShopItem.SteelTeeth), Is.True);
+
+        _market.TryMoveEquipment(ColonyAntKind.Soldier);
+        _market.TryMoveEquipment(ColonyAntKind.Winged);
+
+        Assert.That(_market.HasEquipment(ColonyAntKind.Worker, ShopItem.SteelTeeth), Is.True);
+        Assert.That(_market.HasEquipment(ColonyAntKind.Winged, ShopItem.LeatherBag), Is.True);
+    }
+
+    [Test]
+    public void SlidePieceBecomesMoneyOnlyInHoleAndSurvivesReopen()
+    {
+        HeistGame game = Open(snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Donut, 60) }, ShopItem.Slide);
+
+        RunUntil(game, () => game.SlideCargos.Count > 0);
+        decimal rolling = game.SlideCargos.Sum(cargo => cargo.Amount);
+        decimal carried = game.Ants.Sum(ant => ant.CargoAmount);
+
+        Assert.That(rolling, Is.GreaterThan(0m));
+        Assert.That(game.GroundMoney.Amount, Is.Zero);
+        Assert.That(game.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(rolling + carried));
+
+        RunUntil(game, () => game.GroundMoney.Amount > 0m);
+        Assert.That(game.HoleQueue, Is.Empty);
+    }
+
+    [Test]
+    public void NearLootAndWingedAntDoNotUseSlide()
+    {
+        LootTable table = new(_prices.Loots);
+        ColonyAnt worker = new(ColonyAntKind.Worker, 0d);
+        ColonyAnt winged = new(ColonyAntKind.Winged, 0d);
+
+        for (int i = 0; i < 11; i++)
+        {
+            table.Place(LootKind.Sugar);
+        }
+
+        table.Place(LootKind.Donut);
+        Assert.That(_stats.UsesSlide(worker, table.Loots[11]), Is.False);
+
+        for (int i = 0; i < 3; i++)
+        {
+            _market.Take(ShopCategory.Map);
+        }
+
+        Assert.That(_stats.UsesSlide(worker, table.Loots[9]), Is.False);
+        Assert.That(_stats.UsesSlide(worker, table.Loots[10]), Is.True);
+        Assert.That(_stats.UsesSlide(worker, table.Loots[11]), Is.True);
+        Assert.That(_stats.UsesSlide(winged, table.Loots[11]), Is.False);
+    }
+
+    // 구멍이 막히면 미끄럼틀의 짐도 끝에서 기다리고, 먼저 온 개미 뒤에 들어간다.
+    [Test]
+    public void SlideCargoKeepsArrivalOrderWithAnts()
+    {
+        SlideLane lane = new();
+        lane.Add(5m, 1d);
+        lane.Advance(0.5, 2);
+        Assert.That(lane.IsNext, Is.False);
+
+        lane.Advance(0.6, 2);
+        Assert.That(lane.Cargos[0].IsWaiting, Is.True);
+        lane.LetAntPass();
+        Assert.That(lane.IsNext, Is.False);
+        lane.LetAntPass();
+
+        Assert.That(lane.IsNext, Is.True);
+        Assert.That(lane.TakeNext(), Is.EqualTo(5m));
+        Assert.That(lane.Cargos, Is.Empty);
+    }
+
+    [Test]
+    public void LedgerPlacesOneLootAndPickedMoneyRepaysFirst()
+    {
+        HeistGame game = Open(
+            snapshot =>
+            {
+                snapshot.Balance = new Money(50m);
+                snapshot.GroundMoney = new Money(300m);
+            },
+            ShopItem.Ledger);
+
+        Assert.That(game.PlaceLoot(LootKind.Watermelon), Is.EqualTo(HeistFailure.None));
+        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((50m, 200m)));
+
+        game.Advance(0.2);
+        Assert.That(game.PlaceLoot(LootKind.Watermelon), Is.EqualTo(HeistFailure.NotEnoughMoney));
+
+        Assert.That(game.Collect(150m), Is.EqualTo(150m));
+        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((50m, 50m)));
+
+        game.Collect(100m);
+        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((100m, 0m)));
+        Assert.That(game.CanPlaceOnCredit(LootKind.Watermelon), Is.True);
+    }
+
+    [Test]
+    public void ErrandAndMissingLedgerNeverBorrow()
+    {
+        HeistGame errand = Open(
+            snapshot =>
+            {
+                snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.Errand, 1 } };
+                snapshot.ErrandLoot = LootKind.Car;
+            },
+            ShopItem.Ledger);
+        errand.Advance(0.1);
+
+        Assert.That(errand.Debt.Amount, Is.Zero);
+        Assert.That(errand.Loots.Count, Is.EqualTo(1));
+        Assert.That(Open(_ => { }).PlaceLoot(LootKind.Car), Is.EqualTo(HeistFailure.NotEnoughMoney));
+    }
+
+    [Test]
+    public void ThirdTheftMakesNextLootGoldenOnce()
+    {
+        HeistGame game = Open(snapshot => snapshot.Loots = Array.Empty<HeistLootSnapshot>(), ShopItem.GoldenOrder);
+        List<bool> golden = new();
+
+        for (int i = 0; i < 8; i++)
+        {
+            Assert.That(game.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
+            golden.Add(game.Loots[0].IsGolden);
+            RunUntil(game, () => game.Loots.Count == 0);
+        }
+
+        Assert.That(golden, Is.EqualTo(new[] { false, false, false, true, false, false, true, false }));
+    }
+
+    [Test]
+    public void GoldenLootPaysTripleForPieceAndWhole()
+    {
+        HeistGame game = Open(snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Sugar, 1, true) });
+        RunUntil(game, () => game.GroundMoney.Amount > 0m);
+        Assert.That(game.GroundMoney.Amount, Is.EqualTo(3m));
+
+        LootTable table = new(_prices.Loots);
+        table.Place(LootKind.Car, true);
+        Assert.That(_stats.CalculatePiecePrice(table.Loots[0], _prices.Loots[3]), Is.EqualTo(54m));
+    }
+}

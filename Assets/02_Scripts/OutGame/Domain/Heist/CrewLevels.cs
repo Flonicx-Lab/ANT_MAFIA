@@ -38,5 +38,17 @@ public class CrewLevels
         return GetCount(purchase) < spec.MaxCount ? HeistFailure.None : HeistFailure.MaxReached;
     }
 
+    public Dictionary<HeistPurchase, int> CopyCounts() => new(_countsByPurchase);
+
+    public void Restore(IReadOnlyDictionary<HeistPurchase, int> countsByPurchase)
+    {
+        _countsByPurchase.Clear();
+
+        foreach (KeyValuePair<HeistPurchase, int> pair in countsByPurchase)
+        {
+            _countsByPurchase.Add(pair.Key, pair.Value);
+        }
+    }
+
     public void Add(HeistPurchase purchase) => _countsByPurchase[purchase] = GetCount(purchase) + 1;
 }

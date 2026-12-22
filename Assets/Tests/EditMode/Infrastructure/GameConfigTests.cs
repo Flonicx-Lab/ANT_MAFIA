@@ -8,9 +8,11 @@ using NUnit.Framework;
 // 서버 기획표의 값이 온전할 때만 받아들이는지 확인한다.
 public class GameConfigTests
 {
+    // 밑장 빼기는 카드 화면이 생길 때까지 팔지 않는다.
     private static readonly ShopItem[] s_effectiveShopItems =
     {
-        ShopItem.LeatherBag, ShopItem.HoneyRoad, ShopItem.SecondHole, ShopItem.Bargain
+        ShopItem.LeatherBag, ShopItem.SteelTeeth, ShopItem.WheelShoes, ShopItem.HoneyRoad, ShopItem.SecondHole,
+        ShopItem.Slide, ShopItem.Bargain, ShopItem.Ledger, ShopItem.GoldenOrder
     };
 
     private const string ValidJson = @"[{""version"":2,
@@ -73,6 +75,12 @@ public class GameConfigTests
             ""collectorPiecesPerSecond"": 4.8,
             ""bargainRatePerCount"": 0.1,
             ""bagBiteAmount"": 1,
+            ""steelTeethBiteAmount"": 1,
+            ""wheelShoesWalkTimeRatio"": 0.5,
+            ""slideWalkRatio"": 0.5,
+            ""slideRollSeconds"": 1.2,
+            ""theftsToGold"": 3,
+            ""goldenPriceRatio"": 3,
             ""carriesToEvolve"": 5,
             ""sugarWalkSpeedRatio"": 1.3,
             ""stickyBiteAmount"": 1,

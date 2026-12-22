@@ -20,6 +20,12 @@ public class AntTrail
     private Vector2 _fork;
     private int _fileCount = 1;
 
+    public Vector2 Start => _start;
+    public Vector2 Fork => _fork;
+
+    // 길 가운데부터 가장 바깥 줄까지다.
+    public float HalfWidth => LaneOffset + (FileGap * (_fileCount - 1));
+
     public void Shape(Vector2 start, IReadOnlyList<LootBiteView> loots, IReadOnlyList<HeistAntView> ants)
     {
         _start = start;
@@ -39,6 +45,14 @@ public class AntTrail
         }
 
         _fileCount = walkerCount > ThreeFileCount ? 3 : walkerCount > TwoFileCount ? 2 : 1;
+    }
+
+    // 큰 길로 가면 너무 돌아가는 장물은 곧장 오간다.
+    public bool IsOnTheWay(Vector2 near, Vector2 far)
+    {
+        float viaFork = Vector2.Distance(near, _fork) + Vector2.Distance(_fork, far);
+
+        return viaFork < Vector2.Distance(near, far) * MaxDetourRatio;
     }
 
     // 가는 쪽의 오른편으로 걸어서, 마주 오는 줄과 저절로 나뉜다.
@@ -111,14 +125,6 @@ public class AntTrail
         }
 
         return ant.RemainingLength > 0f ? Mathf.Min(MaxDodge, ant.RemainingLength) : MaxDodge * 0.3f;
-    }
-
-    // 큰 길로 가면 너무 돌아가는 장물은 곧장 오간다.
-    private bool IsOnTheWay(Vector2 near, Vector2 far)
-    {
-        float viaFork = Vector2.Distance(near, _fork) + Vector2.Distance(_fork, far);
-
-        return viaFork < Vector2.Distance(near, far) * MaxDetourRatio;
     }
 
     private Vector2 FindSide(Vector2 direction, int lane)

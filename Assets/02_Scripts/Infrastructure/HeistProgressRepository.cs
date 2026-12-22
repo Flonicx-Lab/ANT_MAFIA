@@ -54,6 +54,7 @@ public class HeistProgressRepository
             {
                 balance = snapshot.Balance.Amount,
                 groundMoney = snapshot.GroundMoney.Amount,
+                debt = snapshot.Debt.Amount,
                 unlockedLoot = ToSavedName(snapshot.UnlockedLoot),
                 errandLoot = snapshot.ErrandLoot.HasValue ? ToSavedName(snapshot.ErrandLoot.Value) : null,
                 isFinished = snapshot.IsFinished,
@@ -69,6 +70,7 @@ public class HeistProgressRepository
                     kind = ToSavedName(loot.Kind),
                     pieces = loot.RemainingPieces,
                     isMarked = loot.IsMarked,
+                    isGolden = loot.IsGolden,
                 }),
                 market = new
                 {
@@ -76,6 +78,7 @@ public class HeistProgressRepository
                     equipment = snapshot.EquipmentByKind.ToDictionary(
                         pair => pair.Key.ToString(),
                         pair => pair.Value.ToString()),
+                    thefts = snapshot.TheftsByLoot.ToDictionary(pair => ToSavedName(pair.Key), pair => pair.Value),
                     ruleOffer = snapshot.RuleOffer?.ToString(),
                 },
             },
@@ -132,6 +135,9 @@ public class HeistProgressRepository
             StageIndex = stageIndex,
             Balance = new Money((decimal)heist["balance"]),
             GroundMoney = new Money((decimal)heist["groundMoney"]),
+
+            // 외상, 훔친 횟수, 황금은 그 물건이 생기기 전에 저장한 기록에 없다.
+            Debt = new Money((decimal?)heist["debt"] ?? 0m),
             UnlockedLoot = ParseLootKind((string)heist["unlockedLoot"]),
             ErrandLoot = ParseOptionalLootKind(heist["errandLoot"]),
             IsFinished = (bool)heist["isFinished"],
@@ -146,6 +152,9 @@ public class HeistProgressRepository
             EquipmentByKind = ((JObject)market["equipment"]).Properties().ToDictionary(
                 property => ParseName<ColonyAntKind>(property.Name),
                 property => ParseName<ShopItem>((string)property.Value)),
+            TheftsByLoot = ((JObject)market["thefts"])?.Properties().ToDictionary(
+                property => ParseLootKind(property.Name),
+                property => (int)property.Value) ?? new Dictionary<LootKind, int>(),
             RuleOffer = ParseOptionalName<ShopItem>(market["ruleOffer"])
         };
     }
@@ -168,7 +177,8 @@ public class HeistProgressRepository
             RemainingPieces = (int)loot["pieces"],
 
             // 지정이 생기기 전에 저장한 기록에는 없다.
-            IsMarked = (bool?)loot["isMarked"] ?? false
+            IsMarked = (bool?)loot["isMarked"] ?? false,
+            IsGolden = (bool?)loot["isGolden"] ?? false
         };
     }
 
@@ -179,7 +189,8 @@ public class HeistProgressRepository
             && (int)snapshot.UnlockedLoot <= snapshot.StageIndex;
         bool hasUsableAnts = snapshot.Ants.Count > 0 && snapshot.Ants.All(ant =>
             ant.CarryCounts.Count == (int)LootKind.Moon && ant.CarryCounts.All(count => count >= 0));
-        IEnumerable<int> counts = snapshot.CountsByPurchase.Values.Concat(snapshot.CountsByItem.Values);
+        IEnumerable<int> counts = snapshot.CountsByPurchase.Values
+            .Concat(snapshot.CountsByItem.Values).Concat(snapshot.TheftsByLoot.Values);
         bool hasUsableCounts = counts.All(count => count >= 0)
             && snapshot.Loots.All(loot => loot.RemainingPieces >= 1);
 

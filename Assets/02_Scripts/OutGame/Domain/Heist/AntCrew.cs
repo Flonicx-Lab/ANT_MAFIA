@@ -13,6 +13,7 @@ public class AntCrew
     private readonly Predicate<Loot> _hasBiteSpot;
     private readonly List<ColonyAnt> _ants = new();
     private readonly List<ColonyAnt> _holeQueue = new();
+    private readonly SlideLane _slide = new();
     private double _holeBacklog;
     private double _holeBlockedSeconds;
 
@@ -20,6 +21,8 @@ public class AntCrew
 
     // 먼저 온 개미가 앞이다.
     public IReadOnlyList<ColonyAnt> HoleQueue => _holeQueue;
+
+    public IReadOnlyList<SlideCargo> SlideCargos => _slide.Cargos;
 
     public bool IsHoleBlocked => _holeBlockedSeconds > 0d;
 
@@ -34,7 +37,7 @@ public class AntCrew
     public void Add(ColonyAntKind kind, StageSpec stage)
     {
         ColonyAnt ant = new(kind, 0d);
-        ant.Return(_stats.CalculateWalkSeconds(ant, stage));
+        ant.Return(_stats.CalculateReturnSeconds(ant, stage));
         _ants.Add(ant);
     }
 
@@ -48,7 +51,7 @@ public class AntCrew
         {
             ColonyAnt ant = new(snapshots[i].Kind, 0d);
             ant.Restore(snapshots[i]);
-            ant.Return(_stats.CalculateWalkSeconds(ant, stage) * (i + 1) / snapshots.Count);
+            ant.Return(_stats.CalculateReturnSeconds(ant, stage) * (i + 1) / snapshots.Count);
             _ants.Add(ant);
         }
     }
@@ -65,6 +68,8 @@ public class AntCrew
         {
             AdvanceAnt(ant, seconds, stage);
         }
+
+        _slide.Advance(seconds, _holeQueue.Count);
 
         return DeliverQueue(stage);
     }
@@ -154,13 +159,21 @@ public class AntCrew
     {
         decimal delivered = 0m;
 
-        while (_holeQueue.Count > 0 && _holeBacklog >= 1d)
+        while ((_holeQueue.Count > 0 || _slide.IsNext) && _holeBacklog >= 1d)
         {
+            _holeBacklog -= 1d;
+
+            if (_slide.IsNext)
+            {
+                delivered += _slide.TakeNext();
+                continue;
+            }
+
             ColonyAnt ant = _holeQueue[0];
             _holeQueue.RemoveAt(0);
-            _holeBacklog -= 1d;
+            _slide.LetAntPass();
             delivered += ant.Deliver(_prices.Tuning.CarriesToEvolve);
-            ant.Return(_stats.CalculateWalkSeconds(ant, stage));
+            ant.Return(_stats.CalculateReturnSeconds(ant, stage));
         }
 
         return delivered;
@@ -179,14 +192,24 @@ public class AntCrew
             case AntState.Biting when ant.Elapse(seconds):
                 FinishBite(ant, stage);
                 break;
-            case AntState.Carrying when ant.Elapse(seconds):
+            case AntState.Carrying when ant.IsBoundForSlide && ant.Elapse(seconds):
+                DropOnSlide(ant, stage);
+                break;
+            case AntState.Carrying when !ant.IsBoundForSlide && ant.Elapse(seconds):
                 ant.Queue();
                 _holeQueue.Add(ant);
                 break;
             case AntState.Lifting when ant.Elapse(seconds):
-                ant.Return(_stats.CalculateWalkSeconds(ant, stage));
+                ant.Return(_stats.CalculateReturnSeconds(ant, stage));
                 break;
         }
+    }
+
+    // 돈은 짐이 구멍에 들어간 뒤에 생긴다. 개미는 구멍까지 가지 않고 바로 돌아간다.
+    private void DropOnSlide(ColonyAnt ant, StageSpec stage)
+    {
+        _slide.Add(ant.Deliver(_prices.Tuning.CarriesToEvolve), _prices.Tuning.SlideRollSeconds);
+        ant.Return(_stats.CalculateReturnSeconds(ant, stage) * _prices.Tuning.SlideWalkRatio);
     }
 
     private void StartBite(ColonyAnt ant)
@@ -211,7 +234,16 @@ public class AntCrew
         }
 
         LootSpec spec = _prices.Loots[(int)loot.Kind];
-        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, spec);
-        ant.Carry(pieces, cargoAmount, _stats.CalculateCarrySeconds(ant, stage, spec));
+        decimal cargoAmount = _stats.CalculateCargoAmount(pieces, _stats.CalculatePiecePrice(loot, spec));
+        double carrySeconds = _stats.CalculateCarrySeconds(ant, stage, spec);
+
+        if (!_stats.UsesSlide(ant, loot))
+        {
+            ant.Carry(pieces, cargoAmount, carrySeconds);
+            return;
+        }
+
+        ant.Carry(pieces, cargoAmount, carrySeconds * _prices.Tuning.SlideWalkRatio);
+        ant.HeadForSlide();
     }
 }

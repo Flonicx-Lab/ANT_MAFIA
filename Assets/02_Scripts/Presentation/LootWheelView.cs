@@ -43,9 +43,10 @@ public class LootWheelView : MonoBehaviour
         }
     }
 
-    public void Begin(SpriteRenderer body)
+    public void Begin(SpriteRenderer body, Color tint)
     {
         _body = body;
+        _renderer.color = tint;
         _renderer.sortingOrder = body.sortingOrder - 1;
     }
 

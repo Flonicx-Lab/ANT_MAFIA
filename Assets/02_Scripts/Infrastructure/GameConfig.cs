@@ -14,12 +14,6 @@ public class GameConfig
     private const int PurchaseCount = 12;
     private const int ShopItemCount = 10;
 
-    // 효과가 있는 암시장 물건이다. 나머지는 사도 달라지는 것이 없어 게임에 넘기지 않는다.
-    private static readonly ShopItem[] s_effectiveShopItems =
-    {
-        ShopItem.LeatherBag, ShopItem.HoneyRoad, ShopItem.SecondHole, ShopItem.Bargain
-    };
-
     private static readonly JsonSerializerSettings s_settings = new JsonSerializerSettings
     {
         ContractResolver = new RequiredDomainResolver()
@@ -143,7 +137,8 @@ public class GameConfig
                 .ToArray(),
             Loots = Heist.Loots,
             Purchases = Heist.Purchases,
-            ShopItems = Heist.ShopItems.Where(spec => s_effectiveShopItems.Contains(spec.Item)).ToArray(),
+            // 밑장 빼기는 카드 화면이 없으면 사도 달라지는 것이 없어 팔지 않는다.
+            ShopItems = Heist.ShopItems.Where(spec => spec.Item != ShopItem.BottomDeal).ToArray(),
             Tuning = Heist.Tuning
         };
     }
