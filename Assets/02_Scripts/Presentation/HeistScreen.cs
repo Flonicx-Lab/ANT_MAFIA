@@ -11,6 +11,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HeistAntView _antPrefab;
     [SerializeField] private CrumbView _crumbs;
     [SerializeField] private HoleView _hole;
+    [SerializeField] private CoinFieldView _coins;
     [SerializeField] private Transform[] _spots; // 배열 순서대로 채운다
 
     private readonly List<LootBiteView> _lootViews = new();
@@ -30,6 +31,7 @@ public class HeistScreen : MonoBehaviour
         SyncAnts();
         _lootViews.ForEach(view => view.ApplyBites());
         RemoveGoneLoots();
+        _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
     }
 
     // 화면은 판을 시작할 때 켜지므로 켜져 있는 동안에는 판이 늘 있다.
@@ -37,6 +39,7 @@ public class HeistScreen : MonoBehaviour
     {
         _game = new HeistGame(prices, new System.Random());
         _shopPanel.Begin(_game, prices);
+        _coins.Begin(_game);
         gameObject.SetActive(true);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
@@ -84,6 +87,18 @@ public class HeistScreen : MonoBehaviour
             _lootViews.RemoveAt(i);
             Destroy(view.gameObject);
         }
+    }
+
+    private decimal CalculateArrivingAmount()
+    {
+        decimal amount = _hole.ArrivingAmount;
+
+        foreach (HeistAntView view in _antViews)
+        {
+            amount += view.ArrivingAmount;
+        }
+
+        return amount;
     }
 
     private static void LeaveIfAt(HeistAntView ant, LootBiteView loot)

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 구멍 하나의 앞 줄 자리와 드나드는 길, 구멍 속으로 떨어지는 조각을 맡는다.
+// 구멍 하나의 앞 줄 자리와 드나드는 길, 구멍 속으로 떨어져 통로로 넘어가는 조각을 맡는다.
 public class HoleView : MonoBehaviour
 {
     public const int QueueCapacity = 30;
@@ -15,8 +15,8 @@ public class HoleView : MonoBehaviour
     private const float QueueEntryX = 4.35f;
     private const float NearDistance = 1.6f;
     private const float SameColumn = 0.05f;
-    private const float EnterSeconds = 0.12f;
-    private const float SinkSeconds = 0.2f;
+    private const float EnterSeconds = 0.1f;
+    private const float SinkSeconds = 0.15f;
     private const int FallingOrder = 600;
     // 아래는 모두 구멍 가운데에서 잰 자리다.
     private static readonly Vector2 s_headOffset = new(1.25f, -0.125f);
@@ -27,6 +27,7 @@ public class HoleView : MonoBehaviour
     private static readonly Vector2 s_sinkOffset = new(0.3f, -0.5f);
     private static readonly Vector2 s_emergeOffset = new(0.3f, -0.1f);
 
+    [SerializeField] private PassageView _passage;
     [SerializeField] private Sprite _pieceArt;
     [SerializeField] private float _pieceScale = 0.044f;
     [SerializeField] private int _insideOrder = -1005; // 어두운 속보다 앞, 테두리보다 뒤다
@@ -39,11 +40,28 @@ public class HoleView : MonoBehaviour
     {
         public SpriteRenderer Renderer;
         public Vector2 From;
+        public decimal Amount;
         public float Age;
     }
 
     // 맨 앞자리에서 놓는 개미가 비킬 때까지 줄은 한 칸 뒤에 선다.
     public int QueueShift => _droppers[0] == null ? 0 : 1;
+
+    // 구멍에 놓였지만 아직 동전이 되지 않은 돈이다.
+    public decimal ArrivingAmount
+    {
+        get
+        {
+            decimal amount = _passage.FallingAmount;
+
+            foreach (Piece piece in _pieces)
+            {
+                amount += piece.Amount;
+            }
+
+            return amount;
+        }
+    }
 
     private Vector2 Center => transform.position;
 
@@ -157,11 +175,12 @@ public class HoleView : MonoBehaviour
         }
     }
 
-    public void Drop(Vector2 from)
+    public void Drop(Vector2 from, decimal amount)
     {
         int index = FindIdle();
         Piece piece = _pieces[index];
         piece.From = from;
+        piece.Amount = amount;
         piece.Age = 0f;
         piece.Renderer.enabled = true;
         _pieces[index] = piece;
@@ -206,7 +225,6 @@ public class HoleView : MonoBehaviour
         }
 
         piece.Age += deltaSeconds;
-        _pieces[index] = piece;
         bool isInside = piece.Age >= EnterSeconds;
         float enter = Mathf.Clamp01(piece.Age / EnterSeconds);
         float sink = Mathf.Clamp01((piece.Age - EnterSeconds) / SinkSeconds);
@@ -218,6 +236,14 @@ public class HoleView : MonoBehaviour
         piece.Renderer.color = Color.Lerp(Color.white, new Color(0.35f, 0.25f, 0.2f), sink);
         piece.Renderer.maskInteraction = isInside ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;
         piece.Renderer.sortingOrder = isInside ? _insideOrder : FallingOrder;
-        piece.Renderer.enabled = sink < 1f;
+
+        if (sink >= 1f)
+        {
+            _passage.Drop(piece.Amount);
+            piece.Amount = 0m;
+            piece.Renderer.enabled = false;
+        }
+
+        _pieces[index] = piece;
     }
 }

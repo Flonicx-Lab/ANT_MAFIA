@@ -1,0 +1,92 @@
+using System;
+using TMPro;
+using UnityEngine;
+
+// 주운 자리 위에 주운 금액을 띄운다.
+public class PickupAmountView : MonoBehaviour
+{
+    private const decimal CentsPerDollar = 100m;
+    private const float LifeSeconds = 0.6f;
+    private const float JoinSeconds = 0.25f;
+    private const float FadeSeconds = 0.2f;
+    private const float RiseHeight = 0.8f;
+    private const float StartHeight = 0.35f;
+    private const float PopSeconds = 0.1f;
+    private const float PopRatio = 0.25f;
+    private const float LabelWidth = 1.3f;
+    private const float LabelHeight = 0.42f;
+
+    [SerializeField] private TMP_Text[] _labels; // 돌아가며 쓴다
+    [SerializeField] private float _leftEdge = -8.75f; // 긴 금액이 화면 밖으로 나가지 않게 한다
+
+    private float[] _ages;
+    private Vector2[] _origins;
+    private int _latest;
+    private decimal _latestAmount;
+    private float _popAge;
+
+    private void Awake()
+    {
+        _ages = new float[_labels.Length];
+        _origins = new Vector2[_labels.Length];
+        Array.Fill(_ages, LifeSeconds);
+        Array.ForEach(_labels, label => label.enabled = false);
+    }
+
+    private void Update()
+    {
+        _popAge += Time.deltaTime;
+
+        for (int i = 0; i < _labels.Length; i++)
+        {
+            _ages[i] += Time.deltaTime;
+            Refresh(i);
+        }
+    }
+
+    public void Show(Vector2 position, decimal amount)
+    {
+        if (_ages[_latest] >= JoinSeconds)
+        {
+            StartLabel(position + new Vector2(0f, StartHeight));
+        }
+
+        // 보유 돈의 표시처럼 센트 아래를 버린다.
+        _latestAmount += amount;
+        _labels[_latest].text = $"+${Math.Floor(_latestAmount * CentsPerDollar) / CentsPerDollar:#,##0.##}";
+        float halfWidth = _labels[_latest].preferredWidth * 0.5f;
+        _origins[_latest].x = Mathf.Max(_origins[_latest].x, _leftEdge + halfWidth);
+        _popAge = 0f;
+        Refresh(_latest);
+    }
+
+    // 앞 글자와 겹칠 자리면 그 아래에서 시작한다.
+    private void StartLabel(Vector2 origin)
+    {
+        Vector2 previous = _labels[_latest].transform.position;
+        bool isPreviousShown = _ages[_latest] < LifeSeconds;
+        bool isOverlapping = Mathf.Abs(previous.x - origin.x) < LabelWidth
+            && Mathf.Abs(previous.y - origin.y) < LabelHeight;
+
+        if (isPreviousShown && isOverlapping)
+        {
+            origin.y = previous.y - LabelHeight;
+        }
+
+        _latest = (_latest + 1) % _labels.Length;
+        _latestAmount = 0m;
+        _ages[_latest] = 0f;
+        _origins[_latest] = origin;
+    }
+
+    private void Refresh(int index)
+    {
+        TMP_Text label = _labels[index];
+        float progress = Mathf.Clamp01(_ages[index] / LifeSeconds);
+        float pop = index == _latest ? Mathf.Clamp01(1f - (_popAge / PopSeconds)) : 0f;
+        label.enabled = progress < 1f;
+        label.transform.position = _origins[index] + new Vector2(0f, RiseHeight * progress);
+        label.transform.localScale = Vector3.one * (1f + (PopRatio * pop));
+        label.alpha = Mathf.Clamp01((LifeSeconds - _ages[index]) / FadeSeconds);
+    }
+}
