@@ -11,6 +11,9 @@ public class HeistSnapshot
     public LootKind UnlockedLoot { get; set; }
     public LootKind? ErrandLoot { get; set; }
     public bool IsFinished { get; set; }
+
+    // 한 번이라도 통째로 옮긴 장물 종류다. 처음 옮길 때만 박자를 맞춘다.
+    public IReadOnlyList<LootKind> LiftedKinds { get; set; }
     public IReadOnlyDictionary<HeistPurchase, int> CountsByPurchase { get; set; }
     public IReadOnlyList<HeistAntSnapshot> Ants { get; set; }
     public IReadOnlyList<HeistLootSnapshot> Loots { get; set; }

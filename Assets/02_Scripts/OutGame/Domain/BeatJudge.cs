@@ -1,27 +1,35 @@
 using System;
 
-// 집결 박자의 시각을 따라 입력을 성공과 실패로 판정하고 본체의 진행 칸을 센다.
+// 통째로 옮기는 박자의 시각을 따라 입력을 성공과 실패로 판정하고 맞춘 횟수를 센다.
 public class BeatJudge
 {
-    private const decimal JoinSeconds = 1m;
-    private const decimal BeatInterval = 1m;
-    private const decimal SuccessTolerance = 0.15m;
-    private const decimal InputHalfWindow = 0.5m;
-    private const int CellsPerSuccess = 2;
-    private const int TotalCells = 6;
-
+    private readonly decimal _leadSeconds;
+    private readonly decimal _intervalSeconds;
+    private readonly decimal _toleranceSeconds;
+    private readonly int _beatCount;
     private decimal _elapsedSeconds;
+    private int _passedBeats;
     private bool _isBeatJudged;
 
-    public int BeatIndex { get; private set; }
-    public int Cells { get; private set; }
-    public bool IsArrived => Cells >= TotalCells;
+    public int HitCount { get; private set; }
+    public bool IsArrived => HitCount >= _beatCount;
 
     // 지금 판정할 박자의 중심까지 남은 초다. 중심이 지났으면 음수다.
     public decimal SecondsToCenter => CalculateCenter() - _elapsedSeconds;
 
     // 판정이 끝난 박자는 중심이 지났어도 다음 박자로 넘어가기 전까지 그대로 둔다.
     public bool IsJudgingBeat => !IsArrived && !_isBeatJudged;
+
+    private decimal HalfWindow => _intervalSeconds / 2m;
+
+    // 첫 박자 중심은 모여드는 시간에서 한 박자 뒤다.
+    public BeatJudge(decimal leadSeconds, decimal intervalSeconds, decimal toleranceSeconds, int beatCount)
+    {
+        _leadSeconds = leadSeconds;
+        _intervalSeconds = intervalSeconds;
+        _toleranceSeconds = toleranceSeconds;
+        _beatCount = beatCount;
+    }
 
     // 놓친 박자는 실패이므로 시간 경과가 결과를 낳을 수 있다.
     public BeatResult Advance(decimal seconds)
@@ -33,15 +41,15 @@ public class BeatJudge
 
         _elapsedSeconds += seconds;
 
-        while (_elapsedSeconds >= CalculateCenter() + InputHalfWindow)
+        while (_elapsedSeconds >= CalculateCenter() + HalfWindow)
         {
             if (!_isBeatJudged)
             {
                 return Fail();
             }
 
-            BeatIndex++;
             _isBeatJudged = false;
+            _passedBeats++;
         }
 
         return BeatResult.None;
@@ -50,35 +58,34 @@ public class BeatJudge
     // 박자마다 첫 입력만 판정하고, 첫 입력 범위가 열리기 전의 입력은 받지 않는다.
     public BeatResult Press()
     {
-        decimal center = CalculateCenter();
-        bool isInWindow = Math.Abs(_elapsedSeconds - center) <= InputHalfWindow;
+        decimal gap = Math.Abs(_elapsedSeconds - CalculateCenter());
 
-        if (IsArrived || _isBeatJudged || !isInWindow)
+        if (IsArrived || _isBeatJudged || gap > HalfWindow)
         {
             return BeatResult.None;
         }
 
         _isBeatJudged = true;
 
-        if (Math.Abs(_elapsedSeconds - center) > SuccessTolerance)
+        if (gap > _toleranceSeconds)
         {
             return Fail();
         }
 
-        Cells += CellsPerSuccess;
+        HitCount++;
 
         return IsArrived ? BeatResult.Arrived : BeatResult.Success;
     }
 
-    private decimal CalculateCenter() => JoinSeconds + (BeatInterval * (BeatIndex + 1));
+    private decimal CalculateCenter() => _leadSeconds + (_intervalSeconds * (_passedBeats + 1));
 
-    // 구제 없이 합류부터 다시 시작한다.
+    // 구제 없이 모여드는 것부터 다시 시작한다.
     private BeatResult Fail()
     {
         _elapsedSeconds = 0m;
         _isBeatJudged = false;
-        BeatIndex = 0;
-        Cells = 0;
+        _passedBeats = 0;
+        HitCount = 0;
 
         return BeatResult.Failed;
     }

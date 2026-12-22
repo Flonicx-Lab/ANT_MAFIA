@@ -58,7 +58,7 @@ public class LootTable
 
         foreach (Loot loot in _loots)
         {
-            bool isCandidate = !loot.IsBeingLifted && loot.RemainingPieces > 0 && hasRoom(loot);
+            bool isCandidate = !loot.IsBeingLifted && !loot.IsKept && loot.RemainingPieces > 0 && hasRoom(loot);
 
             if (isCandidate && (target == null || IsPreferred(antKind, loot, target)))
             {

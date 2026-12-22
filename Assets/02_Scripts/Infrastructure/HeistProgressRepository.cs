@@ -57,6 +57,7 @@ public class HeistProgressRepository
                 unlockedLoot = ToSavedName(snapshot.UnlockedLoot),
                 errandLoot = snapshot.ErrandLoot.HasValue ? ToSavedName(snapshot.ErrandLoot.Value) : null,
                 isFinished = snapshot.IsFinished,
+                liftedLoots = snapshot.LiftedKinds?.Select(ToSavedName),
                 purchases = snapshot.CountsByPurchase.ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
                 ants = snapshot.Ants.Select(ant => new
                 {
@@ -135,6 +136,10 @@ public class HeistProgressRepository
             UnlockedLoot = ParseLootKind((string)heist["unlockedLoot"]),
             ErrandLoot = ParseOptionalLootKind(heist["errandLoot"]),
             IsFinished = (bool)heist["isFinished"],
+            // 박자가 생기기 전에 저장한 기록에는 없다.
+            LiftedKinds = heist["liftedLoots"] is JArray lifted
+                ? lifted.Select(name => ParseLootKind((string)name)).ToArray()
+                : Array.Empty<LootKind>(),
             CountsByPurchase = ((JObject)heist["purchases"]).Properties().ToDictionary(
                 property => ParseName<HeistPurchase>(property.Name),
                 property => (int)property.Value),

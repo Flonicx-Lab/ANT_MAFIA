@@ -14,6 +14,8 @@ public class LoginPanel : MonoBehaviour
     [SerializeField] private Button _retryButton;
     [SerializeField] private TMP_Text _messageLabel;
     [SerializeField] private HeistScreen _heistScreen;
+    [SerializeField] private RunFinisher _finisher;
+    [SerializeField] private ResultPanel _result;
 
     private AuthSession _session;
     private GameConfigRepository _configRepository;
@@ -127,6 +129,8 @@ public class LoginPanel : MonoBehaviour
             await _recordRepository.BeginAsync(destroyCancellationToken);
         }
 
+        _finisher.Begin(_recordRepository);
+        _result.Begin(_recordRepository, _session);
         _heistScreen.Begin(config, snapshot, _progressRepository);
         gameObject.SetActive(false);
     }
