@@ -58,7 +58,8 @@ public class PickupAmountView : MonoBehaviour
         _labels[_latest].text = $"+${Math.Floor(_latestAmount * CentsPerDollar) / CentsPerDollar:#,##0.##}";
         float halfWidth = _labels[_latest].preferredWidth * 0.5f;
         float size = transform.lossyScale.x;
-        _origins[_latest].x = Mathf.Max(_origins[_latest].x, transform.TransformPoint(_leftEdgeLocal).x + (halfWidth * size));
+        float leftmost = transform.TransformPoint(_leftEdgeLocal).x + (halfWidth * size);
+        _origins[_latest].x = Mathf.Max(_origins[_latest].x, leftmost);
         _popAge = 0f;
         Refresh(_latest);
     }

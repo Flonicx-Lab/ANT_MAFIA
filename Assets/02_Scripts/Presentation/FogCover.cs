@@ -18,6 +18,7 @@ public class FogCover : MonoBehaviour
     private readonly Color32[] _pixels = new Color32[Width * Height];
     private readonly float[] _fromEdges = new float[Height];
     private readonly float[] _toEdges = new float[Height];
+    private readonly float[] _revealEdges = new float[Height];
     private Texture2D _texture;
 
     private float Left => transform.position.x - (_worldWidth * 0.5f);
@@ -49,14 +50,12 @@ public class FogCover : MonoBehaviour
     // progress는 0에서 1이다.
     public void Reveal(float progress)
     {
-        float[] edges = new float[Height];
-
         for (int y = 0; y < Height; y++)
         {
-            edges[y] = Mathf.Lerp(_fromEdges[y], _toEdges[y], Mathf.SmoothStep(0f, 1f, progress));
+            _revealEdges[y] = Mathf.Lerp(_fromEdges[y], _toEdges[y], Mathf.SmoothStep(0f, 1f, progress));
         }
 
-        Paint(edges, Mathf.Sin(progress * Mathf.PI) * GlowAlpha);
+        Paint(_revealEdges, Mathf.Sin(progress * Mathf.PI) * GlowAlpha);
     }
 
     private void FindEdges(CrateRowView row, float[] edges)
