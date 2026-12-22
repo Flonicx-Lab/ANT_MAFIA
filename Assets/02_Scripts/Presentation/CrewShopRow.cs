@@ -8,7 +8,7 @@ public class CrewShopRow : MonoBehaviour
     [SerializeField] private ShopRow _row;
     [SerializeField] private HoldButton _button;
     [SerializeField] private HeistPurchase _purchase;
-    [SerializeField] private string _name;
+    [SerializeField] private string _name; // 개미 줄의 이름과 설명은 AntGuide가 정하므로 비워 둔다
     [SerializeField] private string _tip;
     [SerializeField] private string _valueLabel; // 값 앞에 한 번만 붙는 말이다
 
@@ -59,9 +59,9 @@ public class CrewShopRow : MonoBehaviour
         int count = _game.Levels.GetCount(_purchase);
         ShopRowContent content = new()
         {
-            Name = _name,
+            Name = AntGuide.FindName(_purchase) ?? _name,
             Detail = $"{_valueLabel}{DescribeValue(count)}",
-            Tip = _tip,
+            Tip = DescribeTip(),
             CountText = $"{count}/{_spec.MaxCount}"
         };
 
@@ -78,6 +78,13 @@ public class CrewShopRow : MonoBehaviour
         content.IsAvailable = content.IsAffordable;
 
         return content;
+    }
+
+    private string DescribeTip()
+    {
+        string job = AntGuide.DescribeJob(_purchase, _tuning);
+
+        return job == null ? _tip : $"{job}\n{AntGuide.DescribeRemedy(_purchase)}";
     }
 
     private string DescribeValue(int count)

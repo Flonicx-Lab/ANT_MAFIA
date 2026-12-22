@@ -108,16 +108,15 @@ public class LootShopRow : MonoBehaviour
     // 달은 진화를 만들지 않는다.
     private string DescribeEvolution()
     {
-        string skill = _kind switch
+        if (_kind == LootKind.Moon)
         {
-            LootKind.Sugar => $"설탕 개미: {_tuning.SugarWalkSpeedRatio:0.##}배 빨리 걷는다",
-            LootKind.Donut => $"끈끈이 개미: {_tuning.StickyBiteAmount}조각을 더 붙여 온다",
-            LootKind.Watermelon => $"장사 개미: 함께 들 때 {_tuning.MerchantLiftRatio:0.##}마리 몫이다",
-            LootKind.Car => $"강철턱 개미: {_tuning.IronJawBiteTimeRatio * 100:0}% 시간에 깨문다",
-            _ => null
-        };
+            return string.Empty;
+        }
 
-        return skill == null ? string.Empty : $"\n{_tuning.CarriesToEvolve}번 나르면 {skill}";
+        // 진화 순서는 장물 순서와 같고 앞에 None이 하나 있다.
+        string skill = AntGuide.DescribeSkill((AntEvolution)((int)_kind + 1), _tuning);
+
+        return $"\n{_tuning.CarriesToEvolve}번 나르면 {skill}";
     }
 
     private void ApplyOffer(ShopRowContent content)
