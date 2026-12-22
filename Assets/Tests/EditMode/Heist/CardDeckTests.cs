@@ -185,6 +185,51 @@ public class CardDeckTests
         Assert.That(Deck.IsChoosing, Is.False);
     }
 
+    [Test]
+    public void OfferWaitsUntilBeatEnds()
+    {
+        HeistSnapshot snapshot = _game.CreateSnapshot();
+        snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 2 } };
+        _game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        _game.RequireBeat();
+        _game.ToggleMark(_game.Loots[0]);
+        Assert.That(_game.BeatLoot, Is.Not.Null);
+
+        Deck.CountPieces(Deck.NeededPieces);
+        _game.Advance(0.1);
+        Assert.That(Deck.IsChoosing, Is.False);
+
+        _game.AdvanceBeat(true);
+
+        for (int i = 0; i < 100 && _game.BeatLoot != null; i++)
+        {
+            _game.Advance(0.1);
+        }
+
+        Assert.That(_game.BeatLoot, Is.Null);
+        Assert.That(Deck.IsChoosing, Is.True);
+    }
+
+    [Test]
+    public void PremiumMoonPaysFinalAmountShownOnBundle()
+    {
+        HeistSnapshot snapshot = _game.CreateSnapshot();
+        snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = 2 } };
+        _game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        _game.Advance(0.1);
+        Loot moon = _game.Loots[0];
+        Assert.That(_game.LiftMoon(), Is.EqualTo(HeistFailure.None));
+
+        for (int i = 0; i < 1000 && !_game.IsFinished; i++)
+        {
+            _game.Cards.Actives.Trigger(CardKind.Premium);
+            _game.Advance(0.1);
+        }
+
+        Assert.That(_game.FinalAmount, Is.EqualTo(2 * _prices.Loots[(int)LootKind.Moon].PiecePrice * 2m));
+        Assert.That(moon.PaidAmount, Is.EqualTo(_game.FinalAmount));
+    }
+
     private static bool IsActive(CardKind kind) => kind >= CardKind.AllOut;
 
     // 새 카드를 띄우고, 띄우기 전에 남은 자동 카드가 있었는지 돌려준다.

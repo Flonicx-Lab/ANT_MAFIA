@@ -51,12 +51,13 @@ public class AntTraffic
 
     public bool IsOnBridge(Vector2 point) => Bridge != null && Bridge.Curve.IsOn(point);
 
-    // 다리를 오르내리는 동안 몸이 기우는 각이다. 땅과 달 겉에서는 0이다.
-    public float FindTilt(Vector2 point)
+    // 다리를 걷는 동안에만 몸이 다리를 따라 기운다. 한 번에 maxDegrees까지만 돌린 자세를 돌려준다.
+    public Quaternion FindTilt(HeistAntView ant, float maxDegrees)
     {
-        return IsOnBridge(point) && !Bridge.Curve.IsPastTop(point)
-            ? Bridge.Curve.FindDegrees(Bridge.Curve.FindDistance(point))
-            : 0f;
+        bool isTilted = !ant.IsFlying && IsOnBridge(ant.Foot) && !Bridge.Curve.IsPastTop(ant.Foot);
+        float degrees = isTilted ? Bridge.Curve.FindDegrees(Bridge.Curve.FindDistance(ant.Foot)) : 0f;
+
+        return Quaternion.RotateTowards(ant.transform.rotation, Quaternion.Euler(0f, 0f, degrees), maxDegrees);
     }
 
     // 걷는 개미는 발 높이 순서로 그린다.

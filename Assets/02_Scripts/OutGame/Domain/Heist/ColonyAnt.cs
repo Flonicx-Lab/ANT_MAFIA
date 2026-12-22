@@ -18,6 +18,9 @@ public class ColonyAnt
     public decimal CargoAmount { get; private set; }
     public int CargoPieces { get; private set; }
 
+    // 마지막으로 내려놓은 짐에 웃돈까지 붙은 값이다. 화면은 이 값으로 동전을 만든다.
+    public decimal PaidAmount { get; private set; }
+
     // 문 짐을 구멍이 아니라 미끄럼틀 위 끝에 내려놓으러 간다.
     public bool IsBoundForSlide { get; private set; }
 
@@ -87,9 +90,9 @@ public class ColonyAnt
     public void Queue() => State = AntState.Queuing;
 
     // 달은 진화를 만들지 않고, 한 번 진화한 개미는 다시 바뀌지 않는다.
-    public decimal Deliver(int carriesToEvolve)
+    public decimal Deliver(int carriesToEvolve, decimal priceRatio = 1m)
     {
-        decimal delivered = CargoAmount;
+        PaidAmount = CargoAmount * priceRatio;
         CargoAmount = 0m;
         CargoPieces = 0;
         int lootIndex = (int)_cargoKind;
@@ -100,7 +103,7 @@ public class ColonyAnt
             Evolution = (AntEvolution)(lootIndex + 1);
         }
 
-        return delivered;
+        return PaidAmount;
     }
 
     public void Return(double walkSeconds)

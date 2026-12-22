@@ -150,12 +150,12 @@ public class HeistGame
         PlaceMoon();
         RunErrand();
         _lifts.Step(seconds);
-        Cards.Drop(_crew.Advance(seconds, Stage));
+        _purse.DropToGround(new Money(_crew.Advance(seconds, Stage)));
         Cards.Advance(seconds);
         _lifts.Advance(seconds, StageIndex);
 
-        // 달이 들어간 판에는 카드를 띄우지 않는다. 카드 화면이 결산을 가리기 때문이다.
-        if (!IsFinished)
+        // 달이 들어간 판은 카드가 결산을 가리고, 박자를 맞추는 동안은 카드가 박자를 끊으므로 띄우지 않는다.
+        if (!IsFinished && BeatLoot == null)
         {
             Cards.Deck.Refresh();
         }
@@ -482,7 +482,7 @@ public class HeistGame
     private void OnLootArrived(Loot loot, int pieces)
     {
         Cards.Deck.CountPieces(pieces);
-        decimal amount = Cards.Drop(pieces * GetPiecePrice(loot));
+        loot.Pay(Cards.Drop(pieces * GetPiecePrice(loot)));
 
         if (loot.Kind != LootKind.Moon)
         {
@@ -491,7 +491,7 @@ public class HeistGame
             return;
         }
 
-        FinalAmount = amount;
+        FinalAmount = loot.PaidAmount;
         IsFinished = true;
         _crew.Dismiss(loot);
         Cards.Skills.Land();

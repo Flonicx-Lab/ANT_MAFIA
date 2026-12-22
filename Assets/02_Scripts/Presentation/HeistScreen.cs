@@ -178,11 +178,12 @@ public class HeistScreen : MonoBehaviour
 
     private void OnCoinsFinalBundlePicked() => ShowResult();
 
-    // 상점과 가격표는 결산보다 앞에 그려지므로 함께 치운다. 저장 실패 알림은 남긴다.
+    // 상점, 가격표, 카드 칸은 결산보다 앞에 그려지므로 함께 치운다. 저장 실패 알림은 남긴다.
     private void ShowResult()
     {
         _shopPanel.gameObject.SetActive(false);
         _priceTags.SetActive(false);
+        _cards.HideSlots();
         _result.Show(_game.Ants);
     }
 
@@ -265,7 +266,7 @@ public class HeistScreen : MonoBehaviour
             // 통째로 든 장물은 통로를 마저 떨어진 뒤 통로가 치운다.
             if (view.Loot.IsBeingLifted)
             {
-                _hole.DropLoot(view.Lift, view.ShownPieces * _game.GetPiecePrice(view.Loot));
+                _hole.DropLoot(view.Lift, view.Loot.PaidAmount);
                 continue;
             }
 

@@ -203,8 +203,7 @@ public class HeistAntView : MonoBehaviour
     {
         Vector2 previous = transform.position;
         transform.position = Position + Dodge;
-        var tilt = Quaternion.Euler(0f, 0f, IsFlying ? 0f : _traffic.FindTilt(Position));
-        transform.rotation = Quaternion.RotateTowards(transform.rotation, tilt, TiltSpeed * deltaSeconds);
+        transform.rotation = _traffic.FindTilt(this, TiltSpeed * deltaSeconds);
         Face(transform.localScale.x);
         Vector2 movement = transform.InverseTransformVector((Vector2)transform.position - previous);
 
@@ -297,6 +296,7 @@ public class HeistAntView : MonoBehaviour
         }
 
         IsDropping = true;
+        _cargo.Settle(Ant.PaidAmount);
         _receiver = _traffic.FindReceiver(Hole);
 
         if (_receiver == null)

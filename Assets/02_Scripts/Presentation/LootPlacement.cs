@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // 새로 놓는 장물이 제 동네의 어느 자리에 떨어질지 고른다.
@@ -37,27 +38,41 @@ public class LootPlacement : MonoBehaviour
 
     [SerializeField] private Vector2[] _moonHomes = { new(26f, 11.8f) }; // 밤 언덕 위의 하늘
     [SerializeField] private MapGoodsView _goods;
+    [SerializeField] private Camera _camera;
+    [SerializeField] private RectTransform _cardSlots; // 화면 왼쪽 위를 덮는 카드 칸의 바탕이다
+
+    private readonly Vector3[] _corners = new Vector3[4]; // 왼쪽 아래부터 시계 방향이다
 
     // 제 동네가 찼으면 엔진의 자리 가운데 빈 곳에 놓는다. 칸이 남은 장물은 반드시 놓여야 한다.
+    // 카드 칸에 가리는 자리는 다른 빈 곳이 없을 때만 쓴다.
     public Vector2 Find(LootBiteView loot, Transform[] spots, IReadOnlyList<LootBiteView> others, ZoneView zone)
     {
-        foreach (Vector2 home in FindHomes(loot.Loot.Kind))
+        Vector2? hiddenPoint = null;
+
+        foreach (Vector2 point in FindHomes(loot.Loot.Kind).Concat(spots.Select(spot => (Vector2)spot.position)))
         {
-            if (IsFree(home, loot.WholeSize, others, zone))
+            if (!IsFree(point, loot.WholeSize, others, zone))
             {
-                return home;
+                continue;
             }
+
+            if (!IsBehindCardSlots(point, loot.WholeSize))
+            {
+                return point;
+            }
+
+            hiddenPoint ??= point;
         }
 
-        foreach (Transform spot in spots)
-        {
-            if (IsFree(spot.position, loot.WholeSize, others, zone))
-            {
-                return spot.position;
-            }
-        }
+        return hiddenPoint ?? spots[loot.Loot.SpotIndex].position;
+    }
 
-        return spots[loot.Loot.SpotIndex].position;
+    private bool IsBehindCardSlots(Vector2 point, Vector2 size)
+    {
+        _cardSlots.GetWorldCorners(_corners);
+        Vector2 corner = _camera.ScreenToWorldPoint(_corners[3]);
+
+        return point.x - (size.x * 0.5f) < corner.x && point.y + size.y > corner.y;
     }
 
     // 각설탕은 제 동네가 따로 없어 엔진의 자리 순서를 그대로 쓴다.

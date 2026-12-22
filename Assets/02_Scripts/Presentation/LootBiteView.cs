@@ -59,7 +59,6 @@ public class LootBiteView : MonoBehaviour
     public int ArtOrder => _art.sortingOrder;
     public Vector2 Center => _art.bounds.center;
     public bool HasFreeSlot => System.Array.IndexOf(_ants, null) >= 0;
-    public int ShownPieces => _shownPieces;
     public int SlotCount => _ants.Length;
     public bool IsInSky => _bridge != null;
 

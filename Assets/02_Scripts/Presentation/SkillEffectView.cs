@@ -225,6 +225,7 @@ public class SkillEffectView : MonoBehaviour
         }
     }
 
+    // 금은 땅에 간 것이라 장물이 들려 가도 처음 자리에 남는다.
     private void FollowCrack()
     {
         LootBiteView view = _game.Cards.Skills.IsCracked ? _findLoot(_game.Cards.Skills.CrackedLoot) : null;
@@ -243,10 +244,9 @@ public class SkillEffectView : MonoBehaviour
         if (_crackMark == null)
         {
             _crackMark = Rent(_crack, (view.WholeHalfWidth * 2f) + 1f);
+            _crackMark.transform.position = view.GroundPoint;
+            _crackMark.sortingOrder = GroundOrder;
         }
-
-        _crackMark.transform.position = view.GroundPoint;
-        _crackMark.sortingOrder = GroundOrder;
     }
 
     // 걷는 개미마다 뒤에 바람 줄을 단다.

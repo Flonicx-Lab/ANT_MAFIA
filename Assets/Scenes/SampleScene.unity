@@ -28381,6 +28381,8 @@ MonoBehaviour:
   _moonHomes:
   - {x: 26, y: 11.8}
   _goods: {fileID: 392233448}
+  _camera: {fileID: 519420031}
+  _cardSlots: {fileID: 1781987314}
 --- !u!82 &1829671794
 AudioSource:
   m_ObjectHideFlags: 0

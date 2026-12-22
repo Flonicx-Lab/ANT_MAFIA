@@ -62,7 +62,7 @@ public class AntCrew
         }
     }
 
-    // 이번에 구멍에 들어간 짐의 값을 돌려준다.
+    // 이번에 구멍에 들어간 짐의 값을 웃돈까지 붙여 돌려준다.
     public decimal Advance(double seconds, StageSpec stage)
     {
         _holeBacklog = Math.Min(
@@ -188,6 +188,7 @@ public class AntCrew
     private decimal DeliverQueue(StageSpec stage)
     {
         decimal delivered = 0m;
+        decimal priceRatio = _stats.Cards.PriceRatio;
 
         while ((_holeQueue.Count > 0 || _slide.IsNext) && _holeBacklog >= 1d)
         {
@@ -196,7 +197,7 @@ public class AntCrew
             if (_slide.IsNext)
             {
                 Delivered?.Invoke(_slide.NextPieces);
-                delivered += _slide.TakeNext();
+                delivered += _slide.TakeNext(priceRatio);
                 continue;
             }
 
@@ -204,7 +205,7 @@ public class AntCrew
             _holeQueue.RemoveAt(0);
             _slide.LetAntPass();
             int pieces = ant.CargoPieces;
-            delivered += ant.Deliver(_prices.Tuning.CarriesToEvolve);
+            delivered += ant.Deliver(_prices.Tuning.CarriesToEvolve, priceRatio);
             ant.Return(_stats.CalculateReturnSeconds(ant, stage));
             Delivered?.Invoke(pieces);
         }
