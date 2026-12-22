@@ -58,11 +58,7 @@ public class LootWheelView : MonoBehaviour
         StartCoroutine(FallRoutine(side));
     }
 
-    public void Hide()
-    {
-        StopAllCoroutines();
-        _renderer.enabled = false;
-    }
+    public void Remove() => Destroy(gameObject);
 
     private IEnumerator FallRoutine(float side)
     {
@@ -99,6 +95,6 @@ public class LootWheelView : MonoBehaviour
             yield return null;
         }
 
-        _renderer.enabled = false;
+        Remove();
     }
 }

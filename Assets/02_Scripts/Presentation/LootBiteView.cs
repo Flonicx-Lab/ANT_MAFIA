@@ -118,7 +118,7 @@ public class LootBiteView : MonoBehaviour
         {
             if (!wheel.IsAttached)
             {
-                wheel.Hide();
+                wheel.Remove();
             }
         }
     }
@@ -273,7 +273,8 @@ public class LootBiteView : MonoBehaviour
             if (_wheels[i].IsAttached && !(_skin ?? _shape).HasCellAbove(cell.x, cell.y))
             {
                 float side = Mathf.Sign(_wheels[i].transform.position.x - transform.position.x);
-                _wheels[i].Detach(transform, side);
+                // 차를 통째로 들 때 빠진 바퀴가 딸려 가지 않게 장물 밖에 둔다.
+                _wheels[i].Detach(transform.parent, side);
             }
         }
     }
