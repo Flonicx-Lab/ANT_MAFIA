@@ -16,7 +16,6 @@ public class LootBiteShape
 
     private readonly bool[] _original;
     private readonly bool[] _solid;
-    private readonly Color32[] _maskPixels;
     private int _count;
 
     public int Size { get; }
@@ -31,7 +30,6 @@ public class LootBiteShape
         Size = size;
         _original = solid;
         _solid = (bool[])solid.Clone();
-        _maskPixels = new Color32[size * size];
         TotalCount = Array.FindAll(solid, cell => cell).Length;
         _count = TotalCount;
         MeasureExtent();
@@ -75,10 +73,12 @@ public class LootBiteShape
     public Vector2Int FindSideContact(int row, bool isFromLeft)
     {
         int inward = isFromLeft ? MouthDepthCells : -MouthDepthCells;
-        int x = Mathf.Clamp((isFromLeft ? FirstColumn : LastColumn) + inward, FirstColumn, LastColumn);
-        int y = FindHighestCell(x, row);
+        int height = Mathf.Clamp(row, BottomRow, Mathf.Max(BottomRow, TopRow));
+        int edge = FindEdgeColumn(height, isFromLeft);
+        int x = Mathf.Clamp(edge + inward, FirstColumn, LastColumn);
+        int y = FindHighestCell(x, height);
 
-        return new Vector2Int(x, y >= 0 ? y : BottomRow);
+        return y >= 0 ? new Vector2Int(x, y) : new Vector2Int(edge, height);
     }
 
     // 앞에서 다가갈 때 닿는 칸이다.
@@ -90,7 +90,7 @@ public class LootBiteShape
         {
             if (_solid[(y * Size) + x])
             {
-                return new Vector2Int(x, Mathf.Max(y, row));
+                return new Vector2Int(x, Mathf.Clamp(row, y, FindTopRow(x)));
             }
         }
 
@@ -100,24 +100,25 @@ public class LootBiteShape
     // 그 열에서 가장 높은 남은 칸의 줄이다. 비었으면 바닥 줄이다.
     public int FindTopRow(int column) => Mathf.Max(BottomRow, FindHighestCell(column, Size - 1));
 
-    // 빨강은 남은 부분, 초록은 뜯긴 자리에 맞닿은 단면이다.
-    public void WriteMask(Texture2D mask)
+    // 모양이 통째로 비어도 거짓을 돌려준다.
+    public bool HasCellAbove(int column, int row) => FindHighestCell(column, Size - 1) > row;
+
+    // 겉은 빨강과 초록에, 속은 파랑과 알파에 칠한다. 앞 값은 남은 부분, 뒤 값은 뜯긴 자리에 맞닿은 단면이다.
+    public void PaintMask(Color32[] pixels, bool isInner)
     {
-        for (int i = 0; i < _maskPixels.Length; i++)
+        for (int i = 0; i < pixels.Length; i++)
         {
-            _maskPixels[i] = new Color32(byte.MaxValue, 0, 0, byte.MaxValue);
+            SetSolid(ref pixels[i], isInner, byte.MaxValue);
+            SetRim(ref pixels[i], isInner, 0);
         }
 
         for (int i = 0; i < _solid.Length; i++)
         {
             if (_original[i] && !_solid[i])
             {
-                PaintAroundCut(i % Size, i / Size);
+                PaintAroundCut(pixels, isInner, i);
             }
         }
-
-        mask.SetPixels32(_maskPixels);
-        mask.Apply(false);
     }
 
     // 그 높이 아래에서 가장 높은 남은 칸의 줄이다. 없으면 -1이다.
@@ -135,9 +136,11 @@ public class LootBiteShape
     }
 
     // 파낸 칸은 비우고, 곁의 남은 칸은 단면으로 칠하고, 곁의 옅은 외곽선은 함께 지운다.
-    private void PaintAroundCut(int cutX, int cutY)
+    private void PaintAroundCut(Color32[] pixels, bool isInner, int cut)
     {
-        _maskPixels[(cutY * Size) + cutX].r = 0;
+        int cutX = cut % Size;
+        int cutY = cut / Size;
+        SetSolid(ref pixels[cut], isInner, 0);
 
         for (int y = Mathf.Max(0, cutY - RimCells); y <= Mathf.Min(Size - 1, cutY + RimCells); y++)
         {
@@ -148,14 +151,54 @@ public class LootBiteShape
 
                 if (_solid[index] && distance <= RimCells * RimCells)
                 {
-                    _maskPixels[index].g = byte.MaxValue;
+                    SetRim(ref pixels[index], isInner, byte.MaxValue);
                 }
                 else if (!_original[index] && distance <= OutlineCells * OutlineCells)
                 {
-                    _maskPixels[index].r = 0;
+                    SetSolid(ref pixels[index], isInner, 0);
                 }
             }
         }
+    }
+
+    private static void SetSolid(ref Color32 pixel, bool isInner, byte amount)
+    {
+        if (isInner)
+        {
+            pixel.b = amount;
+        }
+        else
+        {
+            pixel.r = amount;
+        }
+    }
+
+    private static void SetRim(ref Color32 pixel, bool isInner, byte amount)
+    {
+        if (isInner)
+        {
+            pixel.a = amount;
+        }
+        else
+        {
+            pixel.g = amount;
+        }
+    }
+
+    // 그 줄에서 가장 바깥에 남은 열이다. 비었으면 남은 바깥 끝 열이다.
+    private int FindEdgeColumn(int row, bool isFromLeft)
+    {
+        int step = isFromLeft ? 1 : -1;
+
+        for (int x = isFromLeft ? FirstColumn : LastColumn; x >= FirstColumn && x <= LastColumn; x += step)
+        {
+            if (_solid[(row * Size) + x])
+            {
+                return x;
+            }
+        }
+
+        return isFromLeft ? FirstColumn : LastColumn;
     }
 
     // 작은 값부터 파낸다. 가로로만 흔들어 이로 문 듯한 가장자리를 만들되 열 안의 순서는 바꾸지 않는다.

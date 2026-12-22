@@ -23,10 +23,10 @@ public class AntRoute
     public Vector2 FindEnd(Vector2 from) => Points.Count > 0 ? Points[^1] : from;
 
     // 장물 오른쪽 자리는 장물 앞을 돌아서 드나든다.
-    public void AddFrontDetour(Vector2 loot, bool isToRight)
+    public void AddFrontDetour(Vector2 loot, float halfWidth, bool isToRight)
     {
-        var left = new Vector2(-1f, FrontDetourY);
-        var right = new Vector2(0.7f, FrontDetourY);
+        var left = new Vector2(-halfWidth - 0.5f, FrontDetourY);
+        var right = new Vector2(halfWidth + 0.2f, FrontDetourY);
         Points.Add(loot + (isToRight ? left : right));
         Points.Add(loot + (isToRight ? right : left));
     }

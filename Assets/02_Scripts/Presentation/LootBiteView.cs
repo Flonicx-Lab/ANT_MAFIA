@@ -6,9 +6,10 @@ public class LootBiteView : MonoBehaviour
 {
     private const int MaskSize = 128;
     private const float PressMargin = 0.1f;
+    private const float InnerLagRatio = 0.3f; // 속은 겉보다 이만큼 늦게 파인다
+    private const int RestoredBiteCount = 3;
     private static readonly int s_biteMaskId = Shader.PropertyToID("_BiteMask");
-    // 붙는 자리의 입 높이다. 순서는 왼쪽, 오른쪽, 앞쪽이다.
-    private static readonly Vector2[] s_mouthGoals = { new(-0.6f, 0.62f), new(0.6f, 0.56f), new(0.08f, 0.16f) };
+    private static readonly int s_innerId = Shader.PropertyToID("_InnerTex");
     private static readonly Dictionary<Texture, bool[]> s_solidByTexture = new();
 
     [SerializeField] private LootDropView _drop;
@@ -16,10 +17,21 @@ public class LootBiteView : MonoBehaviour
     [SerializeField] private LootMarkView _mark;
     [SerializeField] private SpriteRenderer _art;
     [SerializeField] private Transform _shadow;
+    [SerializeField] private float _width = 1.02f; // 온전할 때 화면에 보이는 폭이다
+    [SerializeField] private Texture2D _innerArt; // 겉 그림과 크기, 자리가 같다. 각설탕은 없다
+    [SerializeField] private Sprite _cargoArt;
+    [SerializeField] private Color _crumbColor = new(1f, 0.87f, 0.64f);
+    [SerializeField] private LootWheelView[] _wheels; // 자동차만 둔다
 
-    private readonly HeistAntView[] _ants = new HeistAntView[3];
     private readonly List<Vector2> _bitePoints = new();
-    private LootBiteShape _shape;
+    private HeistAntView[] _ants;
+    private LootSpotLayout _spots;
+    private LootBiteShape _shape; // 붙는 자리, 크기, 바닥이 따르는 모양이다. 속이 있으면 속이다
+    private LootBiteShape _skin; // 속이 있을 때의 겉이다
+    private Color32[] _maskPixels;
+    private Vector2Int[] _wheelCells; // 그 열의 남은 높이가 이 줄까지 내려오면 바퀴가 빠진다
+    private Vector2 _wholeSize;
+    private float _wheelClearance;
     private Texture2D _mask;
     private MaterialPropertyBlock _properties;
     private Vector3 _artHome;
@@ -34,6 +46,10 @@ public class LootBiteView : MonoBehaviour
     public Loot Loot { get; private set; }
     public LootLiftView Lift => _lift;
     public LootMarkView Mark => _mark;
+    public Sprite CargoArt => _cargoArt;
+    public Color CrumbColor => _crumbColor;
+    public float WholeHalfWidth => _wholeSize.x * 0.5f;
+    public Vector2 WholeSize => _wholeSize;
     public bool IsLanded => _drop.IsLanded;
     public int SortingOrder => _drop.RestingOrder;
     public int ArtOrder => _art.sortingOrder;
@@ -70,31 +86,41 @@ public class LootBiteView : MonoBehaviour
     }
 
     // 이어 연 판의 장물은 이미 뜯겨 있을 수 있어, 온전할 때의 조각 수를 함께 받는다.
-    public void Show(Loot loot, int wholePieces, HoleView hole)
+    public void Show(Loot loot, LootSpec spec, HoleView hole)
     {
         Loot = loot;
         _lift.Begin(hole);
-        _totalPieces = Mathf.Max(wholePieces, loot.RemainingPieces);
+        _totalPieces = Mathf.Max(spec.Pieces, loot.RemainingPieces);
         _shownPieces = _totalPieces;
-        _shape = new LootBiteShape(ReadSolidCells(_art.sprite.texture), MaskSize);
-        _wholeBottom = _shape.BottomRow;
-        _wholeWidth = _shape.LastColumn - _shape.FirstColumn + 1;
-        _wholeMiddle = CalculateMiddle();
+        CreateShapes();
         _mask = new Texture2D(MaskSize, MaskSize, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        _maskPixels = new Color32[MaskSize * MaskSize];
         _properties = new MaterialPropertyBlock();
-        _artHome = _art.transform.localPosition;
         _shadowHome = _shadow.localPosition;
         _shadowScale = _shadow.localScale;
+        FitSize();
+        MeasureWheels();
+        _ants = new HeistAntView[spec.BiteSpots];
+        _spots = new LootSpotLayout(spec.BiteSpots, _wholeSize);
         ApplyMask();
         _mark.Begin(_mask);
 
-        // 문 자리는 저장하지 않으므로 개미가 붙는 세 곳에 나눠 판다. 뜯긴 것이 없으면 그대로다.
-        for (int i = 0; i < s_mouthGoals.Length; i++)
+        // 문 자리는 저장하지 않으므로 처음 세 자리에 나눠 판다. 뜯긴 것이 없으면 그대로다.
+        for (int i = 0; i < Mathf.Min(RestoredBiteCount, _ants.Length); i++)
         {
             AddBite(FindContact(i));
         }
 
         ApplyBites();
+
+        // 이어 연 판에서 이미 빠진 바퀴는 굴러가는 모습 없이 없앤다.
+        foreach (LootWheelView wheel in _wheels)
+        {
+            if (!wheel.IsAttached)
+            {
+                wheel.Remove();
+            }
+        }
     }
 
     public void Drop() => _drop.Drop();
@@ -128,14 +154,19 @@ public class LootBiteView : MonoBehaviour
 
     public void Release(int slot) => _ants[slot] = null;
 
-    // 그 자리의 개미 입이 닿아야 하는 남은 겉면이다.
+    public bool IsRightSide(int slot) => _spots.IsRightSide(slot);
+
+    public int FindSlotOrder(int slot) => _spots.FindOrder(slot);
+
+    // 그 자리의 개미 입이 닿아야 하는 남은 겉면이다. 장물이 작아지면 자리도 그 비율로 모인다.
     public Vector2 FindContact(int slot)
     {
-        Vector2 goal = (Vector2)transform.position + s_mouthGoals[slot];
+        Vector2 shrink = RemainingSize / _wholeSize;
+        Vector2 goal = (Vector2)transform.position + (_spots.FindGoal(slot) * shrink);
         Vector2Int cell = ToCell(goal);
-        Vector2Int contact = slot == 2
+        Vector2Int contact = _spots.IsFront(slot)
             ? _shape.FindFrontContact(cell.x, cell.y)
-            : _shape.FindSideContact(cell.y, slot == 0);
+            : _shape.FindSideContact(cell.y, !_spots.IsRightSide(slot));
 
         return ToWorld(contact);
     }
@@ -172,21 +203,101 @@ public class LootBiteView : MonoBehaviour
             for (int i = 0; i < _bitePoints.Count; i++)
             {
                 float remaining = _shownPieces - (bitten * (i + 1f) / _bitePoints.Count);
-                _shape.Bite(1f - (remaining / _totalPieces), ToCell(_bitePoints[i]));
+                Bite(1f - (remaining / _totalPieces), ToCell(_bitePoints[i]));
             }
 
             _shownPieces = Loot.RemainingPieces;
+            DetachWheels();
             ApplyMask();
         }
 
         _bitePoints.Clear();
     }
 
+    private void CreateShapes()
+    {
+        bool[] solid = ReadSolidCells(_art.sprite.texture);
+        _shape = new LootBiteShape(solid, MaskSize);
+        _skin = _innerArt == null ? null : new LootBiteShape(solid, MaskSize);
+        _wholeBottom = _shape.BottomRow;
+        _wholeWidth = _shape.LastColumn - _shape.FirstColumn + 1;
+        _wholeMiddle = CalculateMiddle();
+    }
+
+    // 원화의 크기와 여백이 달라도 보이는 폭이 같고 바닥에 닿게 놓는다.
+    private void FitSize()
+    {
+        Vector2 cell = CellSize();
+        float scale = _width / (_wholeWidth * cell.x);
+        Vector2 pivot = _art.sprite.pivot / _art.sprite.pixelsPerUnit;
+        Vector2 bottomMiddle = new Vector2(_wholeMiddle * cell.x, _wholeBottom * cell.y) - pivot;
+        _art.transform.localScale = new Vector3(scale, scale, 1f);
+        _artHome = -bottomMiddle * scale;
+        _art.transform.localPosition = _artHome;
+        _wholeSize = RemainingSize;
+    }
+
+    private void MeasureWheels()
+    {
+        _wheelCells = new Vector2Int[_wheels.Length];
+
+        for (int i = 0; i < _wheels.Length; i++)
+        {
+            int column = ToCell(_wheels[i].transform.position).x;
+            int archRow = ToCell(_wheels[i].TopPoint).y;
+            _wheelCells[i] = new Vector2Int(column, (_shape.FindTopRow(column) + archRow) / 2);
+            float wheelBottom = _artHome.y + (_wheels[i].BottomInArt * _art.transform.localScale.y);
+            _wheelClearance = Mathf.Max(_wheelClearance, -wheelBottom);
+            _wheels[i].Begin(_art);
+        }
+    }
+
+    private void Bite(float removedRatio, Vector2Int cell)
+    {
+        if (_skin == null)
+        {
+            _shape.Bite(removedRatio, cell);
+            return;
+        }
+
+        _skin.Bite(removedRatio / (1f - InnerLagRatio), cell);
+        _shape.Bite((removedRatio - InnerLagRatio) / (1f - InnerLagRatio), cell);
+    }
+
+    private void DetachWheels()
+    {
+        for (int i = 0; i < _wheels.Length; i++)
+        {
+            Vector2Int cell = _wheelCells[i];
+
+            if (_wheels[i].IsAttached && !(_skin ?? _shape).HasCellAbove(cell.x, cell.y))
+            {
+                float side = Mathf.Sign(_wheels[i].transform.position.x - transform.position.x);
+                // 차를 통째로 들 때 빠진 바퀴가 딸려 가지 않게 장물 밖에 둔다.
+                _wheels[i].Detach(transform.parent, side);
+            }
+        }
+    }
+
     private void ApplyMask()
     {
-        _shape.WriteMask(_mask);
+        _shape.PaintMask(_maskPixels, _skin != null);
+
+        if (_skin != null)
+        {
+            _skin.PaintMask(_maskPixels, false);
+        }
+
+        _mask.SetPixels32(_maskPixels);
+        _mask.Apply(false);
         _art.GetPropertyBlock(_properties);
         _properties.SetTexture(s_biteMaskId, _mask);
+
+        if (_innerArt != null)
+        {
+            _properties.SetTexture(s_innerId, _innerArt);
+        }
+
         _art.SetPropertyBlock(_properties);
         FitToGround();
     }
@@ -197,11 +308,41 @@ public class LootBiteView : MonoBehaviour
         float cellUnits = CellSize().y * _art.transform.localScale.y;
         float drop = (_shape.BottomRow - _wholeBottom) * cellUnits;
         _art.transform.localPosition = _artHome + (Vector3.down * drop);
+        _art.transform.localRotation = Quaternion.identity;
+        StandOnWheels();
 
         float widthRatio = (_shape.LastColumn - _shape.FirstColumn + 1) / _wholeWidth;
         float shift = (CalculateMiddle() - _wholeMiddle) * CellSize().x * _art.transform.localScale.x;
         _shadow.localScale = new Vector3(_shadowScale.x * widthRatio, _shadowScale.y * widthRatio, _shadowScale.z);
         _shadow.localPosition = new Vector3(_shadowHome.x + shift, _shadowHome.y * widthRatio, _shadowHome.z);
+    }
+
+    // 바퀴가 남아 있으면 그 위에 서고, 한쪽만 남으면 빠진 쪽이 바닥에 내려앉는다.
+    private void StandOnWheels()
+    {
+        LootWheelView standing = System.Array.Find(_wheels, wheel => wheel.IsAttached);
+
+        if (standing == null)
+        {
+            return;
+        }
+
+        Vector3 position = _artHome + (Vector3.up * _wheelClearance);
+        LootWheelView fallen = System.Array.Find(_wheels, wheel => !wheel.IsAttached);
+
+        if (fallen != null)
+        {
+            float scale = _art.transform.localScale.x;
+            float gap = (fallen.XInArt - standing.XInArt) * scale;
+            float degrees = Mathf.Atan2(_wheelClearance, Mathf.Abs(gap)) * Mathf.Rad2Deg;
+            var tilt = Quaternion.Euler(0f, 0f, -Mathf.Sign(gap) * degrees);
+
+            var ground = new Vector3(position.x + (standing.XInArt * scale), 0f, 0f);
+            position = ground + (tilt * (position - ground));
+            _art.transform.localRotation = tilt;
+        }
+
+        _art.transform.localPosition = position;
     }
 
     private float CalculateMiddle() => (_shape.FirstColumn + _shape.LastColumn + 1) * 0.5f;

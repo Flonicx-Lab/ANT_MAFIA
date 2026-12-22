@@ -66,8 +66,8 @@ Shader "AntMafia/LootGlow"
             {
                 half2 inside = step(0.0, uv) * step(uv, 1.0);
                 half alpha = SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_MainTex, uv, 2).a;
-                half mask = SAMPLE_TEXTURE2D_LOD(_BiteMask, sampler_BiteMask, uv, 0).r;
-                return inside.x * inside.y * alpha * step(0.5, mask);
+                half2 solid = SAMPLE_TEXTURE2D_LOD(_BiteMask, sampler_BiteMask, uv, 0).rb;
+                return inside.x * inside.y * alpha * step(0.5, max(solid.x, solid.y));
             }
 
             half4 Frag(Varyings input) : SV_Target

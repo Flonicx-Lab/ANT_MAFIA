@@ -69,7 +69,7 @@ public class LootMarkView : MonoBehaviour
         _glow.GetPropertyBlock(_properties);
         _properties.SetFloat(s_strengthId, _strength * Mathf.Lerp(WeakestPulse, 1f, pulse));
         _glow.SetPropertyBlock(_properties);
-        _glow.sortingOrder = _loot.ArtOrder - 1;
+        _glow.sortingOrder = _loot.ArtOrder - 2; // 자동차 바퀴가 그 사이에 선다
     }
 
     private void FollowFlag(float deltaSeconds)

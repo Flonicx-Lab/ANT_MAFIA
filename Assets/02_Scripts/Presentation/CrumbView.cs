@@ -12,7 +12,6 @@ public class CrumbView : MonoBehaviour
     private const int LandedOrderDrop = 30;
 
     [SerializeField] private Sprite[] _sprites;
-    [SerializeField] private Color _color = new(1f, 0.87f, 0.64f);
     [SerializeField] private float _size = 0.065f;
 
     private readonly List<Crumb> _crumbs = new();
@@ -20,6 +19,7 @@ public class CrumbView : MonoBehaviour
     private struct Crumb
     {
         public SpriteRenderer Renderer;
+        public Color Color;
         public Vector2 Velocity;
         public float GroundY;
         public float Age;
@@ -33,7 +33,7 @@ public class CrumbView : MonoBehaviour
         }
     }
 
-    public void Burst(Vector2 position, float groundY, int count)
+    public void Burst(Vector2 position, float groundY, int count, Color tint)
     {
         for (int i = 0; i < count; i++)
         {
@@ -46,7 +46,8 @@ public class CrumbView : MonoBehaviour
             crumb.Renderer.transform.position = position;
             float scale = _size * Random.Range(0.6f, 1.3f) / crumb.Renderer.sprite.bounds.size.x;
             crumb.Renderer.transform.localScale = new Vector3(scale, scale, 1f);
-            crumb.Renderer.color = _color;
+            crumb.Color = tint;
+            crumb.Renderer.color = tint;
             crumb.Renderer.sortingOrder = FlyingOrder;
             crumb.Renderer.enabled = true;
             _crumbs[index] = crumb;
@@ -93,7 +94,7 @@ public class CrumbView : MonoBehaviour
         }
 
         crumb.Renderer.transform.position = position;
-        Color color = _color;
+        Color color = crumb.Color;
         color.a = Mathf.Clamp01((LifeSeconds - crumb.Age) / FadeSeconds);
         crumb.Renderer.color = color;
         crumb.Renderer.enabled = crumb.Age < LifeSeconds;

@@ -17,7 +17,7 @@ public class HoleView : MonoBehaviour
     private const float HoneyPotWidth = 1.2f; // 몸이 큰 장수개미가 서도 배를 덮지 않는 값이다
     private const float HoneyPotHeight = 0.75f;
     private const float EdgeMargin = 0.45f;
-    private const float LootHalfWidth = 0.75f;
+    private const float LootSideGap = 0.25f;
     private const float LootBelow = 0.25f;
     private const float LootAbove = 0.55f;
     private const float EnterSeconds = 0.1f;
@@ -42,14 +42,13 @@ public class HoleView : MonoBehaviour
     private static readonly int[] s_honeyPotDegrees = { 151, 107, 188, 73, 29 };
 
     [SerializeField] private PassageView _passage;
-    [SerializeField] private Sprite _pieceArt;
     [SerializeField] private float _pieceScale = 0.044f;
     [SerializeField] private int _insideOrder = -1005; // 어두운 속보다 앞, 테두리보다 뒤다
     [SerializeField] private Transform[] _openingParts; // 큰 장물이 들어갈 때 함께 벌어진다
 
     private readonly List<Piece> _pieces = new();
     private readonly List<Vector2> _slots = new(QueueCapacity);
-    private Transform[] _lootSpots;
+    private IReadOnlyList<LootBiteView> _loots;
     private Rect _standArea;
     private readonly HeistAntView[] _droppers = new HeistAntView[2]; // 줄 맨 앞, 구멍 뒤쪽 순서다
     private int _emergeCount;
@@ -64,6 +63,7 @@ public class HoleView : MonoBehaviour
         public SpriteRenderer Renderer;
         public Vector2 From;
         public decimal Amount;
+        public Sprite Art;
         public float Age;
     }
 
@@ -112,9 +112,9 @@ public class HoleView : MonoBehaviour
     }
 
     // 무리는 장물 자리를 덮지 않는다.
-    public void Avoid(Transform[] lootSpots)
+    public void Avoid(IReadOnlyList<LootBiteView> loots)
     {
-        _lootSpots = lootSpots;
+        _loots = loots;
         _slots.Clear();
     }
 
@@ -234,12 +234,14 @@ public class HoleView : MonoBehaviour
         }
     }
 
-    public void Drop(Vector2 from, decimal amount)
+    public void Drop(Vector2 from, decimal amount, Sprite art)
     {
         int index = FindIdle();
         Piece piece = _pieces[index];
         piece.From = from;
         piece.Amount = amount;
+        piece.Art = art;
+        piece.Renderer.sprite = art;
         piece.Age = 0f;
         piece.Renderer.enabled = true;
         _pieces[index] = piece;
@@ -306,11 +308,12 @@ public class HoleView : MonoBehaviour
             }
         }
 
-        foreach (Transform spot in _lootSpots)
+        foreach (LootBiteView loot in _loots)
         {
-            Vector2 offset = point - (Vector2)spot.position;
+            Vector2 offset = point - (Vector2)loot.transform.position;
+            float above = Mathf.Max(LootAbove, loot.WholeSize.y * 0.5f);
 
-            if (Mathf.Abs(offset.x) < LootHalfWidth && offset.y > -LootBelow && offset.y < LootAbove)
+            if (Mathf.Abs(offset.x) < loot.WholeHalfWidth + LootSideGap && offset.y > -LootBelow && offset.y < above)
             {
                 return false;
             }
@@ -343,7 +346,6 @@ public class HoleView : MonoBehaviour
         SpriteRenderer renderer = new GameObject("FallingPiece").AddComponent<SpriteRenderer>();
         // 구멍이 커져도 조각은 커지지 않게 구멍 밖에 둔다.
         renderer.transform.SetParent(transform.parent);
-        renderer.sprite = _pieceArt;
         _pieces.Add(new Piece { Renderer = renderer });
 
         return _pieces.Count - 1;
@@ -375,7 +377,7 @@ public class HoleView : MonoBehaviour
 
         if (sink >= 1f)
         {
-            _passage.Drop(piece.Amount);
+            _passage.Drop(piece.Amount, piece.Art);
             piece.Amount = 0m;
             piece.Renderer.enabled = false;
         }

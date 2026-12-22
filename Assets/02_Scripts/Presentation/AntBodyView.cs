@@ -155,6 +155,17 @@ public class AntBodyView : MonoBehaviour
 
     public void SetMouthOpen(bool isOpen) => _headArt.sprite = isOpen ? _openHead : _closedHead;
 
+    // 어느 장물에서 뜯었는지에 따라 무는 조각이 다르다.
+    public void SetPieceArt(Sprite art)
+    {
+        _piece.GetComponent<SpriteRenderer>().sprite = art;
+
+        foreach (GameObject piece in _extraPieces)
+        {
+            piece.GetComponent<SpriteRenderer>().sprite = art;
+        }
+    }
+
     // 가진 그림보다 많이 물었으면 가진 만큼만 보인다.
     public void ShowPieces(int count)
     {
