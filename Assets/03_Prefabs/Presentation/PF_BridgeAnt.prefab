@@ -1076,6 +1076,7 @@ MonoBehaviour:
   - {x: -0.1605, y: 0.2354}
   - {x: -0.0214, y: 0.2247}
   - {x: 0.0856, y: 0.24289}
+  _shadow: {fileID: 31985514505676136}
 --- !u!114 &8916860702762759381
 MonoBehaviour:
   m_ObjectHideFlags: 0

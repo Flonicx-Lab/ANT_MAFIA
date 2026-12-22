@@ -5,7 +5,7 @@ using UnityEngine;
 public class AntTraffic
 {
     private const int OrderPerUnit = 100;
-    private const int OnMoonOrder = 50; // 달 겉을 걷는 개미는 달 앞에 그린다
+    private const int FlyingOrderBoost = 1500; // 걷는 개미와 장물보다 앞에 그린다
 
     private readonly HeistGame _game;
     private readonly HoleView _hole;
@@ -51,6 +51,16 @@ public class AntTraffic
 
     public bool IsOnBridge(Vector2 point) => Bridge != null && Bridge.Curve.IsOn(point);
 
+    // 발밑에 땅이 없다. 나는 개미는 언덕 밑동의 오른쪽 위가 하늘이다.
+    public bool IsAloft(HeistAntView ant)
+    {
+        Vector2 foot = ant.Foot;
+        bool isOverSky = ant.IsFlying && Bridge != null
+            && foot.x > Bridge.Curve.Foot.x && foot.y > Bridge.Curve.Foot.y;
+
+        return (ant.IsAttached && ant.Spot.IsInSky) || ant.IsCarriedAloft || IsOnBridge(foot) || isOverSky;
+    }
+
     // 다리를 걷는 동안에만 몸이 다리를 따라 기운다. 한 번에 maxDegrees까지만 돌린 자세를 돌려준다.
     public Quaternion FindTilt(HeistAntView ant, float maxDegrees)
     {
@@ -60,8 +70,19 @@ public class AntTraffic
         return Quaternion.RotateTowards(ant.transform.rotation, Quaternion.Euler(0f, 0f, degrees), maxDegrees);
     }
 
+    // 장물에 붙은 개미는 그 장물에 맞춘다. 하늘에서는 날개개미도 달 앞으로 올리지 않는다.
+    public int FindOrder(HeistAntView ant, int slot)
+    {
+        if (ant.IsAttached)
+        {
+            return ant.Spot.SortingOrder + ant.Spot.FindSlotOrder(slot);
+        }
+
+        return FindWalkingOrder(ant) + (ant.IsFlying && !IsAloft(ant) ? FlyingOrderBoost : 0);
+    }
+
     // 걷는 개미는 발 높이 순서로 그린다.
-    public int FindWalkingOrder(HeistAntView ant)
+    private int FindWalkingOrder(HeistAntView ant)
     {
         Vector2 foot = ant.transform.position;
 
@@ -70,9 +91,7 @@ public class AntTraffic
             return Slide.AntSortingOrder;
         }
 
-        return Bridge != null && Bridge.Curve.IsPastTop(foot)
-            ? OnMoonOrder - Mathf.RoundToInt(Bridge.Curve.Top.y * OrderPerUnit)
-            : -Mathf.RoundToInt(foot.y * OrderPerUnit);
+        return -Mathf.RoundToInt(foot.y * OrderPerUnit);
     }
 
     // 장물과 개미가 바뀐 만큼 큰 길을 다시 잡는다. 미끄럼틀을 쓰는 장물의 길은 미끄럼틀에서 시작한다.

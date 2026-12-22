@@ -30,6 +30,7 @@ public class AntBodyView : MonoBehaviour
     [SerializeField] private GameObject[] _extraPieces; // 한 번에 여러 조각을 무는 개미만 둔다
     [SerializeField] private Transform[] _legs; // 원점이 발바닥이다
     [SerializeField] private Vector2[] _hips; // 다리와 같은 순서의, 서 있을 때 다리 윗끝
+    [SerializeField] private GameObject _shadow; // 하늘에 오르는 개미만 연결한다
 
     private Vector3[] _legScales;
     private Quaternion[] _legRotations;
@@ -165,6 +166,8 @@ public class AntBodyView : MonoBehaviour
             piece.GetComponent<SpriteRenderer>().sprite = art;
         }
     }
+
+    public void ShowShadow(bool isShown) => _shadow.SetActive(isShown);
 
     // 가진 그림보다 많이 물었으면 가진 만큼만 보인다.
     public void ShowPieces(int count)

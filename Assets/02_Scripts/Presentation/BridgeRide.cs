@@ -6,7 +6,6 @@ public class BridgeRide
     private const float BridgeShare = 0.5f; // 박자의 앞 절반은 다리, 뒤 절반은 땅이다
     private const float LandingShare = 0.12f; // 땅에 닿은 뒤 받치는 대형으로 바꾸는 동안이다
     private const int MaxPullerCount = 14;
-    private const int FrontClingerCount = 6; // 더 앞에 두면 달이 개미에 묻힌다
     private const float PullerLead = 0.9f;
     private const float PullerGap = 0.42f;
     private const float PullerSide = 0.2f;
@@ -49,8 +48,8 @@ public class BridgeRide
         return index < pullerCount ? FindPullPoint(index) : FindClingPoint(index - pullerCount);
     }
 
-    // 앞에 못 매달린 개미는 달 뒤에서 받친다.
-    public bool IsInFront(int index, int count) => index < CountPullers(count) + FrontClingerCount;
+    // 다리에서 끄는 개미만 앞이다. 매달린 개미는 달이 묻히지 않게 뒤에 둔다.
+    public bool IsInFront(int index, int count) => index < CountPullers(count);
 
     private static int CountPullers(int count) => Mathf.Min(MaxPullerCount, count / 2);
 
