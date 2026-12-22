@@ -24,10 +24,10 @@ public class GameConfigTests
             {""id"":""earth"",""expandCost"":60000,""cells"":64,""walkSeconds"":3.0}],
         ""heist"":{
           ""loots"": [
-            {""openCost"": 0, ""placeCost"": 0, ""cells"": 1, ""pieces"": 12, ""piecePrice"": 1, ""biteSeconds"": 2.0, ""biteSpots"": 3, ""liftWeightRatio"": 1, ""pieceWeightRatio"": 1, ""holeBlockSeconds"": 0.2, ""autoLiftStageIndex"": 1},
-            {""openCost"": 10, ""placeCost"": 12, ""cells"": 2, ""pieces"": 60, ""piecePrice"": 2, ""biteSeconds"": 2.4, ""biteSpots"": 6, ""liftWeightRatio"": 1.1, ""pieceWeightRatio"": 1.15, ""holeBlockSeconds"": 0.4, ""autoLiftStageIndex"": 2},
-            {""openCost"": 90, ""placeCost"": 200, ""cells"": 4, ""pieces"": 400, ""piecePrice"": 6, ""biteSeconds"": 3.2, ""biteSpots"": 10, ""liftWeightRatio"": 1.25, ""pieceWeightRatio"": 1.35, ""holeBlockSeconds"": 1, ""autoLiftStageIndex"": 3},
-            {""openCost"": 1000, ""placeCost"": 2000, ""cells"": 8, ""pieces"": 1200, ""piecePrice"": 18, ""biteSeconds"": 4.8, ""biteSpots"": 16, ""liftWeightRatio"": 1.5, ""pieceWeightRatio"": 1.6, ""holeBlockSeconds"": 2, ""autoLiftStageIndex"": null},
+            {""openCost"": 0, ""placeCost"": 1, ""cells"": 1, ""pieces"": 12, ""piecePrice"": 1, ""biteSeconds"": 2.0, ""biteSpots"": 3, ""liftWeightRatio"": 1, ""pieceWeightRatio"": 1, ""holeBlockSeconds"": 0.2, ""autoLiftStageIndex"": 1},
+            {""openCost"": 22, ""placeCost"": 12, ""cells"": 2, ""pieces"": 60, ""piecePrice"": 2, ""biteSeconds"": 2.4, ""biteSpots"": 6, ""liftWeightRatio"": 1.1, ""pieceWeightRatio"": 1.15, ""holeBlockSeconds"": 0.4, ""autoLiftStageIndex"": 2},
+            {""openCost"": 290, ""placeCost"": 200, ""cells"": 4, ""pieces"": 400, ""piecePrice"": 6, ""biteSeconds"": 3.2, ""biteSpots"": 10, ""liftWeightRatio"": 1.25, ""pieceWeightRatio"": 1.35, ""holeBlockSeconds"": 1, ""autoLiftStageIndex"": 3},
+            {""openCost"": 3000, ""placeCost"": 2000, ""cells"": 8, ""pieces"": 1200, ""piecePrice"": 18, ""biteSeconds"": 4.8, ""biteSpots"": 16, ""liftWeightRatio"": 1.5, ""pieceWeightRatio"": 1.6, ""holeBlockSeconds"": 2, ""autoLiftStageIndex"": null},
             {""openCost"": 10000, ""placeCost"": 0, ""cells"": 16, ""pieces"": 8000, ""piecePrice"": 30, ""biteSeconds"": 7.0, ""biteSpots"": 30, ""liftWeightRatio"": 2, ""pieceWeightRatio"": 1.8, ""holeBlockSeconds"": 0, ""autoLiftStageIndex"": null}
           ],
           ""purchases"": {
@@ -185,7 +185,7 @@ public class GameConfigTests
     [TestCase(@", ""stageIndex"": 3}", "}", TestName = "Parse_MissingStageIndex_Throws")]
     [TestCase(@"""cells"":32,", "", TestName = "Parse_MissingStageValue_Throws")]
     [TestCase(@"""expandCost"":20,", @"""expandCost"":0,", TestName = "Parse_ZeroExpandCost_Throws")]
-    [TestCase(@"""openCost"": 10,", @"""openCost"": 0,", TestName = "Parse_ZeroOpenCost_Throws")]
+    [TestCase(@"""openCost"": 22,", @"""openCost"": 0,", TestName = "Parse_ZeroOpenCost_Throws")]
     [TestCase(@"""placeCost"": 2000", @"""placeCost"": 0", TestName = "Parse_ZeroPlaceCost_Throws")]
     [TestCase(@", ""liftWeightRatio"": 1.1", "", TestName = "Parse_MissingLiftWeight_Throws")]
     [TestCase(@", ""pieceWeightRatio"": 1.6", "", TestName = "Parse_MissingPieceWeight_Throws")]

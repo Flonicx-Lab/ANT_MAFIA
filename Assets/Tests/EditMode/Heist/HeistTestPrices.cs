@@ -25,8 +25,8 @@ public static class HeistTestPrices
             },
             Loots = new[]
             {
-                Loot(0m, 0m, 1, 12, 1m, 2.0, 3), Loot(10m, 12m, 2, 60, 2m, 2.4, 6),
-                Loot(90m, 200m, 4, 400, 6m, 3.2, 10), Loot(1000m, 2000m, 8, 1200, 18m, 4.8, 16),
+                Loot(0m, 1m, 1, 12, 1m, 2.0, 3), Loot(22m, 12m, 2, 60, 2m, 2.4, 6),
+                Loot(290m, 200m, 4, 400, 6m, 3.2, 10), Loot(3000m, 2000m, 8, 1200, 18m, 4.8, 16),
                 Loot(10000m, 0m, 16, 8000, 30m, 7.0, 30)
             }
             .Zip(s_liftRules, ApplyLiftRule).Zip(s_blockRules, ApplyBlockRule).ToArray(),

@@ -27,7 +27,8 @@ public class LootShopRow : MonoBehaviour
 
     private void Update()
     {
-        if (_isPlacing && _button.IsHeld)
+        // 누른 채 판을 멈추면 떼는 알림이 오지 않아, 멈춘 동안 저절로 놓일 수 있다.
+        if (_isPlacing && _button.IsHeld && Time.timeScale > 0f)
         {
             _game.PlaceLoot(_kind);
         }

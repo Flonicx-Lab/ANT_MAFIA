@@ -12,6 +12,7 @@ public class HeistGameTests
     public void SetUp()
     {
         _prices = HeistTestPrices.Create();
+        _prices.Loots[(int)LootKind.Sugar].PlaceCost = 0m; // 돈을 벌지 않고도 장물을 깔아 규칙만 본다
         _prices.Tuning.CardFirstPieces = 1000000; // 카드 화면이 판을 멈추지 않게 한다
     }
 
@@ -292,6 +293,109 @@ public class HeistGameTests
         game.Buy(HeistPurchase.Errand);
         Run(game, 3.0);
         Assert.That(game.FreeCells, Is.Zero);
+    }
+
+    // 장물이 없어질 때까지 줍지 않고, 끝에 모두 주운 뒤 돈을 남김없이 쓴 판이다.
+    private HeistGame CreateEmptiedGame(decimal sugarCost)
+    {
+        _prices.Loots[(int)LootKind.Sugar].PlaceCost = sugarCost;
+        HeistGame game = CreateGame();
+
+        for (int i = 0; i < 6000 && game.Loots.Count > 0; i++)
+        {
+            game.Advance(0.1);
+        }
+
+        return game;
+    }
+
+    [Test]
+    public void StrandedRunGetsOneFreeSugar()
+    {
+        HeistGame game = CreateEmptiedGame(100m);
+        Run(game, 20.0);
+        Assert.That(game.Loots, Is.Empty, "바닥에 주울 돈이 남아 있으면 거저 주지 않는다");
+
+        game.Collect(game.GroundMoney.Amount);
+        Assert.That(game.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.NotEnoughMoney));
+        decimal balance = game.Balance.Amount;
+        game.Advance(0.1);
+
+        Assert.That(game.Loots.Single().Kind, Is.EqualTo(LootKind.Sugar));
+        Assert.That(game.Balance.Amount, Is.EqualTo(balance));
+
+        Run(game, 1.0);
+        Assert.That(game.Loots.Count, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void PlayerWhoCanPayGetsNoFreeSugar()
+    {
+        HeistGame game = CreateEmptiedGame(2m);
+        Run(game, 20.0);
+        game.Collect(game.GroundMoney.Amount);
+        Run(game, 5.0);
+
+        Assert.That(game.Loots, Is.Empty);
+        Assert.That(game.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
+    }
+
+    [Test]
+    public void OpeningLootPlacesFirstOneForFree()
+    {
+        HeistGame game = CreateGame();
+        Earn(game, 20m);
+        game.ExpandStage();
+        decimal openCost = _prices.Loots[(int)LootKind.Donut].OpenCost;
+        Earn(game, openCost);
+        decimal balance = game.Balance.Amount;
+
+        Assert.That(game.UnlockNextLoot(), Is.EqualTo(HeistFailure.None));
+
+        Assert.That(game.Loots.Count(loot => loot.Kind == LootKind.Donut), Is.EqualTo(1));
+        Assert.That(game.Balance.Amount, Is.EqualTo(balance - openCost));
+    }
+
+    [Test]
+    public void FirstLootWaitsForRoomAcrossSave()
+    {
+        HeistSnapshot full = CreateGame().CreateSnapshot();
+        full.StageIndex = 1;
+        full.Balance = new Money(_prices.Loots[(int)LootKind.Donut].OpenCost);
+        full.Loots = Enumerable.Range(0, 20)
+            .Select(_ => new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 1 }).ToArray();
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), full);
+        Assert.That(game.UnlockNextLoot(), Is.EqualTo(HeistFailure.None));
+        Assert.That(game.Loots.Any(loot => loot.Kind == LootKind.Donut), Is.False);
+
+        game = HeistGame.Restore(_prices, new Random(1), game.CreateSnapshot());
+
+        for (int i = 0; i < 600 && game.Loots.All(loot => loot.Kind != LootKind.Donut); i++)
+        {
+            game.Advance(0.1);
+            Assert.That(game.PlaceLoot(LootKind.Sugar), Is.Not.EqualTo(HeistFailure.None), "밀린 자리를 빼앗지 않는다");
+        }
+
+        Assert.That(game.Loots.Count(loot => loot.Kind == LootKind.Donut), Is.EqualTo(1));
+        Assert.That(game.CreateSnapshot().OwedLoot, Is.Null);
+    }
+
+    [Test]
+    public void MoonBittenAwayIsPlacedAgain()
+    {
+        HeistSnapshot snapshot = CreateGame().CreateSnapshot();
+        snapshot.StageIndex = (int)LootKind.Moon;
+        snapshot.UnlockedLoot = LootKind.Moon;
+        snapshot.Loots = Array.Empty<HeistLootSnapshot>();
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+
+        game.Advance(0.1);
+        Assert.That(game.Loots.Single().Kind, Is.EqualTo(LootKind.Moon));
+
+        game.Loots[0].TakePieces(int.MaxValue);
+        game.Advance(0.1);
+        game.Advance(0.1);
+        Assert.That(game.Loots.Single().RemainingPieces, Is.EqualTo(8000));
     }
 
     [Test]

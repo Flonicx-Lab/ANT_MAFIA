@@ -24,6 +24,9 @@ public class AntCrew
 
     public IReadOnlyList<SlideCargo> SlideCargos => _slide.Cargos;
 
+    // 개미가 물고 있거나 미끄럼틀 위에 있는 짐의 값이다.
+    public decimal CarriedAmount => _ants.Sum(ant => ant.CargoAmount) + _slide.Cargos.Sum(cargo => cargo.Amount);
+
     public bool IsHoleBlocked => _holeBlockedSeconds > 0d;
 
     // 작은 구멍이 깨문 조각을 받았으면 참이다. 없으면(null) 모두 구멍까지 나른다.

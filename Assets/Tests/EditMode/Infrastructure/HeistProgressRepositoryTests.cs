@@ -9,7 +9,7 @@ using NUnit.Framework;
 public class HeistProgressRepositoryTests
 {
     private const int ConfigVersion = 3;
-    private const double MidRunSeconds = 420;
+    private const double MidRunSeconds = 400;
 
     private HeistPriceTable _prices;
 
@@ -129,6 +129,23 @@ public class HeistProgressRepositoryTests
         Assert.That(old.Debt.Amount, Is.Zero);
         Assert.That(old.TheftsByLoot, Is.Empty);
         Assert.That(old.Loots.Single().IsGolden, Is.False);
+    }
+
+    [Test]
+    public void OwedLootSurvivesReopenAndIsMissingInOldRecord()
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.StageIndex = 1;
+        snapshot.UnlockedLoot = LootKind.Donut;
+        snapshot.OwedLoot = LootKind.Donut;
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        JObject oldRecord = JObject.Parse(Save(game));
+        oldRecord.SelectToken("heist.owedLoot").Parent.Remove();
+
+        (HeistSnapshot old, _) = HeistProgressRepository.Parse(WrapRow(oldRecord.ToString()));
+
+        Assert.That(Reopen(game).CreateSnapshot().OwedLoot, Is.EqualTo(LootKind.Donut));
+        Assert.That(old.OwedLoot, Is.Null);
     }
 
     [Test]

@@ -16,6 +16,7 @@ public class LoginPanel : MonoBehaviour
     [SerializeField] private HeistScreen _heistScreen;
     [SerializeField] private RunFinisher _finisher;
     [SerializeField] private ResultPanel _result;
+    [SerializeField] private PauseMenu _pause;
 
     private AuthSession _session;
     private GameConfigRepository _configRepository;
@@ -35,6 +36,8 @@ public class LoginPanel : MonoBehaviour
         _signUpButton.onClick.AddListener(OnSignUpClicked);
         _signInButton.onClick.AddListener(OnSignInClicked);
         _retryButton.onClick.AddListener(OnRetryClicked);
+        _emailInput.onSubmit.AddListener(OnInputSubmitted);
+        _passwordInput.onSubmit.AddListener(OnInputSubmitted);
     }
 
     private async void Start()
@@ -47,6 +50,8 @@ public class LoginPanel : MonoBehaviour
         _signUpButton.onClick.RemoveListener(OnSignUpClicked);
         _signInButton.onClick.RemoveListener(OnSignInClicked);
         _retryButton.onClick.RemoveListener(OnRetryClicked);
+        _emailInput.onSubmit.RemoveListener(OnInputSubmitted);
+        _passwordInput.onSubmit.RemoveListener(OnInputSubmitted);
     }
 
     private async void OnSignUpClicked()
@@ -60,6 +65,9 @@ public class LoginPanel : MonoBehaviour
         await EnterAsync(() =>
             _session.SignInAsync(_emailInput.text, _passwordInput.text, destroyCancellationToken));
     }
+
+    // 입력칸에서 누른 엔터다. 단추에 옮겨 간 뒤의 엔터는 그 단추가 스스로 받는다.
+    private void OnInputSubmitted(string text) => OnSignInClicked();
 
     private async void OnRetryClicked()
     {
@@ -111,6 +119,20 @@ public class LoginPanel : MonoBehaviour
         }
 
         ApplyBusy(false);
+        SelectNextInput();
+    }
+
+    // 요청하는 동안 꺼진 칸은 고른 표시를 잃으므로, 마우스 없이 이어서 칠 자리를 다시 고른다.
+    private void SelectNextInput()
+    {
+        if (_session.IsSignedIn)
+        {
+            _retryButton.Select();
+            return;
+        }
+
+        TMP_InputField input = string.IsNullOrEmpty(_emailInput.text) ? _emailInput : _passwordInput;
+        input.Select();
     }
 
     // 새 판의 시계는 가격표까지 받은 뒤, 판을 열기 바로 앞에 시작한다.
@@ -131,6 +153,7 @@ public class LoginPanel : MonoBehaviour
 
         _finisher.Begin(_recordRepository);
         _result.Begin(_recordRepository, _session);
+        _pause.Begin(_session);
         _heistScreen.Begin(config, snapshot, _progressRepository);
         gameObject.SetActive(false);
     }
