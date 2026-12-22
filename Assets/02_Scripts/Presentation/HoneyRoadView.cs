@@ -14,12 +14,19 @@ public class HoneyRoadView : MonoBehaviour
     private const float OpenStartRatio = 0.5f; // 구멍 쪽 끝도 가늘게 시작한다
     private const float OpenStartLength = 0.25f;
     private const float WaveRatio = 0.16f;
-    private const float BendRatio = 0.06f;
-    private const float MaxBend = 0.25f;
-    private const float RimWidth = 0.05f;
+    private const float BendRatio = 0.04f;
+    private const float MaxBend = 0.12f; // 더 휘면 개미가 꿀 밖을 걷는다
+    private const float MaxWidth = 1.3f; // 개미 한두 마리 폭이다
+    private const float FadeLength = 0.14f;
+
+    // 시작과 끝이 열렸는지에 따른 네 가지다. 매 프레임 새로 만들지 않는다.
+    private static readonly Gradient[] s_fades =
+    {
+        CreateFade(false, false), CreateFade(true, false), CreateFade(false, true), CreateFade(true, true)
+    };
 
     [SerializeField] private LineRenderer _fillPrefab;
-    [SerializeField] private LineRenderer _rimPrefab; // 모든 꿀의 뒤에 깔려 겹친 갈래도 한 덩어리로 보이게 한다
+    [SerializeField] private LineRenderer _rimPrefab; // 모든 가장자리보다 먼저 그려 겹친 갈래의 속을 한 덩어리로 채운다
 
     private readonly List<Strand> _strands = new();
     private readonly Vector3[] _points = new Vector3[PointCount];
@@ -90,7 +97,7 @@ public class HoneyRoadView : MonoBehaviour
     {
         bool hasMainRoad = false;
         int mainIndex = _usedCount++;
-        float width = (trail.HalfWidth + WidthMargin) * 2f;
+        float width = Mathf.Min((trail.HalfWidth + WidthMargin) * 2f, MaxWidth);
 
         foreach (LootBiteView loot in loots)
         {
@@ -155,7 +162,7 @@ public class HoneyRoadView : MonoBehaviour
         if (strand.Fill.enabled)
         {
             strand.Fill.widthMultiplier = strand.Width;
-            strand.Rim.widthMultiplier = strand.Width + (RimWidth * 2f);
+            strand.Rim.widthMultiplier = strand.Width;
         }
     }
 
@@ -182,8 +189,10 @@ public class HoneyRoadView : MonoBehaviour
         }
 
         AnimationCurve curve = CreateWave(strand, length);
+        Gradient fade = s_fades[(strand.IsStartOpen ? 1 : 0) + (strand.IsEndOpen ? 2 : 0)];
+        strand.Fill.colorGradient = strand.Rim.colorGradient = fade;
         Apply(strand.Fill, curve, strand.Width);
-        Apply(strand.Rim, curve, strand.Width + (RimWidth * 2f));
+        Apply(strand.Rim, curve, strand.Width);
     }
 
     private void Apply(LineRenderer line, AnimationCurve curve, float width)
@@ -192,6 +201,23 @@ public class HoneyRoadView : MonoBehaviour
         line.SetPositions(_points);
         line.widthCurve = curve;
         line.widthMultiplier = width;
+    }
+
+    // 열린 끝은 서서히 사라져, 잘라 붙인 자국이 남지 않는다.
+    private static Gradient CreateFade(bool isStartOpen, bool isEndOpen)
+    {
+        var fade = new Gradient();
+        fade.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[]
+            {
+                new GradientAlphaKey(isStartOpen ? 0f : 1f, 0f),
+                new GradientAlphaKey(1f, FadeLength),
+                new GradientAlphaKey(1f, 1f - FadeLength),
+                new GradientAlphaKey(isEndOpen ? 0f : 1f, 1f)
+            });
+
+        return fade;
     }
 
     private static AnimationCurve CreateWave(Strand strand, float length)
