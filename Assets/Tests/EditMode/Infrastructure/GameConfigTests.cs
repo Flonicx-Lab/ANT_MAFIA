@@ -65,7 +65,7 @@ public class GameConfigTests
             ""soldierBiteTimeRatio"": 1.6,
             ""wingedWalkTimeRatio"": 0.4,
             ""honeyRoadSpeedRatio"": 1.25,
-            ""holePerSecond"": 1.2,
+            ""holePerSecond"": 1.3,
             ""holeWidthRate"": 0.7,
             ""honeyPotRate"": 0.6,
             ""secondHoleRate"": 1.5,
@@ -143,7 +143,7 @@ public class GameConfigTests
     [TestCase(@"""expandCost"":20,", @"""expandCost"":0,", TestName = "Parse_ZeroExpandCost_Throws")]
     [TestCase(@"""openCost"": 10,", @"""openCost"": 0,", TestName = "Parse_ZeroOpenCost_Throws")]
     [TestCase(@"""placeCost"": 2000", @"""placeCost"": 0", TestName = "Parse_ZeroPlaceCost_Throws")]
-    [TestCase(@"""holePerSecond"": 1.2", @"""holePerSecond"": 0", TestName = "Parse_ZeroTuning_Throws")]
+    [TestCase(@"""holePerSecond"": 1.3", @"""holePerSecond"": 0", TestName = "Parse_ZeroTuning_Throws")]
     [TestCase(@"""Boss""", @"""99""", TestName = "Parse_UnknownPurchase_Throws")]
     [TestCase(@"""item"": ""Slide""", @"""item"": ""Ledger""", TestName = "Parse_DuplicateShopItem_Throws")]
     public void Parse_BrokenHeistValues_Throws(string original, string broken)

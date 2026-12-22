@@ -121,6 +121,36 @@ public class HeistGameTests
     }
 
     [Test]
+    public void WorkerTakesNearestLootAndOthersTakeRearLoot()
+    {
+        LootTable table = new(_prices.Loots);
+        table.Place(LootKind.Sugar);
+        table.Place(LootKind.Donut);
+        Loot near = table.Loots[0];
+        Loot far = table.Loots[1];
+
+        Assert.That(table.FindBiteTarget(ColonyAntKind.Worker, _ => true), Is.SameAs(near));
+        Assert.That(table.FindBiteTarget(ColonyAntKind.Worker, loot => loot != near), Is.SameAs(far));
+        Assert.That(table.FindBiteTarget(ColonyAntKind.Soldier, _ => true), Is.SameAs(far));
+        Assert.That(table.FindBiteTarget(ColonyAntKind.Winged, _ => true), Is.SameAs(far));
+    }
+
+    [Test]
+    public void NewLootTakesSmallestEmptySpot()
+    {
+        LootTable table = new(_prices.Loots);
+        table.Place(LootKind.Sugar);
+        table.Place(LootKind.Sugar);
+        table.Place(LootKind.Sugar);
+        table.Loots[1].TakePieces(int.MaxValue);
+        table.RemoveEmpty();
+
+        table.Place(LootKind.Sugar);
+
+        Assert.That(table.Loots.Select(loot => loot.SpotIndex), Is.EqualTo(new[] { 0, 2, 1 }));
+    }
+
+    [Test]
     public void FillsNineMoreCellsAndRejectsTenth()
     {
         HeistGame game = CreateGame();

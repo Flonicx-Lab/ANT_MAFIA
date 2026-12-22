@@ -7,6 +7,7 @@ public class AntCrew
     private readonly HeistPriceTable _prices;
     private readonly CrewStats _stats;
     private readonly LootTable _table;
+    private readonly Predicate<Loot> _hasBiteSpot;
     private readonly List<ColonyAnt> _ants = new();
     private readonly List<ColonyAnt> _holeQueue = new();
     private double _holeBacklog;
@@ -21,6 +22,7 @@ public class AntCrew
         _prices = prices;
         _stats = stats;
         _table = table;
+        _hasBiteSpot = loot => loot.BiterCount < _prices.Loots[(int)loot.Kind].BiteSpots;
     }
 
     public void Add(ColonyAntKind kind, StageSpec stage)
@@ -159,7 +161,7 @@ public class AntCrew
 
     private void StartBite(ColonyAnt ant)
     {
-        Loot loot = _table.FindBiteTarget();
+        Loot loot = _table.FindBiteTarget(ant.Kind, _hasBiteSpot);
 
         if (loot != null)
         {

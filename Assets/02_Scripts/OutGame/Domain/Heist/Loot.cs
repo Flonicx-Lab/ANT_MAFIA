@@ -2,15 +2,19 @@
 public class Loot
 {
     public LootKind Kind { get; }
+
+    // 놓는 자리 번호다. 작을수록 구멍에서 가깝다.
+    public int SpotIndex { get; }
     public int RemainingPieces { get; private set; }
     public int BiterCount { get; private set; }
     public double LiftableSeconds { get; private set; }
     public double LiftRemainingSeconds { get; private set; }
     public bool IsBeingLifted { get; private set; }
 
-    public Loot(LootKind kind, int pieces)
+    public Loot(LootKind kind, int pieces, int spotIndex)
     {
         Kind = kind;
+        SpotIndex = spotIndex;
         RemainingPieces = pieces;
     }
 

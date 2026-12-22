@@ -19,8 +19,16 @@ public class HeistScreen : MonoBehaviour
 
     private readonly List<LootBiteView> _lootViews = new();
     private readonly List<HeistAntView> _antViews = new();
+    private readonly AntTrail _trail = new();
+    private System.Predicate<Loot> _hasFreeSlot;
+    private int _idleIndex; // 설 장물이 없는 개미가 다음에 받을 무리의 자리다
     private HeistGame _game;
     private HeistPriceTable _prices;
+
+    private void Awake()
+    {
+        _hasFreeSlot = loot => FindView(loot).HasFreeSlot;
+    }
 
     private void OnEnable()
     {
@@ -75,6 +83,7 @@ public class HeistScreen : MonoBehaviour
         _prices = prices;
         _shopPanel.Begin(game, prices);
         _coins.Begin(game, isNewRun);
+        _hole.Avoid(_spots);
         gameObject.SetActive(true);
         _zone.Begin(_game, prices);
 
@@ -111,9 +120,9 @@ public class HeistScreen : MonoBehaviour
                 continue;
             }
 
-            Transform spot = FindFreeSpot();
+            Transform spot = _spots[loot.SpotIndex];
             LootBiteView view = Instantiate(_sugarPrefab, spot.position, Quaternion.identity, transform);
-            view.Show(loot, spot, _prices.Loots[(int)loot.Kind].Pieces);
+            view.Show(loot, _prices.Loots[(int)loot.Kind].Pieces);
             _lootViews.Add(view);
 
             if (isDropping)
@@ -171,8 +180,13 @@ public class HeistScreen : MonoBehaviour
         {
             HeistAntView view = Instantiate(_antPrefab, transform);
             view.Begin(_game.Ants[_antViews.Count], _crumbs, _hole);
+            view.UseTrail(_trail, _antViews.Count);
             _antViews.Add(view);
         }
+
+        _trail.Shape(_hole.FindQueuePoint(0), _lootViews, _antViews);
+
+        _idleIndex = CountLoaded() + _hole.QueueShift;
 
         foreach (HeistAntView view in _antViews)
         {
@@ -180,6 +194,9 @@ public class HeistScreen : MonoBehaviour
             ChooseSpot(view);
             view.Follow(Time.deltaTime, CalculateQueueIndex(view.Ant) + _hole.QueueShift);
         }
+
+        _trail.Separate(_antViews, Time.deltaTime);
+        _antViews.ForEach(view => view.Present(Time.deltaTime));
     }
 
     // 깨무는 개미는 엔진이 정한 장물로, 돌아오는 개미는 엔진이 고를 것으로 보이는 장물로 보낸다.
@@ -193,38 +210,42 @@ public class HeistScreen : MonoBehaviour
             return;
         }
 
-        if (ant.State == AntState.Waiting)
+        bool hasNoSpot = view.Spot == null || view.Spot.Loot.RemainingPieces == 0;
+
+        if (ant.State == AntState.Waiting && hasNoSpot)
         {
-            return;
+            view.HeadTo(_idleIndex++);
         }
-
-        bool isReturning = ant.State == AntState.Returning && !view.IsDropping;
-
-        if (isReturning && (view.Spot == null || view.Spot.Loot.RemainingPieces == 0))
+        else if (ant.State == AntState.Returning && !view.IsDropping && hasNoSpot)
         {
             ClaimExpectedSpot(view);
         }
     }
 
-    // 엔진처럼 뒤쪽 장물부터 본다. 같은 종류면 먼저 놓인 것이 앞선다.
-    private void ClaimExpectedSpot(HeistAntView view)
+    private int CountLoaded()
     {
-        for (LootKind kind = _game.UnlockedLoot; kind >= LootKind.Sugar; kind--)
-        {
-            foreach (Loot loot in _game.Loots)
-            {
-                bool isCandidate = loot.Kind == kind && !loot.IsBeingLifted && loot.RemainingPieces > 0;
+        int count = 0;
 
-                if (isCandidate && view.TrySetSpot(FindView(loot)))
-                {
-                    return;
-                }
-            }
+        foreach (ColonyAnt ant in _game.Ants)
+        {
+            count += ant.State is AntState.Carrying or AntState.Queuing ? 1 : 0;
         }
 
-        // 기다리는 개미는 줄의 맨 뒤 칸부터 하나씩 차지해 서로도, 짐을 문 줄과도 포개지지 않는다.
-        int antIndex = _antViews.IndexOf(view) % HoleView.QueueCapacity;
-        view.HeadTo(_hole.FindQueuePoint(HoleView.QueueCapacity - 1 - antIndex));
+        return count;
+    }
+
+    private void ClaimExpectedSpot(HeistAntView view)
+    {
+        Loot loot = _game.FindBiteTarget(view.Ant.Kind, _hasFreeSlot);
+
+        if (loot != null)
+        {
+            view.TrySetSpot(FindView(loot));
+            return;
+        }
+
+        // 기다리는 개미는 짐을 문 무리 바로 뒤에 선다.
+        view.HeadTo(_idleIndex++);
     }
 
     // 나르는 개미는 줄 끝에 먼저 닿을 순서대로 선다.
@@ -269,25 +290,5 @@ public class HeistScreen : MonoBehaviour
         }
 
         return null;
-    }
-
-    private Transform FindFreeSpot()
-    {
-        foreach (Transform spot in _spots)
-        {
-            bool isTaken = false;
-
-            foreach (LootBiteView view in _lootViews)
-            {
-                isTaken |= view.Spot == spot && view.Loot.RemainingPieces > 0;
-            }
-
-            if (!isTaken)
-            {
-                return spot;
-            }
-        }
-
-        throw new System.InvalidOperationException("엔진의 장물이 놓을 자리보다 많다.");
     }
 }

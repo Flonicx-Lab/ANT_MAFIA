@@ -29,10 +29,10 @@ public class LootBiteView : MonoBehaviour
     private float _wholeMiddle;
 
     public Loot Loot { get; private set; }
-    public Transform Spot { get; private set; }
     public bool IsLanded => _drop.IsLanded;
     public int SortingOrder => _drop.RestingOrder;
     public Vector2 Center => _art.bounds.center;
+    public bool HasFreeSlot => System.Array.IndexOf(_ants, null) >= 0;
 
     private void OnDestroy()
     {
@@ -40,10 +40,9 @@ public class LootBiteView : MonoBehaviour
     }
 
     // 이어 연 판의 장물은 이미 뜯겨 있을 수 있어, 온전할 때의 조각 수를 함께 받는다.
-    public void Show(Loot loot, Transform spot, int wholePieces)
+    public void Show(Loot loot, int wholePieces)
     {
         Loot = loot;
-        Spot = spot;
         _totalPieces = Mathf.Max(wholePieces, loot.RemainingPieces);
         _shownPieces = _totalPieces;
         _shape = new LootBiteShape(ReadSolidCells(_art.sprite.texture), MaskSize);

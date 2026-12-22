@@ -1,0 +1,133 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// 구멍에서 나온 큰 길의 갈림목과 줄 폭을 정하고, 개미끼리 겹치지 않게 비켜 세운다.
+public class AntTrail
+{
+    private const int TwoFileCount = 8; // 이보다 많이 걸으면 줄마다 두 마리 폭이다
+    private const int ThreeFileCount = 20;
+    private const float LaneOffset = 0.26f; // 길 가운데부터 가는 줄, 오는 줄까지다
+    private const float FileGap = 0.42f;
+    private const float ForkRatio = 0.6f; // 구멍에서 장물들까지의 거리 가운데 큰 길이 차지하는 몫이다
+    private const float MaxDetourRatio = 1.3f;
+    private const float BodyWidth = 0.85f;
+    private const float BodyHeight = 0.46f;
+    private const float MaxDodge = 0.9f;
+    private const float PushSpeed = 3f;
+    private const float ReturnSpeed = 0.7f;
+
+    private Vector2 _start;
+    private Vector2 _fork;
+    private int _fileCount = 1;
+
+    public void Shape(Vector2 start, IReadOnlyList<LootBiteView> loots, IReadOnlyList<HeistAntView> ants)
+    {
+        _start = start;
+        Vector2 sum = Vector2.zero;
+
+        foreach (LootBiteView loot in loots)
+        {
+            sum += (Vector2)loot.transform.position - start;
+        }
+
+        _fork = loots.Count > 0 ? start + (sum / loots.Count * ForkRatio) : start;
+        int walkerCount = 0;
+
+        foreach (HeistAntView ant in ants)
+        {
+            walkerCount += ant.IsWalking ? 1 : 0;
+        }
+
+        _fileCount = walkerCount > ThreeFileCount ? 3 : walkerCount > TwoFileCount ? 2 : 1;
+    }
+
+    // 가는 쪽의 오른편으로 걸어서, 마주 오는 줄과 저절로 나뉜다.
+    public void AddOutbound(List<Vector2> path, Vector2 from, Vector2 goal, int lane)
+    {
+        if (!IsOnTheWay(from, goal))
+        {
+            return;
+        }
+
+        Vector2 side = FindSide(_fork - _start, lane);
+        path.Add(_start + side);
+        path.Add(_fork + side);
+    }
+
+    public void AddInbound(List<Vector2> path, Vector2 from, int lane)
+    {
+        if (!IsOnTheWay(_start, from))
+        {
+            return;
+        }
+
+        Vector2 side = FindSide(_start - _fork, lane);
+        path.Add(_fork + side);
+        path.Add(_start + side);
+    }
+
+    // 겹친 두 몸은 덜 겹친 축으로 민다. 나란하면 옆으로 비키고, 앞뒤로 붙으면 간격이 벌어진다.
+    public void Separate(IReadOnlyList<HeistAntView> ants, float deltaSeconds)
+    {
+        foreach (HeistAntView ant in ants)
+        {
+            ant.Dodge = Vector2.MoveTowards(ant.Dodge, Vector2.zero, ReturnSpeed * deltaSeconds);
+        }
+
+        for (int i = 0; i < ants.Count; i++)
+        {
+            for (int j = i + 1; j < ants.Count; j++)
+            {
+                Push(ants[i], ants[j], PushSpeed * deltaSeconds);
+            }
+        }
+
+        foreach (HeistAntView ant in ants)
+        {
+            var limited = Vector2.ClampMagnitude(ant.Dodge, ant.FindDodgeLimit(MaxDodge));
+            ant.Dodge = Vector2.MoveTowards(ant.Dodge, limited, PushSpeed * deltaSeconds);
+        }
+    }
+
+    // 큰 길로 가면 너무 돌아가는 장물은 곧장 오간다.
+    private bool IsOnTheWay(Vector2 near, Vector2 far)
+    {
+        float viaFork = Vector2.Distance(near, _fork) + Vector2.Distance(_fork, far);
+
+        return viaFork < Vector2.Distance(near, far) * MaxDetourRatio;
+    }
+
+    private Vector2 FindSide(Vector2 direction, int lane)
+    {
+        Vector2 right = new Vector2(direction.y, -direction.x).normalized;
+
+        return right * (LaneOffset + (FileGap * (lane % _fileCount)));
+    }
+
+    private static void Push(HeistAntView first, HeistAntView second, float maxStep)
+    {
+        Vector2 gap = second.Foot + second.Dodge - first.Foot - first.Dodge;
+        float overlapX = BodyWidth - Mathf.Abs(gap.x);
+        float overlapY = BodyHeight - Mathf.Abs(gap.y);
+
+        if (overlapX <= 0f || overlapY <= 0f)
+        {
+            return;
+        }
+
+        float firstGive = first.FindGiveRatio();
+        float totalGive = firstGive + second.FindGiveRatio();
+
+        if (totalGive <= 0f)
+        {
+            return;
+        }
+
+        Vector2 push = overlapX / BodyWidth < overlapY / BodyHeight
+            ? new Vector2(gap.x < 0f ? -overlapX : overlapX, 0f)
+            : new Vector2(0f, gap.y < 0f ? -overlapY : overlapY);
+        push = Vector2.ClampMagnitude(push, maxStep);
+        first.Dodge -= push * (firstGive / totalGive);
+        second.Dodge += push * (1f - (firstGive / totalGive));
+    }
+}

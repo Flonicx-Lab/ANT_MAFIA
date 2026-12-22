@@ -1,27 +1,29 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 구멍 하나의 앞 줄 자리와 드나드는 길, 구멍 속으로 떨어져 통로로 넘어가는 조각을 맡는다.
+// 구멍 하나의 둘레에 모이는 자리, 구멍 속으로 떨어져 통로로 넘어가는 조각을 맡는다.
 public class HoleView : MonoBehaviour
 {
-    public const int QueueCapacity = 30;
+    public const int QueueCapacity = 48; // 일개미, 장수개미, 날개개미를 모두 산 수다
 
-    private const int ShortRows = 3;
-    private const int ShortColumns = 4;
-    private const int LongColumns = 6;
-    private const int LongFirstColumn = -3;
-    private const float ColumnGap = 0.89f;
-    private const float RowGap = 0.583f;
-    private const float QueueEntryX = 4.35f;
-    private const float NearDistance = 1.6f;
-    private const float SameColumn = 0.05f;
+    private const int MaxRings = 16;
+    private const int ArcStartDegrees = -8;
+    private const int ArcEndDegrees = 188;
+    private const float NearDistance = 3f;
+    // 아래는 모두 개미 발 사이의 거리다. 몸통이 겹치지 않는 값이다.
+    private const float SlotWidth = 0.9f;
+    private const float SlotHeight = 0.5f;
+    private const float EdgeMargin = 0.45f;
+    private const float LootHalfWidth = 0.75f;
+    private const float LootBelow = 0.25f;
+    private const float LootAbove = 0.55f;
     private const float EnterSeconds = 0.1f;
     private const float SinkSeconds = 0.15f;
     private const int FallingOrder = 600;
     // 아래는 모두 구멍 가운데에서 잰 자리다.
     private static readonly Vector2 s_headOffset = new(1.25f, -0.125f);
-    private static readonly Vector2 s_exitOffset = new(1.85f, -0.6f);
-    private static readonly Vector2 s_exitTurnOffset = new(4.42f, -0.51f);
+    private static readonly Vector2 s_ringRadius = new(1.8f, 1f); // 처음 크기 구멍의 안쪽 겹이다
+    private static readonly Vector2 s_rimRadius = new(1.15f, 0.55f);
     private static readonly Vector2 s_backDropOffset = new(0.85f, 0.5f);
     private static readonly Vector2 s_enterOffset = new(0.42f, -0.04f);
     private static readonly Vector2 s_sinkOffset = new(0.3f, -0.5f);
@@ -33,6 +35,9 @@ public class HoleView : MonoBehaviour
     [SerializeField] private int _insideOrder = -1005; // 어두운 속보다 앞, 테두리보다 뒤다
 
     private readonly List<Piece> _pieces = new();
+    private readonly List<Vector2> _slots = new(QueueCapacity);
+    private Transform[] _lootSpots;
+    private Rect _standArea;
     private readonly HeistAntView[] _droppers = new HeistAntView[2]; // 줄 맨 앞, 구멍 뒤쪽 순서다
     private int _emergeCount;
     private float _sizeRatio = 1f;
@@ -77,10 +82,23 @@ public class HoleView : MonoBehaviour
         }
     }
 
-    // 처음 크기에 대한 비율이다.
-    public void Resize(float ratio)
+    // 무리는 장물 자리를 덮지 않는다.
+    public void Avoid(Transform[] lootSpots)
     {
+        _lootSpots = lootSpots;
+        _slots.Clear();
+    }
+
+    // 처음 크기에 대한 비율과 개미가 설 수 있는 범위다. 달라지면 모이는 자리를 다시 잡는다.
+    public void Resize(float ratio, Rect standArea)
+    {
+        if (!Mathf.Approximately(ratio, _sizeRatio) || standArea != _standArea)
+        {
+            _slots.Clear();
+        }
+
         _sizeRatio = ratio;
+        _standArea = standArea;
         transform.localScale = new Vector3(ratio, ratio, 1f);
     }
 
@@ -92,67 +110,45 @@ public class HoleView : MonoBehaviour
         return Center + (new Vector2(s_emergeOffset.x * side, s_emergeOffset.y) * _sizeRatio);
     }
 
-    // 줄은 구멍에서 오른쪽으로 뻗고 위로 꺾인다. 구멍보다 위로 올라간 줄은 왼쪽 끝까지 쓴다.
+    // 0번은 놓는 자리다. 뒤 번호는 안쪽 겹부터 반원으로 차고 넘치면 바깥 겹이 생긴다.
     public Vector2 FindQueuePoint(int index)
     {
-        int row = FindRow(index);
-        bool isShort = row < ShortRows;
-        int columns = isShort ? ShortColumns : LongColumns;
-        int step = isShort ? index % ShortColumns : (index - (ShortRows * ShortColumns)) % LongColumns;
-        int firstColumn = isShort ? 0 : LongFirstColumn;
-        int column = firstColumn + (IsLeftward(row) ? columns - 1 - step : step);
+        if (_slots.Count == 0)
+        {
+            BuildSlots();
+        }
 
-        return QueueHead + new Vector2(column * ColumnGap, row * RowGap);
+        return _slots[Mathf.Min(index, _slots.Count - 1)];
     }
 
-    public float FindQueueFacing(int index) => IsLeftward(FindRow(index)) ? 1f : -1f;
+    // 모인 개미는 구멍을 바라본다.
+    public float FindQueueFacing(int index) => FindQueuePoint(index).x > Center.x ? -1f : 1f;
 
-    // 왼쪽으로 뻗는 줄의 끝에는 비어 있는 윗줄을 지나 내려선다. 선 개미를 뚫고 가지 않는다.
     public void AddQueuePath(List<Vector2> path, Vector2 from, int index)
     {
         Vector2 goal = FindQueuePoint(index);
-        int row = FindRow(index);
-
-        if (IsLeftward(row))
-        {
-            float laneY = goal.y + RowGap;
-            float entryX = QueueHead.x + (QueueEntryX - s_headOffset.x);
-
-            if (from.x > entryX + SameColumn)
-            {
-                path.Add(new Vector2(entryX, laneY));
-            }
-
-            if (from.x > goal.x + SameColumn)
-            {
-                path.Add(new Vector2(goal.x, laneY));
-            }
-        }
-
+        AddAround(path, from, goal);
         path.Add(goal);
     }
 
-    public bool IsNear(Vector2 point) => Vector2.Distance(point, QueueHead) < NearDistance * _sizeRatio;
-
-    // 나가는 개미는 줄 아래로 비켜 간다. 위쪽 장물에는 줄의 오른쪽 끝을 돌아서 간다.
-    public void AddExitPath(List<Vector2> path, Vector2 goal)
+    // 곧장 가면 구멍 위를 지나는 길은 구멍 뒤쪽으로 돌아간다.
+    public void AddAround(List<Vector2> path, Vector2 from, Vector2 goal)
     {
-        Vector2 exit = Center + (s_exitOffset * _sizeRatio);
-        path.Add(exit);
+        Vector2 radius = s_rimRadius * _sizeRatio;
 
-        if (goal.y < exit.y)
+        for (float ratio = 0.1f; ratio < 1f; ratio += 0.1f)
         {
-            return;
-        }
+            Vector2 offset = Vector2.Lerp(from, goal, ratio) - Center;
 
-        Vector2 turn = QueueHead + (s_exitTurnOffset - s_headOffset);
-        path.Add(turn);
-
-        if (goal.x < turn.x)
-        {
-            path.Add(new Vector2(turn.x, goal.y));
+            if ((offset / radius).sqrMagnitude < 1f)
+            {
+                path.Add(Center + new Vector2(0f, radius.y + (SlotHeight * 0.5f)));
+                return;
+            }
         }
     }
+
+    public bool IsNear(Vector2 point) => Vector2.Distance(point, Center) < NearDistance * _sizeRatio;
 
     // 거의 동시에 받은 두 마리는 앞과 뒤에서 나눠 놓는다. 둘 다 차 있으면 거짓이다.
     public bool TryTakeDropPlace(HeistAntView ant, out Vector2 point)
@@ -198,14 +194,54 @@ public class HoleView : MonoBehaviour
         AdvancePiece(index, 0f);
     }
 
-    private static int FindRow(int index)
+    private void BuildSlots()
     {
-        int shortCount = ShortRows * ShortColumns;
+        _slots.Add(QueueHead);
 
-        return index < shortCount ? index / ShortColumns : ShortRows + ((index - shortCount) / LongColumns);
+        for (int ring = 0; ring < MaxRings && _slots.Count < QueueCapacity; ring++)
+        {
+            Vector2 radius = (s_ringRadius * _sizeRatio) + (new Vector2(SlotWidth, SlotHeight) * ring);
+
+            for (int degrees = ArcStartDegrees; degrees <= ArcEndDegrees && _slots.Count < QueueCapacity; degrees += 2)
+            {
+                float angle = degrees * Mathf.Deg2Rad;
+                Vector2 point = Center + (new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+
+                if (IsOpen(point))
+                {
+                    _slots.Add(point);
+                }
+            }
+        }
     }
 
-    private static bool IsLeftward(int row) => row % 2 == 1;
+    private bool IsOpen(Vector2 point)
+    {
+        if (point.x < _standArea.xMin + EdgeMargin || point.x > _standArea.xMax || point.y > _standArea.yMax)
+        {
+            return false;
+        }
+
+        foreach (Vector2 slot in _slots)
+        {
+            if (Mathf.Abs(slot.x - point.x) < SlotWidth && Mathf.Abs(slot.y - point.y) < SlotHeight)
+            {
+                return false;
+            }
+        }
+
+        foreach (Transform spot in _lootSpots)
+        {
+            Vector2 offset = point - (Vector2)spot.position;
+
+            if (Mathf.Abs(offset.x) < LootHalfWidth && offset.y > -LootBelow && offset.y < LootAbove)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     private int FindIdle()
     {

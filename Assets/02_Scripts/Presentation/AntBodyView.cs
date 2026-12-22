@@ -85,6 +85,15 @@ public class AntBodyView : MonoBehaviour
         _turnSpeed = BowTurnSpeed;
     }
 
+    // 서서 기다리는 동안 더듬이가 달린 머리와 배를 조금씩 움직인다.
+    public void Idle(float time)
+    {
+        float sway = Mathf.Sin(time * 5f);
+        _headGoal = new Vector2(0f, sway * 0.012f);
+        _abdomenGoal = new Vector2(0f, Mathf.Sin(time * 3f) * 0.018f);
+        _angleGoal = sway * 7f;
+    }
+
     // 몸이 좌우로 뒤집혀도 딛고 있던 발의 자리를 지킨다.
     public void Turn()
     {
