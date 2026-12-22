@@ -20,7 +20,11 @@ public class HoleView : MonoBehaviour
     private const float LootSideGap = 0.25f;
     private const float LootBelow = 0.25f;
     private const float LootAbove = 0.55f;
-    private const float EnterSeconds = 0.1f;
+    private const float EnterSeconds = 0.12f;
+    private const float FarthestEnterSeconds = 0.32f;
+    private const float ThrowSpeed = 8f;
+    private const float ThrowHeightRatio = 0.3f; // 던지는 거리에 대한 포물선 높이다
+    private const float TumbleSpeed = 300f;
     private const float SinkSeconds = 0.15f;
     private const int FallingOrder = 600;
     private const float WidenRatio = 0.3f;
@@ -37,7 +41,7 @@ public class HoleView : MonoBehaviour
     private static readonly Vector2 s_backDropOffset = new(0.85f, 0.5f);
     private static readonly Vector2 s_enterOffset = new(0.42f, -0.04f);
     private static readonly Vector2 s_sinkOffset = new(0.3f, -0.5f);
-    private static readonly Vector2 s_emergeOffset = new(0.3f, -0.1f);
+    private static readonly Vector2 s_emergeOffset = new(1.05f, 0.35f); // 뛰어나와 내려서는 테두리 바깥이다
     private static readonly Vector2 s_honeyPotGap = new(0.4f, 0.25f); // 테두리부터 꿀단지개미의 발까지다
     // 산 순서대로 서는 각도다. 줄의 첫자리와 서로를 덮지 않는 값이다.
     private static readonly int[] s_honeyPotDegrees = { 151, 107, 188, 73, 29 };
@@ -69,6 +73,7 @@ public class HoleView : MonoBehaviour
         public decimal Amount;
         public Sprite Art;
         public float Age;
+        public float EnterSeconds;
     }
 
     // 맨 앞자리에서 놓는 개미가 비킬 때까지 줄은 한 칸 뒤에 선다.
@@ -266,6 +271,8 @@ public class HoleView : MonoBehaviour
         piece.Art = art;
         piece.Renderer.sprite = art;
         piece.Age = 0f;
+        float distance = Vector2.Distance(from, Center + (s_enterOffset * _sizeRatio));
+        piece.EnterSeconds = Mathf.Clamp(distance / ThrowSpeed, EnterSeconds, FarthestEnterSeconds);
         piece.Renderer.enabled = true;
         _pieces[index] = piece;
         AdvancePiece(index, 0f);
@@ -290,8 +297,10 @@ public class HoleView : MonoBehaviour
         {
             Vector2 radius = (s_ringRadius * _sizeRatio) + (new Vector2(SlotWidth, SlotHeight) * ring);
 
-            for (int degrees = ArcStartDegrees; degrees <= ArcEndDegrees && _slots.Count < QueueCapacity; degrees += 2)
+            for (int swept = 0; swept <= ArcEndDegrees - ArcStartDegrees && _slots.Count < QueueCapacity; swept += 2)
             {
+                // 겹마다 도는 쪽을 바꾼다. 늘 한쪽에서 시작하면 한 칸 당길 때 구멍 반대편까지 걸어야 한다.
+                int degrees = ring % 2 == 0 ? ArcStartDegrees + swept : ArcEndDegrees - swept;
                 float angle = degrees * Mathf.Deg2Rad;
                 Vector2 point = Center + (new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
 
@@ -404,14 +413,17 @@ public class HoleView : MonoBehaviour
         }
 
         piece.Age += deltaSeconds;
-        bool isInside = piece.Age >= EnterSeconds;
-        float enter = Mathf.Clamp01(piece.Age / EnterSeconds);
-        float sink = Mathf.Clamp01((piece.Age - EnterSeconds) / SinkSeconds);
+        bool isInside = piece.Age >= piece.EnterSeconds;
+        float enter = Mathf.Clamp01(piece.Age / piece.EnterSeconds);
+        float sink = Mathf.Clamp01((piece.Age - piece.EnterSeconds) / SinkSeconds);
         Vector2 entrance = Center + (s_enterOffset * _sizeRatio);
         var inside = Vector2.Lerp(entrance, Center + (s_sinkOffset * _sizeRatio), sink * sink);
-        Vector2 position = isInside ? inside : Vector2.Lerp(piece.From, entrance, enter);
+        float height = Vector2.Distance(piece.From, entrance) * ThrowHeightRatio * 4f * enter * (1f - enter);
+        Vector2 position = isInside ? inside : Vector2.Lerp(piece.From, entrance, enter) + (Vector2.up * height);
 
+        float side = piece.From.x > entrance.x ? 1f : -1f;
         piece.Renderer.transform.position = position;
+        piece.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, piece.Age * TumbleSpeed * side);
         piece.Renderer.transform.localScale = Vector3.one * (_pieceScale * Mathf.Lerp(1f, 0.7f, sink));
         piece.Renderer.color = Color.Lerp(Color.white, new Color(0.35f, 0.25f, 0.2f), sink);
         piece.Renderer.maskInteraction = isInside ? SpriteMaskInteraction.VisibleInsideMask : SpriteMaskInteraction.None;

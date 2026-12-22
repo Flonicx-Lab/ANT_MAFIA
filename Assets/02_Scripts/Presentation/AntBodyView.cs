@@ -15,10 +15,18 @@ public class AntBodyView : MonoBehaviour
     private const float LongStepSpeed = 5f;
     private const float SettleSpeed = 1.5f;
     private const float PieceSway = 9f;
-    private const float MoveSpeed = 1.2f;
+    private const float PoseSeconds = 0.045f;
+    private const float TrailSeconds = 0.12f;
+    private const float TrailRatio = 0.03f; // 빨라지거나 느려질 때 몸이 처지는 정도다
+    private const float LongestTrail = 0.1f;
+    private const float TrailDegrees = 70f;
+    private const float LongestReach = 0.2f; // 발이 이보다 멀어지면 다리가 찢어져 보인다
+    private const float PieceGrowSeconds = 0.14f;
+    private const float PieceStartSize = 0.5f;
     private const float TurnSpeed = 120f;
     private const float BowTurnSpeed = 320f;
     private const float TuckReach = 0.5f; // 다 접으면 발이 다리 길이의 이만큼 몸 쪽으로 붙는다
+    private static readonly Color s_holeColor = new(0.07f, 0.03f, 0.03f);
 
     [SerializeField] private Transform _head;
     [SerializeField] private Transform _thorax;
@@ -53,6 +61,18 @@ public class AntBodyView : MonoBehaviour
     private float _angleGoal;
     private float _turnSpeed = TurnSpeed;
     private float _tuckRatio;
+    private Vector2 _headVelocity;
+    private Vector2 _thoraxVelocity;
+    private Vector2 _abdomenVelocity;
+    private Vector2 _trailedVelocity;
+    private Vector2 _trailAcceleration;
+    private SpriteRenderer[] _renderers;
+    private Color[] _colors;
+    private Vector3 _pieceScale;
+    private float _pieceRatio = 1f;
+
+    // 걸음의 길이와 숨 쉬는 빠르기다. 개미마다 조금씩 다르게 둔다.
+    public float Rhythm { get; set; } = 1f;
 
     // 0과 2 사이를 돈다. 1마다 한 걸음이다.
     public float StepPhase => _stepRatio + _swingGroup;
@@ -68,6 +88,9 @@ public class AntBodyView : MonoBehaviour
         _footOffsets = new Vector2[_legs.Length];
         _swingStarts = new Vector2[_legs.Length];
         _footLifts = new float[_legs.Length];
+        _renderers = GetComponentsInChildren<SpriteRenderer>(true);
+        _colors = System.Array.ConvertAll(_renderers, part => part.color);
+        _pieceScale = _piece.transform.localScale;
     }
 
     public void Stand()
@@ -111,6 +134,7 @@ public class AntBodyView : MonoBehaviour
     // 서서 기다리는 동안 더듬이가 달린 머리와 배를 조금씩 움직인다.
     public void Idle(float time)
     {
+        time *= Rhythm;
         float sway = Mathf.Sin(time * 5f);
         _headGoal = new Vector2(0f, sway * 0.012f);
         _abdomenGoal = new Vector2(0f, Mathf.Sin(time * 3f) * 0.018f);
@@ -125,6 +149,9 @@ public class AntBodyView : MonoBehaviour
             _footOffsets[i].x = -_footOffsets[i].x;
             _swingStarts[i].x = -_swingStarts[i].x;
         }
+
+        _trailedVelocity.x = -_trailedVelocity.x;
+        _trailAcceleration.x = -_trailAcceleration.x;
     }
 
     // 앞은 입을 벌려 머리를 박고, 가운데는 다문 채 당기고, 끝은 젖혀 뜯는다.
@@ -167,11 +194,25 @@ public class AntBodyView : MonoBehaviour
         }
     }
 
+    // 1이면 구멍 속 어둠에 묻히고 0이면 제 색이다.
+    // 여기서 maskInteraction을 바꾸면 부품이 다른 부품의 그림으로 그려진다.
+    public void Shade(float ratio)
+    {
+        for (int i = 0; i < _renderers.Length; i++)
+        {
+            Color dark = s_holeColor;
+            dark.a = _colors[i].a;
+            _renderers[i].color = Color.Lerp(_colors[i], dark, ratio);
+        }
+    }
+
     public void ShowShadow(bool isShown) => _shadow.SetActive(isShown);
 
     // 가진 그림보다 많이 물었으면 가진 만큼만 보인다.
     public void ShowPieces(int count)
     {
+        // 막 뜯은 조각은 입에서 부풀듯 나타난다.
+        _pieceRatio = count > 0 && !_piece.activeSelf ? 0f : _pieceRatio;
         _piece.SetActive(count > 0);
 
         for (int i = 0; i < _extraPieces.Length; i++)
@@ -195,10 +236,14 @@ public class AntBodyView : MonoBehaviour
             SettleLegs(SettleSpeed * deltaSeconds);
         }
 
-        float step = MoveSpeed * deltaSeconds;
-        _headOffset = Vector2.MoveTowards(_headOffset, _headGoal, step);
-        _thoraxOffset = Vector2.MoveTowards(_thoraxOffset, _thoraxGoal, step);
-        _abdomenOffset = Vector2.MoveTowards(_abdomenOffset, _abdomenGoal, step);
+        if (deltaSeconds > 0f)
+        {
+            Trail(movement / deltaSeconds, deltaSeconds);
+            Settle(ref _headOffset, _headGoal, ref _headVelocity, deltaSeconds);
+            Settle(ref _thoraxOffset, _thoraxGoal, ref _thoraxVelocity, deltaSeconds);
+            Settle(ref _abdomenOffset, _abdomenGoal, ref _abdomenVelocity, deltaSeconds);
+        }
+
         _angle = Mathf.MoveTowards(_angle, _angleGoal, _turnSpeed * deltaSeconds);
         _head.localPosition = _headHome + _headOffset;
         _head.localRotation = Quaternion.Euler(0f, 0f, _angle);
@@ -207,6 +252,8 @@ public class AntBodyView : MonoBehaviour
 
         float sway = Mathf.Sin((_stepRatio + _swingGroup) * Mathf.PI) * PieceSway;
         _piece.transform.localRotation = Quaternion.Euler(0f, 0f, sway);
+        _pieceRatio = Mathf.MoveTowards(_pieceRatio, 1f, deltaSeconds / PieceGrowSeconds);
+        _piece.transform.localScale = _pieceScale * Mathf.Lerp(PieceStartSize, 1f, Mathf.SmoothStep(0f, 1f, _pieceRatio));
 
         for (int i = 0; i < _legs.Length; i++)
         {
@@ -214,12 +261,29 @@ public class AntBodyView : MonoBehaviour
         }
     }
 
+    private static void Settle(ref Vector2 offset, Vector2 goal, ref Vector2 velocity, float deltaSeconds)
+    {
+        offset = Vector2.SmoothDamp(offset, goal, ref velocity, PoseSeconds, Mathf.Infinity, deltaSeconds);
+    }
+
+    // 출발하면 배가 뒤에 남고 멈추면 앞으로 쏠렸다 돌아온다. 가슴은 다리의 윗끝이라 조금만 처진다.
+    private void Trail(Vector2 velocity, float deltaSeconds)
+    {
+        _trailedVelocity = Vector2.SmoothDamp(
+            _trailedVelocity, velocity, ref _trailAcceleration, TrailSeconds, Mathf.Infinity, deltaSeconds);
+        var trail = Vector2.ClampMagnitude((_trailedVelocity - velocity) * TrailRatio, LongestTrail);
+        _abdomenGoal += trail;
+        _thoraxGoal += trail * 0.3f;
+        _headGoal -= trail * 0.3f;
+        _angleGoal += trail.x * TrailDegrees;
+    }
+
     // 다리 순서는 뒤쪽 셋, 앞쪽 셋이다. 이웃하고 마주 보는 다리가 서로 다른 조가 된다.
     private static int FindGroup(int index) => ((index % 3) + (index / 3)) % 2;
 
     private void StepLegs(Vector2 movement, float speed)
     {
-        float stepLength = Mathf.Lerp(ShortStep, LongStep, speed / LongStepSpeed);
+        float stepLength = Mathf.Lerp(ShortStep, LongStep, speed / LongStepSpeed) * Rhythm;
         Vector2 direction = movement.normalized;
         float remaining = movement.magnitude;
 
@@ -248,6 +312,7 @@ public class AntBodyView : MonoBehaviour
             _footOffsets[i] = isSwinging
                 ? Vector2.Lerp(_swingStarts[i], landing, Mathf.SmoothStep(0f, 1f, _stepRatio))
                 : _footOffsets[i] - movement;
+            _footOffsets[i] = Vector2.ClampMagnitude(_footOffsets[i], LongestReach);
             _footLifts[i] = isSwinging ? Mathf.Sin(_stepRatio * Mathf.PI) * FootLift : 0f;
         }
     }

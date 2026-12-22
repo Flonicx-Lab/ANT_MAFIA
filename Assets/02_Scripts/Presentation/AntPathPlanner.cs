@@ -107,7 +107,15 @@ public class AntPathPlanner
         }
 
         AntTrail trail = spot != null ? _traffic.FindTrail(spot.Loot) : _traffic.HoleTrail;
+        bool isFromBridge = _route.Points.Count > 0 && _traffic.IsOnBridge(from);
         trail.AddInbound(_route.Points, _route.FindEnd(from), _lane);
+
+        // 다리 위의 길은 다리 모양 그대로여야 한다.
+        if (!isFromBridge)
+        {
+            _route.RoundCorners(from);
+        }
+
         _route.KeepSoFar();
     }
 

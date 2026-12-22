@@ -5,6 +5,7 @@ using UnityEngine;
 public class AntRoute
 {
     private const float FrontDetourY = -0.25f;
+    private const float CornerCut = 0.8f;
 
     private int _keptCount;
 
@@ -42,6 +43,42 @@ public class AntRoute
         }
 
         return length;
+    }
+
+    // 걷지 않고 distance만큼 앞의 자리만 본다. 길이 그보다 짧으면 끝이다.
+    public Vector2 FindAhead(Vector2 from, float distance)
+    {
+        foreach (Vector2 point in Points)
+        {
+            float length = Vector2.Distance(from, point);
+
+            if (length > distance)
+            {
+                return Vector2.MoveTowards(from, point, distance);
+            }
+
+            distance -= length;
+            from = point;
+        }
+
+        return from;
+    }
+
+    // 꺾이는 점마다 앞뒤를 잘라 둥글게 잇는다. 길의 끝은 그대로다.
+    public void RoundCorners(Vector2 from)
+    {
+        for (int i = 0; i < Points.Count - 1; i++)
+        {
+            Vector2 corner = Points[i];
+            var enter = Vector2.MoveTowards(corner, from, Mathf.Min(CornerCut, Vector2.Distance(corner, from) * 0.5f));
+            Vector2 next = Points[i + 1];
+            var leave = Vector2.MoveTowards(corner, next, Mathf.Min(CornerCut, Vector2.Distance(corner, next) * 0.5f));
+            Points[i] = enter;
+            Points.Insert(i + 1, (enter + (corner * 2f) + leave) * 0.25f);
+            Points.Insert(i + 2, leave);
+            from = leave;
+            i += 2;
+        }
     }
 
     // 길을 따라 step만큼 간 자리를 돌려준다. direction은 마지막으로 향한 좌우이고, 좌우로 안 갔으면 0이다.

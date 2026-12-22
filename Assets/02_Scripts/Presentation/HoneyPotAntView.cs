@@ -84,7 +84,7 @@ public class HoneyPotAntView : MonoBehaviour
         _walker.PlaceAt(hole.FindHoneyPotPoint(index));
     }
 
-    public void EmergeAt(Vector2 position) => _walker.EmergeAt(position);
+    public void EmergeAt(Vector2 position, Vector2 holeCenter) => _walker.EmergeAt(position, holeCenter);
 
     public void Reserve() => _reservedCount++;
 
