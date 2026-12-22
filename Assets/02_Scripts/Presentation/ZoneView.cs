@@ -5,7 +5,6 @@ using UnityEngine;
 public class ZoneView : MonoBehaviour
 {
     private const float RevealSeconds = 0.5f;
-    private const float ZoomSeconds = 1f;
     private const float HoleMinRatio = 0.7f;
     private const float HoleGrowthRatio = 0.5f;
     private const float HoleHalfHeight = 0.53f;
@@ -13,9 +12,10 @@ public class ZoneView : MonoBehaviour
     private const float ExitMargin = 3f;
     private const float CrateClearance = 1.7f; // 상자 가운데부터 개미 발까지 비우는 폭이다
     private const float HeadRoom = 0.7f; // 화면 위 끝부터 개미 발까지 비우는 높이다
-    private const float SectionLineOffset = 1.625f; // 배율 1에서 구멍 가운데부터 단면선까지다
     // 구역 순서대로의 화면 배율이다.
-    private static readonly float[] s_zooms = { 1f, 0.75f, 0.58f, 0.47f, 0.4f };
+    private static readonly float[] s_zooms = { 1f, 0.75f, 0.577f, 0.444f, 0.3f };
+    // 그 구역을 열 때 물러나는 시간이다. 마지막 언덕에서 가장 크게, 가장 오래 물러난다.
+    private static readonly float[] s_zoomSeconds = { 0f, 1f, 1.1f, 1.2f, 2f };
 
     [SerializeField] private Camera _camera;
     [SerializeField] private HoleView _hole;
@@ -23,7 +23,6 @@ public class ZoneView : MonoBehaviour
     [SerializeField] private Transform _underground; // 구멍 자리에 둔다. 아래 것들은 화면이 멀어져도 그대로 보인다
     [SerializeField] private CrateRowView[] _rows; // 구역을 여는 순서다
     [SerializeField] private FogCover _fog;
-    [SerializeField] private ClothHemView _hem;
     [SerializeField] private GameObject _antPrefab;
     [SerializeField] private PriceTagView _zoneTag;
     [SerializeField] private PriceTagView _holeTag;
@@ -33,7 +32,6 @@ public class ZoneView : MonoBehaviour
     private Vector2 _cameraHome;
     private float _cameraSize;
     private float _zoom;
-    private float _hemShadeRatio; // 식탁보 구간이 잠겨 있으면 1이다
     private bool _isOpening;
 
     private int HoleMaxCount => _prices.Purchases[HeistPurchase.HoleWidth].MaxCount;
@@ -90,7 +88,6 @@ public class ZoneView : MonoBehaviour
         }
 
         _fog.Cover(FindRow(game.StageIndex));
-        _hemShadeRatio = game.StageIndex == 0 ? 1f : 0f;
         ApplyZoom(s_zooms[game.StageIndex]);
         ShowZoneTag();
         ShowHole();
@@ -147,18 +144,16 @@ public class ZoneView : MonoBehaviour
         for (float elapsed = 0f; elapsed < RevealSeconds; elapsed += Time.deltaTime)
         {
             _fog.Reveal(elapsed / RevealSeconds);
-            _hemShadeRatio = stageIndex == 1 ? 1f - (elapsed / RevealSeconds) : 0f;
-            ApplyZoom(_zoom);
             yield return null;
         }
 
         _fog.Reveal(1f);
-        _hemShadeRatio = 0f;
         float startZoom = _zoom;
+        float zoomSeconds = s_zoomSeconds[stageIndex];
 
-        for (float elapsed = 0f; elapsed < ZoomSeconds; elapsed += Time.deltaTime)
+        for (float elapsed = 0f; elapsed < zoomSeconds; elapsed += Time.deltaTime)
         {
-            ApplyZoom(Mathf.Lerp(startZoom, s_zooms[stageIndex], Mathf.SmoothStep(0f, 1f, elapsed / ZoomSeconds)));
+            ApplyZoom(Mathf.Lerp(startZoom, s_zooms[stageIndex], Mathf.SmoothStep(0f, 1f, elapsed / zoomSeconds)));
             yield return null;
         }
 
@@ -177,7 +172,6 @@ public class ZoneView : MonoBehaviour
         _camera.orthographicSize = _cameraSize / zoom;
         _camera.transform.position = new Vector3(center.x, center.y, _camera.transform.position.z);
         _underground.localScale = new Vector3(1f / zoom, 1f / zoom, 1f);
-        _hem.Show(hole.y - (SectionLineOffset / zoom), zoom, _hemShadeRatio);
     }
 
     // 개미가 모일 수 있는 범위다. 화면 밖과 막는 상자 줄은 쓰지 않는다. 아래 끝은 구멍 쪽에서 정한다.
