@@ -368,6 +368,18 @@ public class HeistScreen : MonoBehaviour
 
     private void SyncAnts()
     {
+        foreach (ColonyAnt ant in _game.Ants)
+        {
+            if (_traffic.HasView(ant))
+            {
+                continue;
+            }
+
+            HeistAntView view = Instantiate(_antPrefabs[(int)ant.Kind], transform);
+            view.Begin(ant, _crumbs, _traffic);
+            _traffic.Add(view);
+        }
+
         for (HeistAntView lost = _traffic.TakeLost(); lost != null; lost = _traffic.TakeLost())
         {
             if (lost.Ant.Leader == null)
@@ -377,14 +389,6 @@ public class HeistScreen : MonoBehaviour
             }
 
             _capoMerge.Join(lost, _traffic.FindView(lost.Ant.Leader));
-        }
-
-        while (Ants.Count < _game.Ants.Count)
-        {
-            ColonyAnt ant = _game.Ants[Ants.Count];
-            HeistAntView view = Instantiate(_antPrefabs[(int)ant.Kind], transform);
-            view.Begin(ant, _crumbs, _traffic);
-            _traffic.Add(view);
         }
 
         _traffic.Shape(_lootViews);

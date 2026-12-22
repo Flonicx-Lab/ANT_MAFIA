@@ -34,6 +34,20 @@ public class CardDeckTests
     }
 
     [Test]
+    public void HeldDeckKeepsFillingAndOffersAfterRelease()
+    {
+        Deck.Hold();
+        Deck.CountPieces(Deck.NeededPieces);
+        _game.Advance(0.1);
+        Assert.That(Deck.IsChoosing, Is.False);
+        Assert.That(Deck.BarPieces, Is.EqualTo(Deck.NeededPieces));
+
+        Deck.Release();
+        _game.Advance(0.1);
+        Assert.That(Deck.IsChoosing, Is.True);
+    }
+
+    [Test]
     public void OfferNeverRepeatsOwnedCardsAndMixesOneActiveAtMost()
     {
         HashSet<CardKind> owned = new();
