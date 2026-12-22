@@ -64,6 +64,21 @@ public class HeistGameTests
         Assert.That(game.Balance.Amount, Is.Zero);
     }
 
+    // 바닥이 가득 차면 화면은 여러 짐의 값을 동전 하나에 더해 한 번에 줍는다.
+    [Test]
+    public void CollectingMergedCoinPaysSumOnce()
+    {
+        HeistGame game = CreateGame();
+        Run(game, 7.0);
+        decimal mergedAmount = game.GroundMoney.Amount;
+
+        Assert.That(mergedAmount, Is.EqualTo(2m));
+        Assert.That(game.Collect(mergedAmount), Is.EqualTo(mergedAmount));
+        Assert.That(game.Balance.Amount, Is.EqualTo(mergedAmount));
+        Assert.That(game.Collect(mergedAmount), Is.Zero);
+        Assert.That(game.Balance.Amount, Is.EqualTo(mergedAmount));
+    }
+
     [Test]
     public void HoleTakesPiecesInArrivalOrder()
     {

@@ -11,6 +11,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HeistAntView _antPrefab;
     [SerializeField] private CrumbView _crumbs;
     [SerializeField] private HoleView _hole;
+    [SerializeField] private CoinFieldView _coins;
     [SerializeField] private Transform[] _spots; // 배열 순서대로 채운다
     [SerializeField] private HeistSaver _saver;
     [SerializeField] private GameObject _saveFailureNotice;
@@ -38,6 +39,7 @@ public class HeistScreen : MonoBehaviour
         SyncAnts();
         _lootViews.ForEach(view => view.ApplyBites());
         RemoveGoneLoots();
+        _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
     }
 
     private void OnDisable()
@@ -46,7 +48,7 @@ public class HeistScreen : MonoBehaviour
     }
 
     // 저장하지 않는 새 판이다. 로그인 없는 플레이 확인이 부른다.
-    public void Begin(HeistPriceTable prices) => Open(new HeistGame(prices, new System.Random()), prices);
+    public void Begin(HeistPriceTable prices) => Open(new HeistGame(prices, new System.Random()), prices, true);
 
     // 저장된 진행이 있으면 이어서 열고, 없으면(null) 새 판을 연다. 둘 다 서버에 저장한다.
     public void Begin(GameConfig config, HeistSnapshot snapshot, HeistProgressRepository repository)
@@ -56,7 +58,7 @@ public class HeistScreen : MonoBehaviour
         HeistGame game = snapshot == null
             ? new HeistGame(prices, random)
             : HeistGame.Restore(prices, random, snapshot);
-        Open(game, prices);
+        Open(game, prices, snapshot == null);
         _saver.Begin(repository, game, config.Version);
 
         if (snapshot != null)
@@ -66,11 +68,12 @@ public class HeistScreen : MonoBehaviour
     }
 
     // 화면은 판을 시작할 때 켜지므로 켜져 있는 동안에는 판이 늘 있다.
-    private void Open(HeistGame game, HeistPriceTable prices)
+    private void Open(HeistGame game, HeistPriceTable prices, bool isNewRun)
     {
         _game = game;
         _prices = prices;
         _shopPanel.Begin(game, prices);
+        _coins.Begin(game, isNewRun);
         gameObject.SetActive(true);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
@@ -138,6 +141,18 @@ public class HeistScreen : MonoBehaviour
             _lootViews.RemoveAt(i);
             Destroy(view.gameObject);
         }
+    }
+
+    private decimal CalculateArrivingAmount()
+    {
+        decimal amount = _hole.ArrivingAmount;
+
+        foreach (HeistAntView view in _antViews)
+        {
+            amount += view.ArrivingAmount;
+        }
+
+        return amount;
     }
 
     private static void LeaveIfAt(HeistAntView ant, LootBiteView loot)
