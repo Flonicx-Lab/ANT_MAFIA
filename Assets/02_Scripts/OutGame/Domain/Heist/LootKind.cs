@@ -5,5 +5,5 @@ public enum LootKind
     Donut,
     Watermelon,
     Car,
-    Earth
+    Moon
 }

@@ -29,7 +29,7 @@ public class HeistGame
     public decimal CollectorAllowance => _allowance.Amount;
     public int FreeCells => Stage.Cells - _table.UsedCells;
 
-    // 줍는 속도의 기준으로, 지구를 뺀 가장 뒤쪽 장물의 한 입 값이다.
+    // 줍는 속도의 기준으로, 달을 뺀 가장 뒤쪽 장물의 한 입 값이다.
     public decimal ReferenceAmount
     {
         get
@@ -42,7 +42,7 @@ public class HeistGame
 
     private StageSpec Stage => _prices.Stages[StageIndex];
 
-    private bool IsEarthPending => UnlockedLoot == LootKind.Earth && _table.Find(LootKind.Earth) == null;
+    private bool IsMoonPending => UnlockedLoot == LootKind.Moon && _table.Find(LootKind.Moon) == null;
 
     public HeistGame(HeistPriceTable prices, Random random)
     {
@@ -137,7 +137,7 @@ public class HeistGame
         }
 
         _placeWaitSeconds -= seconds;
-        PlaceEarth();
+        PlaceMoon();
         RunErrand();
         GroundMoney = GroundMoney.Add(new Money(_crew.Advance(seconds, Stage)));
         AdvanceLoots(seconds);
@@ -173,7 +173,7 @@ public class HeistGame
             return HeistFailure.RunFinished;
         }
 
-        if (UnlockedLoot == LootKind.Earth)
+        if (UnlockedLoot == LootKind.Moon)
         {
             return HeistFailure.MaxReached;
         }
@@ -188,7 +188,7 @@ public class HeistGame
         if (failure == HeistFailure.None)
         {
             UnlockedLoot++;
-            PlaceEarth();
+            PlaceMoon();
         }
 
         return failure;
@@ -199,9 +199,9 @@ public class HeistGame
 
     public bool CanPay(Money cost) => !IsFinished && Balance.CanAfford(cost);
 
-    public bool HasRoom(LootKind kind) => !IsEarthPending && _prices.Loots[(int)kind].Cells <= FreeCells;
+    public bool HasRoom(LootKind kind) => !IsMoonPending && _prices.Loots[(int)kind].Cells <= FreeCells;
 
-    // 지구는 열면 저절로 놓이므로 여기서 놓지 않는다. 지구가 칸을 기다리는 동안은 다른 장물도 받지 않는다.
+    // 달은 열면 저절로 놓이므로 여기서 놓지 않는다. 달이 칸을 기다리는 동안은 다른 장물도 받지 않는다.
     public HeistFailure PlaceLoot(LootKind kind)
     {
         if (IsFinished)
@@ -209,7 +209,7 @@ public class HeistGame
             return HeistFailure.RunFinished;
         }
 
-        if (kind > UnlockedLoot || kind == LootKind.Earth)
+        if (kind > UnlockedLoot || kind == LootKind.Moon)
         {
             return HeistFailure.NotUnlocked;
         }
@@ -299,7 +299,7 @@ public class HeistGame
             return HeistFailure.RunFinished;
         }
 
-        if (loot.Kind == LootKind.Earth || loot.IsBeingLifted || loot.RemainingPieces == 0)
+        if (loot.Kind == LootKind.Moon || loot.IsBeingLifted || loot.RemainingPieces == 0)
         {
             return HeistFailure.NotLiftable;
         }
@@ -310,11 +310,11 @@ public class HeistGame
         return HeistFailure.None;
     }
 
-    public HeistFailure LiftEarth()
+    public HeistFailure LiftMoon()
     {
-        Loot earth = _table.Find(LootKind.Earth);
+        Loot moon = _table.Find(LootKind.Moon);
 
-        return earth == null ? HeistFailure.NotLiftable : StartLift(earth);
+        return moon == null ? HeistFailure.NotLiftable : StartLift(moon);
     }
 
     // 바닥에 있는 만큼만 잔액으로 옮기고 옮긴 값을 돌려준다.
@@ -411,11 +411,11 @@ public class HeistGame
         return HeistFailure.None;
     }
 
-    private void PlaceEarth()
+    private void PlaceMoon()
     {
-        if (IsEarthPending && _prices.Loots[(int)LootKind.Earth].Cells <= FreeCells)
+        if (IsMoonPending && _prices.Loots[(int)LootKind.Moon].Cells <= FreeCells)
         {
-            _table.Place(LootKind.Earth);
+            _table.Place(LootKind.Moon);
         }
     }
 
@@ -452,7 +452,7 @@ public class HeistGame
         _table.RemoveEmpty();
     }
 
-    // 통째로 든 값도 바닥 돈이 되어 주워야 한다. 지구는 판이 끝나 더 주울 수 없으므로 바로 잔액이 된다.
+    // 통째로 든 값도 바닥 돈이 되어 주워야 한다. 달은 판이 끝나 더 주울 수 없으므로 바로 잔액이 된다.
     private void FinishLift(Loot loot, double seconds)
     {
         int pieces = loot.AdvanceLift(seconds);
@@ -464,7 +464,7 @@ public class HeistGame
 
         Money amount = new(pieces * _prices.Loots[(int)loot.Kind].PiecePrice);
 
-        if (loot.Kind == LootKind.Earth)
+        if (loot.Kind == LootKind.Moon)
         {
             Balance = Balance.Add(amount);
             IsFinished = true;
@@ -474,14 +474,14 @@ public class HeistGame
         GroundMoney = GroundMoney.Add(amount);
     }
 
-    // 지정한 장물은 바로, 저절로 드는 장물은 붉은 빛이 보일 만큼 기다렸다 든다. 지구는 직접 들어야 한다.
+    // 지정한 장물은 바로, 저절로 드는 장물은 붉은 빛이 보일 만큼 기다렸다 든다. 달은 직접 들어야 한다.
     private void LiftIfReady(Loot loot)
     {
         bool isAuto = Levels.GetCount(HeistPurchase.Boss) > 0
             || StageIndex >= _prices.Loots[(int)loot.Kind].AutoLiftStageIndex;
         bool isAutoReady = isAuto && loot.LiftableSeconds >= _prices.Tuning.BossDelaySeconds;
 
-        if (loot.Kind != LootKind.Earth && (loot.IsMarked || isAutoReady))
+        if (loot.Kind != LootKind.Moon && (loot.IsMarked || isAutoReady))
         {
             StartLift(loot);
         }

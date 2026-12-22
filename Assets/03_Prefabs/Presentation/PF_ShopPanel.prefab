@@ -2972,7 +2972,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8960638863709303963, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
       propertyPath: m_Name
-      value: EarthRow
+      value: MoonRow
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
