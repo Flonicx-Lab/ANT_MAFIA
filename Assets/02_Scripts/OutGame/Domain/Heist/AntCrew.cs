@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // 개미들이 장물과 구멍 사이를 오가며 깨물고 나르고 함께 드는 일을 진행한다.
 public class AntCrew
 {
+    private const double ReturningDistance = 1000d; // 놓는 자리 수보다 크다
+
     private readonly HeistPriceTable _prices;
     private readonly CrewStats _stats;
     private readonly LootTable _table;
@@ -76,27 +79,25 @@ public class AntCrew
         return strength;
     }
 
-    // 그 장물을 물던 개미부터 필요한 만큼만 부른다. 남은 깨물던 개미는 자리를 비운다.
+    // 유형을 가리지 않고 가까운 개미부터 필요한 만큼만 부른다. 남은 깨물던 개미는 자리를 비운다.
     public void Rally(Loot loot, double liftSeconds)
     {
         double needed = loot.RemainingPieces;
 
-        foreach (ColonyAnt ant in _ants)
-        {
-            if (needed > 0d && ant.Target == loot)
-            {
-                needed -= _stats.CalculateLiftStrength(ant);
-                ant.Lift(liftSeconds);
-            }
-        }
+        var nearestAnts = _ants
+            .Where(IsFree)
+            .OrderBy(ant => CalculateDistance(ant, loot))
+            .ToList();
 
-        foreach (ColonyAnt ant in _ants)
+        foreach (ColonyAnt ant in nearestAnts)
         {
-            if (needed > 0d && IsFree(ant))
+            if (needed <= 0d)
             {
-                needed -= _stats.CalculateLiftStrength(ant);
-                ant.Lift(liftSeconds);
+                break;
             }
+
+            needed -= _stats.CalculateLiftStrength(ant);
+            ant.Lift(loot, liftSeconds);
         }
 
         Release(loot);
@@ -116,6 +117,19 @@ public class AntCrew
     private static bool IsFree(ColonyAnt ant)
     {
         return ant.State is AntState.Returning or AntState.Waiting or AntState.Biting;
+    }
+
+    // 장물 곁의 개미는 놓는 자리 번호의 차이로, 돌아오는 개미는 그 뒤에 남은 시간으로 견준다.
+    private static double CalculateDistance(ColonyAnt ant, Loot loot)
+    {
+        if (ant.Target == loot)
+        {
+            return -1d;
+        }
+
+        return ant.State == AntState.Returning
+            ? ReturningDistance + ant.RemainingSeconds
+            : Math.Abs(ant.LastSpotIndex - loot.SpotIndex);
     }
 
     private decimal DeliverQueue(StageSpec stage)

@@ -82,9 +82,11 @@ public class CrewStats
         return ant.Evolution == AntEvolution.Merchant ? strength * _tuning.MerchantLiftRatio : strength;
     }
 
-    public double CalculateLiftSeconds(StageSpec stage)
+    public double CalculateLiftSeconds(StageSpec stage, LootSpec loot)
     {
-        return _tuning.LiftStartSeconds + (stage.WalkSeconds * _tuning.LiftWalkRatio / CalculateWalkSpeed());
+        double walkSeconds = stage.WalkSeconds * _tuning.LiftWalkRatio * loot.LiftWeightRatio;
+
+        return _tuning.LiftStartSeconds + (walkSeconds / CalculateWalkSpeed());
     }
 
     public double CalculateHoleRate()

@@ -9,7 +9,7 @@ public class HeistSaver : MonoBehaviour
     private HeistProgressRepository _repository;
     private HeistGame _game;
     private int _configVersion;
-    private (decimal, decimal, int, int, LootKind?) _seenState;
+    private (decimal, decimal, int, int, int, LootKind?) _seenState;
     private bool _hasUnsavedChange;
     private bool _isSaving;
     private float _secondsSinceFailure;
@@ -48,7 +48,7 @@ public class HeistSaver : MonoBehaviour
             return;
         }
 
-        (decimal, decimal, int, int, LootKind?) state = ReadState();
+        (decimal, decimal, int, int, int, LootKind?) state = ReadState();
 
         if (state != _seenState)
         {
@@ -65,9 +65,22 @@ public class HeistSaver : MonoBehaviour
         _seenState = ReadState();
     }
 
-    private (decimal, decimal, int, int, LootKind?) ReadState()
+    private (decimal, decimal, int, int, int, LootKind?) ReadState()
     {
-        return (_game.Balance.Amount, _game.GroundMoney.Amount, _game.StageIndex, _game.Loots.Count, _game.ErrandLoot);
+        return (_game.Balance.Amount, _game.GroundMoney.Amount, _game.StageIndex, _game.Loots.Count,
+            CountMarkedLoots(), _game.ErrandLoot);
+    }
+
+    private int CountMarkedLoots()
+    {
+        int count = 0;
+
+        foreach (Loot loot in _game.Loots)
+        {
+            count += loot.IsMarked ? 1 : 0;
+        }
+
+        return count;
     }
 
     // 보내는 중에 또 바뀌면 응답 뒤에 최신 상태를 한 번만 보낸다.

@@ -5,12 +5,15 @@ using UnityEngine;
 public class LootBiteView : MonoBehaviour
 {
     private const int MaskSize = 128;
+    private const float PressMargin = 0.1f;
     private static readonly int s_biteMaskId = Shader.PropertyToID("_BiteMask");
     // 붙는 자리의 입 높이다. 순서는 왼쪽, 오른쪽, 앞쪽이다.
     private static readonly Vector2[] s_mouthGoals = { new(-0.6f, 0.62f), new(0.6f, 0.56f), new(0.08f, 0.16f) };
     private static readonly Dictionary<Texture, bool[]> s_solidByTexture = new();
 
     [SerializeField] private LootDropView _drop;
+    [SerializeField] private LootLiftView _lift;
+    [SerializeField] private LootMarkView _mark;
     [SerializeField] private SpriteRenderer _art;
     [SerializeField] private Transform _shadow;
 
@@ -29,10 +32,36 @@ public class LootBiteView : MonoBehaviour
     private float _wholeMiddle;
 
     public Loot Loot { get; private set; }
-    public Transform Spot { get; private set; }
+    public LootLiftView Lift => _lift;
+    public LootMarkView Mark => _mark;
     public bool IsLanded => _drop.IsLanded;
     public int SortingOrder => _drop.RestingOrder;
+    public int ArtOrder => _art.sortingOrder;
     public Vector2 Center => _art.bounds.center;
+    public int ShownPieces => _shownPieces;
+
+    // 뜯기고 남은 부분의 크기다.
+    public Vector2 RemainingSize => ToWorldSize(new Vector2(
+        _shape.LastColumn - _shape.FirstColumn + 1,
+        _shape.TopRow - _shape.BottomRow + 1));
+
+    public Vector2 RemainingCenterInBody => _art.transform.localPosition + (_art.transform.localRotation
+        * Vector3.Scale(ToLocal(RemainingCenterCell), _art.transform.localScale));
+
+    // 남은 부분의 가운데 열에서 맨 위다.
+    public Vector2 TopPoint
+    {
+        get
+        {
+            int column = Mathf.FloorToInt(RemainingCenterCell.x);
+
+            return ToWorld(new Vector2Int(column, _shape.FindTopRow(column)));
+        }
+    }
+
+    private Vector2 RemainingCenterCell => new(
+        CalculateMiddle(),
+        (_shape.BottomRow + _shape.TopRow + 1) * 0.5f);
 
     private void OnDestroy()
     {
@@ -40,10 +69,10 @@ public class LootBiteView : MonoBehaviour
     }
 
     // 이어 연 판의 장물은 이미 뜯겨 있을 수 있어, 온전할 때의 조각 수를 함께 받는다.
-    public void Show(Loot loot, Transform spot, int wholePieces)
+    public void Show(Loot loot, int wholePieces, HoleView hole)
     {
         Loot = loot;
-        Spot = spot;
+        _lift.Begin(hole);
         _totalPieces = Mathf.Max(wholePieces, loot.RemainingPieces);
         _shownPieces = _totalPieces;
         _shape = new LootBiteShape(ReadSolidCells(_art.sprite.texture), MaskSize);
@@ -56,6 +85,7 @@ public class LootBiteView : MonoBehaviour
         _shadowHome = _shadow.localPosition;
         _shadowScale = _shadow.localScale;
         ApplyMask();
+        _mark.Begin(_mask);
 
         // 문 자리는 저장하지 않으므로 개미가 붙는 세 곳에 나눠 판다. 뜯긴 것이 없으면 그대로다.
         for (int i = 0; i < s_mouthGoals.Length; i++)
@@ -109,11 +139,26 @@ public class LootBiteView : MonoBehaviour
         return ToWorld(contact);
     }
 
+    // 다 뜯겨 작아진 장물도 누를 수 있게 남은 부분을 둘러싼 네모보다 조금 넓게 본다.
+    public bool Contains(Vector2 point)
+    {
+        Vector2 reach = (RemainingSize * 0.5f) + (Vector2.one * PressMargin);
+        Vector2 gap = point - (Vector2)_art.transform.TransformPoint(ToLocal(RemainingCenterCell));
+
+        return Mathf.Abs(gap.x) <= reach.x && Mathf.Abs(gap.y) <= reach.y;
+    }
+
     public void AddBite(Vector2 point) => _bitePoints.Add(point);
 
     // 엔진에 남은 조각이 줄었으면 그만큼 파낸다. 한 번에 여럿이 뜯었으면 문 자리마다 나눠 판다.
+    // 통째로 들어간 장물은 남은 조각이 0이 되어도 뜯긴 것이 아니므로 그대로 둔다.
     public void ApplyBites()
     {
+        if (Loot.IsBeingLifted && Loot.RemainingPieces == 0)
+        {
+            return;
+        }
+
         int bitten = _shownPieces - Loot.RemainingPieces;
 
         if (bitten > 0)
@@ -177,13 +222,16 @@ public class LootBiteView : MonoBehaviour
         return Vector2Int.FloorToInt(cell);
     }
 
-    private Vector2 ToWorld(Vector2Int cell)
+    private Vector2 ToWorld(Vector2Int cell) => _art.transform.TransformPoint(ToLocal(cell + (Vector2.one * 0.5f)));
+
+    private Vector2 ToLocal(Vector2 cell)
     {
         Sprite sprite = _art.sprite;
-        Vector2 pixel = (cell + (Vector2.one * 0.5f)) / MaskSize * sprite.rect.size;
 
-        return _art.transform.TransformPoint((pixel - sprite.pivot) / sprite.pixelsPerUnit);
+        return ((cell / MaskSize * sprite.rect.size) - sprite.pivot) / sprite.pixelsPerUnit;
     }
+
+    private Vector2 ToWorldSize(Vector2 cells) => cells * CellSize() * (Vector2)_art.transform.localScale;
 
     // 원화 텍스처는 읽을 수 없으므로 작게 그려 옮긴 뒤 읽는다. 텍스처마다 한 번만 한다.
     private static bool[] ReadSolidCells(Texture texture)

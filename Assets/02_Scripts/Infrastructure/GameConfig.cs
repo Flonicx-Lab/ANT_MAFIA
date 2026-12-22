@@ -95,7 +95,9 @@ public class GameConfig
         {
             Stages[0].ExpandCost, Heist.Loots[0].OpenCost, Heist.Loots[0].PlaceCost, Heist.Loots[LootCount - 1].PlaceCost
         };
-        bool hasUnknownStage = Heist.Purchases.Values.Any(spec => spec.StageIndex < 0 || spec.StageIndex >= StageCount);
+        bool hasUnknownStage = Heist.Purchases.Values.Select(spec => (int?)spec.StageIndex)
+            .Concat(Heist.Loots.Select(loot => loot.AutoLiftStageIndex))
+            .Any(stageIndex => stageIndex < 0 || stageIndex >= StageCount);
         if (freeCosts.Any(cost => cost < 0) || hasUnknownStage)
         {
             throw new InvalidDataException("기획표의 새 값이 범위를 벗어났습니다.");
@@ -110,7 +112,8 @@ public class GameConfig
         IEnumerable<double> lootNumbers = Heist.Loots
             .SelectMany(loot => new[]
             {
-                loot.Cells, loot.Pieces, (double)loot.PiecePrice, loot.BiteSeconds, loot.BiteSpots
+                loot.Cells, loot.Pieces, (double)loot.PiecePrice, loot.BiteSeconds, loot.BiteSpots,
+                loot.LiftWeightRatio
             })
             .Concat(Heist.Loots.Skip(1).Select(loot => (double)loot.OpenCost))
             .Concat(Heist.Loots.Skip(1).Take(LootCount - 2).Select(loot => (double)loot.PlaceCost));
@@ -176,6 +179,7 @@ public class GameConfig
     }
 
     // 도메인 형식에는 JSON 표시를 달 수 없어, 값이 빠지면 거절하는 조건을 여기서 건다.
+    // 비울 수 있는 값도 항목은 있어야 한다.
     private class RequiredDomainResolver : DefaultContractResolver
     {
         protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
@@ -183,7 +187,8 @@ public class GameConfig
             JsonProperty property = base.CreateProperty(member, memberSerialization);
             if (member.DeclaringType.Assembly == typeof(HeistPriceTable).Assembly)
             {
-                property.Required = Required.Always;
+                bool canBeNull = Nullable.GetUnderlyingType(property.PropertyType) != null;
+                property.Required = canBeNull ? Required.AllowNull : Required.Always;
             }
 
             return property;

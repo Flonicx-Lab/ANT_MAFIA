@@ -100,7 +100,12 @@ public class HeistGame
 
         foreach (Loot loot in _table.Loots)
         {
-            loots.Add(new HeistLootSnapshot { Kind = loot.Kind, RemainingPieces = loot.RemainingPieces });
+            loots.Add(new HeistLootSnapshot
+            {
+                Kind = loot.Kind,
+                RemainingPieces = loot.RemainingPieces,
+                IsMarked = loot.IsMarked
+            });
         }
 
         return new HeistSnapshot
@@ -279,9 +284,23 @@ public class HeistGame
             && loot.RemainingPieces <= _crew.CalculateFreeStrength();
     }
 
-    public HeistFailure Rally(Loot loot)
+    // 지정하면 들 수 있게 되는 순간 들고, 다시 부르면 지정을 거둔다. 이미 들 수 있으면 바로 든다.
+    public HeistFailure ToggleMark(Loot loot)
     {
-        return loot.Kind == LootKind.Earth ? HeistFailure.NotLiftable : StartLift(loot);
+        if (IsFinished)
+        {
+            return HeistFailure.RunFinished;
+        }
+
+        if (loot.Kind == LootKind.Earth || loot.IsBeingLifted || loot.RemainingPieces == 0)
+        {
+            return HeistFailure.NotLiftable;
+        }
+
+        loot.ToggleMark();
+        LiftIfReady(loot);
+
+        return HeistFailure.None;
     }
 
     public HeistFailure LiftEarth()
@@ -369,7 +388,7 @@ public class HeistGame
             return HeistFailure.NotLiftable;
         }
 
-        double liftSeconds = _stats.CalculateLiftSeconds(Stage);
+        double liftSeconds = _stats.CalculateLiftSeconds(Stage, _prices.Loots[(int)loot.Kind]);
         loot.StartLift(liftSeconds);
         _crew.Rally(loot, liftSeconds);
 
@@ -403,7 +422,7 @@ public class HeistGame
             }
 
             loot.AdvanceLiftable(CanLift(loot), seconds);
-            RunBoss(loot);
+            LiftIfReady(loot);
         }
 
         foreach (Loot loot in _table.Loots)
@@ -417,7 +436,7 @@ public class HeistGame
         _table.RemoveEmpty();
     }
 
-    // 통째로 든 값은 구멍에 들어가는 순간 바로 잔액이 된다.
+    // 통째로 든 값도 바닥 돈이 되어 주워야 한다. 지구는 판이 끝나 더 주울 수 없으므로 바로 잔액이 된다.
     private void FinishLift(Loot loot, double seconds)
     {
         int pieces = loot.AdvanceLift(seconds);
@@ -427,18 +446,28 @@ public class HeistGame
             return;
         }
 
-        Balance = Balance.Add(new Money(pieces * _prices.Loots[(int)loot.Kind].PiecePrice));
-        IsFinished |= loot.Kind == LootKind.Earth;
+        Money amount = new(pieces * _prices.Loots[(int)loot.Kind].PiecePrice);
+
+        if (loot.Kind == LootKind.Earth)
+        {
+            Balance = Balance.Add(amount);
+            IsFinished = true;
+            return;
+        }
+
+        GroundMoney = GroundMoney.Add(amount);
     }
 
-    private void RunBoss(Loot loot)
+    // 지정한 장물은 바로, 저절로 드는 장물은 붉은 빛이 보일 만큼 기다렸다 든다. 지구는 직접 들어야 한다.
+    private void LiftIfReady(Loot loot)
     {
-        bool isBossReady = Levels.GetCount(HeistPurchase.Boss) > 0
-            && loot.LiftableSeconds >= _prices.Tuning.BossDelaySeconds;
+        bool isAuto = Levels.GetCount(HeistPurchase.Boss) > 0
+            || StageIndex >= _prices.Loots[(int)loot.Kind].AutoLiftStageIndex;
+        bool isAutoReady = isAuto && loot.LiftableSeconds >= _prices.Tuning.BossDelaySeconds;
 
-        if (isBossReady)
+        if (loot.Kind != LootKind.Earth && (loot.IsMarked || isAutoReady))
         {
-            Rally(loot);
+            StartLift(loot);
         }
     }
 
