@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // 단계에 맞춰 카메라 크기를 키우고, 카드 선택이 끝난 뒤 1초에 걸쳐 한 번 부드럽게 움직인다.
@@ -13,6 +14,9 @@ public class CameraZoom : MonoBehaviour
     private float _toSize;
     private float _elapsedSeconds = TransitionSeconds;
     private bool _isZoomWaiting;
+
+    // 인자는 줌에 걸리는 초다.
+    public event Action<float> ZoomStarted;
 
     private void Awake()
     {
@@ -79,5 +83,6 @@ public class CameraZoom : MonoBehaviour
         _fromSize = _camera.orthographicSize;
         _toSize = _baseSize * ZoomRule.CalculateScale(_director.StageIndex);
         _elapsedSeconds = 0f;
+        ZoomStarted?.Invoke(TransitionSeconds);
     }
 }

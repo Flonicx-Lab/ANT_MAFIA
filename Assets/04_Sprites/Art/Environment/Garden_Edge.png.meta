@@ -1,0 +1,1885 @@
+fileFormatVersion: 2
+guid: 823598c5f44beeb46a4dbc9dface236e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7771516208295335179
+    second: Garden_Edge_0
+  - first:
+      213: 6260822654383947395
+    second: Garden_Edge_1
+  - first:
+      213: 8248822086731881100
+    second: Garden_Edge_2
+  - first:
+      213: -376340048315061037
+    second: Garden_Edge_3
+  - first:
+      213: 6466237133976441247
+    second: Garden_Edge_4
+  - first:
+      213: -4628755179641211585
+    second: Garden_Edge_5
+  - first:
+      213: 1169230972524187124
+    second: Garden_Edge_6
+  - first:
+      213: 4388400600580931127
+    second: Garden_Edge_7
+  - first:
+      213: -1771015233746262995
+    second: Garden_Edge_8
+  - first:
+      213: -8534049223102135275
+    second: Garden_Edge_9
+  - first:
+      213: -4633895410867289761
+    second: Garden_Edge_10
+  - first:
+      213: 1779316322671144957
+    second: Garden_Edge_11
+  - first:
+      213: -1808812360106729843
+    second: Garden_Edge_12
+  - first:
+      213: 7994057117217524295
+    second: Garden_Edge_13
+  - first:
+      213: 7878200106923056232
+    second: Garden_Edge_14
+  - first:
+      213: 7680126667539857435
+    second: Garden_Edge_15
+  - first:
+      213: 8526105066344444734
+    second: Garden_Edge_16
+  - first:
+      213: -6262889198944132989
+    second: Garden_Edge_17
+  - first:
+      213: 3403807796997043564
+    second: Garden_Edge_18
+  - first:
+      213: -5088293067631443343
+    second: Garden_Edge_19
+  - first:
+      213: -2491255217156381263
+    second: Garden_Edge_20
+  - first:
+      213: -4037709578599489618
+    second: Garden_Edge_21
+  - first:
+      213: 2569702807112778029
+    second: Garden_Edge_22
+  - first:
+      213: -7873956738785668629
+    second: Garden_Edge_23
+  - first:
+      213: 4364162601177470066
+    second: Garden_Edge_24
+  - first:
+      213: 527173882969943706
+    second: Garden_Edge_25
+  - first:
+      213: 2484785222701629811
+    second: Garden_Edge_26
+  - first:
+      213: -2047936293070297718
+    second: Garden_Edge_27
+  - first:
+      213: -8310652764237278228
+    second: Garden_Edge_28
+  - first:
+      213: -2664875679448694303
+    second: Garden_Edge_29
+  - first:
+      213: 8279123189494189575
+    second: Garden_Edge_30
+  - first:
+      213: 7683598019200061523
+    second: Garden_Edge_31
+  - first:
+      213: -3964065635546811450
+    second: Garden_Edge_32
+  - first:
+      213: -2340561110722820409
+    second: Garden_Edge_33
+  - first:
+      213: 1711375821485211406
+    second: Garden_Edge_34
+  - first:
+      213: -681253361771636781
+    second: Garden_Edge_35
+  - first:
+      213: -2138192606366464347
+    second: Garden_Edge_36
+  - first:
+      213: -1875451383697611172
+    second: Garden_Edge_37
+  - first:
+      213: 5207273714040896235
+    second: Garden_Edge_38
+  - first:
+      213: -8042490481067021091
+    second: Garden_Edge_39
+  - first:
+      213: 5146278646413573187
+    second: Garden_Edge_40
+  - first:
+      213: -6224885335074534643
+    second: Garden_Edge_41
+  - first:
+      213: 3590437526115593452
+    second: Garden_Edge_42
+  - first:
+      213: -6665708205444189305
+    second: Garden_Edge_43
+  - first:
+      213: 2129546576796827131
+    second: Garden_Edge_44
+  - first:
+      213: -5930258832626385981
+    second: Garden_Edge_45
+  - first:
+      213: -6355625741532749498
+    second: Garden_Edge_46
+  - first:
+      213: 959998922370412210
+    second: Garden_Edge_47
+  - first:
+      213: -2621966023438259215
+    second: Garden_Edge_48
+  - first:
+      213: 4542281549535095918
+    second: Garden_Edge_49
+  - first:
+      213: -7490951835472763285
+    second: Garden_Edge_50
+  - first:
+      213: 113979540246984644
+    second: Garden_Edge_51
+  - first:
+      213: 3450514286750438720
+    second: Garden_Edge_52
+  - first:
+      213: 64516891671972779
+    second: Garden_Edge_53
+  - first:
+      213: 1696896945614406717
+    second: Garden_Edge_54
+  - first:
+      213: -344590414951009264
+    second: Garden_Edge_55
+  - first:
+      213: 7158432381419809614
+    second: Garden_Edge_56
+  - first:
+      213: 285191472831174902
+    second: Garden_Edge_57
+  - first:
+      213: -6734088249632939651
+    second: Garden_Edge_58
+  - first:
+      213: 4423158064829913157
+    second: Garden_Edge_59
+  - first:
+      213: 623696809555743474
+    second: Garden_Edge_60
+  - first:
+      213: 2598929812034626171
+    second: Garden_Edge_61
+  - first:
+      213: -6695873312844451593
+    second: Garden_Edge_62
+  - first:
+      213: 336722311029794389
+    second: Garden_Edge_63
+  - first:
+      213: -5245515061665237019
+    second: Garden_Edge_64
+  - first:
+      213: 391793124346282847
+    second: Garden_Edge_65
+  - first:
+      213: -416401174912082774
+    second: Garden_Edge_66
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Garden_Edge_0
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 624
+        width: 138
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0552a1f0d8f9db60800000000000000
+      internalID: 7771516208295335179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_1
+      rect:
+        serializedVersion: 2
+        x: 1078
+        y: 667
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38ef54c6809e2e650800000000000000
+      internalID: 6260822654383947395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_2
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 0
+        width: 2138
+        height: 658
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8adc07dbf3b97270800000000000000
+      internalID: 8248822086731881100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_3
+      rect:
+        serializedVersion: 2
+        x: 1663
+        y: 580
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dc6d6158b8f6caf0800000000000000
+      internalID: -376340048315061037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_4
+      rect:
+        serializedVersion: 2
+        x: 1711
+        y: 562
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f911b1ce960bcb950800000000000000
+      internalID: 6466237133976441247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_5
+      rect:
+        serializedVersion: 2
+        x: 1715
+        y: 554
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f357c3530bb53cfb0800000000000000
+      internalID: -4628755179641211585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_6
+      rect:
+        serializedVersion: 2
+        x: 1719
+        y: 545
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fd40b9ef51f93010800000000000000
+      internalID: 1169230972524187124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_7
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 546
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73ebcb1781bb6ec30800000000000000
+      internalID: 4388400600580931127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_8
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 548
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d24afb437071c67e0800000000000000
+      internalID: -1771015233746262995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_9
+      rect:
+        serializedVersion: 2
+        x: 1725
+        y: 535
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5148c496277f09980800000000000000
+      internalID: -8534049223102135275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_10
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 43
+        width: 29
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5141fcdca811bfb0800000000000000
+      internalID: -4633895410867289761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_11
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 49
+        width: 23
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dff2edba4c661b810800000000000000
+      internalID: 1779316322671144957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_12
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 77
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8e9082fdbec5e6e0800000000000000
+      internalID: -1808812360106729843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_13
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 69
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74a0fe1089890fe60800000000000000
+      internalID: 7994057117217524295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_14
+      rect:
+        serializedVersion: 2
+        x: 1162
+        y: 61
+        width: 14
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86cd79ab14df45d60800000000000000
+      internalID: 7878200106923056232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_15
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 7
+        width: 131
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b10c7b8538a459a60800000000000000
+      internalID: 7680126667539857435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_16
+      rect:
+        serializedVersion: 2
+        x: 1311
+        y: 77
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e337e15726fc25670800000000000000
+      internalID: 8526105066344444734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_17
+      rect:
+        serializedVersion: 2
+        x: 1325
+        y: 79
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 380ed4da47fb519a0800000000000000
+      internalID: -6262889198944132989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_18
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 28
+        width: 35
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c65b6bf3821cc3f20800000000000000
+      internalID: 3403807796997043564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_19
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 16
+        width: 57
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 172ceb6f960c269b0800000000000000
+      internalID: -5088293067631443343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_20
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 55
+        width: 14
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b52e8844984d6dd0800000000000000
+      internalID: -2491255217156381263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_21
+      rect:
+        serializedVersion: 2
+        x: 1317
+        y: 19
+        width: 62
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eaf926de78c27f7c0800000000000000
+      internalID: -4037709578599489618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_22
+      rect:
+        serializedVersion: 2
+        x: 1349
+        y: 58
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d210844961b69a320800000000000000
+      internalID: 2569702807112778029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_23
+      rect:
+        serializedVersion: 2
+        x: 1534
+        y: 43
+        width: 26
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be113e760161ab290800000000000000
+      internalID: -7873956738785668629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_24
+      rect:
+        serializedVersion: 2
+        x: 1844
+        y: 67
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2745a3173ce909c30800000000000000
+      internalID: 4364162601177470066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_25
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 35
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9e694d7ad5e05700800000000000000
+      internalID: 527173882969943706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_26
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 25
+        width: 27
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 371454ebefabb7220800000000000000
+      internalID: 2484785222701629811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_27
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 37
+        width: 7
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a852ae8bac44493e0800000000000000
+      internalID: -2047936293070297718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_28
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 19
+        width: 29
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce3d408b751aaac80800000000000000
+      internalID: -8310652764237278228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_29
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 49
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e102eb40b5740bd0800000000000000
+      internalID: -2664875679448694303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_30
+      rect:
+        serializedVersion: 2
+        x: 923
+        y: 47
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70e00891daa55e270800000000000000
+      internalID: 8279123189494189575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_31
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 50
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 350905360bf91aa60800000000000000
+      internalID: 7683598019200061523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_32
+      rect:
+        serializedVersion: 2
+        x: 985
+        y: 47
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c336e69e4fccf8c0800000000000000
+      internalID: -3964065635546811450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_33
+      rect:
+        serializedVersion: 2
+        x: 1062
+        y: 17
+        width: 39
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c6c5441218a48fd0800000000000000
+      internalID: -2340561110722820409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_34
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 47
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0f71dc0e3700c710800000000000000
+      internalID: 1711375821485211406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_35
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 47
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d79f894da3bb86f0800000000000000
+      internalID: -681253361771636781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_36
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 47
+        width: 10
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a60924372d9352e0800000000000000
+      internalID: -2138192606366464347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_37
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 23
+        width: 48
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c56603137ee09f5e0800000000000000
+      internalID: -1875451383697611172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_38
+      rect:
+        serializedVersion: 2
+        x: 1376
+        y: 47
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: beaf2a58ad3f34840800000000000000
+      internalID: 5207273714040896235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_39
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 23
+        width: 19
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddc2a86b485536090800000000000000
+      internalID: -8042490481067021091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_40
+      rect:
+        serializedVersion: 2
+        x: 1842
+        y: 49
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34cb8aaa9214b6740800000000000000
+      internalID: 5146278646413573187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_41
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 9
+        width: 28
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0b0853c4c3cc99a0800000000000000
+      internalID: -6224885335074534643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_42
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 23
+        width: 7
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cec2a5438ebc3d130800000000000000
+      internalID: 3590437526115593452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_43
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 25
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 783b71e14b5ae73a0800000000000000
+      internalID: -6665708205444189305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_44
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 23
+        width: 20
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfdbf9a245bad8d10800000000000000
+      internalID: 2129546576796827131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_45
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 25
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cb7e27f20d73bda0800000000000000
+      internalID: -5930258832626385981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_46
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 25
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 641ac96cf084cc7a0800000000000000
+      internalID: -6355625741532749498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_47
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 15
+        width: 21
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2be65a00fe9925d00800000000000000
+      internalID: 959998922370412210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_48
+      rect:
+        serializedVersion: 2
+        x: 879
+        y: 15
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fba1df1bc7ec9bd0800000000000000
+      internalID: -2621966023438259215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_49
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 18
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6ca9d5d00d690f30800000000000000
+      internalID: 4542281549535095918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_50
+      rect:
+        serializedVersion: 2
+        x: 1115
+        y: 12
+        width: 36
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b66e5119efaca0890800000000000000
+      internalID: -7490951835472763285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_51
+      rect:
+        serializedVersion: 2
+        x: 1416
+        y: 29
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c77518b9cfe49100800000000000000
+      internalID: 113979540246984644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_52
+      rect:
+        serializedVersion: 2
+        x: 1424
+        y: 33
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0459b225670b2ef20800000000000000
+      internalID: 3450514286750438720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_53
+      rect:
+        serializedVersion: 2
+        x: 1484
+        y: 23
+        width: 19
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: babce1a65c535e000800000000000000
+      internalID: 64516891671972779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_54
+      rect:
+        serializedVersion: 2
+        x: 1516
+        y: 12
+        width: 24
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d34cacf08c69c8710800000000000000
+      internalID: 1696896945614406717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_55
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 15
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01437d3e7d4c73bf0800000000000000
+      internalID: -344590414951009264
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_56
+      rect:
+        serializedVersion: 2
+        x: 732
+        y: 15
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4b6e2be25cd75360800000000000000
+      internalID: 7158432381419809614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_57
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 15
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f8921f222435f300800000000000000
+      internalID: 285191472831174902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_58
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 18
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d712f7a6a66bb82a0800000000000000
+      internalID: -6734088249632939651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_59
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 15
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 548579733d6326d30800000000000000
+      internalID: 4423158064829913157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_60
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 17
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f25d1d91f0d7a800800000000000000
+      internalID: 623696809555743474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_61
+      rect:
+        serializedVersion: 2
+        x: 1335
+        y: 17
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b722f72f4e0411420800000000000000
+      internalID: 2598929812034626171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_62
+      rect:
+        serializedVersion: 2
+        x: 1697
+        y: 17
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f073eeb2ba7313a0800000000000000
+      internalID: -6695873312844451593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_63
+      rect:
+        serializedVersion: 2
+        x: 1713
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55621e868274ca400800000000000000
+      internalID: 336722311029794389
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_64
+      rect:
+        serializedVersion: 2
+        x: 1816
+        y: 13
+        width: 29
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e77b75e7df2437b0800000000000000
+      internalID: -5245515061665237019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_65
+      rect:
+        serializedVersion: 2
+        x: 1864
+        y: 17
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f53c91255cdef6500800000000000000
+      internalID: 391793124346282847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garden_Edge_66
+      rect:
+        serializedVersion: 2
+        x: 1542
+        y: 7
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aac5f4d6655a83af0800000000000000
+      internalID: -416401174912082774
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Garden_Edge_0: 7771516208295335179
+      Garden_Edge_1: 6260822654383947395
+      Garden_Edge_10: -4633895410867289761
+      Garden_Edge_11: 1779316322671144957
+      Garden_Edge_12: -1808812360106729843
+      Garden_Edge_13: 7994057117217524295
+      Garden_Edge_14: 7878200106923056232
+      Garden_Edge_15: 7680126667539857435
+      Garden_Edge_16: 8526105066344444734
+      Garden_Edge_17: -6262889198944132989
+      Garden_Edge_18: 3403807796997043564
+      Garden_Edge_19: -5088293067631443343
+      Garden_Edge_2: 8248822086731881100
+      Garden_Edge_20: -2491255217156381263
+      Garden_Edge_21: -4037709578599489618
+      Garden_Edge_22: 2569702807112778029
+      Garden_Edge_23: -7873956738785668629
+      Garden_Edge_24: 4364162601177470066
+      Garden_Edge_25: 527173882969943706
+      Garden_Edge_26: 2484785222701629811
+      Garden_Edge_27: -2047936293070297718
+      Garden_Edge_28: -8310652764237278228
+      Garden_Edge_29: -2664875679448694303
+      Garden_Edge_3: -376340048315061037
+      Garden_Edge_30: 8279123189494189575
+      Garden_Edge_31: 7683598019200061523
+      Garden_Edge_32: -3964065635546811450
+      Garden_Edge_33: -2340561110722820409
+      Garden_Edge_34: 1711375821485211406
+      Garden_Edge_35: -681253361771636781
+      Garden_Edge_36: -2138192606366464347
+      Garden_Edge_37: -1875451383697611172
+      Garden_Edge_38: 5207273714040896235
+      Garden_Edge_39: -8042490481067021091
+      Garden_Edge_4: 6466237133976441247
+      Garden_Edge_40: 5146278646413573187
+      Garden_Edge_41: -6224885335074534643
+      Garden_Edge_42: 3590437526115593452
+      Garden_Edge_43: -6665708205444189305
+      Garden_Edge_44: 2129546576796827131
+      Garden_Edge_45: -5930258832626385981
+      Garden_Edge_46: -6355625741532749498
+      Garden_Edge_47: 959998922370412210
+      Garden_Edge_48: -2621966023438259215
+      Garden_Edge_49: 4542281549535095918
+      Garden_Edge_5: -4628755179641211585
+      Garden_Edge_50: -7490951835472763285
+      Garden_Edge_51: 113979540246984644
+      Garden_Edge_52: 3450514286750438720
+      Garden_Edge_53: 64516891671972779
+      Garden_Edge_54: 1696896945614406717
+      Garden_Edge_55: -344590414951009264
+      Garden_Edge_56: 7158432381419809614
+      Garden_Edge_57: 285191472831174902
+      Garden_Edge_58: -6734088249632939651
+      Garden_Edge_59: 4423158064829913157
+      Garden_Edge_6: 1169230972524187124
+      Garden_Edge_60: 623696809555743474
+      Garden_Edge_61: 2598929812034626171
+      Garden_Edge_62: -6695873312844451593
+      Garden_Edge_63: 336722311029794389
+      Garden_Edge_64: -5245515061665237019
+      Garden_Edge_65: 391793124346282847
+      Garden_Edge_66: -416401174912082774
+      Garden_Edge_7: 4388400600580931127
+      Garden_Edge_8: -1771015233746262995
+      Garden_Edge_9: -8534049223102135275
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
