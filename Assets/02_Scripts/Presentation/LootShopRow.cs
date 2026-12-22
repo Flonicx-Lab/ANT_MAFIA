@@ -3,6 +3,8 @@ using UnityEngine;
 // 장물 하나를 열고 놓는 상점 줄이다.
 public class LootShopRow : MonoBehaviour
 {
+    public const string PlacingClosedText = "달을 열어 더 놓지 않는다";
+
     private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차", "달" };
 
     [SerializeField] private ShopRow _row;
@@ -72,6 +74,11 @@ public class LootShopRow : MonoBehaviour
         if (_kind > _game.UnlockedLoot + 1)
         {
             return CreateLockedContent($"{s_lootNames[(int)_kind - 1]}부터 연다");
+        }
+
+        if (_game.IsPlacingClosed && _kind != LootKind.Moon)
+        {
+            return CreateLockedContent(PlacingClosedText);
         }
 
         ShopRowContent content = new()
