@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 판이 끝나면 첫 개미와 군단, 다섯 표적, 결산 값, 서버 기록과 랭킹을 보여 주고, 닉네임 입력, 다시 보내기, 새 판, 로그아웃 요청을 전한다.
+// 결산에서 첫 개미와 군단, 다섯 표적, 서버 기록과 랭킹을 보여 주고, 닉네임 입력, 다시 보내기, 새 판, 로그아웃 요청을 전한다.
 public class ResultPanel : MonoBehaviour
 {
     private const float StampIntervalSeconds = 0.3f;
@@ -15,7 +15,6 @@ public class ResultPanel : MonoBehaviour
     private const int SecondsPerMinute = 60;
 
     [Header("화면")]
-    [SerializeField] private RunDirector _director;
     [SerializeField] private RunFinisher _finisher;
     [SerializeField] private GameObject _panel; // 이 컴포넌트와 다른 오브젝트여야 숨긴 동안에도 이벤트를 받는다
     [SerializeField] private Image _firstAnt;
@@ -23,9 +22,6 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private GameObject[] _targetStamps; // 서버 기획표 단계 순서
 
     [Header("결산 값")]
-    [SerializeField] private TMP_Text _revenueLabel;
-    [SerializeField] private TMP_Text _peakSquadLabel;
-    [SerializeField] private TMP_Text _maturityLabel;
     [SerializeField] private TMP_Text _clearTimeLabel;
     [SerializeField] private Button _retryButton;
     [SerializeField] private Button _newRunButton;
@@ -43,7 +39,6 @@ public class ResultPanel : MonoBehaviour
 
     private void OnEnable()
     {
-        _director.RunFinished += Show;
         _finisher.StatusChanged += RefreshRecord;
         _retryButton.onClick.AddListener(_finisher.Retry);
         _nicknameButton.onClick.AddListener(OnNicknameClicked);
@@ -53,7 +48,6 @@ public class ResultPanel : MonoBehaviour
 
     private void OnDisable()
     {
-        _director.RunFinished -= Show;
         _finisher.StatusChanged -= RefreshRecord;
         _retryButton.onClick.RemoveListener(_finisher.Retry);
         _nicknameButton.onClick.RemoveListener(OnNicknameClicked);
@@ -67,27 +61,29 @@ public class ResultPanel : MonoBehaviour
         _session = session;
     }
 
-    private void Show()
+    public void Show(int antCount)
     {
-        ProgressSnapshot snapshot = _director.CreateSnapshot();
-        _revenueLabel.text = $"총매출 ${snapshot.Revenue.Amount:0.##}";
-        _peakSquadLabel.text = $"최대 군단 규모 {snapshot.PeakSquadCount}조";
-        _maturityLabel.text = $"성숙 {snapshot.MaturityCount}번";
+        // 두 번 열면 군단이 겹쳐 그려진다.
+        if (_panel.activeSelf)
+        {
+            return;
+        }
+
         _nicknameGroup.SetActive(false);
         _rankingLabel.text = string.Empty;
         _panel.SetActive(true);
 
-        BuildArmy(snapshot.Squads.Count);
+        BuildArmy(antCount);
         RefreshRecord();
         StartCoroutine(StampTargetsRoutine());
     }
 
     // 군단 개미는 첫 개미를 그대로 복제하고 격자 칸을 첫 개미 크기에 맞춰, 둘이 같은 배율로 보인다.
-    private void BuildArmy(int squadCount)
+    private void BuildArmy(int antCount)
     {
         _armyGrid.cellSize = _firstAnt.rectTransform.sizeDelta;
 
-        for (int i = 0; i < squadCount; i++)
+        for (int i = 0; i < antCount; i++)
         {
             Instantiate(_firstAnt, _armyGrid.transform);
         }
