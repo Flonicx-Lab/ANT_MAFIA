@@ -34,6 +34,7 @@ public class HeistAntView : MonoBehaviour
     private float _dropRatio;
     private float _dropDuration;
     private bool _isHolding;
+    private decimal _cargoAmount;
     private int _slot;
     private AntState _shownState;
     private double _biteSeconds;
@@ -43,6 +44,9 @@ public class HeistAntView : MonoBehaviour
     public LootBiteView Spot { get; private set; }
     public bool IsBiting => Ant.State == AntState.Biting;
     public bool IsDropping { get; private set; }
+
+    // 엔진은 이미 받았지만 화면에서는 아직 입에 문 돈이다.
+    public decimal ArrivingAmount => IsDropping && _isHolding ? _cargoAmount : 0m;
 
     private Vector2 Position
     {
@@ -182,6 +186,7 @@ public class HeistAntView : MonoBehaviour
         _body.SetMouthOpen(true);
         _body.SetPieceShown(true);
         _isHolding = true;
+        _cargoAmount = Ant.CargoAmount;
         _crumbs.Burst(mouth, Position.y, TearCrumbs);
 
         if (Spot != null)
@@ -218,7 +223,7 @@ public class HeistAntView : MonoBehaviour
         _isHolding = false;
         _body.SetPieceShown(false);
         _body.SetMouthOpen(false);
-        _hole.Drop(MouthPosition);
+        _hole.Drop(MouthPosition, _cargoAmount);
     }
 
     private void ReleaseSpot()

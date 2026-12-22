@@ -11,10 +11,13 @@ public class CrateRowView : MonoBehaviour
     private const float LiftHeight = 0.55f;
     private const float CarrierDrop = 0.75f; // 든 상자 아래로 개미의 몸이 보이는 깊이다
     private const int CarryOrder = 1500;
+    // 덮개보다 앞, 땅의 앞 가장자리보다 뒤다. 단면선을 넘는 상자 밑동은 가장자리에 가려진다.
+    private const int RestOrder = -1970;
     private const int CarrierOrder = 1900;
 
     [SerializeField] private Transform[] _crates; // 위에서 아래 순서다
     [SerializeField] private Transform _tagAnchor;
+    [SerializeField] private SortingGroup _sorting;
 
     private readonly List<AntBodyView> _carriers = new();
     private Vector3[] _homes;
@@ -49,6 +52,7 @@ public class CrateRowView : MonoBehaviour
             RestCrate(_crates[i]);
         }
 
+        _sorting.sortingOrder = RestOrder;
         gameObject.SetActive(isShown);
     }
 
@@ -69,7 +73,8 @@ public class CrateRowView : MonoBehaviour
         }
 
         Vector2[] starts = System.Array.ConvertAll(_crates, crate => (Vector2)crate.position);
-        System.Array.ForEach(_crates, Lift);
+        System.Array.ForEach(_crates, HideShadow);
+        _sorting.sortingOrder = CarryOrder;
 
         for (float elapsed = 0f; elapsed < CarrySeconds; elapsed += Time.deltaTime)
         {
@@ -124,12 +129,10 @@ public class CrateRowView : MonoBehaviour
         _carriers.Clear();
     }
 
-    // 든 상자는 다른 것 위에 그리고, 바닥에 남으면 떠 보이는 그림자는 지운다. 첫 자식이 그림자다.
-    private static void Lift(Transform crate)
+    // 든 상자의 그림자가 바닥에 남으면 상자가 떠 보인다. 첫 자식이 그림자다.
+    private static void HideShadow(Transform crate)
     {
         crate.GetChild(0).gameObject.SetActive(false);
-        SpriteRenderer art = crate.GetChild(1).GetComponent<SpriteRenderer>();
-        art.sortingOrder += CarryOrder;
     }
 
     private static void Step(AntBodyView carrier, Vector2 position)

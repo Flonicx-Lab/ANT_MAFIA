@@ -18,7 +18,7 @@ public class ClothHemView : MonoBehaviour
     private static readonly float[] s_rightRatios = { 0.422f, 0.417f, 0.415f, 0.416f, 0.417f };
 
     [SerializeField] private SpriteRenderer _ground;
-    [SerializeField] private int _sortingOrder = -2800;
+    [SerializeField] private int _sortingOrder = -1940;
 
     private readonly List<Vector3> _vertices = new();
     private readonly List<Vector2> _uvs = new();
