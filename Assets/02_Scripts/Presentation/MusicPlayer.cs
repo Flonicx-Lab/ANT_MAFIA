@@ -98,9 +98,10 @@ public class MusicPlayer : MonoBehaviour
         }
     }
 
-    // 결산의 곡을 한 번만 튼다. 비어 있으면 배경음만 잦아든다.
+    // 결산의 곡을 한 번만 튼다. 비어 있으면 배경음만 잦아든다. 앞서 난 함성에 물러나지 않아야 신문이 놓이는 북이 들린다.
     public void PlayClear()
     {
+        _ducks.Clear();
         _overlapSeconds = 0f;
         SwitchTo(_clearClip, false);
     }

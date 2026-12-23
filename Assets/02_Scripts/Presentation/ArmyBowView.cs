@@ -11,10 +11,8 @@ public class ArmyBowView : MonoBehaviour
     private const float BowUpSeconds = 0.3f;
     private const float BowDegrees = 17f;
     private const float BowSquash = -0.1f;
-    private const float HeightInCrew = 9f; // 달 구역에서의 이 높이가 자리의 높이에 다 들어온다
-
-    // 자리의 왼쪽 아래에서 잰 발의 자리다. 큰 사슴벌레와 사마귀가 뒤에 선다.
-    private static readonly Vector2[] s_places = { new(0.24f, 0.12f), new(0.28f, 0.53f), new(0.7f, 0.12f), new(0.74f, 0.5f) };
+    private const float HeightInCrew = 6f; // 달 구역에서의 이 높이가 자리의 높이에 다 들어온다
+    private const float FootRatio = 0.14f; // 자리의 아래에서 잰 발의 높이다
 
     [SerializeField] private HenchmanView[] _views; // Henchman 순서의, 달 구역에서 일하던 몸이다
 
@@ -33,19 +31,19 @@ public class ArmyBowView : MonoBehaviour
         }
     }
 
-    public void Show(IReadOnlyList<Henchman> hired, Rect area)
+    // 산 순서대로 한 줄로 고르게 세운다.
+    public void Show(IReadOnlyList<Henchman> hired, Rect area, Transform crew)
     {
-        foreach (Henchman henchman in hired)
+        for (int i = 0; i < hired.Count; i++)
         {
-            // 캔버스의 자식으로 두면 캔버스 배율만큼 작아진다.
-            HenchmanView view = Instantiate(_views[(int)henchman]);
+            HenchmanView view = Instantiate(_views[(int)hired[i]], crew);
             view.transform.localScale *= area.height / HeightInCrew;
             view.gameObject.SetActive(true);
             _standing.Add(view);
             _poses.Add(new HenchmanPose
             {
-                Foot = area.min + Vector2.Scale(area.size, s_places[(int)henchman]),
-                Order = StandOrder + (henchman is Henchman.Fly or Henchman.Roach ? 2 : 0)
+                Foot = area.min + Vector2.Scale(area.size, new Vector2((i + 0.5f) / hired.Count, FootRatio)),
+                Order = StandOrder + (i * 2) // 그림자가 한 칸 뒤를 쓴다
             });
         }
     }

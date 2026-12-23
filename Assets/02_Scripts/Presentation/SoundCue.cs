@@ -57,6 +57,8 @@ public enum SoundCue
     DoorKnock,
     SlotShut,
     Unbolt,
+    Newspaper,
+    Flash,
 
     // 여기부터는 Henchman 순서다.
     MoonFly,

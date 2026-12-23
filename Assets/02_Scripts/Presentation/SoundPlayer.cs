@@ -10,7 +10,7 @@ public class SoundPlayer : MonoBehaviour
     private const float QuietRatio = 0.45f; // 자주 되풀이되는 큰 소리를 줄이는 정도다
     private const int TributeCount = 3;
     private const float TributeGapSeconds = 0.25f;
-    private const float StageMusicRatio = 0.3f; // 북이나 도장이 들려야 하는 동안의 배경음이다
+    private const float StageMusicRatio = 0.3f; // 북이 들려야 하는 동안의 배경음이다
     private const float FightFadeSeconds = 0.3f;
     private const float TailFadeSeconds = 0.35f;
     private const float CutSeconds = 0.05f; // 나던 효과음을 딸깍거리지 않게 끊는 시간이다
@@ -99,14 +99,12 @@ public class SoundPlayer : MonoBehaviour
     // 주인이 말하는 동안 배경음이 조금 물러난다.
     public void SetSpeaking(bool isSpeaking) => _music.SetSpeaking(isSpeaking);
 
-    // 도장을 다 찍을 때까지 결산의 곡을 낮춘다.
+    // 신문이 곡의 박자에 맞춰 펼쳐지므로 곡을 낮추지 않는다. 도장이 나는 동안만 스스로 물러난다.
     public void BeginResult()
     {
-        _music.SetStageRatio(StageMusicRatio);
+        _music.SetStageRatio(1f);
         _music.PlayClear();
     }
-
-    public void EndStamps() => _music.SetStageRatio(1f);
 
     // 배경음과 나고 있던 효과음까지 끈다. EndSilence를 부를 때까지 새 효과음도 나지 않는다.
     public void BeginSilence()
@@ -139,6 +137,9 @@ public class SoundPlayer : MonoBehaviour
 
     // 먼지가 걷힐 때 싸움 소리도 함께 그친다.
     public void EndFight() => StartCoroutine(FadeRoutine(SoundCue.Fight, FightFadeSeconds));
+
+    // 화면을 건너뛰어 맞지 않게 된 소리를 끊는다. 제 AudioSource가 있는 소리만 끊는다.
+    public void Cut(SoundCue cue) => StartCoroutine(FadeRoutine(cue, CutSeconds));
 
     public void Play(SoundCue cue) => PlayEffect(cue, 1f, 1f);
 

@@ -7,8 +7,6 @@ using UnityEngine.UI;
 // 달이 들어가면 구멍에서 돈이 터져 화면을 다 덮고, 그 돈이 쓸려 나가며 책상 위의 결산을 드러낸다.
 public class MoneyCurtainView : MonoBehaviour
 {
-    public const float SweepSeconds = 1.3f;
-
     private const int Columns = 9;
     private const int Rows = 6;
     private const int LayerCount = 2;
@@ -17,6 +15,7 @@ public class MoneyCurtainView : MonoBehaviour
     private const float FlySeconds = 0.6f;
     private const float SparkSeconds = 0.75f;
     private const float HoldSeconds = 0.2f;
+    private const float SweepSeconds = 1.3f; // 결산의 신문이 날아오기 전에 끝난다
     private const float ArcHeight = 260f;
     private const float SparkGravity = 1500f;
     private const float StartSize = 0.12f;
