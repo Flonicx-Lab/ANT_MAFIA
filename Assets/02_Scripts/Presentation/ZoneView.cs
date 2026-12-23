@@ -8,7 +8,7 @@ public class ZoneView : MonoBehaviour
     private const float HoleMinRatio = 0.7f;
     private const float HoleGrowthRatio = 0.5f;
     private const float HoleHalfHeight = 0.53f;
-    private const float TagGapPixels = 26f;
+    private const float TagGapPixels = -6f; // 끈의 고리가 구멍 테두리에 걸치게 위로 올린다
     private const float ExitMargin = 3f;
     private const float BorderClearance = 1.7f; // 경계선부터 개미 발까지 비우는 폭이다
     private const float CloseUpZoom = 0.18f; // 장물로 다가갈 때 더하는 배율이다

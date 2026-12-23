@@ -1036,7 +1036,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: bed4b8aa1ed60aa47891ef9f6bdc86cb, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -1111,7 +1111,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: bed4b8aa1ed60aa47891ef9f6bdc86cb, type: 2}
   m_Color: {r: 0.9216, g: 0.8275, b: 0.6392, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -1200,7 +1200,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: bed4b8aa1ed60aa47891ef9f6bdc86cb, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -1208,8 +1208,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: b0695dee820b11d4b9359054156f3aa7, type: 3}
-  m_Type: 1
+  m_Sprite: {fileID: 21300000, guid: a464226d3cfb12e4591dd4eb5e3de428, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1289,9 +1289,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopRow
   _button: {fileID: 3514144987775058453}
   _surface: {fileID: 4001135488921360442}
-  _litSurface: {fileID: 21300000, guid: b0695dee820b11d4b9359054156f3aa7, type: 3}
-  _dimSurface: {fileID: 21300000, guid: 336ab00f0f936f448aef3ec614038c21, type: 3}
-  _lockedSurface: {fileID: 21300000, guid: 5e4f147efcda4c5428fe12150082dff1, type: 3}
+  _litSurface: {fileID: 21300000, guid: a464226d3cfb12e4591dd4eb5e3de428, type: 3}
+  _dimSurface: {fileID: 21300000, guid: aab686c2ce40f9d4ea8ccc7b95568a08, type: 3}
+  _lockedSurface: {fileID: 21300000, guid: 369d61888dcca3942b178f73236cbed8, type: 3}
   _icon: {fileID: 287713844648597882}
   _iconPlate: {fileID: 6625935854801624357}
   _nameLabel: {fileID: 3662492697131552795}
@@ -1327,8 +1327,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.55}
-  m_EffectDistance: {x: 0, y: -2.5}
+  m_EffectColor: {r: 0.1, g: 0.024, b: 0.035, a: 0.6}
+  m_EffectDistance: {x: 1, y: -2.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &6146887886055404756
 MonoBehaviour:
@@ -1342,6 +1342,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Shadow
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.3}
-  m_EffectDistance: {x: 0, y: -5}
+  m_EffectColor: {r: 0.1, g: 0.024, b: 0.035, a: 0.35}
+  m_EffectDistance: {x: 2, y: -5}
   m_UseGraphicAlpha: 1
