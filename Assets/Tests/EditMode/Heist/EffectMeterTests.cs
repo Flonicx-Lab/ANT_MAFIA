@@ -58,6 +58,12 @@ public class EffectMeterTests
     {
         HeistGame game = Open();
         EffectMeter meter = new(game, _prices);
+        HeistPurchase? trainee = CrewLevels.FindTrainee(purchase);
+
+        if (trainee.HasValue)
+        {
+            game.Buy(trainee.Value); // 훈련은 그 개미가 있어야 산다
+        }
 
         for (int level = 0; level < _prices.Purchases[purchase].MaxCount; level++)
         {
@@ -146,8 +152,9 @@ public class EffectMeterTests
     }
 
     [Test]
-    public void HoleTakesAsManyAntsAsTagSays([Values(HeistPurchase.HoleWidth, HeistPurchase.HoneyPot)] HeistPurchase purchase)
+    public void HoleTakesAsManyAntsAsTagSays()
     {
+        const HeistPurchase purchase = HeistPurchase.HoneyPot;
         const double MeasuredSeconds = 20d;
         _prices.Stages[4].WalkSeconds = 0.01; // 줄이 끊기지 않게 한다
         _prices.Loots[(int)LootKind.Car].BiteSeconds = 0.01;

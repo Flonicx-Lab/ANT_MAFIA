@@ -9,6 +9,7 @@ public class LiftYard
     private const double BeatStepSeconds = 0.25d;
     private const double MoonStepSeconds = 0.85d; // 먼 길을 뛰어넘지 않고 다음 박자까지 이어 걷는다
     private const double BeatTipSeconds = 0.5d; // 구멍 앞에서 기우는 화면 시간이다
+    public const double SlipSeconds = 0.5d; // 구멍을 넓힌 뒤 걸려 있던 장물이 미끄러져 들어가는 시간이다
     private const double RevealPieceRatio = 0.5d; // 진짜 장물과 달은 이만큼 남았을 때 들 수 있다
     private const double TreasureCrewRatio = 3d; // 진짜 장물에는 필요한 힘보다 많이 불러 다 함께 훔친다
     private const double WeightPower = 3d; // 온전할수록 이만큼 가파르게 무거워, 절반보다 많으면 센 무리만 든다
@@ -83,7 +84,7 @@ public class LiftYard
     public bool CanLift(Loot loot)
     {
         // 싸우는 동안 산 개미가 장물을 들고 나서지 않게 한다.
-        if (loot.IsBeingLifted || loot.RemainingPieces == 0 || _crew.IsFighting)
+        if (loot.IsBeingLifted || loot.IsJammed || loot.RemainingPieces == 0 || _crew.IsFighting)
         {
             return false;
         }
@@ -131,7 +132,7 @@ public class LiftYard
     // 연쇄로 드는 것은 누를 필요가 없어야 하므로, 박자를 맞춰야 하는 종류는 들지 않는다.
     public bool StartChained(Loot loot, StageSpec stage)
     {
-        return !NeedsBeat(loot.Kind) && Start(loot, stage) == HeistFailure.None;
+        return !NeedsBeat(loot.Kind) && _stats.FitsHole(loot.Kind) && Start(loot, stage) == HeistFailure.None;
     }
 
     // 마지막 박자는 구멍에 다 들어갈 때까지 연다.
@@ -160,7 +161,7 @@ public class LiftYard
     {
         foreach (Loot loot in _table.Loots)
         {
-            if (loot.IsBeingLifted)
+            if (loot.IsBeingLifted || loot.IsJammed)
             {
                 loot.PutDown();
             }
@@ -189,6 +190,12 @@ public class LiftYard
                 continue;
             }
 
+            if (loot.IsJammed)
+            {
+                SlipIfFits(loot);
+                continue;
+            }
+
             loot.AdvanceLiftable(CanLift(loot), seconds);
             KeepForPlayer(loot);
             LiftIfReady(loot, stageIndex);
@@ -206,9 +213,10 @@ public class LiftYard
     }
 
     // 누른 장물은 바로, 한 번 훔친 종류는 붉은 빛이 보일 만큼 기다렸다 저절로 든다. 달은 눌러야만 든다.
+    // 구멍에 걸릴 장물은 저절로 들지 않는다.
     public void LiftIfReady(Loot loot, int stageIndex)
     {
-        bool isAutoReady = (HasLifted(loot.Kind) || SideLoot.IsSide(loot.Kind))
+        bool isAutoReady = (HasLifted(loot.Kind) || SideLoot.IsSide(loot.Kind)) && _stats.FitsHole(loot.Kind)
             && loot.LiftableSeconds >= _prices.Tuning.BossDelaySeconds;
 
         if (loot.Kind == LootKind.Moon || (!loot.IsMarked && !isAutoReady))
@@ -284,14 +292,27 @@ public class LiftYard
 
     private void Finish(Loot loot)
     {
-        int pieces = loot.AdvanceLift();
-
-        if (pieces == 0)
+        if (!loot.AdvanceLift())
         {
             return;
         }
 
+        if (!_stats.FitsHole(loot.Kind))
+        {
+            loot.Jam();
+            _crew.Dismiss(loot);
+            return;
+        }
+
         Remember(loot.Kind);
-        _onArrived(loot, pieces);
+        _onArrived(loot, loot.TakePieces(loot.RemainingPieces));
+    }
+
+    private void SlipIfFits(Loot loot)
+    {
+        if (_stats.FitsHole(loot.Kind))
+        {
+            loot.StartLift(SlipSeconds);
+        }
     }
 }

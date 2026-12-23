@@ -29,6 +29,7 @@ public class SideLootTests
         snapshot.OpenedSideLoots = SideLoot.Kinds.Where(kind => SideLoot.GetHome(kind) <= unlocked).ToArray();
         snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], antCount).ToArray();
         snapshot.Loots = loots;
+        snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { [HeistPurchase.HoleWidth] = 4 };
 
         return HeistGame.Restore(_prices, new Random(1), snapshot);
     }

@@ -201,6 +201,7 @@ public class CardDeckTests
         _prices.Tuning.CardFirstPieces = 1;
         HeistSnapshot snapshot = _game.CreateSnapshot();
         snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = 2 } };
+        snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { [HeistPurchase.HoleWidth] = 4 };
         _game = HeistGame.Restore(_prices, new Random(1), snapshot);
         _game.Advance(0.1);
         Assert.That(_game.LiftMoon(), Is.EqualTo(HeistFailure.None));
@@ -248,6 +249,7 @@ public class CardDeckTests
     {
         HeistSnapshot snapshot = _game.CreateSnapshot();
         snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = 2 } };
+        snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { [HeistPurchase.HoleWidth] = 4 };
         _game = HeistGame.Restore(_prices, new Random(1), snapshot);
         _game.Advance(0.1);
         Loot moon = _game.Loots[0];

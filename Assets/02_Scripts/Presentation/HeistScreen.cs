@@ -5,6 +5,7 @@ using UnityEngine;
 public class HeistScreen : MonoBehaviour
 {
     private const int GoneCrumbs = 16;
+    private const float TrainedGrowth = 0.08f; // 훈련할 때마다 몸이 커져 산 티가 난다
 
     [SerializeField] private ShopPanel _shopPanel;
     [SerializeField] private GameObject _priceTags; // 값표는 스스로 다시 켜지므로 묶음째 끈다
@@ -95,7 +96,7 @@ public class HeistScreen : MonoBehaviour
         }
 
         SpawnNewLoots(true);
-        _lootViews.ForEach(view => view.Lift.Follow());
+        _lootViews.ForEach(view => view.Lift.Follow(_game.Stats.FitsHole(view.Loot.Kind)));
         SyncAnts();
         _capoMerge.Follow(Time.deltaTime);
         _moonBridge.Follow(Time.deltaTime);
@@ -111,7 +112,7 @@ public class HeistScreen : MonoBehaviour
         _stealCall.Follow(_lootViews, _beat.IsCueing ? beatLoot : null);
         LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
         _zone.KeepPressable(pressable);
-        _upgradeCall.Follow(pressable != null, Time.deltaTime);
+        _upgradeCall.Follow(pressable != null);
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(Ants, _helpers, _lootViews);
         _hideout.Follow(Time.deltaTime);
@@ -372,15 +373,10 @@ public class HeistScreen : MonoBehaviour
 
     private void FollowMapGoods()
     {
-        if (_goods.Slide != null)
-        {
-            _goods.Slide.Follow(_game.SlideCargos);
-        }
-
         if (_game.Market.GetCount(ShopItem.HoneyRoad) > 0)
         {
             _traffic.HoleTrail.Pack();
-            _traffic.SlideTrail.Pack();
+            _traffic.FarTrail.Pack();
             _honeyRoad.Follow(_traffic, _lootViews, Time.deltaTime);
         }
     }
@@ -410,6 +406,7 @@ public class HeistScreen : MonoBehaviour
         foreach (HeistAntView view in Ants)
         {
             view.Gear.Wear(_game.Market);
+            view.TrainedRatio = 1f + (TrainedGrowth * _game.Levels.CountTrainings(view.Ant.Kind));
             view.ObserveState();
             ChooseSpot(view);
             view.Watched = FindWatched();

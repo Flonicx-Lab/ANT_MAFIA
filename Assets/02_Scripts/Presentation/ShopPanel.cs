@@ -29,6 +29,7 @@ public class ShopPanel : MonoBehaviour
     [SerializeField] private LootShopRow[] _lootRows;
     [SerializeField] private CrewShopRow[] _crewRows;
     [SerializeField] private CapoShopRow _capoRow;
+    [SerializeField] private ShopRowStack _crewStack;
     [SerializeField] private MarketShopRow[] _marketRows;
 
     private HeistGame _game;
@@ -108,6 +109,7 @@ public class ShopPanel : MonoBehaviour
     private void SelectTab(Button selectedTab)
     {
         Button[] tabs = { _lootTab, _crewTab, _marketTab };
+        Array.ForEach(_crewRows, row => row.Retire());
 
         for (int i = 0; i < tabs.Length; i++)
         {
@@ -129,6 +131,11 @@ public class ShopPanel : MonoBehaviour
 
     private void Refresh()
     {
+        if (_shownStageIndex != _game.StageIndex)
+        {
+            Array.ForEach(_crewRows, row => row.Retire());
+        }
+
         _shownBalance = _game.Balance.Amount;
         _shownDebt = _game.Debt.Amount;
         _shownFreeCells = _game.FreeCells;
@@ -141,6 +148,7 @@ public class ShopPanel : MonoBehaviour
         _debtLabel.text = $"외상 {_game.Debt.ToCostText()}";
         Array.ForEach(_lootRows, row => row.Refresh());
         Array.ForEach(_crewRows, row => row.Refresh());
+        _crewStack.Arrange();
         Array.ForEach(_marketRows, row => row.Refresh());
     }
 }

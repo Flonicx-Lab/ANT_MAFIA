@@ -66,7 +66,7 @@ public class LootTable
 
         foreach (Loot loot in _loots)
         {
-            bool isCandidate = !loot.IsBeingLifted && !loot.IsKept && loot.RemainingPieces > 0
+            bool isCandidate = loot.CanBeBitten && loot.RemainingPieces > 0
                 && !SideLoot.IsWholeOnly(loot.Kind) && (loot.IsReachable || antKind != ColonyAntKind.Winged)
                 && hasRoom(loot);
 
@@ -86,7 +86,7 @@ public class LootTable
 
         foreach (Loot loot in _loots)
         {
-            bool canBite = !loot.IsBeingLifted && !loot.IsKept && !SideLoot.IsWholeOnly(loot.Kind);
+            bool canBite = loot.CanBeBitten && !SideLoot.IsWholeOnly(loot.Kind);
             spots += canBite ? _specs[(int)loot.Kind].BiteSpots : 0;
         }
 

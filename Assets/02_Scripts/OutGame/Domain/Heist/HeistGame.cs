@@ -47,7 +47,6 @@ public class HeistGame
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
-    public IReadOnlyList<SlideCargo> SlideCargos => _crew.SlideCargos;
     public double HoneyPotShare => _stats.CalculateHoneyPotShare(IsHoleBlocked);
 
     // 통째로 든 장물이 첫 구멍을 지나는 중이다.
@@ -72,7 +71,7 @@ public class HeistGame
         {
             int lootIndex = Math.Min((int)UnlockedLoot, (int)LootKind.Car);
 
-            return _prices.Loots[lootIndex].PiecePrice * (1 + Levels.GetCount(HeistPurchase.Mouth));
+            return _prices.Loots[lootIndex].PiecePrice * (1 + Levels.GetCappedCount(HeistPurchase.Mouth));
         }
     }
 
@@ -97,7 +96,7 @@ public class HeistGame
         _crew = new AntCrew(prices, _stats, _table);
         _placing = new PlacingDesk(prices, _locks, _table, _turf, _purse, Market);
         Capos = new CapoRanks(prices.Tuning, _crew, _purse);
-        War = new TurfWar(_turf, _crew, random);
+        War = new TurfWar(_turf, _crew, _stats, random);
         _lifts = new LiftYard(prices, _stats, _crew, _table, OnLootArrived);
         _table.Emptied += _placing.CountTheft;
         _crew.LockBroken += OnCrewLockBroken;
@@ -110,7 +109,7 @@ public class HeistGame
         }
     }
 
-    // 저장한 판을 되살린다. 개미가 물고 있던 짐과 미끄럼틀 위의 짐은 이미 바닥 돈에 들어 있고, 들던 장물은 내려놓은 상태가 된다.
+    // 저장한 판을 되살린다. 개미가 물고 있던 짐은 이미 바닥 돈에 들어 있고, 들던 장물은 내려놓은 상태가 된다.
     public static HeistGame Restore(HeistPriceTable prices, Random random, HeistSnapshot snapshot)
     {
         HeistGame game = new(prices, random);
@@ -119,7 +118,7 @@ public class HeistGame
         return game;
     }
 
-    // 물고 있는 짐과 미끄럼틀 위의 짐은 바닥 돈에 더해 담고, 이 판의 바닥 돈은 바꾸지 않는다.
+    // 물고 있는 짐은 바닥 돈에 더해 담고, 이 판의 바닥 돈은 바꾸지 않는다.
     public HeistSnapshot CreateSnapshot()
     {
         return new HeistSnapshot
@@ -217,7 +216,7 @@ public class HeistGame
     // 화면이 오는 개미를 미리 보낼 때도 엔진과 같은 순서로 고른다.
     public Loot FindBiteTarget(ColonyAntKind antKind, Predicate<Loot> hasRoom) => _table.FindBiteTarget(antKind, hasRoom);
 
-    public bool IsSlideLoot(Loot loot) => _stats.IsSlideLoot(loot);
+    public bool UsesSecondHole(Loot loot) => _stats.UsesSecondHole(loot.Kind);
 
     public decimal GetPiecePrice(Loot loot) => _stats.CalculatePiecePrice(loot, _prices.Loots[(int)loot.Kind]);
 
@@ -247,7 +246,7 @@ public class HeistGame
 
         if (failure == HeistFailure.None)
         {
-            failure = Pay(Levels.GetCost(purchase));
+            failure = Pay(GetCost(purchase));
         }
 
         if (failure != HeistFailure.None)
@@ -259,6 +258,16 @@ public class HeistGame
         ApplyPurchase(purchase);
 
         return HeistFailure.None;
+    }
+
+    // 달이 구멍에 걸리면 더 벌 길이 없다. 넓힐 돈이 모자라면 있는 돈만 받아 판이 막히지 않게 한다.
+    public Money GetCost(HeistPurchase purchase)
+    {
+        Money cost = Levels.GetCost(purchase);
+        bool isLastResort = purchase == HeistPurchase.HoleWidth && !Balance.CanAfford(cost)
+            && _table.Find(LootKind.Moon) is { IsJammed: true };
+
+        return isLastResort ? Balance : cost;
     }
 
     public HeistFailure BuyShopItem(ShopCategory category)
@@ -429,7 +438,10 @@ public class HeistGame
 
     private bool IsOutOfReach(Loot loot)
     {
-        return SideLoot.IsWholeOnly(loot.Kind) && !loot.IsBeingLifted && !_lifts.CanLift(loot);
+        bool isStuckWhole = SideLoot.IsWholeOnly(loot.Kind) && !loot.IsBeingLifted
+            && !(_lifts.CanLift(loot) && _stats.FitsHole(loot.Kind));
+
+        return loot.IsJammed || isStuckWhole;
     }
 
     // 가방 안의 돈은 구멍을 거치지 않고 그 자리에서 쏟아진다.

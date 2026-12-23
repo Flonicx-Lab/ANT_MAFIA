@@ -85,7 +85,7 @@ public class HeistGameTests
         _prices.Purchases[HeistPurchase.Collector].StageIndex = 1;
         _prices.Purchases[HeistPurchase.Collector].FirstCost = 130m;
         HeistGame game = CreateGame();
-        Earn(game, 20m);
+        Earn(game, _prices.Stages[1].ExpandCost);
         game.ExpandStage();
         Earn(game, 130m);
         Assert.That(game.Buy(HeistPurchase.Collector), Is.EqualTo(HeistFailure.None));
@@ -245,9 +245,10 @@ public class HeistGameTests
         Assert.That(stats.CalculateHoneyPotShare(false), Is.Zero);
 
         levels.Add(HeistPurchase.HoneyPot);
-        levels.Add(HeistPurchase.HoleWidth);
+        levels.Add(HeistPurchase.HoleWidth); // 넓힌 굴은 큰 장물만 받고 줄은 줄이지 않는다
 
-        Assert.That(stats.CalculateHoneyPotShare(false), Is.EqualTo(1.3 / 3.3).Within(0.0001));
+        double added = _prices.Tuning.HoneyPotRate;
+        Assert.That(stats.CalculateHoneyPotShare(false), Is.EqualTo(added / (1d + added)).Within(0.0001));
         Assert.That(stats.CalculateHoneyPotShare(true), Is.EqualTo(1d));
     }
 
@@ -362,7 +363,7 @@ public class HeistGameTests
     public void OpeningLootPlacesFirstOneForFree()
     {
         HeistGame game = CreateGame();
-        Earn(game, 20m);
+        Earn(game, _prices.Stages[1].ExpandCost);
         game.ExpandStage();
         decimal openCost = _prices.Loots[(int)LootKind.Donut].OpenCost;
         Earn(game, openCost);
@@ -484,6 +485,7 @@ public class HeistGameTests
         _prices.Tuning.BossDelaySeconds = 0.2;
         HeistSnapshot snapshot = CreateGame().CreateSnapshot();
         snapshot.LiftedKinds = new[] { LootKind.Sugar, LootKind.Car };
+        snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { [HeistPurchase.HoleWidth] = 4 };
         snapshot.Loots = Enum.GetValues(typeof(LootKind)).Cast<LootKind>().Where(kind => !SideLoot.IsSide(kind))
             .Select(kind => new HeistLootSnapshot { Kind = kind, RemainingPieces = 1 })
             .Append(new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 12 }).ToArray();
@@ -572,6 +574,6 @@ public class HeistGameTests
         Assert.That(market.GetCount(ShopItem.LeatherBag), Is.EqualTo(1));
         Assert.That(market.GetCount(ShopItem.SteelTeeth), Is.EqualTo(1));
         Assert.That(market.FindOffer(ShopCategory.Equipment), Is.EqualTo(ShopItem.WheelShoes));
-        Assert.That(market.FindOffer(ShopCategory.Map), Is.EqualTo(ShopItem.HoneyRoad));
+        Assert.That(market.FindOffer(ShopCategory.Map), Is.EqualTo(ShopItem.SecondHole));
     }
 }

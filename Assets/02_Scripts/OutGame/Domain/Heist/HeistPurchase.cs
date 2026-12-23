@@ -12,5 +12,9 @@ public enum HeistPurchase
     Crit,
     HoleWidth,
     Errand,
-    Boss
+    Boss,
+    SoldierTraining,
+    WingedTraining,
+    CollectorTraining,
+    HoneyPotTraining
 }

@@ -60,7 +60,6 @@ public class HeistMarketGoodsTests
     public void EveryAntWearsEachBoughtEquipment()
     {
         ColonyAnt worker = new(ColonyAntKind.Worker, 0d);
-        ColonyAnt soldier = new(ColonyAntKind.Soldier, 0d);
         ColonyAnt winged = new(ColonyAntKind.Winged, 0d);
         StageSpec stage = _prices.Stages[2];
         double walk = stage.WalkSeconds;
@@ -70,13 +69,12 @@ public class HeistMarketGoodsTests
             _market.Take(ShopCategory.Equipment);
         }
 
-        int added = _prices.Tuning.BagBiteAmount + _prices.Tuning.SteelTeethBiteAmount;
         double shoes = _prices.Tuning.WheelShoesWalkTimeRatio;
         double wings = _prices.Tuning.WingedWalkTimeRatio;
 
-        Assert.That(_stats.RollBiteAmount(worker, out _), Is.EqualTo(1 + added));
-        Assert.That(_stats.RollBiteAmount(soldier, out _), Is.EqualTo(_prices.Tuning.SoldierBiteAmount + added));
-        Assert.That(_stats.RollBiteAmount(winged, out _), Is.EqualTo(1 + added));
+        Assert.That(_stats.HasBag, Is.True);
+        Assert.That(_stats.CalculateTeethPace(2), Is.EqualTo(1d + _prices.Tuning.TeethPacePerBiter).Within(0.001));
+        Assert.That(_stats.CalculateTeethPace(100), Is.EqualTo(_prices.Tuning.TeethPaceLimit));
         Assert.That(_stats.CalculateReturnSeconds(worker, stage), Is.EqualTo(walk * shoes).Within(0.001));
         Assert.That(_stats.CalculateReturnSeconds(winged, stage), Is.EqualTo(walk * wings * shoes).Within(0.001));
         Assert.That(
@@ -107,67 +105,71 @@ public class HeistMarketGoodsTests
         Assert.That(market.FindNextStageIndex(ShopCategory.Equipment), Is.Null);
     }
 
+    // 배낭을 메면 같은 자리에서 두 번 물고 한 번에 나른다. 싣는 동안에도 값이 사라지지 않는다.
     [Test]
-    public void SlidePieceBecomesMoneyOnlyInHoleAndSurvivesReopen()
+    public void BagCarriesTwoBitesInOneTrip()
     {
-        HeistGame game = Open(snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Donut, 60) }, ShopItem.Slide);
+        HeistGame game = Open(
+            snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Donut, 60) }, ShopItem.LeatherBag);
 
-        RunUntil(game, () => game.SlideCargos.Count > 0);
-        decimal rolling = game.SlideCargos.Sum(cargo => cargo.Amount);
-        decimal carried = game.Ants.Sum(ant => ant.CargoAmount);
+        RunUntil(game, () => game.Ants.Any(ant => ant.BagPieces > 0));
+        ColonyAnt loaded = game.Ants.First(ant => ant.BagPieces > 0);
+        Assert.That(loaded.State, Is.EqualTo(AntState.Biting));
+        Assert.That(game.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(game.Ants.Sum(ant => ant.LoadAmount)));
 
-        Assert.That(rolling, Is.GreaterThan(0m));
-        Assert.That(game.GroundMoney.Amount, Is.Zero);
-        Assert.That(game.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(rolling + carried));
-
-        RunUntil(game, () => game.GroundMoney.Amount > 0m);
-        Assert.That(game.HoleQueue, Is.Empty);
+        RunUntil(game, () => loaded.State == AntState.Carrying);
+        Assert.That((loaded.CargoPieces, loaded.BagPieces), Is.EqualTo((2, 0)));
+        Assert.That(loaded.CargoAmount, Is.EqualTo(2m * _prices.Loots[(int)LootKind.Donut].PiecePrice));
     }
 
+    // 배낭에 한 입을 실은 채 장물이 없어져도 그 값이 갇히지 않는다.
     [Test]
-    public void NearLootAndWingedAntDoNotUseSlide()
+    public void BagIsEmptiedWhenNothingIsLeftToBite()
     {
-        LootTable table = new(_prices.Loots, new Random(1));
-        ColonyAnt worker = new(ColonyAntKind.Worker, 0d);
-        ColonyAnt winged = new(ColonyAntKind.Winged, 0d);
+        HeistGame game = Open(
+            snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Sugar, 3) }, ShopItem.LeatherBag);
 
-        for (int i = 0; i < 11; i++)
-        {
-            table.Place(LootKind.Sugar);
-        }
+        RunUntil(game, () => game.GroundMoney.Amount == 3m);
+        Assert.That(game.Ants.Sum(ant => ant.LoadAmount), Is.Zero);
+    }
 
-        table.Place(LootKind.Donut);
-        Assert.That(_stats.UsesSlide(worker, table.Loots[11]), Is.False);
+    // 두 번째 개미굴은 먼 장물의 길만 줄이고, 굴이 받는 속도는 그대로다.
+    [Test]
+    public void SecondHoleShortensOnlyFarTrips()
+    {
+        double rate = _stats.CalculateHoleRate(false);
+        _market.Take(ShopCategory.Map);
+
+        Assert.That(_stats.UsesSecondHole(LootKind.Donut), Is.False);
+        Assert.That(_stats.UsesSecondHole(LootKind.Wine), Is.False);
+        Assert.That(_stats.UsesSecondHole(LootKind.Watermelon), Is.True);
+        Assert.That(_stats.UsesSecondHole(LootKind.CashBag), Is.True);
+        Assert.That(_stats.CalculateHoleRate(false), Is.EqualTo(rate));
+
+        HeistGame game = Open(
+            snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Watermelon, 400) }, ShopItem.SecondHole);
+        RunUntil(game, () => game.Ants.Any(ant => ant.State == AntState.Carrying));
+        ColonyAnt carrier = game.Ants.First(ant => ant.State == AntState.Carrying);
+        double plain = _stats.CalculateCarrySeconds(carrier, _prices.Stages[4], _prices.Loots[2]);
+
+        Assert.That(carrier.IsBoundForSecondHole, Is.True);
+        Assert.That(carrier.RemainingSeconds, Is.LessThanOrEqualTo(plain * _prices.Tuning.SecondHoleWalkRatio));
+    }
+
+    // 꿀길은 함께 걷는 개미가 많을수록 빠르고, 미끄럼틀은 통째로 옮기는 시간만 줄인다.
+    [Test]
+    public void RoadFollowsCrowdAndSlideSpeedsUpLift()
+    {
+        double lift = _stats.CalculateLiftSeconds(_prices.Stages[3], _prices.Loots[2]);
 
         for (int i = 0; i < 3; i++)
         {
             _market.Take(ShopCategory.Map);
         }
 
-        Assert.That(_stats.UsesSlide(worker, table.Loots[9]), Is.False);
-        Assert.That(_stats.UsesSlide(worker, table.Loots[10]), Is.True);
-        Assert.That(_stats.UsesSlide(worker, table.Loots[11]), Is.True);
-        Assert.That(_stats.UsesSlide(winged, table.Loots[11]), Is.False);
-    }
-
-    // 구멍이 막히면 미끄럼틀의 짐도 끝에서 기다리고, 먼저 온 개미 뒤에 들어간다.
-    [Test]
-    public void SlideCargoKeepsArrivalOrderWithAnts()
-    {
-        SlideLane lane = new();
-        lane.Add(5m, 1d);
-        lane.Advance(0.5, 2);
-        Assert.That(lane.IsNext, Is.False);
-
-        lane.Advance(0.6, 2);
-        Assert.That(lane.Cargos[0].IsWaiting, Is.True);
-        lane.LetAntPass();
-        Assert.That(lane.IsNext, Is.False);
-        lane.LetAntPass();
-
-        Assert.That(lane.IsNext, Is.True);
-        Assert.That(lane.TakeNext(), Is.EqualTo(5m));
-        Assert.That(lane.Cargos, Is.Empty);
+        Assert.That(_stats.CalculateRoadPace(5), Is.GreaterThan(_stats.CalculateRoadPace(1)));
+        Assert.That(_stats.CalculateRoadPace(1000), Is.EqualTo(_prices.Tuning.HoneyRoadPaceLimit));
+        Assert.That(_stats.CalculateLiftSeconds(_prices.Stages[3], _prices.Loots[2]), Is.LessThan(lift));
     }
 
     [Test]

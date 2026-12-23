@@ -36,8 +36,15 @@ public class ColonyAnt
     // 마지막으로 내려놓은 짐에 웃돈까지 붙은 값이다. 화면은 이 값으로 동전을 만든다.
     public decimal PaidAmount { get; private set; }
 
-    // 문 짐을 구멍이 아니라 미끄럼틀 위 끝에 내려놓으러 간다.
-    public bool IsBoundForSlide { get; private set; }
+    // 문 짐을 가까운 두 번째 구멍에 넣으러 간다.
+    public bool IsBoundForSecondHole { get; private set; }
+
+    // 배낭에 먼저 실어 둔 한 입이다. 한 입을 더 물면 문 짐에 합친다.
+    public int BagPieces { get; private set; }
+    public decimal BagAmount { get; private set; }
+
+    // 물고 있거나 배낭에 실은 짐의 값이다.
+    public decimal LoadAmount => CargoAmount + BagAmount;
 
     // 구멍까지 물고 걷는 짐에 난 행운이다. 저장하지 않아 이어 연 판에서는 보통 조각으로 보인다.
     public BiteLuck Luck { get; private set; }
@@ -54,7 +61,7 @@ public class ColonyAnt
     // 걷고 깨무는 빠르기에 곱한다.
     public double WorkPace => IsBruised ? BruisedPace : 1d;
 
-    // 총공격에 보태는 힘이다. 카드와 강화는 이 힘을 바꾸지 않는다.
+    // 총공격에 보태는 처음 힘이다. 장수 훈련이 더하는 힘은 CrewStats가 센다.
     public int FightStrength
     {
         get
@@ -143,17 +150,29 @@ public class ColonyAnt
         RemainingSeconds = seconds;
     }
 
-    // 개미가 문 짐을 미끄럼틀로 보낼지는 물자마자 정한다. 나르는 도중에 미끄럼틀을 사도 바뀌지 않는다.
-    public void HeadForSlide() => IsBoundForSlide = true;
+    // 붙은 자리에서 한 입을 더 문다.
+    public void Chew(double seconds) => RemainingSeconds = seconds;
+
+    // 개미가 문 짐을 어느 구멍으로 보낼지는 물자마자 정한다. 나르는 도중에 두 번째 구멍을 사도 바뀌지 않는다.
+    public void HeadForSecondHole() => IsBoundForSecondHole = true;
+
+    // 장물 곁에 선 채로 한 입을 배낭에 싣는다.
+    public void FillBag(int pieces, decimal amount)
+    {
+        _cargoKind = Target.Kind;
+        BagPieces = pieces;
+        BagAmount = amount;
+    }
 
     public void Carry(int pieces, decimal cargoAmount, double walkSeconds)
     {
-        IsBoundForSlide = false;
+        IsBoundForSecondHole = false;
         Luck = BiteLuck.None;
-        _cargoKind = Target.Kind;
+        _cargoKind = Target?.Kind ?? _cargoKind; // 더 물 장물이 없어 배낭만 나르면 실을 때의 종류다
         ReleaseTarget();
-        CargoPieces = pieces;
-        CargoAmount = cargoAmount;
+        CargoPieces = pieces + BagPieces;
+        CargoAmount = cargoAmount + BagAmount;
+        EmptyBag();
         State = AntState.Carrying;
         RemainingSeconds = walkSeconds;
     }
@@ -199,7 +218,8 @@ public class ColonyAnt
     {
         ReleaseTarget();
         LiftedLoot = null;
-        decimal dropped = CargoAmount;
+        decimal dropped = LoadAmount;
+        EmptyBag();
         CargoAmount = 0m;
         CargoPieces = 0;
         IsHoneyed = false;
@@ -211,6 +231,12 @@ public class ColonyAnt
     public void Bruise() => IsBruised = true;
 
     public void Heal() => IsBruised = false;
+
+    private void EmptyBag()
+    {
+        BagPieces = 0;
+        BagAmount = 0m;
+    }
 
     private void ReleaseTarget()
     {

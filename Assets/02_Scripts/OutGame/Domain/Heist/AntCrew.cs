@@ -13,20 +13,18 @@ public class AntCrew
     private readonly Predicate<Loot> _hasBiteSpot;
     private readonly List<ColonyAnt> _ants = new();
     private readonly List<ColonyAnt> _holeQueue = new();
-    private readonly SlideLane _slide = new();
     private readonly bool[] _isLuredByKind = new bool[Enum.GetValues(typeof(ColonyAntKind)).Length];
     private double _holeBacklog;
     private double _holeBlockedSeconds;
+    private double _roadPace = 1d;
 
     public IReadOnlyList<ColonyAnt> Ants => _ants;
 
     // 먼저 온 개미가 앞이다.
     public IReadOnlyList<ColonyAnt> HoleQueue => _holeQueue;
 
-    public IReadOnlyList<SlideCargo> SlideCargos => _slide.Cargos;
-
-    // 개미가 물고 있거나 미끄럼틀 위에 있는 짐의 값이다.
-    public decimal CarriedAmount => _ants.Sum(ant => ant.CargoAmount) + _slide.Cargos.Sum(cargo => cargo.Amount);
+    // 개미가 물고 있거나 배낭에 실은 짐의 값이다.
+    public decimal CarriedAmount => _ants.Sum(ant => ant.LoadAmount);
 
     // 달을 드는 개미만 움직인다. 나머지는 멈춰 달을 본다.
     public bool IsWatching { get; set; }
@@ -93,13 +91,12 @@ public class AntCrew
 
         Aura.Advance(seconds);
         FollowAroma();
+        _roadPace = _stats.CalculateRoadPace(_ants.Count(IsOnRoad));
 
         foreach (ColonyAnt ant in _ants)
         {
             AdvanceAnt(ant, seconds, stage);
         }
-
-        _slide.Advance(seconds, _holeQueue.Count);
 
         return DeliverQueue(stage);
     }
@@ -144,13 +141,13 @@ public class AntCrew
 
         foreach (ColonyAnt ant in lost)
         {
-            LeaveQueue(ant);
+            _holeQueue.Remove(ant);
             ant.Wait();
             ant.Follow(leader);
             _ants.Remove(ant);
         }
 
-        return lost.Sum(ant => ant.CargoAmount);
+        return lost.Sum(ant => ant.LoadAmount);
     }
 
     // 장물을 들던 개미도 내려놓고 나선다.
@@ -165,7 +162,7 @@ public class AntCrew
         {
             if (CanFight(ant))
             {
-                LeaveQueue(ant);
+                _holeQueue.Remove(ant);
                 dropped += ant.Fight();
             }
         }
@@ -273,13 +270,9 @@ public class AntCrew
             && ant.State is not (AntState.Lifting or AntState.Fighting);
     }
 
-    // 미끄럼틀의 짐이 줄에서 빠진 개미를 기다리지 않게 한다.
-    private void LeaveQueue(ColonyAnt ant)
+    private static bool IsOnRoad(ColonyAnt ant)
     {
-        if (_holeQueue.Remove(ant))
-        {
-            _slide.LetAntPass();
-        }
+        return ant.State is AntState.Returning or AntState.Carrying && ant.Kind != ColonyAntKind.Winged;
     }
 
     // 황금 장물은 조각이 모두 금빛이라 행운으로 치지 않는다.
@@ -316,23 +309,16 @@ public class AntCrew
         decimal delivered = 0m;
         decimal priceRatio = _stats.Cards.PriceRatio;
 
-        while ((_holeQueue.Count > 0 || _slide.IsNext) && _holeBacklog >= 1d)
+        while (_holeQueue.Count > 0 && _holeBacklog >= 1d)
         {
             _holeBacklog -= 1d;
 
-            if (_slide.IsNext)
-            {
-                Delivered?.Invoke(_slide.NextPieces);
-                delivered += _slide.TakeNext(priceRatio);
-                continue;
-            }
-
             ColonyAnt ant = _holeQueue[0];
             _holeQueue.RemoveAt(0);
-            _slide.LetAntPass();
             int pieces = ant.CargoPieces;
             delivered += ant.Deliver(_prices.Tuning.CarriesToEvolve, priceRatio);
-            ant.Return(_stats.CalculateReturnSeconds(ant, stage));
+            double walkRatio = ant.IsBoundForSecondHole ? _prices.Tuning.SecondHoleWalkRatio : 1d;
+            ant.Return(_stats.CalculateReturnSeconds(ant, stage) * walkRatio);
             Delivered?.Invoke(pieces);
         }
 
@@ -347,7 +333,7 @@ public class AntCrew
                 ant.Wait();
                 break;
             case AntState.Waiting:
-                StartBite(ant);
+                StartBite(ant, stage);
                 break;
             case AntState.Biting when ant.Kind == ColonyAntKind.Winged && !ant.Target.IsReachable:
                 ant.Wait();
@@ -356,10 +342,7 @@ public class AntCrew
                 && ant.Elapse(seconds * _stats.CalculateBitePace(ant)):
                 FinishBite(ant, stage);
                 break;
-            case AntState.Carrying when ant.IsBoundForSlide && ant.Elapse(seconds * CalculateWalkPace(ant)):
-                DropOnSlide(ant, stage);
-                break;
-            case AntState.Carrying when !ant.IsBoundForSlide && ant.Elapse(seconds * CalculateWalkPace(ant)):
+            case AntState.Carrying when ant.Elapse(seconds * CalculateWalkPace(ant)):
                 ant.Queue();
                 _holeQueue.Add(ant);
                 break;
@@ -390,26 +373,24 @@ public class AntCrew
     private double CalculateWalkPace(ColonyAnt ant)
     {
         double pace = _stats.Cards.WalkPace * ant.WorkPace * (ant.IsHoneyed ? _prices.Tuning.HoneySpeedRatio : 1d);
+        pace *= ant.Kind == ColonyAntKind.Winged ? 1d : _roadPace;
         bool isLured = ant.State == AntState.Returning && _isLuredByKind[(int)ant.Kind];
 
         return isLured ? pace * _prices.Tuning.AromaSpeedRatio : pace;
     }
 
-    // 돈은 짐이 구멍에 들어간 뒤에 생긴다. 개미는 구멍까지 가지 않고 바로 돌아간다.
-    private void DropOnSlide(ColonyAnt ant, StageSpec stage)
-    {
-        int pieces = ant.CargoPieces;
-        _slide.Add(ant.Deliver(_prices.Tuning.CarriesToEvolve), _prices.Tuning.SlideRollSeconds, pieces);
-        ant.Return(_stats.CalculateReturnSeconds(ant, stage) * _prices.Tuning.SlideWalkRatio);
-    }
-
-    private void StartBite(ColonyAnt ant)
+    private void StartBite(ColonyAnt ant, StageSpec stage)
     {
         Loot loot = FindRushTarget() ?? _table.FindBiteTarget(ant.Kind, _hasBiteSpot);
 
         if (loot != null)
         {
             ant.Bite(loot, _stats.CalculateBiteSeconds(ant, _prices.Loots[(int)loot.Kind]));
+        }
+        else if (ant.BagPieces > 0)
+        {
+            // 더 물 장물이 없으면 배낭에 실은 것만 나른다. 돈이 배낭에 갇히지 않게 한다.
+            ant.Carry(0, 0m, _stats.CalculateWalkSeconds(ant, stage));
         }
     }
 
@@ -418,7 +399,7 @@ public class AntCrew
     {
         Loot rush = _stats.Cards.RushLoot;
 
-        return rush != null && rush.IsReachable && !rush.IsBeingLifted && rush.RemainingPieces > 0 && _hasBiteSpot(rush)
+        return rush != null && rush.IsReachable && rush.CanBeBitten && rush.RemainingPieces > 0 && _hasBiteSpot(rush)
             ? rush
             : null;
     }
@@ -472,7 +453,14 @@ public class AntCrew
         LootSpec spec = _prices.Loots[(int)loot.Kind];
         decimal cargoAmount = _stats.CalculateCargoAmount(pieces, loot, spec, out bool isGolden);
 
-        if (TrySendBelow != null && TrySendBelow(loot, cargoAmount, pieces))
+        if (_stats.HasBag && ant.BagPieces == 0 && loot.RemainingPieces > 0)
+        {
+            ant.FillBag(pieces, cargoAmount);
+            ant.Chew(_stats.CalculateBiteSeconds(ant, spec));
+            return;
+        }
+
+        if (TrySendBelow != null && TrySendBelow(loot, cargoAmount + ant.BagAmount, pieces + ant.BagPieces))
         {
             ant.Carry(pieces, cargoAmount, 0d);
             ant.Deliver(_prices.Tuning.CarriesToEvolve);
@@ -482,16 +470,15 @@ public class AntCrew
 
         double carrySeconds = _stats.CalculateCarrySeconds(ant, stage, spec);
 
-        if (!_stats.UsesSlide(ant, loot))
-        {
-            ant.Carry(pieces, cargoAmount, carrySeconds);
-            // 남은 조각이 모자라 다른 때만큼만 뜯었으면 급소를 문 티가 나지 않는다.
-            bool isBig = isCritical && pieces > biteAmount / _prices.Tuning.CritMultiplier;
-            ant.Mark(FindLuck(loot, isGolden, isBig));
-            return;
-        }
+        bool isNearSecondHole = _stats.UsesSecondHole(loot.Kind);
+        ant.Carry(pieces, cargoAmount, carrySeconds * (isNearSecondHole ? _prices.Tuning.SecondHoleWalkRatio : 1d));
+        // 남은 조각이 모자라 다른 때만큼만 뜯었으면 급소를 문 티가 나지 않는다.
+        bool isBig = isCritical && pieces > biteAmount / _prices.Tuning.CritMultiplier;
+        ant.Mark(FindLuck(loot, isGolden, isBig));
 
-        ant.Carry(pieces, cargoAmount, carrySeconds * _prices.Tuning.SlideWalkRatio);
-        ant.HeadForSlide();
+        if (isNearSecondHole)
+        {
+            ant.HeadForSecondHole();
+        }
     }
 }

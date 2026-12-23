@@ -15,6 +15,7 @@ public class CrewShopRow : MonoBehaviour
     private PurchaseSpec _spec;
     private HeistTuning _tuning;
     private EffectMeter _meter;
+    private bool _isRetired;
 
     private void OnEnable()
     {
@@ -34,9 +35,31 @@ public class CrewShopRow : MonoBehaviour
         _meter = new EffectMeter(game, prices);
     }
 
+    // 다 산 줄을 치운다. 누르던 줄이 사라져 아랫줄이 대신 눌리지 않게, 묶음을 열거나 구역이 바뀔 때만 부른다.
+    public void Retire()
+    {
+        _isRetired = _game.Levels.CheckOffer(_purchase, _game.StageIndex) == HeistFailure.MaxReached;
+    }
+
+    // 지금 살 수 있는 것과 다음 구역에 열릴 것만 보여 줄이 길어지지 않게 한다.
     public void Refresh()
     {
-        _row.Show(CreateContent());
+        bool isShown = !_isRetired && IsNear();
+        gameObject.SetActive(isShown);
+
+        if (isShown)
+        {
+            _row.Show(CreateContent());
+        }
+    }
+
+    private bool IsNear()
+    {
+        CrewLevels levels = _game.Levels;
+
+        return levels.CheckOffer(_purchase, _game.StageIndex) == HeistFailure.MaxReached
+            || (levels.IsTraineeHired(_purchase)
+                && levels.FindOpenStageIndex(_purchase) <= _game.StageIndex + 1);
     }
 
     private void OnButtonPressed()
@@ -48,16 +71,16 @@ public class CrewShopRow : MonoBehaviour
     {
         HeistFailure offer = _game.Levels.CheckOffer(_purchase, _game.StageIndex);
 
-        if (offer == HeistFailure.NotUnlocked)
+        int count = _game.Levels.GetCappedCount(_purchase);
+        string stageLock = ShopRowContent.DescribeStageLock(_game.Levels.FindOpenStageIndex(_purchase));
+
+        bool isKnown = count > 0 || CrewLevels.FindTrainee(_purchase) != null;
+
+        if (offer == HeistFailure.NotUnlocked && !isKnown)
         {
-            return new ShopRowContent
-            {
-                Notice = ShopRowContent.DescribeStageLock(_spec.StageIndex),
-                IsLocked = true
-            };
+            return new ShopRowContent { Notice = stageLock, IsLocked = true };
         }
 
-        int count = _game.Levels.GetCappedCount(_purchase);
         ShopRowContent content = new()
         {
             Name = AntGuide.FindName(_purchase) ?? _name,
@@ -70,6 +93,13 @@ public class CrewShopRow : MonoBehaviour
         if (offer == HeistFailure.MaxReached)
         {
             content.PriceText = "MAX";
+            return content;
+        }
+
+        // 이미 샀거나 그 개미가 있는 것은 이름을 남기고 다음 하나가 열릴 구역만 알린다.
+        if (offer == HeistFailure.NotUnlocked)
+        {
+            content.Detail = stageLock;
             return content;
         }
 

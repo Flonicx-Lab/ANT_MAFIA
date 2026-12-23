@@ -13,25 +13,30 @@ public class HeistTuning
     public int SoldierBiteAmount { get; set; }
     public double SoldierBiteTimeRatio { get; set; }
     public double WingedWalkTimeRatio { get; set; }
-    public double HoneyRoadSpeedRatio { get; set; }
+
+    // 꿀길은 함께 걷는 개미 한 마리마다 이만큼 빨라지고, 한계 배수에서 멈춘다.
+    public double HoneyRoadPacePerAnt { get; set; }
+    public double HoneyRoadPaceLimit { get; set; }
     public double HolePerSecond { get; set; }
-    public double HoleWidthRate { get; set; }
     public double HoneyPotRate { get; set; }
-    public double SecondHoleRate { get; set; }
+
+    // 먼 장물과 두 번째 구멍 사이를 걷는 시간의 비율이다. 첫 구멍까지 걷는 시간이 1이다.
+    public double SecondHoleWalkRatio { get; set; }
     public int HoleBacklogLimit { get; set; }
 
     // 수금개미들이 함께 1초에 줍는 조각 수다. 마릿수 순서다. 뒤 구역일수록 돈이 빨리 쌓여 고르게 늘리지 않는다.
     public double[] CollectorPiecesPerSecondByCount { get; set; }
     public decimal BargainRatePerCount { get; set; }
-    public int BagBiteAmount { get; set; }
-    public int SteelTeethBiteAmount { get; set; }
+
+    // 강철 이빨을 끼면 한 장물에 함께 붙은 개미 한 마리마다 이만큼 빨리 뜯고, 한계 배수에서 멈춘다.
+    public double TeethPacePerBiter { get; set; }
+    public double TeethPaceLimit { get; set; }
 
     // 바퀴 신발을 찬 개미가 빈 입으로 걷는 시간에 곱한다.
     public double WheelShoesWalkTimeRatio { get; set; }
 
-    // 미끄럼틀을 쓰는 개미가 걷는 거리의 비율이다. 구멍까지 걷는 거리가 1이다.
-    public double SlideWalkRatio { get; set; }
-    public double SlideRollSeconds { get; set; }
+    // 미끄럼틀이 있을 때 장물을 통째로 옮기는 시간에 곱한다.
+    public double SlideLiftRatio { get; set; }
     public int TheftsToGold { get; set; }
     public decimal GoldenPriceRatio { get; set; }
     public int CarriesToEvolve { get; set; }
@@ -54,6 +59,13 @@ public class HeistTuning
     public double HoneyRadius { get; set; }
     public double HoneySeconds { get; set; }
     public double HoneySpeedRatio { get; set; }
+
+    // 아래는 훈련 한 번마다 더해지는 값이다. 비율은 처음 힘에 대한 것이다.
+    public int SoldierBitePerTraining { get; set; }
+    public int SoldierFightPerTraining { get; set; }
+    public int WingedBitePerTraining { get; set; }
+    public decimal CollectorRatePerTraining { get; set; }
+    public double HoneyPotRatePerTraining { get; set; }
 
     public double TributePeriodSeconds { get; set; }
 

@@ -29,14 +29,54 @@ public class CrewLevels
 
     public HeistFailure CheckOffer(HeistPurchase purchase, int stageIndex)
     {
-        PurchaseSpec spec = _specsByPurchase[purchase];
-
-        if (stageIndex < spec.StageIndex)
+        if (GetCount(purchase) >= _specsByPurchase[purchase].MaxCount)
         {
-            return HeistFailure.NotUnlocked;
+            return HeistFailure.MaxReached;
         }
 
-        return GetCount(purchase) < spec.MaxCount ? HeistFailure.None : HeistFailure.MaxReached;
+        bool isOpen = IsTraineeHired(purchase) && stageIndex >= FindOpenStageIndex(purchase);
+
+        return isOpen ? HeistFailure.None : HeistFailure.NotUnlocked;
+    }
+
+    // 다음 하나를 살 수 있게 되는 구역이다. 최대까지 샀으면 뜻이 없다.
+    public int FindOpenStageIndex(HeistPurchase purchase)
+    {
+        PurchaseSpec spec = _specsByPurchase[purchase];
+
+        return spec.StageIndex + (GetCount(purchase) / spec.CountPerStage);
+    }
+
+    // 훈련은 그 개미를 처음 산 뒤에만 판다. 훈련이 아니면 늘 참이다.
+    public bool IsTraineeHired(HeistPurchase purchase)
+    {
+        HeistPurchase? trainee = FindTrainee(purchase);
+
+        return trainee == null || GetCount(trainee.Value) > 0;
+    }
+
+    // 뜯는 개미가 훈련한 횟수다. 일개미는 훈련이 없다.
+    public int CountTrainings(ColonyAntKind kind)
+    {
+        return kind switch
+        {
+            ColonyAntKind.Soldier => GetCappedCount(HeistPurchase.SoldierTraining),
+            ColonyAntKind.Winged => GetCappedCount(HeistPurchase.WingedTraining),
+            _ => 0
+        };
+    }
+
+    // 훈련이 아니면 null이다.
+    public static HeistPurchase? FindTrainee(HeistPurchase purchase)
+    {
+        return purchase switch
+        {
+            HeistPurchase.SoldierTraining => HeistPurchase.Soldier,
+            HeistPurchase.WingedTraining => HeistPurchase.Winged,
+            HeistPurchase.CollectorTraining => HeistPurchase.Collector,
+            HeistPurchase.HoneyPotTraining => HeistPurchase.HoneyPot,
+            _ => null
+        };
     }
 
     public Dictionary<HeistPurchase, int> CopyCounts() => new(_countsByPurchase);

@@ -67,17 +67,17 @@ public class HeistProgressRepositoryTests
     public void ReopenedRunKeepsSavedState()
     {
         HeistGame game = PlayMidRun();
-        decimal cargo = game.Ants.Sum(ant => ant.CargoAmount) + game.SlideCargos.Sum(slid => slid.Amount)
+        decimal cargo = game.Ants.Sum(ant => ant.LoadAmount)
             + game.Cards.Skills.FlyingAmount;
 
         HeistGame reopened = Reopen(game);
 
         Assert.That(game.StageIndex, Is.GreaterThan(0));
         Assert.That(cargo, Is.GreaterThan(0m));
-        Assert.That(Save(reopened), Is.EqualTo(Save(game)));
+        Assert.That(JToken.DeepEquals(JObject.Parse(Save(reopened)), JObject.Parse(Save(game))), Is.True); // 0.00과 0.0은 같은 값이다
         Assert.That(reopened.Balance.Amount, Is.EqualTo(game.Balance.Amount));
         Assert.That(reopened.GroundMoney.Amount, Is.EqualTo(game.GroundMoney.Amount + cargo));
-        Assert.That(reopened.Ants.Sum(ant => ant.CargoAmount), Is.Zero);
+        Assert.That(reopened.Ants.Sum(ant => ant.LoadAmount), Is.Zero);
         Assert.That(reopened.Buy(HeistPurchase.Jaw), Is.EqualTo(game.Buy(HeistPurchase.Jaw)));
         Assert.That(reopened.Balance.Amount, Is.EqualTo(game.Balance.Amount));
     }
@@ -292,6 +292,36 @@ public class HeistProgressRepositoryTests
 
         Assert.That(version, Is.EqualTo(ConfigVersion));
         Assert.That(reopened.Levels.GetCount(HeistPurchase.Errand), Is.EqualTo(2));
+    }
+
+    // 업그레이드를 다시 짜기 전 가격표 14번으로 저장한 판이다. 훈련이 없고 굴은 한 번만 넓혔다.
+    [TestCase(3, "Car", 1200)]
+    [TestCase(4, "Earth", 20000)]
+    public void SaveBeforeTrainingsOpensUnchangedAndCanBeFinished(int stage, string loot, int pieces)
+    {
+        const string Ant = @"{""kind"":""Worker"",""evolution"":""Sticky"",""isCapo"":false,""carries"":[5,7,0,0]}";
+        string saved = $@"{{""stageIndex"":{stage},""configVersion"":14,""heist"":{{""balance"":306.32,""groundMoney"":12.5,
+            ""debt"":0,""safe"":{{""tribute"":0,""interest"":0}},""unlockedLoot"":""{loot}"",""openedSideLoots"":[],
+            ""errandLoot"":null,""owedLoot"":null,""isFinished"":false,""liftedLoots"":[""Sugar"",""Donut"",""Watermelon""],
+            ""placedLoots"":{{""Sugar"":4,""Donut"":3,""Watermelon"":2,""Car"":1}},
+            ""purchases"":{{""Worker"":17,""Jaw"":2,""Crit"":2,""HoneyPot"":2,""HoleWidth"":1,""Collector"":2,""Mouth"":1}},
+            ""ants"":[{string.Join(",", Enumerable.Repeat(Ant, 19))}],
+            ""loots"":[{{""kind"":""{loot}"",""pieces"":{pieces},""isMarked"":false,""isGolden"":false,""isTreasure"":false}}],
+            ""market"":{{""counts"":{{""LeatherBag"":1,""SteelTeeth"":1,""Bargain"":1}},""thefts"":{{}},""ruleOffer"":""Bargain""}},
+            ""cards"":{{""barPieces"":1292,""pickCount"":5,""owned"":[""Charge"",""Domino"",""Might""],""synergies"":[],
+            ""offer"":[],""isRerollUsed"":false}}}}}}";
+
+        (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(saved));
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+
+        Assert.That(game.StageIndex, Is.EqualTo(stage));
+        Assert.That(game.Balance.Amount, Is.EqualTo(306.32m));
+        Assert.That(game.GroundMoney.Amount, Is.EqualTo(12.5m));
+        Assert.That(game.Ants.Count, Is.EqualTo(19));
+        Assert.That(game.Loots.Single().RemainingPieces, Is.EqualTo(pieces));
+        Assert.That(game.Levels.GetCount(HeistPurchase.HoneyPot), Is.EqualTo(2));
+        Assert.That(game.Market.GetCount(ShopItem.SteelTeeth), Is.EqualTo(1));
+        Assert.That(new HeistAutoPlayer(_prices, game, HeistPlayStyle.Bottleneck).Play(1800), Is.Not.Null);
     }
 
     [TestCase("[]")]

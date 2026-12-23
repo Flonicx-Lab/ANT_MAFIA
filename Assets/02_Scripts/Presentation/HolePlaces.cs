@@ -249,6 +249,12 @@ public class HolePlaces
 
         foreach (LootBiteView loot in _loots)
         {
+            // 이 구멍에 걸린 장물은 땅을 차지하지 않는다.
+            if (loot.Loot.IsJammed)
+            {
+                continue;
+            }
+
             Vector2 offset = point - (Vector2)loot.transform.position;
             float above = Mathf.Max(LootAbove, loot.WholeSize.y * 0.5f);
 

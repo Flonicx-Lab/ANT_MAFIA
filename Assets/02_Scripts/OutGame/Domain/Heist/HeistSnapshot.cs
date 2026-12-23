@@ -6,7 +6,7 @@ public class HeistSnapshot
     public int StageIndex { get; set; }
     public Money Balance { get; set; }
 
-    // 개미가 물고 있던 짐과 미끄럼틀 위 짐의 값까지 더한 값이다.
+    // 개미가 물고 있던 짐의 값까지 더한 값이다.
     public Money GroundMoney { get; set; }
 
     // 외상 장부로 놓고 아직 갚지 않은 돈이다.

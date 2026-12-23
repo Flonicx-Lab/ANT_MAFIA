@@ -182,7 +182,10 @@ public class HeistBeatTests
             Debt = new Money(0m),
             TheftsByLoot = new Dictionary<LootKind, int>(),
             UnlockedLoot = LootKind.Moon,
-            CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.Boss, 1 } },
+            CountsByPurchase = new Dictionary<HeistPurchase, int>
+            {
+                { HeistPurchase.Boss, 1 }, { HeistPurchase.HoleWidth, 4 } // 달이 굴에 걸리지 않게 한다
+            },
             Ants = Enumerable.Range(0, antCount).Select(_ => new HeistAntSnapshot
             {
                 Kind = kind,

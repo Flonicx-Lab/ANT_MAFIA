@@ -14,9 +14,12 @@ public static class EffectGuide
             // 한 자리로는 산 뒤에도 같은 값으로 보일 수 있다.
             HeistPurchase.Jaw => $"깨무는 시간\n{FormatChange(now, after, "{0:0.##}초")}",
             HeistPurchase.Crit => $"급소 확률\n{FormatChange(now * PercentScale, after * PercentScale, "{0:0.#}%")}",
-            HeistPurchase.Mouth => $"깨무는 양\n{FormatChange(now, after, "{0:0.#}조각")}",
+            HeistPurchase.Mouth or HeistPurchase.SoldierTraining or HeistPurchase.WingedTraining =>
+                $"깨무는 양\n{FormatChange(now, after, "{0:0.#}조각")}",
             HeistPurchase.Walk => $"왕복 시간\n{FormatChange(now, after, "{0:0.#}초")}",
-            HeistPurchase.Collector => $"초당 줍는 돈\n{FormatChange(now, after, "${0:#,##0.#}")}",
+            HeistPurchase.Collector or HeistPurchase.CollectorTraining =>
+                $"초당 줍는 돈\n{FormatChange(now, after, "${0:#,##0.#}")}",
+            HeistPurchase.HoneyPotTraining => $"초당 입장\n{FormatChange(now, after, "{0:0.#}마리")}",
             _ => null
         };
     }
@@ -29,11 +32,12 @@ public static class EffectGuide
 
         return item switch
         {
-            ShopItem.LeatherBag => $"운반량\n{FormatChange(now, next, "{0:0.#}조각")}",
-            ShopItem.SteelTeeth => $"깨무는 양\n{FormatChange(now, next, "{0:0.#}조각")}",
+            ShopItem.LeatherBag => $"운반량\n{FormatChange(now, next, "{0:0.#}배")}",
+            ShopItem.SteelTeeth => $"함께 깨무는 속도\n{FormatChange(now, next, "{0:0.#}배")}",
             ShopItem.WheelShoes => $"빈손 이동 시간\n{FormatChange(now, next, "{0:0.##}초")}",
-            ShopItem.HoneyRoad => $"왕복 시간\n{FormatChange(now, next, "{0:0.#}초")}",
-            ShopItem.SecondHole => $"개미굴 입장 속도\n{FormatChange(now, next, "초당 {0:0.#}마리")}",
+            ShopItem.HoneyRoad => $"함께 걷는 속도\n{FormatChange(now, next, "{0:0.#}배")}",
+            ShopItem.SecondHole => $"먼 장물 운반 거리\n{FormatChange(now * PercentScale, next * PercentScale, "{0:0.#}%")}",
+            ShopItem.Slide => $"통째로 운반 시간\n{FormatChange(now, next, "{0:0.#}초")}",
             ShopItem.Bargain => $"조각 판매가 +{bargainPercent:0.#}%",
             _ => null
         };

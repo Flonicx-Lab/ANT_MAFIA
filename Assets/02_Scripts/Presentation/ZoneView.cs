@@ -320,7 +320,7 @@ public class ZoneView : MonoBehaviour
             return;
         }
 
-        Money cost = _game.Levels.GetCost(HeistPurchase.HoleWidth);
+        Money cost = _game.GetCost(HeistPurchase.HoleWidth);
         _holeTag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(_holeNail.position));
     }
 }

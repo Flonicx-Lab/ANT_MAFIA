@@ -255,6 +255,12 @@ public class HoleView : MonoBehaviour
         return Center + (Vector2.down * (((FrontRimDepth + WidenRatio) * _sizeRatio) + halfHeight));
     }
 
+    // 들고 온 장물이 미끄럼틀을 지나는 동안에는 그 앞에 그린다.
+    public int FindCarriedOrder(Vector2 point, int order)
+    {
+        return _slide != null && _slide.Carries(point) ? Mathf.Max(order, _slide.FrontOrder) : order;
+    }
+
     // 부르는 동안 벌어지고, 부르지 않으면 돌아온다.
     public void Widen() => _isWidening = true;
 
