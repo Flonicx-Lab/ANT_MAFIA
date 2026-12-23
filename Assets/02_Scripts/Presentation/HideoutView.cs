@@ -6,6 +6,7 @@ public class HideoutView : MonoBehaviour
     private const string RestingText = "쉬기";
     private const decimal PercentScale = 100m;
     private const float PackedStartRatio = 0.35f; // 막 놓은 뒤의 크기다
+    private const float TagRowPixels = 64f; // 720 높이 화면에서 값표 한 줄과 틈의 높이다
     private const float SafeAmountSize = 1.4f; // 바닥 돈을 줍는 글자보다 크게 띄운다
 
     [SerializeField] private Camera _camera;
@@ -154,6 +155,11 @@ public class HideoutView : MonoBehaviour
     {
         ShowTag(_errandTag, HeistPurchase.Errand, _errandTop);
         ShowTag(_bossTag, HeistPurchase.Boss, _bossTop);
+
+        // 두 직원이 붙어 있어 값표를 나란히 두면 겹친다. 심부름꾼을 고용한 뒤에는 그 자리에 주문서도 걸린다.
+        PriceTagView raisedTag = HasStaff(HeistPurchase.Errand) ? _errandTag : _bossTag;
+        raisedTag.transform.position += Vector3.up * (TagRowPixels * _camera.pixelHeight / 720f);
+
         LootKind? order = _game.ErrandLoot;
         _orderNote.SetActive(_errandSpot.IsFilled);
         _restingMark.SetActive(order == null);

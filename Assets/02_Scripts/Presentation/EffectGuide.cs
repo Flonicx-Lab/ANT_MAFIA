@@ -45,8 +45,11 @@ public static class EffectGuide
     private static string Format(string label, double now, double? next, string unit)
     {
         string head = label.Length == 0 ? string.Empty : $"{label} ";
-        string tail = next.HasValue ? $" → {next.Value:#,##0.##}{unit}" : string.Empty;
+        string tail = next.HasValue ? $" → {Round(next.Value)}" : string.Empty;
 
-        return $"{head}{now:#,##0.##}{unit}{tail}";
+        return $"{head}{Round(now)}{tail}{unit}";
     }
+
+    // 줄이 짧아 소수는 한 자리만 적고, 1보다 작은 값만 차이가 보이게 두 자리를 적는다.
+    private static string Round(double value) => value.ToString(value < 1d ? "0.##" : "#,##0.#");
 }

@@ -20,6 +20,7 @@ public class PriceTagView : MonoBehaviour
     private string _effect;
     private double? _describedAmount;
     private Color _plateColor;
+    private float _minWidth;
 
     public event Action Pressed;
 
@@ -28,6 +29,7 @@ public class PriceTagView : MonoBehaviour
     private void Awake()
     {
         _plateColor = _button.image.color;
+        _minWidth = ((RectTransform)transform).rect.width;
     }
 
     private void OnEnable()
@@ -55,7 +57,7 @@ public class PriceTagView : MonoBehaviour
         }
     }
 
-    // 값 아래에 지금 값과 산 뒤 값을 적는다. 매 프레임 불러도 지금 값이 바뀔 때만 글을 새로 만든다.
+    // 값 위에 지금 값과 산 뒤 값을 적는다. 매 프레임 불러도 지금 값이 바뀔 때만 글을 새로 만든다.
     public void Describe(HeistPurchase purchase, EffectMeter meter)
     {
         double amount = meter.Measure(purchase);
@@ -74,8 +76,22 @@ public class PriceTagView : MonoBehaviour
     {
         Money money = new(_shownCost);
         string price = _isOwned ? money.ToOwnedText() : money.ToCostText();
-        string text = string.IsNullOrEmpty(_caption) ? price : $"<size=72%>{_caption}</size>\n{price}";
-        _priceLabel.text = string.IsNullOrEmpty(_effect) ? text : $"{text}\n<size=72%>{_effect}</size>";
+        string note = $"{_caption} {_effect}".Trim();
+        _priceLabel.text = note.Length == 0 ? price : $"<size=72%>{note}</size>\n{price}";
+
+        if (_effect != null)
+        {
+            FitWidth();
+        }
+    }
+
+    // 효과 줄은 값에 따라 길이가 달라, 글이 판 밖으로 나가지 않게 판을 옆으로 늘린다.
+    private void FitWidth()
+    {
+        var plate = (RectTransform)transform;
+        float margin = -_priceLabel.rectTransform.sizeDelta.x;
+        float width = _priceLabel.GetPreferredValues(_priceLabel.text).x + margin;
+        plate.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(_minWidth, width));
     }
 
     private void OnButtonClicked()
