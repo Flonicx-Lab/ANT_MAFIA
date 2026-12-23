@@ -51,5 +51,7 @@ public enum SoundCue
     Golden,
     HoneyPour,
     BridgeStep,
-    BridgeDone
+    BridgeDone,
+    TypeKey,
+    TypeKeyDeep
 }

@@ -14273,6 +14273,20 @@ MonoBehaviour:
     IsVaried: 0
     DuckRatio: 0
     OwnSource: {fileID: 0}
+  - Name: SFX_TypeKey
+    Clip: {fileID: 8300000, guid: f37d62d0b7c892a4c971416b3131f315, type: 3}
+    Volume: 0.3
+    GapSeconds: 0
+    IsVaried: 1
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
+  - Name: SFX_TypeKeyDeep
+    Clip: {fileID: 8300000, guid: 40e687a2aa2fff2489d0461d4419f23d, type: 3}
+    Volume: 0.3
+    GapSeconds: 0
+    IsVaried: 1
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
 --- !u!4 &574612113
 Transform:
   m_ObjectHideFlags: 0

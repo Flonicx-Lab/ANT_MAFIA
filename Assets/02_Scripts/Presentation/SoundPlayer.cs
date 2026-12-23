@@ -168,6 +168,9 @@ public class SoundPlayer : MonoBehaviour
     // 다리가 달까지 자라는 동안 음이 한 옥타브 오른다.
     public void PlayBridgeStep(float builtRatio) => PlayEffect(SoundCue.BridgeStep, 1f, Mathf.Pow(2f, builtRatio));
 
+    // 두 자판을 섞어 같은 소리가 이어지지 않게 한다.
+    public void PlayTyping() => Play(UnityEngine.Random.value < 0.5f ? SoundCue.TypeKey : SoundCue.TypeKeyDeep);
+
     public void PlayClick() => PlayButton(1f);
 
     public void PlayRefusal() => PlayButton(RefusalPitch);
