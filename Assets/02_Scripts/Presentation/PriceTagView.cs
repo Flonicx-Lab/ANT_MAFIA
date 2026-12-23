@@ -7,6 +7,9 @@ using UnityEngine.UI;
 // 맵에 붙는 값표 하나의 값, 색, 자리를 보여 주고 눌림을 알린다. 화면 UI라서 멀어져도 작아지지 않는다.
 public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
+    private const float PulseSpeed = 6f; // 1초에 한 번쯤 커졌다 작아진다
+    private const float PulseRatio = 0.14f;
+
     [SerializeField] private Button _button;
     [SerializeField] private TMP_Text _priceLabel;
     [SerializeField] private UiPalette _palette;
@@ -16,6 +19,7 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     private decimal _shownCost = -1m;
     private string _shownNotice;
+    private float _pulseAge;
 
     public event Action Pressed;
 
@@ -57,6 +61,14 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             ? null
             : ShopRowContent.DescribeStageLock(game.Levels.FindOpenStageIndex(purchase));
         Show(cost.Amount, notice, notice == null && game.CanPay(cost));
+    }
+
+    // 부르는 동안 매 프레임 불러 커졌다 작아지게 하고, 부르지 않으면 바로 제 크기다.
+    public void Pulse(bool isCalling)
+    {
+        _pulseAge = isCalling ? _pulseAge + Time.deltaTime : 0f;
+        float swell = (1f - Mathf.Cos(_pulseAge * PulseSpeed)) * 0.5f;
+        transform.localScale = Vector3.one * (1f + (PulseRatio * swell));
     }
 
     private void Show(decimal cost, string notice, bool isAffordable)

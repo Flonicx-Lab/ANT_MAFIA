@@ -34,7 +34,10 @@ public class UpgradeCallView : MonoBehaviour
     // 장물을 훔치라고 부르는 동안에는 물러난다.
     public void Follow(bool isStealing)
     {
-        if (isStealing || !_zone.CanWidenHole || !HasJam)
+        bool isCalling = !isStealing && _zone.CanWidenHole && HasJam;
+        _holeTag.Pulse(isCalling);
+
+        if (!isCalling)
         {
             _holeCall.Hide();
             return;
