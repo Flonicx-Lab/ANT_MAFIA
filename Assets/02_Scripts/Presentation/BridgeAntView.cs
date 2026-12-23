@@ -27,6 +27,9 @@ public class BridgeAntView : MonoBehaviour
     public Vector2 Position => _walker.Position;
     public Vector2 Slot => _slot;
 
+    // 달의 무게로 제자리에서 내려앉은 거리다.
+    public float Sag { private get; set; }
+
     private void Awake()
     {
         _walker = new AntWalker(_body, _sorting, 1f);
@@ -83,6 +86,7 @@ public class BridgeAntView : MonoBehaviour
         }
         else if (hasArrived)
         {
+            _walker.PlaceAt(_slot + (Vector2.down * Sag));
             _walker.Face(1f);
         }
 

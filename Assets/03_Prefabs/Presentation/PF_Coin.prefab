@@ -51,6 +51,21 @@ MonoBehaviour:
   _faceArt: {fileID: 21300000, guid: 4aefa58988f946543aa663f4b89c26f4, type: 3}
   _flatArt: {fileID: 21300000, guid: 0eea3dc7ec84bdd4192830c379b36c68, type: 3}
   _width: 0.36
+  _richArts:
+  - {fileID: 21300000, guid: 07fdde892b7be147c9d1bf6693865ae4, type: 3}
+  - {fileID: 21300000, guid: fe3196ebdb70be45a78a87df3f350012, type: 3}
+  - {fileID: 21300000, guid: 5c4a57b5f987d582c9fc971b5777755b, type: 3}
+  _richAmounts:
+  - 8
+  - 40
+  - 180
+  _richWidths:
+  - 0.46
+  - 0.56
+  - 0.54
+  _pickDistance: 0.5
+  _labelSize: 1
+  _isBundle: 0
 --- !u!1 &5555316311948499775
 GameObject:
   m_ObjectHideFlags: 0

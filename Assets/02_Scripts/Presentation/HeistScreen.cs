@@ -446,8 +446,10 @@ public class HeistScreen : MonoBehaviour
             return;
         }
 
-        // 부르지 않은 개미가 들려 가는 달의 자리에 남아 하늘에 떠 있지 않게 한다.
-        if (view.Spot != null && view.Spot.Loot.IsBeingLifted)
+        // 부르지 않은 개미가 들려 가는 달이나 아직 다리가 닿지 않은 달의 자리에 남아 하늘에 떠 있지 않게 한다.
+        bool isTooEarly = ant.Kind == ColonyAntKind.Winged && view.Spot != null && !view.Spot.Loot.IsReachable;
+
+        if (view.Spot != null && (view.Spot.Loot.IsBeingLifted || isTooEarly))
         {
             view.LeaveSpot();
         }

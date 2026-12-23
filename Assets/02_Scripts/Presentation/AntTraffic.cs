@@ -79,7 +79,7 @@ public class AntTraffic
         bool isOverSky = ant.IsFlying && Bridge != null
             && foot.x > Bridge.Curve.Foot.x && foot.y > Bridge.Curve.Foot.y;
 
-        return (ant.IsAttached && ant.Spot.IsInSky) || ant.IsCarriedAloft || IsOnBridge(foot) || isOverSky;
+        return (ant.IsAttached && ant.Spot.IsInSky) || IsOnBridge(foot) || isOverSky;
     }
 
     // 다리를 걷는 동안에만 몸이 다리를 따라 기운다. 한 번에 maxDegrees까지만 돌린 자세를 돌려준다.

@@ -45,6 +45,9 @@ public class ColonyAnt
     // 장물을 떠나며 꿀을 밟았다. 다음 장물을 깨물 때까지 빠르게 걷는다.
     public bool IsHoneyed { get; private set; }
 
+    // 몸이 아직 장물에 닿지 않아 깨무는 시간이 흐르지 않는다. 다리를 오르는 화면이 정한다.
+    public bool IsOutOfReach { get; set; }
+
     // 총공격에서 져 눈에 멍이 들었다. 저장하지 않는다.
     public bool IsBruised { get; private set; }
 
@@ -126,6 +129,7 @@ public class ColonyAnt
     public void Bite(Loot loot, double seconds)
     {
         IsHoneyed = false;
+        IsOutOfReach = false;
         Target = loot;
         LastSpotIndex = loot.SpotIndex;
         loot.AddBiter();

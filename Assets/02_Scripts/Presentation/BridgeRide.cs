@@ -1,80 +1,78 @@
 using UnityEngine;
 
-// 하늘의 장물이 다리를 타고 내려와 구멍까지 가는 자리와, 그동안 끌고 매달리는 개미의 자리를 정한다.
+// 하늘의 장물이 다리를 타고 내려와 구멍까지 가는 자리와, 그 길을 함께 딛는 개미의 자리를 정한다.
 public class BridgeRide
 {
-    private const float BridgeShare = 0.5f; // 박자의 앞 절반은 다리, 뒤 절반은 땅이다
-    private const float LandingShare = 0.12f; // 땅에 닿은 뒤 받치는 대형으로 바꾸는 동안이다
-    private const int MaxPullerCount = 14;
-    private const float PullerLead = 0.9f;
+    private const float LandingLength = 7f; // 땅에 닿은 뒤 다른 장물과 같은 대형으로 모이는 거리다
+    private const float SlopeReach = 1.5f; // 장물의 폭만큼 앞뒤를 함께 봐서 꺾인 곳에서 덜컥 돌지 않는다
+    private const int SlopeSamples = 5;
     private const float PullerGap = 0.42f;
-    private const float PullerSide = 0.2f;
-    private const float ClingLayerGap = 0.22f;
-    private static readonly Vector2 s_mouthReach = new(-0.33f, 0.275f); // 왼쪽을 보는 개미의 발에서 입까지다
+    private const float PullerSide = 0.17f;
 
     private readonly MoonBridgeView _bridge;
-    private readonly LootBiteView _loot;
     private readonly Vector2 _goal;
-    private float _progress;
+    private readonly float _totalLength;
+    private float _distance; // 밑동부터 잰 장물의 자리다. 땅에서는 0보다 작다
 
     // 0이면 아직 다리 위고, 1이면 땅의 대형으로 다 바뀌었다.
-    public float GroundRatio => Mathf.Clamp01((_progress - BridgeShare) / LandingShare);
+    public float GroundRatio => Mathf.Clamp01(-_distance / LandingLength);
 
-    public BridgeRide(MoonBridgeView bridge, LootBiteView loot, Vector2 goal)
+    // 딛고 있는 길의 기울기다.
+    public float Degrees
+    {
+        get
+        {
+            float sum = 0f;
+
+            for (int i = 0; i < SlopeSamples; i++)
+            {
+                float reach = Mathf.Lerp(-SlopeReach, SlopeReach, i / (SlopeSamples - 1f));
+                sum += FindDegrees(_distance + reach);
+            }
+
+            return sum / SlopeSamples;
+        }
+    }
+
+    public BridgeRide(MoonBridgeView bridge, Vector2 goal)
     {
         _bridge = bridge;
-        _loot = loot;
         _goal = goal;
+        _totalLength = bridge.Curve.LoadLength + Vector2.Distance(bridge.Curve.Foot, goal);
     }
 
-    // 0이면 하늘의 처음 자리, 1이면 구멍 앞이다.
-    public Vector2 Move(float progress)
+    // progress가 0이면 하늘의 처음 자리, 1이면 구멍 앞이다. weight는 개미에게 실린 무게로 0에서 1까지다.
+    public Vector2 Move(float progress, float weight)
     {
-        _progress = progress;
-        BridgeCurve curve = _bridge.Curve;
-        Vector2 point = progress < BridgeShare
-            ? curve.FindPoint(curve.Length * (1f - (progress / BridgeShare)))
-            : Vector2.Lerp(curve.Foot, _goal, (progress - BridgeShare) / (1f - BridgeShare));
-        _bridge.FollowLoad(point.x, progress >= BridgeShare);
+        _distance = _bridge.Curve.LoadLength - (_totalLength * progress);
+        _bridge.FollowLoad(FindPathPoint(_distance), _distance, weight);
 
-        return point;
+        return FindPathPoint(_distance);
     }
 
-    // 앞의 몇 마리는 다리를 딛고 끌고, 나머지는 달 겉에 매달려 함께 내려온다.
-    public Vector2 FindHold(int index, int count)
+    // offset의 x는 길을 따라 장물 뒤로, y는 길을 가로질러 잰 거리다.
+    public Vector2 FindHold(Vector2 offset)
     {
-        int pullerCount = CountPullers(count);
+        float distance = _distance + offset.x;
+        Vector2 across = Quaternion.Euler(0f, 0f, FindDegrees(distance)) * Vector2.up;
 
-        return index < pullerCount ? FindPullPoint(index) : FindClingPoint(index - pullerCount);
+        return FindPathPoint(distance) + (across * offset.y);
     }
 
-    // 다리에서 끄는 개미만 앞이다. 매달린 개미는 달이 묻히지 않게 뒤에 둔다.
-    public bool IsInFront(int index, int count) => index < CountPullers(count);
-
-    private static int CountPullers(int count) => Mathf.Min(MaxPullerCount, count / 2);
-
-    private Vector2 FindPullPoint(int index)
+    // 장물 앞에서 두 줄로 끄는 자리다. halfWidth는 장물 반폭이다.
+    public Vector2 FindPull(int index, float halfWidth)
     {
-        BridgeCurve curve = _bridge.Curve;
-        float loadDistance = curve.Length * (1f - Mathf.Clamp01(_progress / BridgeShare));
-        float distance = loadDistance - PullerLead - (index / 2 * PullerGap);
-        float side = index % 2 == 0 ? PullerSide : -PullerSide;
+        float lead = halfWidth + ((1 + (index / 2)) * PullerGap);
 
-        if (distance < 0f)
-        {
-            return Vector2.MoveTowards(curve.Foot, _goal, -distance) + (Vector2.up * side);
-        }
-
-        Vector2 across = Quaternion.Euler(0f, 0f, curve.FindDegrees(distance)) * Vector2.up;
-
-        return curve.FindPoint(distance) + (across * side);
+        return FindHold(new Vector2(-lead, index % 2 == 0 ? -PullerSide : PullerSide));
     }
 
-    private Vector2 FindClingPoint(int index)
-    {
-        int layer = index / _loot.SlotCount;
-        Vector2 shift = new Vector2(ClingLayerGap, ClingLayerGap) * layer;
+    private float FindDegrees(float distance) => distance > 0f ? _bridge.Curve.FindDegrees(distance) : 0f;
 
-        return _loot.FindContact(index % _loot.SlotCount) - s_mouthReach + shift;
+    private Vector2 FindPathPoint(float distance)
+    {
+        return distance > 0f
+            ? _bridge.FindPoint(distance)
+            : Vector2.MoveTowards(_bridge.Curve.Foot, _goal, -distance);
     }
 }

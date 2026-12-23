@@ -4,7 +4,10 @@ using UnityEngine;
 // 진짜 장물이 드러나면 화면을 살짝 다가가며 누르게 이끈다. 판의 첫 장물은 느리게 보여 주고 손으로 가리킨다.
 public class StealCallView : MonoBehaviour
 {
+    private const string FirstText = "눌러서 통째로";
     private const string CallText = "통째로 훔쳐라!";
+    private const string BeatText = "원이 겹칠 때 눌러라";
+    private const double LastBeatSeconds = 0.74d; // 마지막 박자를 맞추면 드는 시간이 이보다 적게 남는다
     private const float CloseUpSeconds = 2.6f;
     private const float ZoomSeconds = 0.45f;
     private const float SlowPace = 0.35f;
@@ -67,22 +70,46 @@ public class StealCallView : MonoBehaviour
         bool isCloseUp = _target != null && _age < CloseUpSeconds;
         ApplySlow(isCloseUp && IsFirst);
 
-        if (_target == null)
-        {
-            _call.Hide();
-        }
-        else
-        {
-            _focus = _target.RemainingCenter;
-            _call.Show(_focus, _target.RemainingSize * RadiusRatio, CallText, IsFirst);
-        }
+        ShowCall(_target == null ? FindFirstBeat(loots) : _target);
 
         MoveCamera(isCloseUp);
     }
 
+    // 처음 드는 동안에는 언제 누르는지까지 손으로 가리킨다.
+    private void ShowCall(LootBiteView loot)
+    {
+        if (loot == null)
+        {
+            _call.Hide();
+            return;
+        }
+
+        string firstText = _target == null ? BeatText : FirstText;
+        _focus = loot.RemainingCenter;
+        _call.Show(_focus, loot.RemainingSize * RadiusRatio, IsFirst ? firstText : CallText, IsFirst);
+    }
+
+    private LootBiteView FindFirstBeat(IReadOnlyList<LootBiteView> loots)
+    {
+        if (_game.BeatLoot == null || !IsFirst || _game.BeatLoot.LiftRemainingSeconds < LastBeatSeconds)
+        {
+            return null;
+        }
+
+        foreach (LootBiteView loot in loots)
+        {
+            if (loot.Loot == _game.BeatLoot)
+            {
+                return loot;
+            }
+        }
+
+        return null;
+    }
+
     // 판이 끝나면 눌러도 들리지 않고, 달을 드는 동안은 화면이 달을 따라가므로 부르지 않는다.
     private bool IsWaiting(Loot loot) => !_game.IsFinished && _game.BeatLoot?.Kind != LootKind.Moon
-        && loot.IsTreasure && loot.IsKept && !loot.IsBeingLifted && !loot.IsMarked;
+        && (loot.IsTreasure || loot.Kind == LootKind.Moon) && loot.IsKept && !loot.IsBeingLifted && !loot.IsMarked;
 
     // 둘이 함께 기다리면 먼저 부르던 것을 끝까지 부른다.
     private LootBiteView FindTarget(IReadOnlyList<LootBiteView> loots)

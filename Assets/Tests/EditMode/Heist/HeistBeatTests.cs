@@ -125,6 +125,43 @@ public class HeistBeatTests
         Assert.IsTrue(game.IsFinished);
     }
 
+    [Test]
+    public void 다리가_닿기_전에는_아무도_달을_뜯지_못하고_날개개미는_기다린다()
+    {
+        HeistGame game = CreateMoonGame(true, 6, 10000, ColonyAntKind.Winged);
+        Loot moon = game.Loots.Single();
+        moon.IsReachable = false;
+
+        Run(game, 30d);
+
+        Assert.AreEqual(10000, moon.RemainingPieces);
+        Assert.IsTrue(game.Ants.All(ant => ant.State == AntState.Waiting));
+
+        moon.IsReachable = true;
+        Run(game, 30d);
+
+        Assert.Less(moon.RemainingPieces, 10000);
+    }
+
+    [Test]
+    public void 몸이_달에_닿지_않은_개미는_깨무는_시간이_흐르지_않는다()
+    {
+        HeistGame game = CreateMoonGame(true, 1, 10000);
+        Loot moon = game.Loots.Single();
+        ColonyAnt ant = game.Ants.Single();
+
+        while (ant.State != AntState.Biting)
+        {
+            game.Advance(StepSeconds);
+        }
+
+        ant.IsOutOfReach = true;
+        Run(game, 30d);
+
+        Assert.AreEqual(AntState.Biting, ant.State);
+        Assert.AreEqual(10000, moon.RemainingPieces);
+    }
+
     private static void Run(HeistGame game, double seconds)
     {
         for (double elapsed = 0d; elapsed < seconds; elapsed += StepSeconds)
@@ -134,7 +171,8 @@ public class HeistBeatTests
     }
 
     // 달 열 조각만 남고 개미가 충분해 바로 들 수 있는 마지막 구역의 판이다.
-    private HeistGame CreateMoonGame(bool isBeatRequired, int antCount = 30)
+    private HeistGame CreateMoonGame(bool isBeatRequired, int antCount = 30, int pieces = 10,
+        ColonyAntKind kind = ColonyAntKind.Worker)
     {
         var snapshot = new HeistSnapshot
         {
@@ -147,11 +185,11 @@ public class HeistBeatTests
             CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.Boss, 1 } },
             Ants = Enumerable.Range(0, antCount).Select(_ => new HeistAntSnapshot
             {
-                Kind = ColonyAntKind.Worker,
+                Kind = kind,
                 Evolution = AntEvolution.None,
                 CarryCounts = new int[(int)LootKind.Moon]
             }).ToArray(),
-            Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = 10 } },
+            Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = pieces } },
             CountsByItem = new Dictionary<ShopItem, int>()
         };
         HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);

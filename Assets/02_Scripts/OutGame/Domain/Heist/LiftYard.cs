@@ -5,7 +5,9 @@ using System.Collections.Generic;
 public class LiftYard
 {
     public const double BeatLeadSeconds = 1.2d; // 모여들고 들썩이는 화면 시간이다
+    private const double MoonLeadSeconds = 3.105d; // 구멍에서 달까지 달려올 만큼 두 박자를 더 기다린다
     private const double BeatStepSeconds = 0.25d;
+    private const double MoonStepSeconds = 0.85d; // 먼 길을 뛰어넘지 않고 다음 박자까지 이어 걷는다
     private const double BeatTipSeconds = 0.5d; // 구멍 앞에서 기우는 화면 시간이다
     private const double RevealPieceRatio = 0.5d; // 진짜 장물과 달은 이만큼 남았을 때 들 수 있다
     private const double TreasureCrewRatio = 3d; // 진짜 장물에는 필요한 힘보다 많이 불러 다 함께 훔친다
@@ -56,6 +58,9 @@ public class LiftYard
     }
 
     public static int GetBeatCount(LootKind kind) => s_beatCounts[(int)kind];
+
+    // 누른 뒤 첫 박자를 세기 시작할 때까지다.
+    public static double GetLeadSeconds(LootKind kind) => kind == LootKind.Moon ? MoonLeadSeconds : BeatLeadSeconds;
 
     // 온전한 것을 통째로 드는 데 필요한 힘이다.
     public static double GetWholeStrength(LootKind kind)
@@ -109,7 +114,7 @@ public class LiftYard
 
         if (isBeat)
         {
-            loot.StartBeatLift(liftSeconds, BeatLeadSeconds);
+            loot.StartBeatLift(liftSeconds, GetLeadSeconds(loot.Kind));
         }
         else
         {
@@ -132,7 +137,7 @@ public class LiftYard
     public void AdvanceBeat(bool isLastBeat)
     {
         Loot loot = BeatLoot;
-        loot?.Grant(isLastBeat ? loot.LiftSeconds : BeatStepSeconds);
+        loot?.Grant(isLastBeat ? loot.LiftSeconds : GetStepSeconds(loot.Kind));
     }
 
     // 달을 내려놓고 처음부터 다시 든다.
@@ -145,7 +150,7 @@ public class LiftYard
             return;
         }
 
-        loot.StartBeatLift(loot.LiftSeconds, BeatLeadSeconds);
+        loot.StartBeatLift(loot.LiftSeconds, GetLeadSeconds(loot.Kind));
         _crew.RestartLift(loot, loot.LiftSeconds);
     }
 
@@ -206,8 +211,10 @@ public class LiftYard
 
     private static double CalculateBeatLiftSeconds(LootKind kind)
     {
-        return BeatLeadSeconds + (GetBeatCount(kind) * BeatStepSeconds) + BeatTipSeconds;
+        return GetLeadSeconds(kind) + (GetBeatCount(kind) * GetStepSeconds(kind)) + BeatTipSeconds;
     }
+
+    private static double GetStepSeconds(LootKind kind) => kind == LootKind.Moon ? MoonStepSeconds : BeatStepSeconds;
 
     private bool NeedsBeat(LootKind kind) => _isBeatRequired && !SideLoot.IsSide(kind) && !_liftedKinds.Contains(kind);
 

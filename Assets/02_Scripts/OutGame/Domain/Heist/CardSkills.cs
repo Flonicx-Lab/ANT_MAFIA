@@ -328,6 +328,6 @@ public class CardSkills
         return rear;
     }
 
-    private static bool IsTarget(Loot loot) => !loot.IsBeingLifted && !loot.IsKept && loot.RemainingPieces > 0
-        && !SideLoot.IsSealed(loot.Kind);
+    private static bool IsTarget(Loot loot) => loot.IsReachable && !loot.IsBeingLifted && !loot.IsKept
+        && loot.RemainingPieces > 0 && !SideLoot.IsSealed(loot.Kind);
 }

@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 언덕의 밑동에서 달 아래까지 휘어 오르는 길을, 밑동부터 잰 거리로 다룬다.
+// 언덕의 밑동에서 휘어 올라 달 밑을 받치는 길을, 밑동부터 잰 거리로 다룬다.
 public class BridgeCurve
 {
-    private const int StepCount = 24;
+    private const int RampSteps = 24;
+    private const int StepCount = 30;
+    private const float RestLength = 2.3f; // 달 가운데를 지나 더 받치는 길이다. 달 반폭보다 조금 길다
+    private const float ClingMargin = 0.35f; // 받침을 딛은 개미를 달 겉에 선 것으로 보지 않게 한다
     private const float OnDistance = 0.6f; // 길에서 이보다 멀면 땅에 선 것이다
     private const float FootMargin = 0.08f;
     private const float LoadRadius = 3f; // 달 겉에 선 개미까지 덮는다
@@ -14,15 +17,18 @@ public class BridgeCurve
     private readonly float[] _distances = new float[StepCount + 1];
 
     public Vector2 Foot => _points[0];
-    public Vector2 Top => _points[StepCount];
+    public Vector2 Top => _points[RampSteps]; // 달의 밑이 놓인 자리다
+    public float LoadLength => _distances[RampSteps];
     public float Length => _distances[StepCount];
 
     public BridgeCurve(Vector2 foot, Vector2 bend, Vector2 top)
     {
         for (int i = 0; i <= StepCount; i++)
         {
-            float ratio = i / (float)StepCount;
-            _points[i] = Vector2.Lerp(Vector2.Lerp(foot, bend, ratio), Vector2.Lerp(bend, top, ratio), ratio);
+            float ratio = Mathf.Min(1f, i / (float)RampSteps);
+            float rest = Mathf.Max(0f, (i - RampSteps) / (float)(StepCount - RampSteps));
+            _points[i] = Vector2.Lerp(Vector2.Lerp(foot, bend, ratio), Vector2.Lerp(bend, top, ratio), ratio)
+                + (Vector2.right * (RestLength * rest));
             _distances[i] = i == 0 ? 0f : _distances[i - 1] + Vector2.Distance(_points[i - 1], _points[i]);
         }
     }
@@ -47,7 +53,7 @@ public class BridgeCurve
     // 끝을 지나 달 겉에 섰다.
     public bool IsPastTop(Vector2 point)
     {
-        return point.y > Top.y && Mathf.Abs(point.x - Top.x) < LoadRadius;
+        return point.y > Top.y + ClingMargin && Mathf.Abs(point.x - Top.x) < LoadRadius;
     }
 
     // 달 겉에 선 것도 땅을 떠난 것으로 본다.
@@ -67,7 +73,7 @@ public class BridgeCurve
     {
         if (IsPastTop(point))
         {
-            return Length;
+            return LoadLength;
         }
 
         float nearest = float.PositiveInfinity;
@@ -149,7 +155,7 @@ public class BridgeCurve
     private Vector2 FindLane(int index)
     {
         Vector2 direction = (_points[index] - _points[index - 1]).normalized;
-        float spread = Mathf.Sin(index / (float)StepCount * Mathf.PI);
+        float spread = Mathf.Sin(Mathf.Min(1f, index / (float)RampSteps) * Mathf.PI);
 
         return new Vector2(-direction.y, direction.x) * (LaneOffset * spread);
     }

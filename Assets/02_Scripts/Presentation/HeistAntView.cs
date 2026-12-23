@@ -5,6 +5,7 @@ using UnityEngine.Rendering;
 public class HeistAntView : MonoBehaviour
 {
     private const float DashSpeed = 8f;
+    private const float SkyDashSpeed = 26f; // 달의 구역은 화면이 세 배 멀어, 화면에서는 DashSpeed와 같다
     private const float BiteDepth = 0.04f;
     private const float TouchDistance = 0.08f;
     private const float TiltSpeed = 540f;
@@ -42,8 +43,6 @@ public class HeistAntView : MonoBehaviour
     public bool IsDropping => _drop.IsDropping;
     public bool IsFlying => _wings != null && _wings.IsFlying;
     public bool IsAttached => Spot != null && _route.Points.Count == 0 && !_planner.IsCutOff(Spot);
-    public bool IsCarriedAloft => _lift != null && _lift.HasGathered && _lift.IsAloft;
-
     public AntEvolution ShownEvolution => _evolution.Shown;
     public bool IsCapo => _capo.IsShown;
     public float BodyLift => _wings != null ? _wings.Height * transform.localScale.y : 0f;
@@ -59,7 +58,6 @@ public class HeistAntView : MonoBehaviour
 
     // 비켜서기 전, 걷는 길 위의 발 자리다.
     public Vector2 Foot => Position;
-
     // 비켜선 만큼이다. 걷는 길과 도착 시각에는 들어가지 않는다.
     public Vector2 Dodge { get; set; }
     public bool IsOnBridge { get; private set; }
@@ -261,7 +259,7 @@ public class HeistAntView : MonoBehaviour
     {
         _glide.MoveTo(Position, deltaSeconds);
 
-        if ((IsOnBridge && !IsFlying) || (_lift != null && _lift.HasGathered))
+        if ((IsOnBridge && !IsFlying) || (_lift != null && _lift.IsCarried))
         {
             _glide.Ride(Dodge, deltaSeconds, SizeRatio);
             return;
@@ -374,7 +372,7 @@ public class HeistAntView : MonoBehaviour
         float reach = (_mouthOffset.x * size) - BiteDepth;
         Vector2 stand = Spot.FindContact(_slot) - new Vector2(reach * Facing, _mouthOffset.y * size);
 
-        return _planner.IsCutOff(Spot) ? _planner.FindWaitPoint() : stand;
+        return _planner.IsCutOff(Spot) ? _planner.FindWaitPoint(Position) : stand;
     }
 
     // 엔진이 정한 남은 시간에 딱 맞게 도착한다.
@@ -447,10 +445,12 @@ public class HeistAntView : MonoBehaviour
         }
 
         _planner.RefreshApproach(this, CalculateStandPoint());
+        // 하늘의 장물은 몸이 겉에 닿은 뒤부터 깨무는 시간이 흐른다.
+        Ant.IsOutOfReach = Spot.IsInSky;
 
         if (_route.Points.Count > 0)
         {
-            WalkPath(DashSpeed * deltaSeconds);
+            WalkPath((Spot.IsInSky ? SkyDashSpeed : DashSpeed) * deltaSeconds);
             _body.Walk();
             return;
         }
@@ -462,6 +462,7 @@ public class HeistAntView : MonoBehaviour
 
         if (Spot.IsLanded && isTouching && !_planner.IsCutOff(Spot))
         {
+            Ant.IsOutOfReach = false;
             _chew.Advance(Ant.RemainingSeconds, MouthPosition, Position.y, Spot.CrumbColor);
             Spot.Push(_chew.Push * Facing);
         }
@@ -488,7 +489,7 @@ public class HeistAntView : MonoBehaviour
     // 장물에 붙어 있으면 그 장물 앞에, 아니면 발 높이 순서로 그린다.
     private void ApplyOrder()
     {
-        if (_lift != null && _lift.HasGathered)
+        if (_lift != null && _lift.IsCarried)
         {
             _sorting.sortingOrder = _lift.FindHolderOrder(this);
             return;
