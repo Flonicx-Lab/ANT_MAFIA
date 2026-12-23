@@ -13935,222 +13935,259 @@ MonoBehaviour:
     Volume: 0.4
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Buy
     Clip: {fileID: 8300000, guid: daeeca90ca94b7040a54102cbbdeb9e2, type: 3}
     Volume: 0.5
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Land
     Clip: {fileID: 8300000, guid: 41f8c492d6fdbc44d92f332f9f96fbdc, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Bite
     Clip: {fileID: 8300000, guid: b47e7307a8527e945a29c1c76fc91c85, type: 3}
     Volume: 0.2
     GapSeconds: 0.25
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Lock
     Clip: {fileID: 8300000, guid: f602fc15f4b26874894c7d22034b214a, type: 3}
     Volume: 0.3
     GapSeconds: 0.25
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_LockOpen
     Clip: {fileID: 8300000, guid: 4593bfcb71bdc794e8ed07456740e4ea, type: 3}
     Volume: 0.8
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Deliver
     Clip: {fileID: 8300000, guid: 7d1cde20da938b1439cde8d6515501d4, type: 3}
     Volume: 0.2
     GapSeconds: 0.25
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_PickUp
     Clip: {fileID: 8300000, guid: 3c4c4d7ba4dc9df488248233f1c7b52d, type: 3}
     Volume: 0.35
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Signal
     Clip: {fileID: 8300000, guid: 3116a5feaec30e7498389078f0a86f81, type: 3}
     Volume: 0.7
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_BeatReady
     Clip: {fileID: 8300000, guid: 187acfb4072618344b8d8c29a00e653e, type: 3}
     Volume: 0.55
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_BeatHit
     Clip: {fileID: 8300000, guid: 528fe64533daae1488002b663377e287, type: 3}
     Volume: 0.8
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Thump
     Clip: {fileID: 8300000, guid: 330c807c9bece6c418b004a98b4817b0, type: 3}
     Volume: 1
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.35
     OwnSource: {fileID: 0}
   - Name: SFX_Fight
     Clip: {fileID: 8300000, guid: 9262055affea45d47b5a4006f3f23f55, type: 3}
     Volume: 1
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.35
     OwnSource: {fileID: 159116762}
   - Name: SFX_Crew
     Clip: {fileID: 8300000, guid: b65796a901f03714286601f52f9c5c5d, type: 3}
     Volume: 0.5
     GapSeconds: 0.1
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Card
     Clip: {fileID: 8300000, guid: 59f176ef43c3cc84e85d3818b1a31338, type: 3}
     Volume: 0.5
     GapSeconds: 0.1
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Stamp
     Clip: {fileID: 8300000, guid: 8585c70fdc2bc7f449c91fb90969a342, type: 3}
     Volume: 0.75
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.35
     OwnSource: {fileID: 0}
   - Name: SFX_CardHover
     Clip: {fileID: 8300000, guid: 0d05efaa9eb93c44387c3ec1b1c4c6ad, type: 3}
     Volume: 0.25
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_CardPick
     Clip: {fileID: 8300000, guid: 65e3c646b932d2449b0fa8da81082b5f, type: 3}
     Volume: 0.5
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Charge
     Clip: {fileID: 8300000, guid: e7a1a8d271c207142adfc33c19db3994, type: 3}
     Volume: 0.8
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.4
     OwnSource: {fileID: 1695146102}
   - Name: SFX_Border
     Clip: {fileID: 8300000, guid: df9d13ace5557c04a9f46aad7f88c5af, type: 3}
     Volume: 0.6
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_RingHit
     Clip: {fileID: 8300000, guid: 937d902a9d93a9b4eb578b14e6e55683, type: 3}
     Volume: 0.6
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_Cheer
     Clip: {fileID: 8300000, guid: adffcb94b74de2b47ba8e24db774e5ee, type: 3}
     Volume: 0.8
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.4
     OwnSource: {fileID: 2111169467}
   - Name: SFX_MoneyPour
     Clip: {fileID: 8300000, guid: 11f46d35263b6294f8e8feabb2908903, type: 3}
     Volume: 0.8
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.4
     OwnSource: {fileID: 1247433326}
   - Name: SFX_Transition
     Clip: {fileID: 8300000, guid: 8a2428a3bb9b09b4696540effb769dc2, type: 3}
     Volume: 0.5
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0
     OwnSource: {fileID: 1425414902}
   - Name: SFX_FleeFly
     Clip: {fileID: 8300000, guid: 5641888bfddd5024b9fc1829b575359c, type: 3}
     Volume: 0.7
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.5
     OwnSource: {fileID: 774810684}
   - Name: SFX_FleeMantis
     Clip: {fileID: 8300000, guid: 447d2f1e06173644fb131fd4c3a25edf, type: 3}
     Volume: 0.7
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.5
     OwnSource: {fileID: 774810684}
   - Name: SFX_FleeRoach
     Clip: {fileID: 8300000, guid: cc87724b6c9cef74f8f45906fb829977, type: 3}
     Volume: 0.7
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.5
     OwnSource: {fileID: 774810684}
   - Name: SFX_FleeStag
     Clip: {fileID: 8300000, guid: 288a077cc6bedae4aafe3c343371ba83, type: 3}
     Volume: 0.7
     GapSeconds: 0
     IsVaried: 0
+    DuckRatio: 0.5
     OwnSource: {fileID: 774810684}
   - Name: SFX_LandSugar
     Clip: {fileID: 8300000, guid: e0ffe1b96d0963b4b88b8e217f6d4af0, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_LandDonut
     Clip: {fileID: 8300000, guid: 460c3324b9917454fb45a6cb2fff4fe8, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_LandWatermelon
     Clip: {fileID: 8300000, guid: 6f3dc41f0c03b9d4b85451f7f5d9c90d, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_LandCar
     Clip: {fileID: 8300000, guid: 3dd86d92eb432d34b9ea34fb5760f754, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_LandMoon
     Clip: {fileID: 8300000, guid: 0f346566c6695584793525f0342c87a1, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_LandCheese
     Clip: {fileID: 8300000, guid: ba9167cd515441a4ab4a3bcb925a421b, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_LandWine
     Clip: {fileID: 8300000, guid: 65582ff33da783e45bbdf0af346fe0e6, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_LandHive
     Clip: {fileID: 8300000, guid: f045faf9ced499b459851622d0389236, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
   - Name: SFX_LandCashBag
     Clip: {fileID: 8300000, guid: c129632efbb8c954ca02640b75aef21d, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
+    DuckRatio: 0
     OwnSource: {fileID: 0}
 --- !u!4 &574612113
 Transform:
@@ -14182,6 +14219,7 @@ Transform:
   - {fileID: 1247433327}
   - {fileID: 774810685}
   - {fileID: 1425414903}
+  - {fileID: 1881930789}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &574760089
@@ -41343,14 +41381,22 @@ MonoBehaviour:
   _sources:
   - {fileID: 1709422763}
   - {fileID: 860669978}
+  - {fileID: 1881930788}
   _volume: 0.4
-  _zoneClips:
-  - {fileID: 8300000, guid: c4205cd3b7f0e8b4cb6f02c4b03d2db5, type: 3}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  _zoneSongs:
+  - Clip: {fileID: 8300000, guid: c4205cd3b7f0e8b4cb6f02c4b03d2db5, type: 3}
+    OverlapSeconds: 2.515
+  - Clip: {fileID: 0}
+    OverlapSeconds: 0
+  - Clip: {fileID: 0}
+    OverlapSeconds: 0
+  - Clip: {fileID: 0}
+    OverlapSeconds: 0
+  - Clip: {fileID: 0}
+    OverlapSeconds: 0
   _clearClip: {fileID: 0}
+  _beatSource: {fileID: 1829671794}
+  _beatVolume: 0.4
 --- !u!1 &1716906751
 GameObject:
   m_ObjectHideFlags: 0
@@ -46464,6 +46510,135 @@ MonoBehaviour:
   _looks: {fileID: 11400000, guid: b7473e53981ddf8439f1332b6151576e, type: 2}
   _art: {fileID: 1161538544}
   _evolutionFrame: {fileID: 320475659}
+--- !u!1 &1881930787
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1881930789}
+  - component: {fileID: 1881930788}
+  m_Layer: 0
+  m_Name: ThirdMusic
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!82 &1881930788
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1881930787}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &1881930789
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1881930787}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 574612113}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1885353785
 GameObject:
   m_ObjectHideFlags: 0

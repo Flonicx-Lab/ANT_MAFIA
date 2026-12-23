@@ -32,6 +32,7 @@ public class OwnerVoice : MonoBehaviour
         _speech = new OwnerSpeech(line, _speaker.LetterSeconds);
         _shownCount = 0;
         _isStopped = false;
+        SoundPlayer.Instance.SetSpeaking(true);
 
         return _speech.Seconds;
     }
@@ -59,6 +60,13 @@ public class OwnerVoice : MonoBehaviour
             Say(voiceIndex, pitch);
         }
 
+        // 마지막 글자의 소리는 끝까지 난다.
+        if (!_isStopped && age >= _speech.Seconds)
+        {
+            _isStopped = true;
+            SoundPlayer.Instance.SetSpeaking(false);
+        }
+
         return _shownCount;
     }
 
@@ -71,6 +79,7 @@ public class OwnerVoice : MonoBehaviour
         }
 
         _isStopped = true;
+        SoundPlayer.Instance.SetSpeaking(false);
         Array.ForEach(_sources, source => source.Stop());
     }
 

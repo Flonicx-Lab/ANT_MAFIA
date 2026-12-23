@@ -13,6 +13,7 @@ public class SoundPlayer : MonoBehaviour
     private const float StageMusicRatio = 0.3f; // 북이나 도장이 들려야 하는 동안의 배경음이다
     private const float FightFadeSeconds = 0.3f;
     private const float TailFadeSeconds = 0.35f;
+    private const float CutSeconds = 0.05f; // 나던 효과음을 딸깍거리지 않게 끊는 시간이다
     private const float ChargeFadeSeconds = 0.4f; // 싸움 소리 밑으로 잦아드는 시간이다
     // 연달아 맞출 때마다 한 음씩 오르는 장음계의 반음 수다. 달의 여덟 번째가 한 옥타브 위다.
     private static readonly int[] s_ringSemitones = { 0, 2, 4, 5, 7, 9, 11, 12 };
@@ -26,7 +27,6 @@ public class SoundPlayer : MonoBehaviour
 
     private float[] _playedTimes;
     private int _nextEffect;
-    private float _musicLevel = 1f; // 정적이 끝나면 돌아갈 크기다
 
     [Serializable]
     private struct Sound
@@ -36,6 +36,7 @@ public class SoundPlayer : MonoBehaviour
         [Range(0f, 1f)] public float Volume;
         public float GapSeconds; // 이보다 자주 내지 않는다
         public bool IsVaried; // 낼 때마다 음높이를 조금 바꾼다
+        [Range(0f, 1f)] public float DuckRatio; // 나는 동안 배경음에 곱한다. 0이면 배경음을 그대로 둔다
         public AudioSource OwnSource; // 긴 소리가 다른 소리에 밀려 끊기지 않게 혼자 쓴다. 비어 있으면 돌려 쓴다
     }
 
@@ -62,39 +63,60 @@ public class SoundPlayer : MonoBehaviour
     public void BeginRun(int stageIndex)
     {
         IsSilent = false;
-        _musicLevel = 1f;
         _music.Begin(stageIndex);
         Play(SoundCue.Transition);
     }
 
     public void EnterZone(int stageIndex) => _music.EnterZone(stageIndex);
 
-    // 박자를 맞추는 동안 북소리가 들리게 배경음을 낮춘다. 박자의 음악이 따로 있으면 배경음을 끈다.
-    public void BeginBeat(bool hasBeatMusic) => SetMusicLevel(hasBeatMusic ? 0f : StageMusicRatio);
+    // 통째로 옮기는 음악을 startSeconds부터 튼다. 음원이 비어 있으면 북소리가 들리게 배경음을 낮춘다.
+    public void BeginBeat(float startSeconds)
+    {
+        if (_music.HasBeat)
+        {
+            _music.EnterBeat(startSeconds);
+            return;
+        }
 
-    public void EndBeat() => SetMusicLevel(1f);
+        _music.SetStageRatio(StageMusicRatio);
+    }
+
+    // 상자로 떨어지는 장물이면 BeginSilence까지 음악을 잇는다.
+    public void EndBeat(bool isFalling)
+    {
+        _music.SetStageRatio(1f);
+
+        if (!isFalling)
+        {
+            _music.LeaveBeat();
+        }
+    }
+
+    // 주인이 말하는 동안 배경음이 조금 물러난다.
+    public void SetSpeaking(bool isSpeaking) => _music.SetSpeaking(isSpeaking);
 
     // 도장을 다 찍을 때까지 결산의 곡을 낮춘다.
     public void BeginResult()
     {
-        SetMusicLevel(StageMusicRatio);
+        _music.SetStageRatio(StageMusicRatio);
         _music.PlayClear();
     }
 
-    public void EndStamps() => SetMusicLevel(1f);
+    public void EndStamps() => _music.SetStageRatio(1f);
 
     // 배경음과 나고 있던 효과음까지 끈다. EndSilence를 부를 때까지 새 효과음도 나지 않는다.
     public void BeginSilence()
     {
         IsSilent = true;
-        _music.Cut();
-        Array.ForEach(_effects, effect => effect.Stop());
+        _music.SetSilent(true);
+        _music.LeaveBeat();
+        StartCoroutine(CutRoutine());
     }
 
     public void EndSilence()
     {
         IsSilent = false;
-        _music.SetLevel(_musicLevel);
+        _music.SetSilent(false);
     }
 
     // 화면 움직임이 끝나는 때에 소리도 멀어지듯 잦아들게 한다. 음원이 더 짧으면 그대로 다 난다.
@@ -167,13 +189,23 @@ public class SoundPlayer : MonoBehaviour
         }
     }
 
-    private void SetMusicLevel(float ratio)
+    private IEnumerator CutRoutine()
     {
-        _musicLevel = ratio;
+        float[] startVolumes = Array.ConvertAll(_effects, effect => effect.volume);
 
-        if (!IsSilent)
+        for (float elapsed = 0f; elapsed < CutSeconds && IsSilent; elapsed += Time.deltaTime)
         {
-            _music.SetLevel(ratio);
+            for (int i = 0; i < _effects.Length; i++)
+            {
+                _effects[i].volume = startVolumes[i] * (1f - (elapsed / CutSeconds));
+            }
+
+            yield return null;
+        }
+
+        if (IsSilent)
+        {
+            Array.ForEach(_effects, effect => effect.Stop());
         }
     }
 
@@ -208,7 +240,14 @@ public class SoundPlayer : MonoBehaviour
 
         Sound sound = _sounds[(int)cue];
         float spread = sound.IsVaried ? UnityEngine.Random.Range(-PitchSpread, PitchSpread) : 0f;
-        Emit(sound.OwnSource != null ? sound.OwnSource : TakeEffect(), sound, volumeRatio, pitch * (1f + spread));
+        AudioSource source = sound.OwnSource != null ? sound.OwnSource : TakeEffect();
+        Emit(source, sound, volumeRatio, pitch * (1f + spread));
+
+        // 자주 되풀이되어 작게 내는 소리에는 음악이 출렁이지 않게 한다.
+        if (sound.DuckRatio > 0f && volumeRatio == 1f)
+        {
+            _music.DuckWhile(source, sound.DuckRatio);
+        }
     }
 
     private void PlayButton(float pitch)

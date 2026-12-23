@@ -20,7 +20,6 @@ public class OwnerView : MonoBehaviour
     private const float LeaveSeconds = 1.1f;
     private const float BegSeconds = 1.4f;
     private const float FleeSeconds = 0.6f;
-    private const float FleeSoundSeconds = 1f; // 사라진 뒤에도 멀어지다가, 길목의 물건이 움직이기 전에 멎는다
     private const float HopHeight = 0.22f;
     private const int HopCount = 5;
     private const float ShakeDistance = 0.09f;
@@ -230,7 +229,7 @@ public class OwnerView : MonoBehaviour
         }
 
         _art.transform.localPosition = _artHome;
-        SoundPlayer.Instance.PlayWithin(_fleeCue, FleeSoundSeconds);
+        SoundPlayer.Instance.Play(_fleeCue);
 
         yield return LeaveRoutine(exitX, FleeSeconds);
     }

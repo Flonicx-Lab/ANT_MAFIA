@@ -3,6 +3,8 @@ using System;
 // 통째로 옮기는 박자의 시각을 따라 입력을 성공과 실패로 판정하고 맞춘 횟수를 센다.
 public class BeatJudge
 {
+    private const decimal SlackSeconds = 0.05m; // 이보다 크게 앞당기면 누를 틈이 줄어든다
+
     private readonly decimal _leadSeconds;
     private readonly decimal _intervalSeconds;
     private readonly decimal _toleranceSeconds;
@@ -53,6 +55,13 @@ public class BeatJudge
         }
 
         return BeatResult.None;
+    }
+
+    // 중심이 들리는 박자보다 driftSeconds만큼 늦다. 원이 줄어드는 중에 크게 어긋났으면 앞당기지 않고 다음 박자로 미룬다.
+    public void Align(decimal driftSeconds)
+    {
+        bool isTooSoon = driftSeconds > SlackSeconds && SecondsToCenter - driftSeconds < _intervalSeconds;
+        _elapsedSeconds += isTooSoon ? driftSeconds - _intervalSeconds : driftSeconds;
     }
 
     // 박자마다 첫 입력만 판정하고, 첫 입력 범위가 열리기 전의 입력은 받지 않는다.
