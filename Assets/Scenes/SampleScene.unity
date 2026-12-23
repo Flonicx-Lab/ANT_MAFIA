@@ -50714,7 +50714,22 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6886602792625876777, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1886620192}
+    - targetCorrespondingSourceObject: {fileID: 4232678963058427463, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1886620191}
+    - targetCorrespondingSourceObject: {fileID: 1578334293423389882, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1886620190}
+    - targetCorrespondingSourceObject: {fileID: 9142933890612453850, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1886620189}
+    - targetCorrespondingSourceObject: {fileID: 5213801650593280141, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1886620188}
   m_SourcePrefab: {fileID: 100100000, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
 --- !u!114 &1886620180 stripped
 MonoBehaviour:
@@ -50743,6 +50758,91 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26a49866ced187544a68bef4d34eba61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IncomeLineView
+--- !u!1 &1886620183 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5213801650593280141, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+  m_PrefabInstance: {fileID: 1886620179}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1886620184 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9142933890612453850, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+  m_PrefabInstance: {fileID: 1886620179}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1886620185 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1578334293423389882, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+  m_PrefabInstance: {fileID: 1886620179}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1886620186 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4232678963058427463, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+  m_PrefabInstance: {fileID: 1886620179}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1886620187 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6886602792625876777, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+  m_PrefabInstance: {fileID: 1886620179}
+  m_PrefabAsset: {fileID: 0}
+--- !u!225 &1886620188
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886620183}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 1
+--- !u!225 &1886620189
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886620184}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 1
+--- !u!225 &1886620190
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886620185}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 1
+--- !u!225 &1886620191
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886620186}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 1
+--- !u!225 &1886620192
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886620187}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 1
 --- !u!1 &1888853923
 GameObject:
   m_ObjectHideFlags: 0
