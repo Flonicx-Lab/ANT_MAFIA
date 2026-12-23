@@ -33,13 +33,13 @@ public class PlacingDesk
         GoldenOrder = new GoldenOrder(prices.Tuning.TheftsToGold);
     }
 
-    public void Restore(HeistSnapshot snapshot)
+    internal void Restore(HeistSnapshot snapshot)
     {
         GoldenOrder.Restore(snapshot.TheftsByLoot);
         _freeLoot.Restore(snapshot.OwedLoot);
     }
 
-    public void Advance(double seconds) => _waitSeconds -= seconds;
+    internal void Advance(double seconds) => _waitSeconds -= seconds;
 
     public bool HasRoom(LootKind kind) => !IsClosed && _prices.Loots[(int)kind].Cells <= FreeCells;
 
@@ -54,7 +54,7 @@ public class PlacingDesk
     }
 
     // 막 연 원래 장물의 첫 하나는 거저 놓는다.
-    public HeistFailure OpenNext()
+    internal HeistFailure OpenNext()
     {
         HeistFailure failure = _locks.CheckNext(_turf.StageIndex);
 
@@ -76,7 +76,7 @@ public class PlacingDesk
     }
 
     // 첫 하나를 거저 놓을 자리가 있어야 연다.
-    public HeistFailure OpenSide(LootKind kind)
+    internal HeistFailure OpenSide(LootKind kind)
     {
         HeistFailure failure = _locks.CheckSide(kind);
 
@@ -102,7 +102,7 @@ public class PlacingDesk
     }
 
     // 달은 열면 저절로 놓이므로 여기서 놓지 않는다.
-    public HeistFailure Place(LootKind kind, bool isOnCredit, bool isTooSoon)
+    internal HeistFailure Place(LootKind kind, bool isOnCredit, bool isTooSoon)
     {
         HeistFailure failure = CheckPlace(kind, isTooSoon);
 
@@ -129,7 +129,7 @@ public class PlacingDesk
     }
 
     // 할 수 있는 것이 없는 판에는 각설탕 하나를 거저 준다.
-    public void PlaceFree(bool isStranded)
+    internal void PlaceFree(bool isStranded)
     {
         _freeLoot.OweMissingMoon(_locks.Unlocked, _table);
 
@@ -145,7 +145,7 @@ public class PlacingDesk
     }
 
     // 뜯어 없애도 통째로 들어도 센다.
-    public void CountTheft(LootKind kind)
+    internal void CountTheft(LootKind kind)
     {
         if (kind < LootKind.Moon && _market.GetCount(ShopItem.GoldenOrder) > 0)
         {

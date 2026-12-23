@@ -53,6 +53,9 @@ public class AntTraffic
         _viewsByAnt.Add(ant.Ant, ant);
     }
 
+    // 몸이 아직 장물에 닿지 않은 것을 규칙에 알린다.
+    public void ReportReach(ColonyAnt ant, bool isOutOfReach) => _heist.Ant.SetOutOfReach(ant, isOutOfReach);
+
     public bool HasView(ColonyAnt ant) => _viewsByAnt.ContainsKey(ant);
 
     public void OpenBridge(MoonBridgeView bridge) => Bridge = bridge;

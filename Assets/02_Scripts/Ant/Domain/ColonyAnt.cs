@@ -38,7 +38,7 @@ public class ColonyAnt
     public bool IsBoundForSecondHole { get; private set; }
 
     // 내려놓은 짐을 구멍 대신 꿀단지개미가 받았다.
-    public bool IsReceivedByHoneyPot { get; set; }
+    public bool IsReceivedByHoneyPot { get; internal set; }
 
     // 배낭에 먼저 실어 둔 한 입이다. 한 입을 더 물면 문 짐에 합친다.
     public int BagPieces { get; private set; }
@@ -54,7 +54,7 @@ public class ColonyAnt
     public bool IsHoneyed { get; private set; }
 
     // 몸이 아직 장물에 닿지 않아 깨무는 시간이 흐르지 않는다. 다리를 오르는 화면이 정한다.
-    public bool IsOutOfReach { get; set; }
+    public bool IsOutOfReach { get; internal set; }
 
     // 총공격에서 져 눈에 멍이 들었다. 저장하지 않는다.
     public bool IsBruised { get; private set; }
@@ -99,7 +99,7 @@ public class ColonyAnt
         };
     }
 
-    public void Restore(HeistAntSnapshot snapshot)
+    internal void Restore(HeistAntSnapshot snapshot)
     {
         Evolution = snapshot.Evolution;
 
@@ -109,7 +109,7 @@ public class ColonyAnt
         }
     }
 
-    public void Join(CapoSquad squad) => Squad = squad;
+    internal void Join(CapoSquad squad) => Squad = squad;
 
     // 이번에 남은 시간이 다 됐으면 참이다.
     public bool Elapse(double seconds)
@@ -119,15 +119,15 @@ public class ColonyAnt
         return RemainingSeconds <= 0d;
     }
 
-    public void Wait()
+    internal void Wait()
     {
         ReleaseTarget();
         State = AntState.Waiting;
     }
 
-    public void StepOnHoney() => IsHoneyed = true;
+    internal void StepOnHoney() => IsHoneyed = true;
 
-    public void Bite(Loot loot, double seconds)
+    internal void Bite(Loot loot, double seconds)
     {
         IsHoneyed = false;
         IsOutOfReach = false;
@@ -139,20 +139,20 @@ public class ColonyAnt
     }
 
     // 붙은 자리에서 한 입을 더 문다.
-    public void Chew(double seconds) => RemainingSeconds = seconds;
+    internal void Chew(double seconds) => RemainingSeconds = seconds;
 
     // 개미가 문 짐을 어느 구멍으로 보낼지는 물자마자 정한다. 나르는 도중에 두 번째 구멍을 사도 바뀌지 않는다.
-    public void HeadForSecondHole() => IsBoundForSecondHole = true;
+    internal void HeadForSecondHole() => IsBoundForSecondHole = true;
 
     // 장물 곁에 선 채로 한 입을 배낭에 싣는다.
-    public void FillBag(int pieces, decimal amount)
+    internal void FillBag(int pieces, decimal amount)
     {
         _cargoKind = Target.Kind;
         BagPieces = pieces;
         BagAmount = amount;
     }
 
-    public void Carry(int pieces, decimal cargoAmount, double walkSeconds)
+    internal void Carry(int pieces, decimal cargoAmount, double walkSeconds)
     {
         IsBoundForSecondHole = false;
         Luck = BiteLuck.None;
@@ -165,9 +165,9 @@ public class ColonyAnt
         RemainingSeconds = walkSeconds;
     }
 
-    public void Mark(BiteLuck luck) => Luck = luck;
+    internal void Mark(BiteLuck luck) => Luck = luck;
 
-    public void Queue() => State = AntState.Queuing;
+    internal void Queue() => State = AntState.Queuing;
 
     // 달과 특수한 물건은 진화를 만들지 않고, 한 번 진화한 개미는 다시 바뀌지 않는다.
     public decimal Deliver(int carriesToEvolve, decimal priceRatio = 1m)
@@ -186,14 +186,14 @@ public class ColonyAnt
         return PaidAmount;
     }
 
-    public void Return(double walkSeconds)
+    internal void Return(double walkSeconds)
     {
         LiftedLoot = null;
         State = AntState.Returning;
         RemainingSeconds = walkSeconds;
     }
 
-    public void Lift(Loot loot, double seconds)
+    internal void Lift(Loot loot, double seconds)
     {
         ReleaseTarget();
         LiftedLoot = loot;
@@ -216,9 +216,9 @@ public class ColonyAnt
         return dropped;
     }
 
-    public void Bruise() => IsBruised = true;
+    internal void Bruise() => IsBruised = true;
 
-    public void Heal() => IsBruised = false;
+    internal void Heal() => IsBruised = false;
 
     private void EmptyBag()
     {

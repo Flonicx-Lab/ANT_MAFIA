@@ -63,7 +63,7 @@ public class HenchmanCrew
         return moon == null || moon.IsBeingLifted || moon.IsJammed ? HeistFailure.NotUnlocked : HeistFailure.None;
     }
 
-    public HeistFailure Buy(Henchman henchman, HeistPurse purse)
+    internal HeistFailure Buy(Henchman henchman, HeistPurse purse)
     {
         HeistFailure failure = CheckHire(henchman);
 
@@ -82,7 +82,7 @@ public class HenchmanCrew
     }
 
     // 떠받치던 달은 이어 열어도 그만큼 가볍다.
-    public void Restore(IReadOnlyList<Henchman> hired)
+    internal void Restore(IReadOnlyList<Henchman> hired)
     {
         foreach (Henchman henchman in (hired ?? Array.Empty<Henchman>()).Distinct())
         {
@@ -96,7 +96,7 @@ public class HenchmanCrew
         }
     }
 
-    public void Advance(double seconds, HeistPurse purse)
+    internal void Advance(double seconds, HeistPurse purse)
     {
         Deliver(_flights.Advance(seconds));
         Loot moon = Moon;
@@ -112,7 +112,7 @@ public class HenchmanCrew
     }
 
     // 판이 끝날 때 나르던 조각을 모두 내려놓는다.
-    public void Land() => Deliver(_flights.Advance(double.MaxValue));
+    internal void Land() => Deliver(_flights.Advance(double.MaxValue));
 
     private void Add(Henchman henchman)
     {

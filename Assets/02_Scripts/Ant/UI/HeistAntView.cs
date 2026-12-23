@@ -432,7 +432,7 @@ public class HeistAntView : MonoBehaviour
 
         _planner.RefreshApproach(this, CalculateStandPoint());
         // 하늘의 장물은 몸이 겉에 닿은 뒤부터 깨무는 시간이 흐른다.
-        Ant.IsOutOfReach = Spot.IsInSky;
+        _traffic.ReportReach(Ant, Spot.IsInSky);
 
         if (_route.Points.Count > 0)
         {
@@ -448,7 +448,7 @@ public class HeistAntView : MonoBehaviour
 
         if (Spot.IsLanded && isTouching && !_planner.IsCutOff(Spot))
         {
-            Ant.IsOutOfReach = false;
+            _traffic.ReportReach(Ant, false);
             _chew.Advance(Ant.RemainingSeconds, MouthPosition, Position.y, Spot);
             Spot.Push(_chew.Push * Facing);
         }

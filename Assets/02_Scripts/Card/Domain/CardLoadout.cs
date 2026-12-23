@@ -44,7 +44,7 @@ public class CardLoadout
 
     public bool Has(SynergyKind kind) => _synergies.Contains(kind);
 
-    public void Add(CardKind kind)
+    internal void Add(CardKind kind)
     {
         if (!_cards.Contains(kind))
         {
@@ -55,11 +55,11 @@ public class CardLoadout
     // 처음 켜질 때만 참이다.
     public bool Activate(SynergyKind kind) => _synergies.Add(kind);
 
-    public void SetRush(Loot loot) => RushLoot = loot;
+    internal void SetRush(Loot loot) => RushLoot = loot;
 
-    public void SetPriceRatio(decimal ratio) => PriceRatio = ratio;
+    internal void SetPriceRatio(decimal ratio) => PriceRatio = ratio;
 
-    public void SetPace(double walkPace, double bitePace)
+    internal void SetPace(double walkPace, double bitePace)
     {
         WalkPace = walkPace;
         BitePace = bitePace;

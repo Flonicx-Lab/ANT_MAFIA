@@ -10,7 +10,7 @@ public class LootLocks
     public IReadOnlyCollection<LootKind> OpenedSides => _openedSides;
 
     // 이 물건들이 생기기 전에 저장한 기록은 null이다.
-    public void Restore(LootKind unlocked, IReadOnlyList<LootKind> openedSides)
+    internal void Restore(LootKind unlocked, IReadOnlyList<LootKind> openedSides)
     {
         Unlocked = unlocked;
         _openedSides.Clear();
@@ -48,9 +48,9 @@ public class LootLocks
         return SideLoot.GetHome(kind) > Unlocked ? HeistFailure.NotUnlocked : HeistFailure.None;
     }
 
-    public void OpenNext() => Unlocked++;
+    internal void OpenNext() => Unlocked++;
 
-    public void OpenSide(LootKind kind) => _openedSides.Add(kind);
+    internal void OpenSide(LootKind kind) => _openedSides.Add(kind);
 
     // 심부름꾼에게 맡길 수 있는 원래 장물이다. 특수한 물건은 하나만 놓이고 달은 저절로 놓이므로 넣지 않는다.
     public List<LootKind> ListErrandLoots()

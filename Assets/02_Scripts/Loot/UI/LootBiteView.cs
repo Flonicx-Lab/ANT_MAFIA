@@ -172,7 +172,6 @@ public class LootBiteView : MonoBehaviour
     public void HangOver(MoonBridgeView bridge)
     {
         _bridge = bridge;
-        Loot.IsReachable = bridge.IsComplete;
         _drop.RaiseOrder(SkyOrderBoost);
         _lift.UseBridge(bridge);
         FitToGround();
@@ -255,7 +254,6 @@ public class LootBiteView : MonoBehaviour
     {
         FollowPush(Mathf.Min(Time.deltaTime, LongestPushStep));
         LiftSound.Follow(Loot, _lift.IsCarried);
-        Loot.IsReachable = !IsInSky || _bridge.IsComplete;
 
         if ((Loot.IsBeingLifted && Loot.RemainingPieces == 0) || _lock != null)
         {

@@ -113,7 +113,7 @@ public class HeistBeatTests
         ColonyAnt[] watchers = heist.Ant.Ants.Where(ant => ant.State != AntState.Lifting).ToArray();
         double[] seconds = watchers.Select(ant => ant.RemainingSeconds).ToArray();
 
-        heist.Ant.IsCrewWatching = true;
+        heist.Ant.WatchMoon(true);
         Run(heist, 2d);
 
         Assert.That(watchers, Is.Not.Empty);

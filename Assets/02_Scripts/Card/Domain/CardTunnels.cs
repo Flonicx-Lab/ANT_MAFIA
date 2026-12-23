@@ -16,7 +16,7 @@ public class CardTunnels
     }
 
     // 이미 열려 있으면 남은 시간만 늘린다. 처음 열 때는 한 마리를 바로 받는다.
-    public void Open(Loot loot, double seconds)
+    internal void Open(Loot loot, double seconds)
     {
         if (!_holesByLoot.TryGetValue(loot, out (double RemainingSeconds, double Room) hole))
         {
@@ -28,7 +28,7 @@ public class CardTunnels
     }
 
     // 들린 장물은 자리를 떠나므로 그 옆의 구멍도 닫는다.
-    public void Advance(double seconds)
+    internal void Advance(double seconds)
     {
         for (int i = _openLoots.Count - 1; i >= 0; i--)
         {
@@ -47,7 +47,7 @@ public class CardTunnels
         }
     }
 
-    public bool TryEnter(Loot loot)
+    internal bool TryEnter(Loot loot)
     {
         if (!_holesByLoot.TryGetValue(loot, out (double RemainingSeconds, double Room) hole) || hole.Room < 1d)
         {

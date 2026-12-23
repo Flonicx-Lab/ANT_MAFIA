@@ -74,7 +74,7 @@ public class BlackMarket
     }
 
     // 저장된 규칙을 지금 가격표에서 팔 수 없으면 새로 뽑는다.
-    public void Restore(HeistSnapshot snapshot)
+    internal void Restore(HeistSnapshot snapshot)
     {
         _countsByItem.Clear();
 
@@ -116,7 +116,7 @@ public class BlackMarket
         }
     }
 
-    public void Take(ShopCategory category)
+    internal void Take(ShopCategory category)
     {
         ShopItem item = FindOfferSpec(category).Item;
         _countsByItem[item] = GetCount(item) + 1;

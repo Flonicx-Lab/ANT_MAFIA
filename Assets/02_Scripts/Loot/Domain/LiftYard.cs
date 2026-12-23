@@ -30,7 +30,7 @@ public class LiftYard
     public IReadOnlyCollection<LootKind> LiftedKinds => _liftedKinds;
 
     // 달이 이만큼 남았을 때 들 수 있다. 사슴벌레가 떠받치면 오른다.
-    public double MoonRevealRatio { get; set; } = RevealPieceRatio;
+    public double MoonRevealRatio { get; internal set; } = RevealPieceRatio;
 
     // 지정하지 않았는데 저절로 든 횟수다.
     public int AutoLiftCount { get; private set; }
@@ -72,11 +72,11 @@ public class LiftYard
         return s_halfStrengths[(int)kind] * Math.Pow(1d / RevealPieceRatio, WeightPower);
     }
 
-    public void RequireBeat() => _isBeatRequired = true;
+    internal void RequireBeat() => _isBeatRequired = true;
 
     public bool HasLifted(LootKind kind) => _liftedKinds.Contains(kind);
 
-    public void Restore(IReadOnlyList<LootKind> liftedKinds)
+    internal void Restore(IReadOnlyList<LootKind> liftedKinds)
     {
         foreach (LootKind kind in liftedKinds ?? Array.Empty<LootKind>())
         {
@@ -104,7 +104,7 @@ public class LiftYard
     }
 
     // 박자는 한 번에 하나만 맞출 수 있다.
-    public HeistFailure Start(Loot loot, StageSpec stage)
+    internal HeistFailure Start(Loot loot, StageSpec stage)
     {
         bool isBeat = NeedsBeat(loot.Kind);
 
@@ -133,20 +133,20 @@ public class LiftYard
     }
 
     // 연쇄로 드는 것은 누를 필요가 없어야 하므로, 박자를 맞춰야 하는 종류는 들지 않는다.
-    public bool StartChained(Loot loot, StageSpec stage)
+    internal bool StartChained(Loot loot, StageSpec stage)
     {
         return !NeedsBeat(loot.Kind) && _stats.FitsHole(loot.Kind) && Start(loot, stage) == HeistFailure.None;
     }
 
     // 마지막 박자는 구멍에 다 들어갈 때까지 연다.
-    public void AdvanceBeat(bool isLastBeat)
+    internal void AdvanceBeat(bool isLastBeat)
     {
         Loot loot = BeatLoot;
         loot?.Grant(isLastBeat ? loot.LiftSeconds : GetStepSeconds(loot.Kind));
     }
 
     // 달을 내려놓고 처음부터 다시 든다.
-    public void RestartBeat()
+    internal void RestartBeat()
     {
         Loot loot = BeatLoot;
 
@@ -160,7 +160,7 @@ public class LiftYard
     }
 
     // 총공격이 들기보다 먼저다. 들던 개미는 부른 쪽이 싸움에 보낸다.
-    public void PutDownAll()
+    internal void PutDownAll()
     {
         foreach (Loot loot in _table.Loots)
         {
@@ -172,7 +172,7 @@ public class LiftYard
     }
 
     // 개미보다 먼저 부른다. 장물과 드는 개미가 같은 만큼 흘러야 한다.
-    public void Step(double seconds)
+    internal void Step(double seconds)
     {
         foreach (Loot loot in _table.Loots)
         {
@@ -183,7 +183,7 @@ public class LiftYard
         }
     }
 
-    public void Advance(double seconds, int stageIndex)
+    internal void Advance(double seconds, int stageIndex)
     {
         foreach (Loot loot in _table.Loots)
         {
@@ -217,7 +217,7 @@ public class LiftYard
 
     // 누른 장물은 바로, 한 번 훔친 종류는 붉은 빛이 보일 만큼 기다렸다 저절로 든다. 달은 눌러야만 든다.
     // 구멍에 걸릴 장물은 저절로 들지 않는다.
-    public void LiftIfReady(Loot loot, int stageIndex)
+    internal void LiftIfReady(Loot loot, int stageIndex)
     {
         bool isAutoReady = (HasLifted(loot.Kind) || SideLoot.IsSide(loot.Kind)) && _stats.FitsHole(loot.Kind)
             && loot.LiftableSeconds >= _prices.Tuning.BossDelaySeconds;
@@ -281,7 +281,7 @@ public class LiftYard
     }
 
     // 자물쇠를 부순 가방도 훔친 것으로 친다.
-    public void Remember(LootKind kind)
+    internal void Remember(LootKind kind)
     {
         _liftedKinds.Add(kind);
         _table.Treasures.MarkStolen(kind);

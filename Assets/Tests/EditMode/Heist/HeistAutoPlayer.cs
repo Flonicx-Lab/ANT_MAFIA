@@ -225,7 +225,8 @@ public class HeistAutoPlayer
 
     private void PlaceByHand()
     {
-        int spots = _heist.Loot.Loots.Where(loot => loot.CanBeBitten).Sum(loot => _prices.Loots[(int)loot.Kind].BiteSpots);
+        int spots = _heist.Loot.Loots.Where(loot => loot.CanBeBitten)
+            .Sum(loot => _prices.Loots[(int)loot.Kind].BiteSpots);
 
         bool hasEnoughSpots = _style != HeistPlayStyle.KeepsFilling
             && spots > 0 && spots >= _heist.Ant.Ants.Count * 0.9;
@@ -501,7 +502,9 @@ public class HeistAutoPlayer
             return _heist.Shop.GetCost(wish.Purchase.Value).Amount;
         }
 
-        return wish.Category.HasValue ? _heist.Shop.Market.GetCost(wish.Category.Value).Amount : _heist.Shop.Capos.Cost.Amount;
+        return wish.Category.HasValue
+            ? _heist.Shop.Market.GetCost(wish.Category.Value).Amount
+            : _heist.Shop.Capos.Cost.Amount;
     }
 
     private string Name(HeistWish wish)

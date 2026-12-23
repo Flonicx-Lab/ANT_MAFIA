@@ -53,7 +53,8 @@ public class WeakSpotView : MonoBehaviour
         _burst.Draw(deltaSeconds);
 
         // 박자를 맞추는 동안에는 누를 원이 하나만 보이게 한다.
-        if (_moon == null || !_moon.Loot.IsReachable || !_moon.Loot.CanBeBitten || heist.Lift.BeatLoot != null || _restSeconds > 0f)
+        if (_moon == null || !_moon.Loot.IsReachable || !_moon.Loot.CanBeBitten
+            || heist.Lift.BeatLoot != null || _restSeconds > 0f)
         {
             _age = 0f;
             _ring.Hide();

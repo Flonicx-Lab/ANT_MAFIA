@@ -27,7 +27,7 @@ public class HeistCards
     }
 
     // 구멍에 들어온 돈을 웃돈까지 붙여 바닥에 놓고 놓은 값을 돌려준다.
-    public decimal Drop(decimal amount)
+    internal decimal Drop(decimal amount)
     {
         decimal paid = amount * Loadout.PriceRatio;
         _purse.DropToGround(new Money(paid));
@@ -35,7 +35,7 @@ public class HeistCards
         return paid;
     }
 
-    public void Advance(double seconds)
+    internal void Advance(double seconds)
     {
         Actives.Advance(seconds);
         Skills.Advance(seconds, Actives);

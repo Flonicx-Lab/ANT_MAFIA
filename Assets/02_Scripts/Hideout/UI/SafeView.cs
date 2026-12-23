@@ -69,7 +69,9 @@ public class SafeView : MonoBehaviour
             return 0;
         }
 
-        return (int)Math.Min(_coins.Length, Math.Ceiling(_heist.Money.Safe.Amount.Amount / (round * RoundsToFill) * _coins.Length));
+        decimal ratio = _heist.Money.Safe.Amount.Amount / (round * RoundsToFill);
+
+        return (int)Math.Min(_coins.Length, Math.Ceiling(ratio * _coins.Length));
     }
 
     private void Show()

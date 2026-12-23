@@ -7,10 +7,10 @@ public class CollectorAllowance
 
     public decimal Amount { get; private set; }
 
-    public void Accrue(decimal amountPerSecond, double seconds)
+    internal void Accrue(decimal amountPerSecond, double seconds)
     {
         Amount = Math.Min(amountPerSecond * HoldSeconds, Amount + (amountPerSecond * (decimal)seconds));
     }
 
-    public void Spend(decimal amount) => Amount -= amount;
+    internal void Spend(decimal amount) => Amount -= amount;
 }

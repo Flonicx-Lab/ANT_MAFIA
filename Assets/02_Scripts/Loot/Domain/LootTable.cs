@@ -34,7 +34,7 @@ public class LootTable
         Treasures = new TreasureDraw(random);
     }
 
-    public void Place(LootKind kind, bool isGolden = false)
+    internal void Place(LootKind kind, bool isGolden = false)
     {
         Add(new HeistLootSnapshot
         {
@@ -45,7 +45,7 @@ public class LootTable
         });
     }
 
-    public void Restore(HeistSnapshot game)
+    internal void Restore(HeistSnapshot game)
     {
         Treasures.Restore(game.PlacedCounts);
         _loots.Clear();
@@ -93,7 +93,7 @@ public class LootTable
         return spots;
     }
 
-    public void RemoveEmpty()
+    internal void RemoveEmpty()
     {
         for (int i = _loots.Count - 1; i >= 0; i--)
         {

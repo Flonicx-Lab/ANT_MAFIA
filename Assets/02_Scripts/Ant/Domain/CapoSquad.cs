@@ -20,14 +20,14 @@ public class CapoSquad
         capo.Join(this);
     }
 
-    public void Enlist(ColonyAnt ant)
+    internal void Enlist(ColonyAnt ant)
     {
         _members.Add(ant);
         ant.Join(this);
     }
 
     // 간부가 고르면 따른다. 고른 장물이 없어졌으면 먼저 닿은 조원이 대신 고른다.
-    public void Choose(ColonyAnt ant, Loot loot)
+    internal void Choose(ColonyAnt ant, Loot loot)
     {
         if (ant == Capo || Loot == null || !Loot.CanBeBitten || Loot.RemainingPieces == 0)
         {

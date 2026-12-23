@@ -13,7 +13,7 @@ public class GoldenOrder
         _theftsToGold = theftsToGold;
     }
 
-    public void Restore(IReadOnlyDictionary<LootKind, int> theftsByLoot)
+    internal void Restore(IReadOnlyDictionary<LootKind, int> theftsByLoot)
     {
         _theftsByLoot.Clear();
 
@@ -23,10 +23,10 @@ public class GoldenOrder
         }
     }
 
-    public void AddTheft(LootKind kind) => _theftsByLoot[kind] = _theftsByLoot.GetValueOrDefault(kind) + 1;
+    internal void AddTheft(LootKind kind) => _theftsByLoot[kind] = _theftsByLoot.GetValueOrDefault(kind) + 1;
 
     // 참이면 이번에 놓는 장물이 황금이고, 셈은 0부터 다시 시작한다.
-    public bool TryTakeGold(LootKind kind)
+    internal bool TryTakeGold(LootKind kind)
     {
         return _theftsByLoot.GetValueOrDefault(kind) >= _theftsToGold && _theftsByLoot.Remove(kind);
     }

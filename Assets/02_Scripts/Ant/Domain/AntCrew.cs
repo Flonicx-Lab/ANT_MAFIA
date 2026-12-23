@@ -24,7 +24,7 @@ public class AntCrew
     public decimal CarriedAmount => _ants.Sum(ant => ant.LoadAmount);
 
     // 달을 드는 개미만 움직인다. 나머지는 멈춰 달을 본다.
-    public bool IsWatching { get; set; }
+    public bool IsWatching { get; internal set; }
 
     public bool IsFighting => _ants.Exists(ant => ant.State == AntState.Fighting);
 
@@ -33,7 +33,7 @@ public class AntCrew
     public LootAura Aura { get; }
 
     // 작은 구멍이 깨문 조각을 받았으면 참이다. 없으면(null) 모두 구멍까지 나른다.
-    public Func<Loot, decimal, int, bool> TrySendBelow { get; set; }
+    public Func<Loot, decimal, int, bool> TrySendBelow { get; internal set; }
 
     // 짐 하나가 큰 구멍에 들어갔다. 값은 조각 수다.
     public event Action<int> Delivered;
@@ -51,7 +51,7 @@ public class AntCrew
         _hasBiteSpot = loot => loot.BiterCount < _prices.Loots[(int)loot.Kind].BiteSpots;
     }
 
-    public void Add(ColonyAntKind kind, StageSpec stage)
+    internal void Add(ColonyAntKind kind, StageSpec stage)
     {
         ColonyAnt ant = new(kind, 0d);
         ant.Return(_stats.CalculateReturnSeconds(ant, stage));
@@ -59,7 +59,7 @@ public class AntCrew
     }
 
     // 모두 빈 입으로 장물에 가는 길에 두고, 구멍부터 장물까지 고르게 흩는다.
-    public void Restore(IReadOnlyList<HeistAntSnapshot> snapshots, StageSpec stage)
+    internal void Restore(IReadOnlyList<HeistAntSnapshot> snapshots, StageSpec stage)
     {
         _ants.Clear();
         _gate.Clear();
@@ -74,7 +74,7 @@ public class AntCrew
     }
 
     // 이번에 구멍에 들어간 짐의 값을 웃돈까지 붙여 돌려준다.
-    public decimal Advance(double seconds, StageSpec stage)
+    internal decimal Advance(double seconds, StageSpec stage)
     {
         if (IsWatching)
         {
@@ -95,7 +95,7 @@ public class AntCrew
         return DeliverQueue(stage);
     }
 
-    public void BlockHole(double seconds) => _gate.Block(seconds);
+    internal void BlockHole(double seconds) => _gate.Block(seconds);
 
     // 장물을 들던 개미도 내려놓고 나선다.
     public static bool CanFight(ColonyAnt ant) => ant.State != AntState.Fighting;
@@ -118,7 +118,7 @@ public class AntCrew
     }
 
     // 싸운 개미만 돌아온다. 그동안 새로 산 개미는 하던 일을 한다.
-    public void ReturnFromFight(StageSpec stage, bool isBruised)
+    internal void ReturnFromFight(StageSpec stage, bool isBruised)
     {
         foreach (ColonyAnt ant in _ants)
         {
@@ -136,7 +136,7 @@ public class AntCrew
         }
     }
 
-    public void Heal() => _ants.ForEach(ant => ant.Heal());
+    internal void Heal() => _ants.ForEach(ant => ant.Heal());
 
     // 짐을 물었거나 이미 드는 개미는 힘을 보태지 못한다.
     public double CalculateFreeStrength()
@@ -155,7 +155,7 @@ public class AntCrew
     }
 
     // 유형을 가리지 않고 가까운 개미부터 필요한 만큼만 부른다. 남은 깨물던 개미는 자리를 비운다.
-    public void Rally(Loot loot, double needed, double liftSeconds)
+    internal void Rally(Loot loot, double needed, double liftSeconds)
     {
         var nearestAnts = _ants
             .Where(IsFree)
@@ -177,7 +177,7 @@ public class AntCrew
     }
 
     // 박자를 놓치면 받치던 개미가 그대로 처음부터 다시 든다.
-    public void RestartLift(Loot loot, double liftSeconds)
+    internal void RestartLift(Loot loot, double liftSeconds)
     {
         foreach (ColonyAnt ant in _ants)
         {
@@ -189,7 +189,7 @@ public class AntCrew
     }
 
     // 판이 끝나면 시간이 멈추므로, 받치던 개미를 여기서 놓아준다.
-    public void Dismiss(Loot loot)
+    internal void Dismiss(Loot loot)
     {
         foreach (ColonyAnt ant in _ants)
         {
@@ -200,7 +200,7 @@ public class AntCrew
         }
     }
 
-    public void Release(Loot loot)
+    internal void Release(Loot loot)
     {
         foreach (ColonyAnt ant in _ants)
         {
@@ -362,7 +362,7 @@ public class AntCrew
     }
 
     // 다른 장물을 깨물던 개미가 자리를 비운다.
-    public void AbandonBitesExcept(Loot loot)
+    internal void AbandonBitesExcept(Loot loot)
     {
         foreach (ColonyAnt ant in _ants)
         {

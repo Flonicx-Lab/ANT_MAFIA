@@ -5,10 +5,10 @@ public class FreeLootDesk
     public LootKind? Owed { get; private set; }
 
     // 달을 열면 다른 장물은 더 놓지 않으므로 밀린 것을 버린다.
-    public void Owe(LootKind kind) => Owed = kind == LootKind.Moon ? kind : Owed ?? kind;
+    internal void Owe(LootKind kind) => Owed = kind == LootKind.Moon ? kind : Owed ?? kind;
 
     // 달은 들려야 판이 끝나므로, 다 뜯겨 없어져도 다시 놓는다.
-    public void OweMissingMoon(LootKind unlockedLoot, LootTable table)
+    internal void OweMissingMoon(LootKind unlockedLoot, LootTable table)
     {
         if (unlockedLoot == LootKind.Moon && table.Find(LootKind.Moon) == null)
         {
@@ -17,7 +17,7 @@ public class FreeLootDesk
     }
 
     // 하나를 놓았다. 그 뒤에 연 것이 있으면 다음 차례로 넘긴다.
-    public void Settle(LootKind unlockedLoot) => Owed = Owed < unlockedLoot ? Owed + 1 : null;
+    internal void Settle(LootKind unlockedLoot) => Owed = Owed < unlockedLoot ? Owed + 1 : null;
 
-    public void Restore(LootKind? owed) => Owed = owed;
+    internal void Restore(LootKind? owed) => Owed = owed;
 }

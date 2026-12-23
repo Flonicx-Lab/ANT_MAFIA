@@ -27,7 +27,7 @@ public class Loot
     public bool IsKept { get; private set; }
 
     // 달은 다리가 닿기 전에 아무도 뜯지 못한다. 다리를 놓는 화면이 정한다.
-    public bool IsReachable { get; set; } = true;
+    public bool IsReachable { get; internal set; } = true;
 
     // 구멍까지 들고 왔지만 구멍이 좁아 걸려 있다. 저장하지 않아 이어 연 판에서는 제자리에 있다.
     public bool IsJammed { get; private set; }
@@ -70,7 +70,7 @@ public class Loot
         };
     }
 
-    public void StandAt(double x, double y)
+    internal void StandAt(double x, double y)
     {
         X = x;
         Y = y;
@@ -84,13 +84,13 @@ public class Loot
         return (gapX * gapX) + (gapY * gapY) <= distance * distance;
     }
 
-    public void AddBiter() => BiterCount++;
+    internal void AddBiter() => BiterCount++;
 
-    public void RemoveBiter() => BiterCount--;
+    internal void RemoveBiter() => BiterCount--;
 
-    public void Mark() => IsMarked = true;
+    internal void Mark() => IsMarked = true;
 
-    public int TakePieces(int amount)
+    internal int TakePieces(int amount)
     {
         int taken = amount < RemainingPieces ? amount : RemainingPieces;
         RemainingPieces -= taken;
@@ -99,14 +99,14 @@ public class Loot
     }
 
     // 힘이 모자라진 순간부터는 처음부터 다시 센다.
-    public void AdvanceLiftable(bool isLiftable, double seconds)
+    internal void AdvanceLiftable(bool isLiftable, double seconds)
     {
         LiftableSeconds = isLiftable ? LiftableSeconds + seconds : 0d;
     }
 
-    public void Keep() => IsKept = true;
+    internal void Keep() => IsKept = true;
 
-    public void StartLift(double seconds)
+    internal void StartLift(double seconds)
     {
         IsJammed = false;
         IsBeingLifted = true;
@@ -117,7 +117,7 @@ public class Loot
     }
 
     // 모여드는 시간만 먼저 흐르게 열어 두고, 나머지는 박자를 맞출 때마다 연다.
-    public void StartBeatLift(double seconds, double leadSeconds)
+    internal void StartBeatLift(double seconds, double leadSeconds)
     {
         StartLift(seconds);
         IsBeatLift = true;
@@ -125,7 +125,7 @@ public class Loot
     }
 
     // 남은 조각은 그대로다. 눌러 둔 것도 풀려, 다시 들려면 다시 눌러야 한다.
-    public void PutDown()
+    internal void PutDown()
     {
         IsJammed = false;
         IsBeingLifted = false;
@@ -137,21 +137,21 @@ public class Loot
     }
 
     // 구멍을 넓히면 그대로 들어가고, 총공격하면 제자리로 돌아간다.
-    public void Jam()
+    internal void Jam()
     {
         PutDown();
         IsJammed = true;
     }
 
-    public void Grant(double seconds) => _grantedSeconds += seconds;
+    internal void Grant(double seconds) => _grantedSeconds += seconds;
 
-    public void Step(double seconds)
+    internal void Step(double seconds)
     {
         StepSeconds = IsBeatLift ? System.Math.Min(seconds, _grantedSeconds) : seconds;
         _grantedSeconds -= IsBeatLift ? StepSeconds : 0d;
     }
 
-    public void Pay(decimal amount) => PaidAmount = amount;
+    internal void Pay(decimal amount) => PaidAmount = amount;
 
     // 이번에 구멍에 닿았으면 참이다.
     public bool AdvanceLift()

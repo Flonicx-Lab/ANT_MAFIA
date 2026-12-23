@@ -39,10 +39,10 @@ public class HenchmanJob
     }
 
     // 이어 연 판에서는 이미 일할 자리에 있다.
-    public void SkipArrival() => _arrivingSeconds = 0d;
+    internal void SkipArrival() => _arrivingSeconds = 0d;
 
     // 이번에 타격했으면 참이다. 일감이 없으면 아직 타격하지 않은 한 번은 그만둔다.
-    public bool Advance(double seconds, bool hasWork)
+    internal bool Advance(double seconds, bool hasWork)
     {
         if (!HasArrived)
         {

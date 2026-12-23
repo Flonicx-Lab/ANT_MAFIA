@@ -48,7 +48,7 @@ public class LootStage
             LootBiteView view = Object.Instantiate(_parts.Prefabs[(int)loot.Kind], _parts.Parent);
             view.Show(loot, _parts.Prices.Loots[(int)loot.Kind], _hole);
             view.transform.position = _parts.Placement.Find(view, _parts.Spots, _views, _parts.Zone);
-            loot.StandAt(view.transform.position.x, view.transform.position.y);
+            _heist.Loot.StandAt(loot, view.transform.position.x, view.transform.position.y);
             _views.Add(view);
             AvoidLoots();
 
@@ -69,7 +69,15 @@ public class LootStage
 
     public void FollowLifts() => _views.ForEach(view => view.Lift.Follow(_heist.Ant.Stats.FitsHole(view.Loot.Kind)));
 
-    public void ApplyBites() => _views.ForEach(view => view.ApplyBites());
+    public void ApplyBites()
+    {
+        if (Moon != null)
+        {
+            ReportMoonReach();
+        }
+
+        _views.ForEach(view => view.ApplyBites());
+    }
 
     public void FollowMarks() => _views.ForEach(FollowMark);
 
@@ -125,10 +133,14 @@ public class LootStage
     {
         _parts.MoonBridge.Begin(moon.transform.position, isBuilt);
         Moon = moon;
+        ReportMoonReach();
         moon.HangOver(_parts.MoonBridge);
         _traffic.OpenBridge(_parts.MoonBridge);
         moon.Rest();
     }
+
+    // 하늘의 달은 다리가 다 놓여야 개미가 닿는다.
+    private void ReportMoonReach() => _heist.Loot.SetReachable(Moon.Loot, _parts.MoonBridge.IsComplete);
 
     // 눌러서 훔칠 수 있는 것만 빛난다. 저절로 드는 장물까지 빛나면 어느 것을 누를지 모른다.
     private void FollowMark(LootBiteView view)

@@ -61,7 +61,7 @@ public class CapoRanks
     }
 
     // 진화하고 가장 오래 일한 개미가 간부가 되고, 그다음 개미들이 조원이 된다.
-    public HeistFailure Promote()
+    internal HeistFailure Promote()
     {
         HeistFailure failure = CheckOffer();
 
@@ -86,7 +86,7 @@ public class CapoRanks
     }
 
     // 개미를 되살린 뒤에 부른다. 저장한 순서가 개미의 순서와 같다.
-    public void Restore(IReadOnlyList<HeistAntSnapshot> snapshots)
+    internal void Restore(IReadOnlyList<HeistAntSnapshot> snapshots)
     {
         _squads.Clear();
         var saved = _crew.Ants.Zip(snapshots, (ant, snapshot) => (Ant: ant, snapshot.IsCapo, snapshot.SquadNumber))

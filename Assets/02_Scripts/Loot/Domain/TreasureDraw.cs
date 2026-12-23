@@ -19,7 +19,7 @@ public class TreasureDraw
     public Dictionary<LootKind, int> CopyCounts() => new(_placedCounts);
 
     // 이 값이 생기기 전에 저장한 기록은 비어 있다.
-    public void Restore(IReadOnlyDictionary<LootKind, int> placedCounts)
+    internal void Restore(IReadOnlyDictionary<LootKind, int> placedCounts)
     {
         _placedCounts.Clear();
 
@@ -34,10 +34,10 @@ public class TreasureDraw
         }
     }
 
-    public void MarkStolen(LootKind kind) => _stolenKinds.Add(kind);
+    internal void MarkStolen(LootKind kind) => _stolenKinds.Add(kind);
 
     // 놓을 때마다 한 번만 부른다. 훔치기 전에 부서져 없어지면 다시 뽑고, 뒤 번호를 지났으면 바로 나온다.
-    public bool Draw(LootKind kind, bool isAlreadyPlaced)
+    internal bool Draw(LootKind kind, bool isAlreadyPlaced)
     {
         if (kind >= LootKind.Moon || _stolenKinds.Contains(kind))
         {

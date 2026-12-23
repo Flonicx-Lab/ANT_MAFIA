@@ -83,7 +83,7 @@ public class TurfWar
     }
 
     // 승패는 화면에 보인 힘으로 여기서 정한다. 싸우는 동안 개미를 사도 바뀌지 않는다. 물고 있던 짐의 값을 돌려준다.
-    public decimal Start()
+    internal decimal Start()
     {
         _isWinning = RollWin();
         FightRemainingSeconds = FightSeconds;
@@ -91,7 +91,7 @@ public class TurfWar
         return _crew.SendToFight();
     }
 
-    public void Advance(double seconds)
+    internal void Advance(double seconds)
     {
         if (IsRecovering)
         {

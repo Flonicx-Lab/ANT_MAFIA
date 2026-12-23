@@ -30,7 +30,7 @@ public class TributeSafe
     }
 
     // 이자에는 이자가 붙지 않는다. 켜 두기만 해도 돈이 끝없이 불어나는 것을 막는다.
-    public void Advance(double seconds, int stageIndex)
+    internal void Advance(double seconds, int stageIndex)
     {
         if (stageIndex == 0)
         {
@@ -48,7 +48,7 @@ public class TributeSafe
     }
 
     // 모두 꺼내 지갑에 넣고 꺼낸 값을 돌려준다. 외상이 있으면 그것부터 줄어든다.
-    public Money EmptyInto(HeistPurse purse)
+    internal Money EmptyInto(HeistPurse purse)
     {
         Money amount = Amount;
         purse.Receive(amount);
@@ -58,7 +58,7 @@ public class TributeSafe
         return amount;
     }
 
-    public void Restore(HeistSnapshot snapshot)
+    internal void Restore(HeistSnapshot snapshot)
     {
         Tribute = snapshot.SafeTribute;
         Interest = snapshot.SafeInterest;

@@ -77,7 +77,9 @@ public class AntStage
             return _traffic.FirstHole.transform.position;
         }
 
-        return _heist.Ant.IsCrewWatching && _heist.Lift.BeatLoot != null ? _loots.Find(_heist.Lift.BeatLoot).RemainingCenter : null;
+        Loot moon = _heist.Lift.BeatLoot;
+
+        return _heist.Ant.IsCrewWatching && moon != null ? _loots.Find(moon).RemainingCenter : null;
     }
 
     // 깨무는 개미는 엔진이 정한 장물로, 돌아오는 개미는 엔진이 고를 것으로 보이는 장물로 보낸다.

@@ -260,7 +260,8 @@ public class HideoutView : MonoBehaviour
 
         if (staff == HeistPurchase.Errand && HasStaff(staff))
         {
-            string order = _heist.Loot.ErrandLoot.HasValue ? LootShopRow.FindName(_heist.Loot.ErrandLoot.Value) : RestingText;
+            LootKind? errand = _heist.Loot.ErrandLoot;
+            string order = errand.HasValue ? LootShopRow.FindName(errand.Value) : RestingText;
             job += _heist.Loot.IsPlacingClosed
                 ? $"\n{LootShopRow.PlacingClosedText}"
                 : $"\n현재 {order}\n눌러서 변경";

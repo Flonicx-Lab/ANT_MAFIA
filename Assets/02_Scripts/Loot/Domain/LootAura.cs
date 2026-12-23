@@ -20,9 +20,9 @@ public class LootAura
         _tuning = tuning;
     }
 
-    public void Advance(double seconds) => _honeySeconds = Math.Max(0d, _honeySeconds - seconds);
+    internal void Advance(double seconds) => _honeySeconds = Math.Max(0d, _honeySeconds - seconds);
 
-    public void Spill(Loot hive)
+    internal void Spill(Loot hive)
     {
         _hive = hive;
         _honeySeconds = _tuning.HoneySeconds;

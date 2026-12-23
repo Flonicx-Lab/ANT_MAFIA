@@ -17,7 +17,7 @@ public class CardShock
     }
 
     // 부서진 장물마다 떼어 낸 조각 수를 알린다. 연쇄가 한 번 이어질 때마다 비율이 절반이 된다.
-    public void Strike(Loot arrived, StageSpec stage, Action<Loot, int> onBroken)
+    internal void Strike(Loot arrived, StageSpec stage, Action<Loot, int> onBroken)
     {
         _depthsByLoot.TryGetValue(arrived, out int depth);
         _depthsByLoot.Remove(arrived);

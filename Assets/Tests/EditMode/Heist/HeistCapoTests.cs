@@ -199,7 +199,8 @@ public class HeistCapoTests
         heist.Shop.Capos.Squads[0].Choose(heist.Shop.Capos.Squads[0].Capo, heist.Loot.Loots[2]);
 
         Assert.That(heist.Ant.FindBiteTarget(member, _ => true), Is.EqualTo(heist.Loot.Loots[2]));
-        Assert.That(heist.Ant.FindBiteTarget(member, loot => loot != heist.Loot.Loots[2]), Is.EqualTo(heist.Loot.Loots[0]));
+        Assert.That(heist.Ant.FindBiteTarget(member, loot => loot != heist.Loot.Loots[2]),
+            Is.EqualTo(heist.Loot.Loots[0]));
         Assert.That(heist.Ant.FindBiteTarget(heist.Ant.Ants.First(ant => ant.Squad == null), _ => true),
             Is.EqualTo(heist.Loot.Loots[0]));
 

@@ -25,20 +25,20 @@ public class HoleGate
         _backlogLimit = tuning.HoleBacklogLimit;
     }
 
-    public void Add(ColonyAnt ant) => _queue.Add(ant);
+    internal void Add(ColonyAnt ant) => _queue.Add(ant);
 
-    public void Remove(ColonyAnt ant) => _queue.Remove(ant);
+    internal void Remove(ColonyAnt ant) => _queue.Remove(ant);
 
-    public void Clear() => _queue.Clear();
+    internal void Clear() => _queue.Clear();
 
-    public void Advance(double seconds)
+    internal void Advance(double seconds)
     {
         _backlog = Math.Min(_backlogLimit, _backlog + (_stats.CalculateHoleRate(IsBlocked) * seconds));
         _blockedSeconds = Math.Max(0d, _blockedSeconds - seconds);
     }
 
     // 겹쳐 들어오면 시간을 더하지 않고 긴 쪽만 남겨, 잇달아 들어도 구멍이 오래 멈추지 않는다.
-    public void Block(double seconds)
+    internal void Block(double seconds)
     {
         if (seconds <= 0d)
         {
@@ -50,7 +50,7 @@ public class HoleGate
     }
 
     // 줄에서 빠져 이번 차례에 짐을 넣을 개미들이다. 차례가 안 됐으면 비어 있다. 다음에 부르면 내용이 바뀐다.
-    public IReadOnlyList<ColonyAnt> TakeTurn()
+    internal IReadOnlyList<ColonyAnt> TakeTurn()
     {
         _turn.Clear();
 

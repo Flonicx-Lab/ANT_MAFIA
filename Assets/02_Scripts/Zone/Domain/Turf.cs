@@ -16,9 +16,9 @@ public class Turf
         _stages = stages;
     }
 
-    public void Restore(int stageIndex) => StageIndex = stageIndex;
+    internal void Restore(int stageIndex) => StageIndex = stageIndex;
 
-    public HeistFailure Buy(HeistPurse purse)
+    internal HeistFailure Buy(HeistPurse purse)
     {
         if (Next == null)
         {
@@ -36,5 +36,5 @@ public class Turf
     }
 
     // 총공격에서 이겼을 때 바로 부른다.
-    public void Take() => StageIndex++;
+    internal void Take() => StageIndex++;
 }

@@ -37,7 +37,7 @@ public class CardActives
         };
     }
 
-    public void Trigger(CardKind kind)
+    internal void Trigger(CardKind kind)
     {
         switch (kind)
         {
@@ -55,7 +55,7 @@ public class CardActives
         }
     }
 
-    public void Advance(double seconds)
+    internal void Advance(double seconds)
     {
         _allOutSeconds = Math.Max(0d, _allOutSeconds - seconds);
         _premiumSeconds = Math.Max(0d, _premiumSeconds - seconds);

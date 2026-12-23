@@ -20,7 +20,7 @@ public class CardFlights
         }
     }
 
-    public void Launch(decimal amount, int pieces, double seconds) => _flights.Add((amount, pieces, seconds));
+    internal void Launch(decimal amount, int pieces, double seconds) => _flights.Add((amount, pieces, seconds));
 
     // 이번에 닿은 값과 조각 수를 돌려준다.
     public (decimal Amount, int Pieces) Advance(double seconds)

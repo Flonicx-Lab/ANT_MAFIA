@@ -73,7 +73,8 @@ public class SaveManager : MonoBehaviour
 
     private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) ReadState()
     {
-        return (_heist.Money.Balance.Amount, _heist.Money.GroundMoney.Amount, _heist.Money.Safe.Amount.Amount, _heist.Zone.StageIndex,
+        return (_heist.Money.Balance.Amount, _heist.Money.GroundMoney.Amount, _heist.Money.Safe.Amount.Amount,
+            _heist.Zone.StageIndex,
             _heist.Loot.Loots.Count, CountMarkedLoots(), _heist.Loot.ErrandLoot, _heist.IsFinished,
             _heist.Card.Deck.Revision, _heist.Shop.Capos.Count);
     }

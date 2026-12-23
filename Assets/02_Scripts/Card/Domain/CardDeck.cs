@@ -56,7 +56,7 @@ public class CardDeck
         _random = random;
     }
 
-    public void CountPieces(int pieces) => BarPieces += pieces;
+    internal void CountPieces(int pieces) => BarPieces += pieces;
 
     // 구역을 여는 장면이 끊기지 않게, 다시 풀 때까지 카드를 띄우지 않는다. 막대는 계속 찬다. 저장하지 않는다.
     internal void Hold() => _isHeld = true;
@@ -64,7 +64,7 @@ public class CardDeck
     internal void Release() => _isHeld = false;
 
     // 막대가 찼으면 카드를 띄운다. 남은 조각은 다음 막대로 넘어간다.
-    public void Refresh()
+    internal void Refresh()
     {
         if (_isHeld || IsChoosing || BarPieces < NeededPieces)
         {
@@ -142,7 +142,7 @@ public class CardDeck
         };
     }
 
-    public void Restore(CardSnapshot snapshot)
+    internal void Restore(CardSnapshot snapshot)
     {
         BarPieces = snapshot.BarPieces;
         PickCount = snapshot.PickCount;

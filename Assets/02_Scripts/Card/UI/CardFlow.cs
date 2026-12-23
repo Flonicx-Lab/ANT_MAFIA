@@ -49,8 +49,7 @@ public class CardFlow : MonoBehaviour
         _shownRevision = deck.Revision;
         _isPaused = true;
         Time.timeScale = 0f;
-        bool canReroll = !deck.IsRerollUsed && _heist.Shop.Market.GetCount(ShopItem.BottomDeal) > 0;
-        _panel.Show(deck, canReroll);
+        _panel.Show(deck, _heist.Card.CanReroll);
         SoundPlayer.Instance.Play(SoundCue.Card);
     }
 

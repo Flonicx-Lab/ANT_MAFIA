@@ -110,5 +110,6 @@ public class CrewShopRow : MonoBehaviour
     }
 
     // 최대까지 샀으면 다음에 열릴 구역이 없어 부르지 않는다.
-    private string DescribeNextLock() => ShopRowContent.DescribeStageLock(_heist.Shop.Levels.FindOpenStageIndex(_purchase));
+    private string DescribeNextLock() => ShopRowContent.DescribeStageLock(
+        _heist.Shop.Levels.FindOpenStageIndex(_purchase));
 }

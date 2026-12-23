@@ -12,17 +12,17 @@ public class OpenRunUseCase
     private int _snapshotVersion;
     private GameConfig _config;
 
+    // 저장을 읽은 뒤에만 맞다.
+    public bool IsNewRun => _snapshot == null;
+
+    public HeistPriceTable Prices => _config.HeistPrices;
+
     public OpenRunUseCase(AccountManager account)
     {
         _configRepository = new GameConfigRepository(account.Session);
         _progressRepository = new HeistProgressRepository(account.Session);
         _recordRepository = new RunRecordRepository(account.Session);
     }
-
-    // 저장을 읽은 뒤에만 맞다.
-    public bool IsNewRun => _snapshot == null;
-
-    public HeistPriceTable Prices => _config.HeistPrices;
 
     public async Awaitable LoadProgressAsync(CancellationToken cancellationToken)
     {

@@ -100,7 +100,7 @@ public class BeatLiftView : MonoBehaviour
             PlayReady();
         }
 
-        _heist.Ant.IsCrewWatching = IsLastMoonBeat;
+        _heist.Ant.WatchMoon(IsLastMoonBeat);
     }
 
     public void Press()

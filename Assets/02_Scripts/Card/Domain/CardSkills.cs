@@ -50,7 +50,7 @@ public class CardSkills
         crew.Delivered += OnCrewDelivered;
     }
 
-    public void Advance(double seconds, CardActives actives)
+    internal void Advance(double seconds, CardActives actives)
     {
         Deliver(_flights.Advance(seconds));
         ActivateSynergies();
@@ -65,9 +65,9 @@ public class CardSkills
     }
 
     // 판이 끝날 때 날아가던 조각을 모두 내려놓는다.
-    public void Land() => Deliver(_flights.Advance(double.MaxValue));
+    internal void Land() => Deliver(_flights.Advance(double.MaxValue));
 
-    public void Strike(Loot arrived, StageSpec stage) => _shock.Strike(arrived, stage, OnShockBroken);
+    internal void Strike(Loot arrived, StageSpec stage) => _shock.Strike(arrived, stage, OnShockBroken);
 
     private void Deliver((decimal Amount, int Pieces) arrived)
     {
@@ -180,7 +180,7 @@ public class CardSkills
     }
 
     // 카드 없이도 플레이어가 누른 장물에 낙하 습격을 한 번 내린다. 뜯을 수 없는 때면 거짓이다.
-    public bool TryRaid(Loot loot)
+    internal bool TryRaid(Loot loot)
     {
         if (loot == null || !IsTarget(loot))
         {

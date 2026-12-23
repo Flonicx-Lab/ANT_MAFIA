@@ -10,7 +10,7 @@ public class IncomeMeter
 
     public decimal PerSecond { get; private set; }
 
-    public void Advance(decimal droppedAmount, double seconds)
+    internal void Advance(decimal droppedAmount, double seconds)
     {
         _seconds += seconds;
         PerSecond = (droppedAmount - _droppedBySecond[_index]) / WindowSeconds;
