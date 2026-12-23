@@ -28,7 +28,7 @@ public class GameConfigTests
             {""cells"": 2, ""pieces"": 60, ""openCost"": 22, ""biteSpots"": 6, ""placeCost"": 12, ""piecePrice"": 2, ""biteSeconds"": 3, ""liftWeightRatio"": 0.8, ""holeBlockSeconds"": 0.2, ""pieceWeightRatio"": 1.15, ""autoLiftStageIndex"": 2},
             {""cells"": 4, ""pieces"": 400, ""openCost"": 300, ""biteSpots"": 10, ""placeCost"": 270, ""piecePrice"": 6.5, ""biteSeconds"": 12, ""liftWeightRatio"": 3, ""holeBlockSeconds"": 1, ""pieceWeightRatio"": 1.35, ""autoLiftStageIndex"": 3},
             {""cells"": 8, ""pieces"": 1200, ""openCost"": 1600, ""biteSpots"": 16, ""placeCost"": 1300, ""piecePrice"": 15, ""biteSeconds"": 9.7, ""liftWeightRatio"": 3.5, ""holeBlockSeconds"": 2, ""pieceWeightRatio"": 1.6, ""autoLiftStageIndex"": null},
-            {""cells"": 16, ""pieces"": 27000, ""openCost"": 220000, ""biteSpots"": 30, ""placeCost"": 0, ""piecePrice"": 20, ""biteSeconds"": 3, ""liftWeightRatio"": 2, ""holeBlockSeconds"": 0, ""pieceWeightRatio"": 1.8, ""autoLiftStageIndex"": null}
+            {""cells"": 16, ""pieces"": 54000, ""openCost"": 220000, ""biteSpots"": 30, ""placeCost"": 0, ""piecePrice"": 20, ""biteSeconds"": 3, ""liftWeightRatio"": 2, ""holeBlockSeconds"": 0, ""pieceWeightRatio"": 1.8, ""autoLiftStageIndex"": null}
           ],
           ""sideLoots"": [
             {""cells"":1,""pieces"":24,""openCost"":8,""biteSpots"":3,""placeCost"":5,""piecePrice"":1,""biteSeconds"":2,""liftWeightRatio"":1,""holeBlockSeconds"":0.2,""pieceWeightRatio"":1},
@@ -250,6 +250,18 @@ public class GameConfigTests
         Assert.That(tuning.CapoFirstCost, Is.EqualTo(30m));
         Assert.That(tuning.CapoCostGrowth, Is.EqualTo(5m));
         Assert.That(tuning.CapoCrewPaceRatio, Is.EqualTo(1.5));
+    }
+
+    [Test]
+    public void Parse_WithHenchmen_UsesServerValues()
+    {
+        string values = string.Join(",", typeof(HenchmanTuning).GetProperties().Select(property => $"\"{property.Name}\":7"));
+        string json = ValidJson.Replace(@"""heist"":{", $"\"heist\":{{\"henchmen\":{{{values}}},");
+        string broken = json.Replace("\"StagCost\":7", "\"StagCost\":0");
+
+        Assert.That(GameConfig.Parse(json).HeistPrices.Henchmen.StagCost, Is.EqualTo(7m));
+        Assert.That(broken, Is.Not.EqualTo(json));
+        Assert.Throws<InvalidDataException>(() => GameConfig.Parse(broken));
     }
 
     [TestCase(@"""version"":2,", "", TestName = "Parse_MissingValue_Throws")]

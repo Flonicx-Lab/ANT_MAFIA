@@ -78,6 +78,22 @@ public class HeistFullRunTests
         AssertNeverBored(dullSeconds);
     }
 
+    // 부하가 없던 때는 끝날 때 평균 74만 달러가 남았다. 넷을 다 사면 절반도 남지 않고, 그만큼 달을 일찍 턴다.
+    [Test]
+    public void HenchmenSpendLastMoneyAndEndSooner()
+    {
+        var payers = HeistRuns.Payers;
+        var loners = HeistRuns.Loners;
+        decimal left = payers.Average(run => run.Player.HeldMoney);
+        TestContext.WriteLine($"부하 있음 {payers.Average(run => run.End)}초 {left:0}달러, "
+            + $"없음 {loners.Average(run => run.End)}초 {loners.Average(run => run.Player.HeldMoney):0}달러");
+
+        Assert.That(payers.Select(run => run.Player.Hires.Count), Is.All.EqualTo(4));
+        Assert.That(loners.Select(run => run.End), Has.None.Null);
+        Assert.That(payers.Average(run => run.End), Is.LessThan(loners.Average(run => run.End) - 5d));
+        Assert.That(left, Is.LessThan(370000m));
+    }
+
     // 카드 운이 나쁜 판이 64판에 하나쯤 몇 초 넘으므로 한 판은 봐준다.
     private static void AssertNeverBored(double[] dullSeconds)
     {

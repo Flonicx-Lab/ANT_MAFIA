@@ -42,4 +42,7 @@ public class HeistSnapshot
     public ShopItem? RuleOffer { get; set; }
 
     public CardSnapshot Cards { get; set; }
+
+    // 산 순서다.
+    public IReadOnlyList<Henchman> Henchmen { get; set; }
 }
