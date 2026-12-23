@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// 산 장비를 산 순서대로 갈고리에 걸고, 누른 장비를 다음 유형에 옮긴다.
+// 산 장비를 산 순서대로 갈고리에 걸고, 가리키면 설명한다.
 public class GearRackView : MonoBehaviour
 {
     private const float SwingSeconds = 0.6f;
@@ -14,31 +14,9 @@ public class GearRackView : MonoBehaviour
     [SerializeField] private ClickArea[] _areas; // s_items 순서다. 원점이 갈고리에 걸린 곳이다
 
     private readonly float[] _swingAges = new float[s_items.Length];
-    private Action[] _presses;
     private HeistGame _game;
 
     public bool HasGear => _game.Market.GetCount(s_items[0]) > 0;
-
-    private void Awake()
-    {
-        _presses = new Action[] { () => Move(0), () => Move(1), () => Move(2) };
-    }
-
-    private void OnEnable()
-    {
-        for (int i = 0; i < _areas.Length; i++)
-        {
-            _areas[i].Pressed += _presses[i];
-        }
-    }
-
-    private void OnDisable()
-    {
-        for (int i = 0; i < _areas.Length; i++)
-        {
-            _areas[i].Pressed -= _presses[i];
-        }
-    }
 
     public void Begin(HeistGame game)
     {
@@ -79,33 +57,8 @@ public class GearRackView : MonoBehaviour
             }
 
             target = _areas[i].transform;
-            ColonyAntKind? wearer = FindWearer(s_items[i]);
-            string wearerName = wearer.HasValue ? AntGuide.FindName(wearer.Value) : null;
 
-            return HideoutTipView.Compose(s_names[i], $"{wearerName} 착용 중\n클릭: 다른 개미에게");
-        }
-
-        return null;
-    }
-
-    private void Move(int index)
-    {
-        ColonyAntKind? wearer = FindWearer(s_items[index]);
-
-        if (wearer.HasValue && _game.MoveEquipment(wearer.Value) == HeistFailure.None)
-        {
-            _swingAges[index] = 0f;
-        }
-    }
-
-    private ColonyAntKind? FindWearer(ShopItem item)
-    {
-        for (ColonyAntKind kind = ColonyAntKind.Worker; kind <= ColonyAntKind.Winged; kind++)
-        {
-            if (_game.Market.HasEquipment(kind, item))
-            {
-                return kind;
-            }
+            return HideoutTipView.Compose(s_names[i], "모든 개미 착용 중");
         }
 
         return null;

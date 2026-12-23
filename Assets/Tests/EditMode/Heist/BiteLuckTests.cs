@@ -43,7 +43,7 @@ public class BiteLuckTests
         _prices.Tuning.CardGoldChance = 1d;
         CardLoadout cards = new(_prices.Tuning);
         CrewStats stats = new(_prices, new CrewLevels(_prices.Purchases),
-            new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1), cards);
+            HeistTestPrices.CreateMarket(_prices, new Random(1)), new Random(1), cards);
         Loot loot = new(new HeistLootSnapshot { Kind = LootKind.Donut, RemainingPieces = 60 }, 0);
         LootSpec spec = _prices.Loots[(int)LootKind.Donut];
 
@@ -59,7 +59,7 @@ public class BiteLuckTests
     {
         HashSet<BiteLuck> lucks = new();
 
-        for (double elapsed = 0d; elapsed < 15d; elapsed += StepSeconds)
+        for (double elapsed = 0d; elapsed < 45d; elapsed += StepSeconds)
         {
             game.Advance(StepSeconds);
             lucks.UnionWith(game.Ants.Where(ant => ant.State == AntState.Carrying).Select(ant => ant.Luck));

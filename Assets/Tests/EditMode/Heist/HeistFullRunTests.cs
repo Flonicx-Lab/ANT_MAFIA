@@ -7,12 +7,44 @@ public class HeistFullRunTests
 {
     private const double LimitSeconds = 1800;
 
-    private static double? Play(HeistPlayStyle style, int seed)
+    private static double? Play(HeistPlayStyle style, int seed, double limitSeconds = LimitSeconds)
     {
         HeistPriceTable prices = HeistTestPrices.Create();
         HeistGame game = new(prices, new Random(seed));
 
-        return new HeistAutoPlayer(prices, game, style).Play(LimitSeconds);
+        return new HeistAutoPlayer(prices, game, style).Play(limitSeconds);
+    }
+
+    // 막힌 곳을 푸는 것만 빼고 사도 달을 판다.
+    [Test]
+    public void PlayerWhoBuysOnlyMisfitsStillSellsMoon()
+    {
+        double?[] seconds = Enumerable.Range(1, 16).AsParallel().AsOrdered()
+            .Select(seed => Play(HeistPlayStyle.Misfits, seed)).ToArray();
+        TestContext.WriteLine($"안 맞는 것만 {seconds.Average()}");
+
+        Assert.That(seconds, Has.None.Null);
+    }
+
+    // 총공격만 하는 사람도 상납금만 내는 사람과 비슷하게 끝나야 둘 다 고를 까닭이 있다.
+    [Test]
+    public void NeverPayingOwnerStaysCloseToPaying()
+    {
+        double?[] seconds = Enumerable.Range(1, 24).AsParallel().AsOrdered().Select(PlayWithoutPaying).ToArray();
+        double? paying = Enumerable.Range(1, 24).AsParallel().Select(seed => Play(HeistPlayStyle.Bottleneck, seed))
+            .Average();
+        TestContext.WriteLine($"상납금만 {paying}, 총공격만 {seconds.Average()}");
+
+        Assert.That(seconds, Has.None.Null);
+        Assert.That(seconds.Average() - paying, Is.InRange(-90d, 90d));
+    }
+
+    private static double? PlayWithoutPaying(int seed)
+    {
+        HeistPriceTable prices = HeistTestPrices.Create();
+        HeistGame game = new(prices, new Random(seed));
+
+        return new HeistAutoPlayer(prices, game, HeistPlayStyle.Bottleneck) { NeverPaysOwner = true }.Play(LimitSeconds);
     }
 
     [Test]
@@ -79,10 +111,11 @@ public class HeistFullRunTests
         Assert.That(attacks.Average() - pays.Average(), Is.InRange(-90d, 90d));
     }
 
+    // 빈칸을 비싼 수박으로 계속 채우면 늦지만 갇히지는 않는다.
     [Test]
     public void PlayerWhoKeepsFillingStillSellsMoon([Range(1, 8)] int seed)
     {
-        double? seconds = Play(HeistPlayStyle.KeepsFilling, seed);
+        double? seconds = Play(HeistPlayStyle.KeepsFilling, seed, 2700d);
         TestContext.WriteLine($"계속 채움 {seconds}");
 
         Assert.That(seconds, Is.Not.Null);

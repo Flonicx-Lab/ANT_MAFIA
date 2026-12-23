@@ -11,5 +11,7 @@ public enum HeistPlayStyle
     // 막힌 곳을 뚫되, 구역마다 더 있는 물건도 열고 없을 때마다 놓는다.
     UsesSideLoots,
     // 막힌 곳을 뚫으며, 구멍이 막히면 일개미를 간부로 합친다.
-    Merges
+    Merges,
+    // 지금 막힌 곳을 푸는 것만 빼고 싼 것부터 산다.
+    Misfits
 }

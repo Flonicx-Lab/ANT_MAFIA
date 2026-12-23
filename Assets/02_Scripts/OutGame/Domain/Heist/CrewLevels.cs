@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 // 개미, 강화, 직원을 몇 번 샀는지 세고 다음 가격을 계산한다.
@@ -47,6 +48,22 @@ public class CrewLevels
         foreach (KeyValuePair<HeistPurchase, int> pair in countsByPurchase)
         {
             _countsByPurchase.Add(pair.Key, pair.Value);
+        }
+    }
+
+    // 하나 더 산 셈으로 재고 되돌린다. 값표의 숫자가 산 뒤의 계산과 갈라지지 않게 같은 식을 쓴다.
+    public double MeasureAfter(HeistPurchase purchase, Func<double> measure)
+    {
+        int count = GetCount(purchase);
+        _countsByPurchase[purchase] = count + 1;
+
+        try
+        {
+            return measure();
+        }
+        finally
+        {
+            _countsByPurchase[purchase] = count;
         }
     }
 

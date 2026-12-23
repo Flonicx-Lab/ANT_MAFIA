@@ -14,6 +14,18 @@ public class HeistCrewTests
         _prices = HeistTestPrices.Create();
     }
 
+    // 무는 자리가 늘 모자라 심부름꾼이 쉬는 시간 말고는 기다리지 않는 판이다.
+    private HeistGame OpenCrowded(int errandLevel)
+    {
+        HeistSnapshot snapshot = Open(LootKind.Donut, HeistPurchase.Errand).CreateSnapshot();
+        snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.Errand, errandLevel } };
+        snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 200).ToArray();
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        game.SelectErrandLoot(LootKind.Sugar);
+
+        return game;
+    }
+
     private HeistGame Open(LootKind unlockedLoot, params HeistPurchase[] staff)
     {
         HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
@@ -64,8 +76,7 @@ public class HeistCrewTests
     [Test]
     public void HandPlacesRightAfterErrandAndKeepsItsOwnInterval()
     {
-        HeistGame game = Open(LootKind.Donut, HeistPurchase.Errand);
-        game.SelectErrandLoot(LootKind.Sugar);
+        HeistGame game = OpenCrowded(1);
         game.Advance(0.01);
 
         Assert.That(game.ErrandPlacedCount, Is.EqualTo(1));
@@ -76,8 +87,7 @@ public class HeistCrewTests
     [Test]
     public void HeldHandTakesEveryTurnBeforeErrand()
     {
-        HeistGame game = Open(LootKind.Donut, HeistPurchase.Errand);
-        game.SelectErrandLoot(LootKind.Sugar);
+        HeistGame game = OpenCrowded(1);
         game.PlaceLoot(LootKind.Donut);
 
         for (int i = 0; i < 30; i++)
@@ -93,11 +103,47 @@ public class HeistCrewTests
         Assert.That(game.ErrandPlacedCount, Is.GreaterThan(0));
     }
 
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(4)]
+    [TestCase(9)] // 옛 저장의 단계가 더 높아도 마지막 단계로 일한다
+    public void ErrandPlacesOneThenRestsForItsLevel(int level)
+    {
+        double[] rests = _prices.Tuning.ErrandRestSeconds;
+        double rest = rests[Math.Min(level, rests.Length) - 1];
+        HeistGame game = OpenCrowded(level);
+        game.Advance(0.01);
+
+        Assert.That(game.ErrandPlacedCount, Is.EqualTo(1));
+
+        for (double waited = 0.1; waited < rest - 0.05; waited += 0.1)
+        {
+            game.Advance(0.1);
+        }
+
+        Assert.That(game.ErrandPlacedCount, Is.EqualTo(1));
+
+        game.Advance(0.1);
+        game.Advance(0.1);
+        Assert.That(game.ErrandPlacedCount, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void RaisingErrandKeepsChosenLoot()
+    {
+        HeistGame game = Open(LootKind.Watermelon, HeistPurchase.Errand);
+        game.SelectErrandLoot(LootKind.Sugar);
+        game.Buy(HeistPurchase.Errand);
+
+        Assert.That(game.ErrandLoot, Is.EqualTo(LootKind.Sugar));
+    }
+
     [Test]
     public void BossMakesEveryAntStronger()
     {
         ColonyAnt ant = new(ColonyAntKind.Worker, 0d);
-        BlackMarket market = new(_prices.ShopItems, new Random(1));
+        BlackMarket market = HeistTestPrices.CreateMarket(_prices, new Random(1));
         CrewLevels levels = new(_prices.Purchases);
         CrewStats stats = new(_prices, levels, market, new Random(1));
         double strength = stats.CalculateLiftStrength(ant);

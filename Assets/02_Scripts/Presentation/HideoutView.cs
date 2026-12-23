@@ -5,6 +5,7 @@ public class HideoutView : MonoBehaviour
 {
     private const string RestingText = "쉬기";
     private const decimal PercentScale = 100m;
+    private const float PackedStartRatio = 0.35f; // 막 놓은 뒤의 크기다
     private const float SafeAmountSize = 1.4f; // 바닥 돈을 줍는 글자보다 크게 띄운다
 
     [SerializeField] private Camera _camera;
@@ -36,10 +37,13 @@ public class HideoutView : MonoBehaviour
     [SerializeField] private GameObject _orderNote; // 벽에 꽂은 주문서다
     [SerializeField] private SpriteRenderer _orderIcon;
     [SerializeField] private GameObject _restingMark;
+    [SerializeField] private Transform _packedSpot; // 쉬는 동안 다음 장물이 자라는 바닥이다
+    [SerializeField] private SpriteRenderer _packedLoot;
     [SerializeField] private Sprite[] _orderIcons; // LootKind 순서다
 
     private HeistGame _game;
     private HeistPriceTable _prices;
+    private EffectMeter _meter;
 
     private void OnEnable()
     {
@@ -63,6 +67,7 @@ public class HideoutView : MonoBehaviour
     {
         _game = game;
         _prices = prices;
+        _meter = new EffectMeter(game, prices);
         _errand.Begin(game.ErrandPlacedCount);
         _boss.Begin(game.AutoLiftCount);
         _rack.Begin(game);
@@ -158,6 +163,25 @@ public class HideoutView : MonoBehaviour
         {
             _orderIcon.sprite = _orderIcons[(int)order.Value];
         }
+
+        ShowPacking(order);
+    }
+
+    // 다음에 놓을 장물이 자라며 빛깔이 짙어지고, 다 차면 놓을 때를 기다린다.
+    private void ShowPacking(LootKind? order)
+    {
+        bool isPacking = _errandSpot.IsFilled && order.HasValue;
+        _packedSpot.gameObject.SetActive(isPacking);
+
+        if (!isPacking)
+        {
+            return;
+        }
+
+        float ready = (float)_game.ErrandReadyRatio;
+        _packedLoot.sprite = _orderIcons[(int)order.Value];
+        _packedLoot.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.5f, 1f, ready));
+        _packedSpot.localScale = Vector3.one * Mathf.Lerp(PackedStartRatio, 1f, ready);
     }
 
     private void ShowTag(PriceTagView tag, HeistPurchase staff, Transform top)
@@ -170,6 +194,7 @@ public class HideoutView : MonoBehaviour
 
         Money cost = _game.Levels.GetCost(staff);
         tag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(top.position));
+        tag.Describe(staff, _meter);
     }
 
     private void ShowTip()

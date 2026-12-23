@@ -17,6 +17,8 @@ public class PriceTagView : MonoBehaviour
     [SerializeField] private bool _isOwned; // 사는 값이 아니라 꺼낼 돈이면 센트 아래를 버린다
 
     private decimal _shownCost = -1m;
+    private string _effect;
+    private double? _describedAmount;
     private Color _plateColor;
 
     public event Action Pressed;
@@ -46,19 +48,35 @@ public class PriceTagView : MonoBehaviour
         _priceLabel.color = _palette.Find(isAffordable ? _affordableText : UiColor.Expensive);
         _button.image.color = isAffordable ? _plateColor : _plateColor * s_dimmed;
 
-        if (cost == _shownCost)
+        if (cost != _shownCost)
         {
-            return;
+            _shownCost = cost;
+            Write();
         }
+    }
 
-        _shownCost = cost;
+    // 값 아래에 지금 값과 산 뒤 값을 적는다. 매 프레임 불러도 지금 값이 바뀔 때만 글을 새로 만든다.
+    public void Describe(HeistPurchase purchase, EffectMeter meter)
+    {
+        double amount = meter.Measure(purchase);
 
-        Money money = new(cost);
-        string price = _isOwned ? money.ToOwnedText() : money.ToCostText();
-        _priceLabel.text = string.IsNullOrEmpty(_caption) ? price : $"<size=72%>{_caption}</size>\n{price}";
+        if (amount != _describedAmount)
+        {
+            _describedAmount = amount;
+            _effect = EffectGuide.Describe(purchase, meter, false);
+            Write();
+        }
     }
 
     public void Hide() => gameObject.SetActive(false);
+
+    private void Write()
+    {
+        Money money = new(_shownCost);
+        string price = _isOwned ? money.ToOwnedText() : money.ToCostText();
+        string text = string.IsNullOrEmpty(_caption) ? price : $"<size=72%>{_caption}</size>\n{price}";
+        _priceLabel.text = string.IsNullOrEmpty(_effect) ? text : $"{text}\n<size=72%>{_effect}</size>";
+    }
 
     private void OnButtonClicked()
     {

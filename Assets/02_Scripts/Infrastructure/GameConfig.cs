@@ -90,11 +90,13 @@ public class GameConfig
         {
             Stages[0].ExpandCost, Heist.Loots[0].OpenCost, Heist.Loots[0].PlaceCost, Heist.Loots[LootCount - 1].PlaceCost
         };
-        bool hasUnknownStage = Heist.Purchases.Values.Select(spec => (int?)spec.StageIndex)
+        bool hasUnknownStage = Heist.Purchases.Values.Select(spec => spec.StageIndex)
+            .Concat(Heist.ShopItems.Select(spec => spec.StageIndex))
             .Any(stageIndex => stageIndex < 0 || stageIndex >= StageCount);
         // 구멍을 막지 않는 장물(달)이 있어 0을 받는다.
         bool hasNegativeBlock = Heist.Loots.Concat(Heist.SideLoots).Any(loot => loot.HoleBlockSeconds < 0);
-        if (freeCosts.Any(cost => cost < 0) || hasUnknownStage || hasNegativeBlock)
+        bool hasErrandGap = Heist.Tuning.ErrandRestSeconds.Length < Heist.Purchases[HeistPurchase.Errand].MaxCount;
+        if (hasErrandGap || freeCosts.Any(cost => cost < 0) || hasUnknownStage || hasNegativeBlock)
         {
             throw new InvalidDataException("기획표의 새 값이 범위를 벗어났습니다.");
         }
@@ -119,7 +121,8 @@ public class GameConfig
         IEnumerable<double> shopNumbers = Heist.ShopItems
             .SelectMany(spec => new[] { (double)spec.FirstCost, (double)spec.CostGrowth, spec.MaxCount });
         IEnumerable<double> tuningNumbers = typeof(HeistTuning).GetProperties()
-            .Select(property => Convert.ToDouble(property.GetValue(Heist.Tuning)));
+            .Select(property => property.GetValue(Heist.Tuning))
+            .SelectMany(number => number is double[] steps ? steps : new[] { Convert.ToDouble(number) });
 
         return stageNumbers.Concat(lootNumbers).Concat(purchaseNumbers).Concat(shopNumbers).Concat(tuningNumbers);
     }

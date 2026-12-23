@@ -47,16 +47,16 @@ public class HeistTurfTests
         HeistGame game = CreateGame(2, 2);
         Run(game, 30.05);
 
-        // 식탁보 $20과 정원 $600의 5%다.
-        Assert.That(game.Safe.Amount.Amount, Is.EqualTo(31m));
+        // 식탁보 $15와 정원 $400의 5%다.
+        Assert.That(game.Safe.Amount.Amount, Is.EqualTo(20.75m));
         Assert.That(game.Balance.Amount, Is.Zero);
 
         Run(game, 30);
-        Assert.That(game.Safe.Interest.Amount, Is.EqualTo(3.1m));
+        Assert.That(game.Safe.Interest.Amount, Is.EqualTo(2.075m));
 
-        // 이자 $3.1에는 이자가 붙지 않는다.
+        // 이자 $2.075에는 이자가 붙지 않는다.
         Run(game, 30);
-        Assert.That(game.Safe.Interest.Amount, Is.EqualTo(3.1m + 6.2m));
+        Assert.That(game.Safe.Interest.Amount, Is.EqualTo(2.075m + 4.15m));
     }
 
     [Test]
@@ -65,9 +65,9 @@ public class HeistTurfTests
         HeistGame game = CreateGame(2, 1);
         Run(game, 30.05);
 
-        Assert.That(game.EmptySafe().Amount, Is.EqualTo(1m));
+        Assert.That(game.EmptySafe().Amount, Is.EqualTo(0.75m));
         Assert.That(game.EmptySafe().Amount, Is.Zero);
-        Assert.That(game.Balance.Amount, Is.EqualTo(1m));
+        Assert.That(game.Balance.Amount, Is.EqualTo(0.75m));
     }
 
     [Test]

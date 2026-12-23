@@ -402,7 +402,7 @@ public class HeistScreen : MonoBehaviour
 
         foreach (HeistAntView view in Ants)
         {
-            view.Gear.Wear(_game.Market.FindEquipment(view.Ant.Kind));
+            view.Gear.Wear(_game.Market);
             view.ObserveState();
             ChooseSpot(view);
             view.Watched = FindWatched();

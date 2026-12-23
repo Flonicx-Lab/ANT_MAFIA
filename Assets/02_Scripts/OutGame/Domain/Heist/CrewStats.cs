@@ -13,6 +13,7 @@ public class CrewStats
     private readonly Random _random;
 
     public CardLoadout Cards { get; }
+    public double CritChance => _tuning.CritChancePerLevel * _levels.GetCount(HeistPurchase.Crit);
 
     public CrewStats(HeistPriceTable prices, CrewLevels levels, BlackMarket market, Random random,
         CardLoadout cards = null)
@@ -42,7 +43,7 @@ public class CrewStats
     {
         double seconds = CalculateWalkSeconds(ant, stage);
 
-        return _market.HasEquipment(ant.Kind, ShopItem.WheelShoes)
+        return _market.GetCount(ShopItem.WheelShoes) > 0
             ? seconds * _tuning.WheelShoesWalkTimeRatio
             : seconds;
     }
@@ -54,7 +55,7 @@ public class CrewStats
 
     public double CalculateBiteSeconds(ColonyAnt ant, LootSpec loot)
     {
-        double seconds = loot.BiteSeconds / (1d + (_tuning.JawSpeedPerLevel * _levels.GetCount(HeistPurchase.Jaw)));
+        double seconds = loot.BiteSeconds / CalculateLevelSpeed(_tuning.JawSpeedPerLevel, HeistPurchase.Jaw);
 
         if (ant.Kind == ColonyAntKind.Soldier)
         {
@@ -76,8 +77,8 @@ public class CrewStats
         return isUrged ? pace * _tuning.CapoNearBiteRatio : pace;
     }
 
-    // 급소 물기를 추첨하므로 깨물기가 끝날 때 한 번만 부른다.
-    public int RollBiteAmount(ColonyAnt ant, out bool isCritical)
+    // 급소를 물지 않았을 때 한 번에 뜯는 조각 수다.
+    public int CalculateBiteAmount(ColonyAnt ant)
     {
         int amount = 1 + _levels.GetCount(HeistPurchase.Mouth);
 
@@ -91,24 +92,24 @@ public class CrewStats
             amount += _tuning.StickyBiteAmount;
         }
 
-        if (_market.HasEquipment(ant.Kind, ShopItem.LeatherBag))
+        if (_market.GetCount(ShopItem.LeatherBag) > 0)
         {
             amount += _tuning.BagBiteAmount;
         }
 
-        if (_market.HasEquipment(ant.Kind, ShopItem.SteelTeeth))
+        if (_market.GetCount(ShopItem.SteelTeeth) > 0)
         {
             amount += _tuning.SteelTeethBiteAmount;
         }
 
-        if (ant.IsCapo)
-        {
-            amount *= _tuning.CapoWorkRatio;
-        }
+        return ant.IsCapo ? amount * _tuning.CapoWorkRatio : amount;
+    }
 
-        double critChance = _tuning.CritChancePerLevel * _levels.GetCount(HeistPurchase.Crit);
-
-        isCritical = _random.NextDouble() < critChance;
+    // 급소 물기를 추첨하므로 깨물기가 끝날 때 한 번만 부른다.
+    public int RollBiteAmount(ColonyAnt ant, out bool isCritical)
+    {
+        int amount = CalculateBiteAmount(ant);
+        isCritical = _random.NextDouble() < CritChance;
 
         return isCritical ? amount * _tuning.CritMultiplier : amount;
     }
@@ -172,6 +173,14 @@ public class CrewStats
         return _tuning.LiftStartSeconds + (walkSeconds / CalculateWalkSpeed());
     }
 
+    // 저장된 단계가 가격표보다 높으면 마지막 단계로 본다.
+    public double CalculateErrandRestSeconds(int level)
+    {
+        double[] seconds = _tuning.ErrandRestSeconds;
+
+        return seconds[Math.Min(level, seconds.Length) - 1];
+    }
+
     // 막힌 동안에는 첫 구멍을 뺀 꿀단지개미와 두 번째 구멍만 받는다.
     public double CalculateHoleRate(bool isBlocked)
     {
@@ -208,9 +217,15 @@ public class CrewStats
         return isBlocked ? helperRatio : firstHoleRatio + helperRatio;
     }
 
+    // 단계마다 같은 배수로 빨라져, 뒤 단계를 사도 처음만큼 티가 난다.
+    private double CalculateLevelSpeed(double speedPerLevel, HeistPurchase purchase)
+    {
+        return Math.Pow(1d + speedPerLevel, _levels.GetCount(purchase));
+    }
+
     private double CalculateWalkSpeed()
     {
-        double speed = 1d + (_tuning.WalkSpeedPerLevel * _levels.GetCount(HeistPurchase.Walk));
+        double speed = CalculateLevelSpeed(_tuning.WalkSpeedPerLevel, HeistPurchase.Walk);
         speed *= Cards.WalkSpeedRatio;
 
         return _market.GetCount(ShopItem.HoneyRoad) > 0 ? speed * _tuning.HoneyRoadSpeedRatio : speed;
