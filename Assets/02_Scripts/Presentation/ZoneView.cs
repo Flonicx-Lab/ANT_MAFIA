@@ -8,8 +8,6 @@ public class ZoneView : MonoBehaviour
     private const float RevealSeconds = 0.5f;
     private const float HoleMinRatio = 0.7f;
     private const float HoleGrowthRatio = 0.5f;
-    private const float HoleHalfHeight = 0.53f;
-    private const float TagGapPixels = -6f; // 끈의 고리가 구멍 테두리에 걸치게 위로 올린다
     private const float ExitMargin = 3f;
     private const float BorderClearance = 1.7f; // 경계선부터 개미 발까지 비우는 폭이다
     private const float HeadRoom = 0.7f; // 화면 위 끝부터 개미 발까지 비우는 높이다
@@ -21,7 +19,6 @@ public class ZoneView : MonoBehaviour
 
     [SerializeField] private Camera _camera;
     [SerializeField] private HoleView _hole;
-    [SerializeField] private ClickArea _holeArea;
     [SerializeField] private Transform _underground; // 구멍 자리에 둔다. 아래 것들은 화면이 멀어져도 그대로 보인다
     [SerializeField] private BorderView[] _rows; // 구역을 여는 순서다
     [SerializeField] private MapGoodsView _goods;
@@ -33,6 +30,7 @@ public class ZoneView : MonoBehaviour
     [SerializeField] private TributeRunnerView _tribute;
     [SerializeField] private LampLights _lamps;
     [SerializeField] private PriceTagView _holeTag;
+    [SerializeField] private Transform _holeNail; // 상인 옆 벽에서 값표가 걸리는 못이다
 
     private HeistGame _game;
     private HeistPriceTable _prices;
@@ -81,7 +79,6 @@ public class ZoneView : MonoBehaviour
         _meet.TributeChosen += OnMeetTributeChosen;
         _meet.AttackChosen += OnMeetAttackChosen;
         _holeTag.Pressed += OnHoleTagPressed;
-        _holeArea.Pressed += OnHoleAreaPressed;
 
         foreach (BorderView row in _rows)
         {
@@ -112,7 +109,6 @@ public class ZoneView : MonoBehaviour
         _meet.TributeChosen -= OnMeetTributeChosen;
         _meet.AttackChosen -= OnMeetAttackChosen;
         _holeTag.Pressed -= OnHoleTagPressed;
-        _holeArea.Pressed -= OnHoleAreaPressed;
 
         foreach (BorderView row in _rows)
         {
@@ -194,11 +190,6 @@ public class ZoneView : MonoBehaviour
     private void OnBorderPressed() => _meet.PressBorder();
 
     private void OnHoleTagPressed()
-    {
-        _game.Buy(HeistPurchase.HoleWidth);
-    }
-
-    private void OnHoleAreaPressed()
     {
         _game.Buy(HeistPurchase.HoleWidth);
     }
@@ -330,9 +321,6 @@ public class ZoneView : MonoBehaviour
         }
 
         Money cost = _game.GetCost(HeistPurchase.HoleWidth);
-        Vector2 rim = (Vector2)_hole.transform.position + (Vector2.down * (HoleHalfHeight * ratio));
-        Vector2 point = _camera.WorldToScreenPoint(rim);
-        float gap = TagGapPixels * _camera.pixelHeight / 720f;
-        _holeTag.Show(cost.Amount, _game.CanPay(cost), point + (Vector2.down * gap));
+        _holeTag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(_holeNail.position));
     }
 }

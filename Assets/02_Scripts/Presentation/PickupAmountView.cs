@@ -19,7 +19,7 @@ public class PickupAmountView : MonoBehaviour
 
     [SerializeField] private TMP_Text[] _labels; // 돌아가며 쓴다
     [SerializeField] private Camera _camera;
-    [SerializeField] private RectTransform[] _plates; // 글자보다 앞에 그려지는 구멍 값표와 합치기 단추다
+    [SerializeField] private RectTransform[] _plates; // 글자보다 앞에 그려지는 개미굴 값표와 합치기 단추다
     [SerializeField] private float _leftEdge = -8.75f; // 긴 금액이 화면 밖으로 나가지 않게 한다
 
     private readonly Vector3[] _corners = new Vector3[4];
