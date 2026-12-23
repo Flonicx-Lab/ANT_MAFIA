@@ -24593,6 +24593,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillEffectView
   _coins: {fileID: 109165599}
+  _income: {fileID: 1886620182}
   _parachuteAnt: {fileID: 21300000, guid: c4eb817082d56da41b05268813f6d3a8, type: 3}
   _piece: {fileID: 21300000, guid: 08fb990082f7b9a42a5aa121238cd86a, type: 3}
   _shockRing: {fileID: 21300000, guid: 40ef23cacbd3d4d4d8c4f17ca1c545c0, type: 3}
@@ -26997,6 +26998,7 @@ MonoBehaviour:
   _honeyPotPrefab: {fileID: 6259566348377307679, guid: 57f9fc40aa73c5f4ea4c4239e06329f7, type: 3}
   _hole: {fileID: 478185088}
   _coins: {fileID: 109165599}
+  _income: {fileID: 1886620182}
 --- !u!4 &1120607506
 Transform:
   m_ObjectHideFlags: 0
@@ -43857,6 +43859,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1898176116317292253, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
   m_PrefabInstance: {fileID: 1886620179}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1886620182 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7639925519947150830, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+  m_PrefabInstance: {fileID: 1886620179}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26a49866ced187544a68bef4d34eba61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IncomeLineView
 --- !u!1 &1888853923
 GameObject:
   m_ObjectHideFlags: 0

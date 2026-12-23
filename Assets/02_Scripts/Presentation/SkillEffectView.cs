@@ -16,6 +16,7 @@ public class SkillEffectView : MonoBehaviour
     private const float HoleWidth = 1.3f;
 
     [SerializeField] private CoinFieldView _coins;
+    [SerializeField] private IncomeLineView _income;
     [SerializeField] private Sprite _parachuteAnt;
     [SerializeField] private Sprite _piece;
     [SerializeField] private Sprite _shockRing;
@@ -59,7 +60,7 @@ public class SkillEffectView : MonoBehaviour
 
         _game.Cards.Skills.Fired -= OnSkillsFired;
         _game.Cards.Skills.Arrived -= OnSkillsArrived;
-        _game.Cards.Skills.Swept -= OnSkillsSwept;
+        _game.Cards.Swept -= OnCardsSwept;
         _game.Cards.Skills.SynergyActivated -= OnSkillsSynergyActivated;
     }
 
@@ -70,7 +71,7 @@ public class SkillEffectView : MonoBehaviour
         _hole = hole;
         game.Cards.Skills.Fired += OnSkillsFired;
         game.Cards.Skills.Arrived += OnSkillsArrived;
-        game.Cards.Skills.Swept += OnSkillsSwept;
+        game.Cards.Swept += OnCardsSwept;
         game.Cards.Skills.SynergyActivated += OnSkillsSynergyActivated;
     }
 
@@ -97,7 +98,12 @@ public class SkillEffectView : MonoBehaviour
         _coins.Launch(amount * _game.Cards.Loadout.PriceRatio, _hole.position, false);
     }
 
-    private void OnSkillsSwept() => _coins.RequestSweep();
+    private void OnCardsSwept(decimal received)
+    {
+        _coins.RequestSweep();
+        CardKind kind = _game.Cards.Loadout.Has(CardKind.MoneyWhirl) ? CardKind.MoneyWhirl : CardKind.Broom;
+        _income.Add(CardGuide.FindName(kind), received);
+    }
 
     private void OnSkillsSynergyActivated(SynergyKind kind)
     {

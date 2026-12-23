@@ -50,8 +50,8 @@ public class MapGoodsView : MonoBehaviour
             _secondHole.transform.position = center + (s_secondHoleOffset / zoom);
             float size = holeRatio * SecondHoleSize * Mathf.SmoothStep(0.1f, 1f, _holeOpenRatio);
             _secondHole.Resize(size, standArea);
-            _hole.ShareWith(_secondHole);
-            _secondHole.ShareWith(_hole);
+            _hole.Places.ShareWith(_secondHole);
+            _secondHole.Places.ShareWith(_hole);
         }
 
         if (Slide != null)
@@ -62,7 +62,7 @@ public class MapGoodsView : MonoBehaviour
         }
     }
 
-    public void Avoid(IReadOnlyList<LootBiteView> loots) => _secondHole.Avoid(loots);
+    public void Avoid(IReadOnlyList<LootBiteView> loots) => _secondHole.Places.Avoid(loots);
 
     // 새 장물이 산 물건 위에 떨어지지 않게 한다. point는 장물 바닥의 가운데다.
     public bool Covers(Vector2 point, Vector2 size)

@@ -366,7 +366,7 @@ public class HeistScreen : MonoBehaviour
     // 어느 구멍의 무리도 장물 자리를 덮지 않는다.
     private void AvoidLoots()
     {
-        _hole.Avoid(_lootViews);
+        _hole.Places.Avoid(_lootViews);
         _goods.Avoid(_lootViews);
     }
 

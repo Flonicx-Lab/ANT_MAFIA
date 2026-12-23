@@ -159,7 +159,7 @@ public class CoinFieldView : MonoBehaviour
         return richest;
     }
 
-    // 수금개미가 손 닿는 돈을 쌓인 몫만큼 가방에 넣는다. 못 주운 값은 동전에 남긴다. 주운 값을 돌려준다.
+    // 수금개미가 손 닿는 돈을 쌓인 몫만큼 가방에 넣는다. 못 주운 값은 동전에 남긴다. 들어온 돈을 돌려준다.
     public decimal CollectNear(Vector2 point, Vector2 bag)
     {
         decimal total = 0m;
@@ -184,7 +184,7 @@ public class CoinFieldView : MonoBehaviour
             }
         }
 
-        return total;
+        return total * _game.Cards.Loadout.PickupMoneyRatio;
     }
 
     // 화면이 멀어져도 누운 동전이 구멍 위로 몰리지 않게, 구멍에서 같은 비율로 벌린다.

@@ -16,6 +16,7 @@ public class CollectorAntView : MonoBehaviour
 
     private AntWalker _walker;
     private CoinFieldView _coins;
+    private IncomeLineView _income;
     private int _index;
     private float _side = 1f;
     private float _bowSeconds;
@@ -29,9 +30,10 @@ public class CollectorAntView : MonoBehaviour
         _body.ShowPieces(0);
     }
 
-    public void Begin(CoinFieldView coins, int index)
+    public void Begin(CoinFieldView coins, IncomeLineView income, int index)
     {
         _coins = coins;
+        _income = income;
         _index = index;
         _walker.PlaceAt(coins.FindRestPoint(index));
     }
@@ -96,8 +98,16 @@ public class CollectorAntView : MonoBehaviour
         _body.Bow();
         _bowSeconds += deltaSeconds;
 
-        if (_bowSeconds >= PickSeconds && _coins.CollectNear(Target.Value, _bag.position) > 0m)
+        if (_bowSeconds < PickSeconds)
         {
+            return;
+        }
+
+        decimal received = _coins.CollectNear(Target.Value, _bag.position);
+
+        if (received > 0m)
+        {
+            _income.Add(AntGuide.FindName(HeistPurchase.Collector), received);
             Target = null;
         }
     }
