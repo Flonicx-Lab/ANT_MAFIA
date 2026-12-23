@@ -8,10 +8,10 @@ public static class SideLootGuide
     {
         return kind switch
         {
-            LootKind.Cheese => "냄새로 이동 가속",
+            LootKind.Cheese => "주변 이동 속도 증가",
             LootKind.Wine => "여럿이 통째로 들기",
-            LootKind.Hive => "꿀로 이동 가속",
-            LootKind.CashBag => "자물쇠 부수기",
+            LootKind.Hive => "꿀 위에서 이동 속도 증가",
+            LootKind.CashBag => "자물쇠 파괴로 큰돈 획득",
             _ => null
         };
     }
@@ -22,10 +22,10 @@ public static class SideLootGuide
 
         return kind switch
         {
-            LootKind.Cheese => $"옆 장물로\n이동 {AntGuide.FormatRise(tuning.AromaSpeedRatio)}",
-            LootKind.Wine => $"{CountLifters(kind, tuning)}마리가 들면\n{total}",
-            LootKind.Hive => $"꿀 밟으면\n이동 {AntGuide.FormatRise(tuning.HoneySpeedRatio)}",
-            LootKind.CashBag => $"다 부수면\n{total}",
+            LootKind.Cheese => $"옆 장물로 갈 때\n이동 속도 {AntGuide.FormatRise(tuning.AromaSpeedRatio)}",
+            LootKind.Wine => $"{CountLifters(kind, tuning)}마리가 함께 들 때\n{total} 획득",
+            LootKind.Hive => $"꿀 위에서\n이동 속도 {AntGuide.FormatRise(tuning.HoneySpeedRatio)}",
+            LootKind.CashBag => $"자물쇠 파괴\n{total} 획득",
             _ => null
         };
     }

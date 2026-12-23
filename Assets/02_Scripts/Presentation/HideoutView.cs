@@ -3,7 +3,7 @@ using UnityEngine;
 // 가게 옆 아지트의 자리들을 엔진과 맞추고, 직원을 사고 심부름꾼이 놓을 장물을 고르게 한다.
 public class HideoutView : MonoBehaviour
 {
-    private const string RestingText = "쉬기";
+    private const string RestingText = "휴식 중";
     private const decimal PercentScale = 100m;
     private const float PackedStartRatio = 0.35f; // 막 놓은 뒤의 크기다
     private const float TagRowPixels = 64f; // 720 높이 화면에서 값표 한 줄과 틈의 높이다
@@ -243,6 +243,12 @@ public class HideoutView : MonoBehaviour
             return TipBubbleView.Compose("금고", DescribeSafe());
         }
 
+        if (_shelfSpot.IsFilled && _shelf.Area.IsPointed(_camera))
+        {
+            target = _shelf.Top;
+            return TrophyShelfView.Tip;
+        }
+
         return _rack.FindTip(_camera, out target);
     }
 
@@ -250,10 +256,10 @@ public class HideoutView : MonoBehaviour
     {
         if (_game.StageIndex == 0)
         {
-            return "구역 차지 후 상납금";
+            return "구역 차지 후\n상납금 적립";
         }
 
-        return $"누르면 돈 꺼내기\n남기면 이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%";
+        return $"눌러서 돈 꺼내기\n보관 이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%";
     }
 
     private string DescribeStaff(HeistPurchase staff)
@@ -265,7 +271,7 @@ public class HideoutView : MonoBehaviour
             string order = _game.ErrandLoot.HasValue ? LootShopRow.FindName(_game.ErrandLoot.Value) : RestingText;
             job += _game.IsPlacingClosed
                 ? $"\n{LootShopRow.PlacingClosedText}"
-                : $"\n지금 {order}, 누르면 교체";
+                : $"\n현재 {order}\n눌러서 변경";
         }
 
         return TipBubbleView.Compose(AntGuide.FindName(staff), job);

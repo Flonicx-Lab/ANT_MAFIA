@@ -4,7 +4,7 @@ using UnityEngine;
 // 진짜 장물이 드러나면 화면을 살짝 다가가며 누르게 이끈다. 판의 첫 장물은 느리게 보여 주고 손으로 가리킨다.
 public class StealCallView : MonoBehaviour
 {
-    private const string FirstText = "눌러서 통째로";
+    private const string FirstText = "눌러서 통째로 들기";
     private const string CallText = "통째로 훔쳐라!";
     private const string BeatText = "클릭!";
     private const float CloseUpSeconds = 2.6f;
