@@ -19,6 +19,7 @@ public class MoonBridgeView : MonoBehaviour
     private const float SagReach = 4f; // 달에서 이만큼 떨어진 곳까지 함께 눌린다
     private const float FirmFootLength = 2f; // 땅에 박힌 밑동은 눌리지 않는다
     private const float ReleaseGapSeconds = 0.07f;
+    private const float PulledDistance = 0.3f; // 달이 이만큼 끌려 나오면 하늘에서 빠진 것이다
     private const float RunSpeed = 15f;
     private const float ReturnSeconds = 0.7f;
     private const float NearHoleRatio = 0.8f; // 구멍 앞에 모인 무리와 섞이지 않는다
@@ -46,6 +47,9 @@ public class MoonBridgeView : MonoBehaviour
 
     public BridgeCurve Curve { get; private set; }
     public bool IsComplete => _ants.Count >= _slotCount;
+
+    // 박자를 놓쳐 달이 제자리로 돌아가면 다시 거짓이다.
+    public bool IsMoonPulled => _isLifting && _loadDistance < Curve.LoadLength - PulledDistance;
 
     private float SlotLength => Curve.Length / _slotCount;
     private bool IsLoadOnGround => _isLifting && _loadDistance <= 0f;

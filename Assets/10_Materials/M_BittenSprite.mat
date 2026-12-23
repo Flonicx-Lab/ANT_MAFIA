@@ -37,7 +37,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Flash: 0
+    - _Gold: 0
+    - _GoldGlow: 1.7
     - _HasInner: 0
+    - _MoonFace: 0
+    - _MoonGlow: 0
+    - _Shade: 0
     m_Colors:
     - _InnerTint: {r: 0.74, g: 0.57, b: 0.47, a: 1}
   m_BuildTextureStacks: []
