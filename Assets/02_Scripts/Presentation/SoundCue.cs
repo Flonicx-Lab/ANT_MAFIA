@@ -52,6 +52,8 @@ public enum SoundCue
     HoneyPour,
     BridgeStep,
     BridgeDone,
+    TypeKey,
+    TypeKeyDeep,
 
     // 여기부터는 Henchman 순서다.
     MoonFly,
