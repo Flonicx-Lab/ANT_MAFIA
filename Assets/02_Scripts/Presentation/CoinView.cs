@@ -100,10 +100,7 @@ public class CoinView : MonoBehaviour
         Advance(0f);
     }
 
-    public void Spread(Vector2 center, float factor)
-    {
-        Landing = center + ((Landing - center) * factor);
-    }
+    public void MoveTo(Vector2 landing) => Landing = landing;
 
     public void Lay(decimal amount, Vector2 landing)
     {
