@@ -11,11 +11,11 @@ public class CoinFieldView : MonoBehaviour
     private const float SplashCount = 5f;
     private const int LandingTries = 8;
     private const float JoinDistance = 0.02f;
-    private const float BundleMargin = 0.35f; // 돈다발이 값표를 가리지 않게 한다
+    private const float BundleMargin = 0.35f; // 돈다발이 땅 끝을 넘지 않게 한다
     private const float PullDistance = 0.8f; // 빨리 쓸고 간 마우스까지 화면을 가로질러 날지 않게 한다
     private const float HandDistance = 0.5f; // 수금개미의 손이 닿는 거리로, 1280x720에서 36px이다
     private const decimal SmallestAmount = 0.01m;
-    // 주울 돈이 없는 수금개미가 서는 자리다. 구멍에서 잰 처음 화면의 거리이고 값표 양옆이다.
+    // 주울 돈이 없는 수금개미가 서는 자리다. 구멍에서 잰 처음 화면의 거리다.
     private static readonly Vector2[] s_restOffsets =
     {
         new(2f, -1.35f), new(2.85f, -1.35f), new(1.6f, -0.85f), new(2.45f, -0.85f), new(-1.65f, -1.2f)
@@ -31,9 +31,8 @@ public class CoinFieldView : MonoBehaviour
     [SerializeField] private PickupAmountView _amounts;
     [SerializeField] private PickupHintView _hint;
 
-    [Header("동전이 누울 땅과 비워 둘 구멍 값표 자리")]
+    [Header("동전이 누울 땅")]
     [SerializeField] private Rect _ground;
-    [SerializeField] private Rect _priceTag;
 
     private readonly List<CoinView> _coins = new();
     private readonly List<CoinView> _lying = new();
@@ -442,19 +441,12 @@ public class CoinFieldView : MonoBehaviour
         return count;
     }
 
-    // 여유만큼 땅 끝과 값표에서 떨어진 곳을 고른다.
+    // 여유만큼 땅 끝에서 떨어진 곳을 고른다.
     private Vector2 PickGroundPoint(float margin)
     {
-        Vector2 point;
         float left = _ground.xMin + margin;
         float right = _ground.xMax - margin;
-
-        do
-        {
-            point = new Vector2(Random.Range(left, right), Random.Range(_ground.yMin, _ground.yMax));
-        }
-        while (point.x > _priceTag.xMin - margin && point.x < _priceTag.xMax + margin
-            && point.y > _priceTag.yMin - margin && point.y < _priceTag.yMax + margin);
+        Vector2 point = new(Random.Range(left, right), Random.Range(_ground.yMin, _ground.yMax));
 
         // 설정값은 처음 화면의 자리다. 구멍에서 같은 비율로 벌려 화면에서 같은 곳에 눕힌다.
         Vector2 hole = _hole.position;

@@ -6,7 +6,6 @@ public class HideoutView : MonoBehaviour
     private const string RestingText = "휴식 중";
     private const decimal PercentScale = 100m;
     private const float PackedStartRatio = 0.35f; // 막 놓은 뒤의 크기다
-    private const float TagRowPixels = 64f; // 720 높이 화면에서 값표 한 줄과 틈의 높이다
     private const float SafeTipDelay = 1.2f; // 받은 값이 뜨는 동안 금고의 설명이 가리지 않게 한다
     private const float SafeAmountSize = 1.4f; // 바닥 돈을 줍는 글자보다 크게 띄운다
 
@@ -32,10 +31,13 @@ public class HideoutView : MonoBehaviour
     [Header("직원 사기와 장물 고르기")]
     [SerializeField] private ClickArea _errandArea;
     [SerializeField] private ClickArea _bossArea;
-    [SerializeField] private Transform _errandTop; // 값표가 걸리는 못이다
+    [SerializeField] private Transform _errandTop; // 설명 풍선이 뜨는 머리 위다
     [SerializeField] private Transform _bossTop;
     [SerializeField] private PriceTagView _errandTag;
     [SerializeField] private PriceTagView _bossTag;
+    [SerializeField] private Transform _errandNail; // 상인 옆 벽에서 값표가 걸리는 못이다
+    [SerializeField] private Transform _bossNail;
+    [SerializeField] private PriceTagView[] _merchantTags; // 개미굴 값표까지 상인 옆에 걸린 모두다
     [SerializeField] private GameObject _orderNote; // 벽에 꽂은 주문서다
     [SerializeField] private SpriteRenderer _orderIcon;
     [SerializeField] private GameObject _restingMark;
@@ -142,17 +144,8 @@ public class HideoutView : MonoBehaviour
 
     private void ShowOffers()
     {
-        ShowTag(_errandTag, HeistPurchase.Errand, _errandTop);
-        ShowTag(_bossTag, HeistPurchase.Boss, _bossTop);
-
-        // 두 직원이 붙어 있어 값표를 나란히 두면 겹친다. 심부름꾼을 고용한 뒤에는 그 자리에 주문서도 걸린다.
-        PriceTagView raisedTag = HasStaff(HeistPurchase.Errand) ? _errandTag : _bossTag;
-
-        // 숨은 값표는 자리를 새로 잡지 않으므로 올리면 매 프레임 밀려난다.
-        if (raisedTag.isActiveAndEnabled)
-        {
-            raisedTag.transform.position += Vector3.up * (TagRowPixels * _camera.pixelHeight / 720f);
-        }
+        ShowTag(_errandTag, HeistPurchase.Errand, _errandNail);
+        ShowTag(_bossTag, HeistPurchase.Boss, _bossNail);
 
         LootKind? order = _game.ErrandLoot;
         _orderNote.SetActive(_errandSpot.IsFilled);
@@ -184,7 +177,7 @@ public class HideoutView : MonoBehaviour
         _packedSpot.localScale = Vector3.one * Mathf.Lerp(PackedStartRatio, 1f, ready);
     }
 
-    private void ShowTag(PriceTagView tag, HeistPurchase staff, Transform top)
+    private void ShowTag(PriceTagView tag, HeistPurchase staff, Transform nail)
     {
         if (_game.IsFinished || _game.Levels.CheckOffer(staff, _game.StageIndex) != HeistFailure.None)
         {
@@ -193,7 +186,7 @@ public class HideoutView : MonoBehaviour
         }
 
         Money cost = _game.Levels.GetCost(staff);
-        tag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(top.position));
+        tag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(nail.position));
     }
 
     private void ShowTip()
@@ -209,31 +202,39 @@ public class HideoutView : MonoBehaviour
         _tip.Show(text, target, target == null ? default : FindArea(target));
     }
 
-    // 값표는 그 위에, 직원과 물건은 머리 위의 한 점에 띄운다.
+    // 직원과 물건의 풍선은 머리 위에 띄우되, 걸려 있는 값표를 덮지 않게 그 줄 위로 올린다.
     private Rect FindArea(Transform target)
     {
-        return target is RectTransform tag
-            ? TipBubbleView.FindArea(tag)
-            : new Rect(_camera.WorldToScreenPoint(target.position), Vector2.zero);
+        if (target is RectTransform tag)
+        {
+            return TipBubbleView.FindArea(tag);
+        }
+
+        Vector2 point = _camera.WorldToScreenPoint(target.position);
+        point.y = Mathf.Max(point.y, FindTagRowTop());
+
+        return new Rect(point, Vector2.zero);
     }
 
-    // 값표가 걸려 있으면 풍선이 값을 덮지 않게 값표 위에 띄운다.
-    private static Transform FindTipTarget(PriceTagView tag, Transform top)
+    // 걸린 값표가 없으면 0이다.
+    private float FindTagRowTop()
     {
-        return tag.isActiveAndEnabled ? tag.transform : top;
+        PriceTagView shownTag = System.Array.Find(_merchantTags, tag => tag.isActiveAndEnabled);
+
+        return shownTag == null ? 0f : TipBubbleView.FindArea((RectTransform)shownTag.transform).yMax;
     }
 
     private string FindTip(out Transform target)
     {
         if (_errandTag.IsPointed || (_errandSpot.IsFilled && _errandArea.IsPointed(_camera)))
         {
-            target = FindTipTarget(_errandTag, _errandTop);
+            target = _errandTag.IsPointed ? _errandTag.transform : _errandTop;
             return DescribeStaff(HeistPurchase.Errand);
         }
 
         if (_bossTag.IsPointed || (_bossSpot.IsFilled && _bossArea.IsPointed(_camera)))
         {
-            target = FindTipTarget(_bossTag, _bossTop);
+            target = _bossTag.IsPointed ? _bossTag.transform : _bossTop;
             return DescribeStaff(HeistPurchase.Boss);
         }
 
