@@ -70,6 +70,19 @@ public class EffectMeterTests
         }
     }
 
+    // 최대 단계가 더 높던 가격표로 산 판도 지금 최대만큼만 빨라야 한다.
+    [TestCase(HeistPurchase.Jaw)]
+    [TestCase(HeistPurchase.Walk)]
+    public void LevelsBoughtBeyondMaximumDoNotSpeedUpMore(HeistPurchase purchase)
+    {
+        int maxCount = _prices.Purchases[purchase].MaxCount;
+        HeistGame atMaximum = Open(snapshot => SetLevel(snapshot, purchase, maxCount));
+        HeistGame beyond = Open(snapshot => SetLevel(snapshot, purchase, maxCount + 6));
+
+        Assert.That(new EffectMeter(beyond, _prices).Measure(purchase),
+            Is.EqualTo(new EffectMeter(atMaximum, _prices).Measure(purchase)).Within(Tolerance));
+    }
+
     [TestCase(ShopCategory.Equipment)]
     [TestCase(ShopCategory.Map)]
     [TestCase(ShopCategory.Rule)]

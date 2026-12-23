@@ -67,5 +67,8 @@ public class CrewLevels
         }
     }
 
+    // 지금 가격표의 최대까지만 센다. 최대가 더 높던 때에 산 판을 열면 산 수가 이보다 많다.
+    public int GetCappedCount(HeistPurchase purchase) => Math.Min(GetCount(purchase), _specsByPurchase[purchase].MaxCount);
+
     public void Add(HeistPurchase purchase) => _countsByPurchase[purchase] = GetCount(purchase) + 1;
 }

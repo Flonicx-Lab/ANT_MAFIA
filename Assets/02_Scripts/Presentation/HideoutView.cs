@@ -158,7 +158,12 @@ public class HideoutView : MonoBehaviour
 
         // 두 직원이 붙어 있어 값표를 나란히 두면 겹친다. 심부름꾼을 고용한 뒤에는 그 자리에 주문서도 걸린다.
         PriceTagView raisedTag = HasStaff(HeistPurchase.Errand) ? _errandTag : _bossTag;
-        raisedTag.transform.position += Vector3.up * (TagRowPixels * _camera.pixelHeight / 720f);
+
+        // 숨은 값표는 자리를 새로 잡지 않으므로 올리면 매 프레임 밀려난다.
+        if (raisedTag.isActiveAndEnabled)
+        {
+            raisedTag.transform.position += Vector3.up * (TagRowPixels * _camera.pixelHeight / 720f);
+        }
 
         LootKind? order = _game.ErrandLoot;
         _orderNote.SetActive(_errandSpot.IsFilled);

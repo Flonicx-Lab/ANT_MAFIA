@@ -220,7 +220,7 @@ public class CrewStats
     // 단계마다 같은 배수로 빨라져, 뒤 단계를 사도 처음만큼 티가 난다.
     private double CalculateLevelSpeed(double speedPerLevel, HeistPurchase purchase)
     {
-        return Math.Pow(1d + speedPerLevel, _levels.GetCount(purchase));
+        return Math.Pow(1d + speedPerLevel, _levels.GetCappedCount(purchase));
     }
 
     private double CalculateWalkSpeed()
