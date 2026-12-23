@@ -226,8 +226,8 @@ public class CrewStats
         return ratio > 0d ? CalculateHoneyPotWidening() / ratio : 0d;
     }
 
-    // 수금개미가 모두 1초에 줍는 값이다.
-    public decimal CalculateCollectRate(decimal referenceAmount)
+    // 수금개미가 모두 1초에 줍는 값이다. 장물이 비싸지고 개미가 늘어도 요즘 떨어지는 돈에는 뒤처지지 않는다.
+    public decimal CalculateCollectRate(decimal referenceAmount, decimal incomePerSecond)
     {
         int count = _levels.GetCappedCount(HeistPurchase.Collector);
 
@@ -236,10 +236,13 @@ public class CrewStats
             return 0m;
         }
 
-        decimal training = _tuning.CollectorRatePerTraining
-            * _levels.GetCappedCount(HeistPurchase.CollectorTraining);
+        int trainings = _levels.GetCappedCount(HeistPurchase.CollectorTraining);
+        decimal amount = (decimal)_tuning.CollectorPiecesPerSecondByCount[count - 1] * referenceAmount
+            * (1m + (_tuning.CollectorRatePerTraining * trainings));
+        decimal keepUpRatio = _tuning.CollectorKeepUpRatio
+            + (_tuning.CollectorKeepUpPerLevel * (count - 1 + trainings));
 
-        return (decimal)_tuning.CollectorPiecesPerSecondByCount[count - 1] * referenceAmount * (1m + training);
+        return Math.Max(amount, incomePerSecond * keepUpRatio);
     }
 
     private double CalculateHoneyPotWidening()

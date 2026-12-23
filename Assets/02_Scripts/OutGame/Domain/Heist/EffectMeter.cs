@@ -57,7 +57,7 @@ public class EffectMeter
             HeistPurchase.SoldierTraining => stats.CalculateBiteAmount(_soldier),
             HeistPurchase.WingedTraining => stats.CalculateBiteAmount(_winged),
             HeistPurchase.Walk => MeasureTripSeconds(),
-            HeistPurchase.Collector or HeistPurchase.CollectorTraining => (double)stats.CalculateCollectRate(_game.ReferenceAmount),
+            HeistPurchase.Collector or HeistPurchase.CollectorTraining => (double)_game.CollectRate,
             HeistPurchase.Errand => MeasureErrandSeconds(),
             HeistPurchase.Boss => stats.CalculateLiftStrength(_worker),
             _ => throw new ArgumentOutOfRangeException(nameof(purchase))

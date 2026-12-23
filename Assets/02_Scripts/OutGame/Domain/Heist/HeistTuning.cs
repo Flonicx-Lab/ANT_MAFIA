@@ -65,6 +65,10 @@ public class HeistTuning
     public int SoldierFightPerTraining { get; set; }
     public int WingedBitePerTraining { get; set; }
     public decimal CollectorRatePerTraining { get; set; }
+
+    // 수금개미가 요즘 1초에 떨어지는 돈의 몇 배까지는 늘 줍는지다. 한 마리의 값과, 한 마리나 훈련 하나를 더할 때 느는 값이다.
+    public decimal CollectorKeepUpRatio { get; set; } = 1.2m;
+    public decimal CollectorKeepUpPerLevel { get; set; } = 0.1m;
     public double HoneyPotRatePerTraining { get; set; }
 
     public double TributePeriodSeconds { get; set; }

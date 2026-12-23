@@ -19,7 +19,8 @@ public class GameConfig
     // 게임이 서버 값보다 먼저 올라가도 열리게, 없으면 HeistTuning에 적힌 값을 쓰는 항목이다.
     private static readonly HashSet<string> s_optionalNames = new()
     {
-        nameof(HeistTuning.CapoFirstCost), nameof(HeistTuning.CapoCostGrowth), nameof(HeistTuning.CapoCrewPaceRatio)
+        nameof(HeistTuning.CapoFirstCost), nameof(HeistTuning.CapoCostGrowth), nameof(HeistTuning.CapoCrewPaceRatio),
+        nameof(HeistTuning.CollectorKeepUpRatio), nameof(HeistTuning.CollectorKeepUpPerLevel)
     };
 
     private static readonly JsonSerializerSettings s_settings = new JsonSerializerSettings
