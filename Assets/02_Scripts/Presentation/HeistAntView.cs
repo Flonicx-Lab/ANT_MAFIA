@@ -285,7 +285,8 @@ public class HeistAntView : MonoBehaviour
             _drop.Finish(this);
         }
 
-        if (previous == AntState.Biting && Ant.State == AntState.Carrying)
+        // 더 물 장물이 없어 배낭에 실은 것만 나르는 개미는 기다리다 바로 나선다.
+        if (previous is AntState.Biting or AntState.Waiting && Ant.State == AntState.Carrying)
         {
             TearOff();
         }
