@@ -76,6 +76,29 @@ public class HenchmanTests
         Assert.That(MeasureBite(Henchman.Mantis), Is.GreaterThan(MeasureBite(Henchman.Fly) * 2));
     }
 
+    // 산 뒤로 떨어진 돈에서만, 찾아낸 돈은 빼고 센다.
+    [Test]
+    public void RoachFindsFifthOfDroppedMoney()
+    {
+        HeistGame game = CreateMoonGame();
+        game.Hire(Henchman.Mantis);
+        Run(game, 10d);
+        decimal searched = game.DroppedAmount;
+        int foundCount = 0;
+        Assert.That(searched, Is.GreaterThan(0m));
+        game.Henchmen.Found += amount =>
+        {
+            Assert.That(amount, Is.EqualTo((game.DroppedAmount - amount - searched) * 0.2m).Within(0.01m));
+            searched = game.DroppedAmount;
+            foundCount += amount > 0m ? 1 : 0;
+        };
+
+        game.Hire(Henchman.Roach);
+        Run(game, 20d);
+
+        Assert.That(foundCount, Is.GreaterThan(2));
+    }
+
     [Test]
     public void StagLetsAntsLiftHeavierMoon()
     {

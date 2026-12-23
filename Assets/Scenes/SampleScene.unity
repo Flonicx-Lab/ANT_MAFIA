@@ -16436,7 +16436,7 @@ MonoBehaviour:
   _palette: {fileID: 11400000, guid: 478505768e3339248a44d5ba3c025c72, type: 2}
   _litSurface: {fileID: 21300000, guid: f130740285f9cfa47a5847deb0cd51da, type: 3}
   _dimSurface: {fileID: 21300000, guid: 4c2d7345724091e47b6eeb63926f0365, type: 3}
-  _caption: "<b>\uBC14\uD034\uBC8C\uB808</b>\n\uBC14\uB2E5 \uB3C8 \uC90D\uAE30"
+  _caption: "<b>\uBC14\uD034\uBC8C\uB808</b>\n\uB3C8 20% \uB354 \uC90D\uAE30"
 --- !u!114 &624492108
 MonoBehaviour:
   m_ObjectHideFlags: 0

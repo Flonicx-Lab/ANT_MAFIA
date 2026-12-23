@@ -7,6 +7,7 @@ public class HenchmanCrewView : MonoBehaviour
     private const float RoachReach = 1f; // 몸이 지나간 자리의 돈을 남김없이 쓴다
     private const float RoachDustWidth = 1.6f;
     private const float StagDustWidth = 2.2f;
+    private const int FoundCoins = 3; // 바퀴벌레가 찾아낸 돈이 달리는 길에 고르게 눕는다
 
     [SerializeField] private HenchmanOffersView _offers;
     [SerializeField] private HenchmanView[] _views; // Henchman 순서다
@@ -49,6 +50,7 @@ public class HenchmanCrewView : MonoBehaviour
         _offers.Begin(game);
         game.Henchmen.Struck += OnHenchmenStruck;
         game.Henchmen.Delivered += OnHenchmenDelivered;
+        game.Henchmen.Found += OnHenchmenFound;
     }
 
     // 장물과 다리가 이번 프레임의 자리에 놓인 뒤, 뜯긴 자리를 파기 전에 부른다.
@@ -169,6 +171,19 @@ public class HenchmanCrewView : MonoBehaviour
 
     private void OnHenchmenDelivered(decimal amount) => _coins.Launch(amount, _hole.Center, false);
 
+    // 발밑에서 파헤친 돈이 앞길에 튀고, 달리며 그것까지 쓸어 온다.
+    private void OnHenchmenFound(decimal amount)
+    {
+        Rect field = _coins.Field;
+        Vector2 foot = _movers[(int)Henchman.Roach].View.Foot;
+
+        for (int i = 0; i < FoundCoins; i++)
+        {
+            float x = Mathf.Lerp(field.xMax, field.xMin, (i + 0.5f) / FoundCoins);
+            _coins.Spill(amount / FoundCoins, foot, new Vector2(x, foot.y), false);
+        }
+    }
+
     private void Unsubscribe()
     {
         if (_game == null)
@@ -178,5 +193,6 @@ public class HenchmanCrewView : MonoBehaviour
 
         _game.Henchmen.Struck -= OnHenchmenStruck;
         _game.Henchmen.Delivered -= OnHenchmenDelivered;
+        _game.Henchmen.Found -= OnHenchmenFound;
     }
 }

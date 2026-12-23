@@ -169,7 +169,7 @@ public class HeistGame
         _lifts.Step(seconds);
         _purse.DropToGround(new Money(_crew.Advance(seconds, _turf.Current)));
         Cards.Advance(seconds);
-        Henchmen.Advance(seconds);
+        Henchmen.Advance(seconds, _purse);
         _lifts.Advance(seconds, StageIndex);
         War.Advance(seconds);
         Safe.Advance(seconds, StageIndex);

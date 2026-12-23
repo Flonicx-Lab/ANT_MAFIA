@@ -16,6 +16,7 @@ public class HenchmanCrew
     private readonly CardFlights _flights = new();
     private readonly List<Henchman> _hired = new();
     private readonly Dictionary<Henchman, HenchmanJob> _jobsByHenchman = new();
+    private decimal _searchedAmount; // 바퀴벌레가 이미 뒤진 만큼이다. 이 뒤로 떨어진 돈에서 새로 찾아낸다
 
     // 산 순서다.
     public IReadOnlyList<Henchman> Hired => _hired;
@@ -31,6 +32,9 @@ public class HenchmanCrew
 
     // 조각이 구멍에 닿아 바닥 돈이 된 값이다.
     public event Action<decimal> Delivered;
+
+    // 바퀴벌레가 찾아내 바닥 돈이 된 값이다.
+    public event Action<decimal> Found;
 
     public HenchmanCrew(HeistPriceTable prices, CrewStats stats, LootTable table, LiftYard lifts, HeistCards cards)
     {
@@ -71,6 +75,7 @@ public class HenchmanCrew
         if (failure == HeistFailure.None)
         {
             Add(henchman);
+            _searchedAmount = henchman == Henchman.Roach ? purse.DroppedAmount : _searchedAmount;
         }
 
         return failure;
@@ -91,7 +96,7 @@ public class HenchmanCrew
         }
     }
 
-    public void Advance(double seconds)
+    public void Advance(double seconds, HeistPurse purse)
     {
         Deliver(_flights.Advance(seconds));
         Loot moon = Moon;
@@ -101,7 +106,7 @@ public class HenchmanCrew
         {
             if (_jobsByHenchman[henchman].Advance(seconds, hasWork))
             {
-                Strike(henchman, moon);
+                Strike(henchman, moon, purse);
             }
         }
     }
@@ -128,7 +133,7 @@ public class HenchmanCrew
         };
     }
 
-    private void Strike(Henchman henchman, Loot moon)
+    private void Strike(Henchman henchman, Loot moon, HeistPurse purse)
     {
         switch (henchman)
         {
@@ -138,6 +143,9 @@ public class HenchmanCrew
             case Henchman.Mantis:
                 Tear(moon, Tuning.MantisPieceRatio, ChunkFlightSeconds);
                 break;
+            case Henchman.Roach:
+                FindMoney(purse);
+                break;
             case Henchman.Stag:
                 double raised = Math.Min(Tuning.StagLiftRatioLimit, _lifts.MoonRevealRatio + Tuning.StagLiftRatioPerPush);
                 _lifts.MoonRevealRatio = Math.Max(_lifts.MoonRevealRatio, raised);
@@ -145,6 +153,15 @@ public class HenchmanCrew
         }
 
         Struck?.Invoke(henchman);
+    }
+
+    // 찾아낸 돈에서는 다시 찾지 않는다.
+    private void FindMoney(HeistPurse purse)
+    {
+        decimal found = (purse.DroppedAmount - _searchedAmount) * (decimal)Tuning.RoachFindRatio;
+        purse.DropToGround(new Money(found));
+        _searchedAmount = purse.DroppedAmount;
+        Found?.Invoke(found);
     }
 
     // 달은 마지막 한 조각을 남겨 플레이어가 든다.

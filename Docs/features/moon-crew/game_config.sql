@@ -7,15 +7,16 @@ select latest.version + 1,
     jsonb_set(
         jsonb_set(latest.balance, '{heist,loots,4,pieces}', '54000'::jsonb),
         '{heist,henchmen}',
-        '{"roachCost": 50000, "roachPeriodSeconds": 4,
-          "flyCost": 180000, "flyPeriodSeconds": 2.4, "flyPieceRatio": 0.011,
-          "mantisCost": 350000, "mantisPeriodSeconds": 3.6, "mantisPieceRatio": 0.028,
-          "stagCost": 480000, "stagPeriodSeconds": 2.5, "stagLiftRatioPerPush": 0.08, "stagLiftRatioLimit": 0.8}'::jsonb)
+        '{"roachCost": 12000, "roachPeriodSeconds": 4, "roachFindRatio": 0.2,
+          "flyCost": 240000, "flyPeriodSeconds": 2.4, "flyPieceRatio": 0.011,
+          "mantisCost": 440000, "mantisPeriodSeconds": 3.6, "mantisPieceRatio": 0.028,
+          "stagCost": 600000, "stagPeriodSeconds": 2.5, "stagLiftRatioPerPush": 0.08, "stagLiftRatioLimit": 0.8}'::jsonb)
 from (select version, balance from public.game_config order by version desc limit 1) as latest
 where not (latest.balance -> 'heist') ? 'henchmen';
 
--- 확인: 54000과 480000이면 된다.
+-- 확인: 54000, 600000, 0.2면 된다.
 select version,
     balance #> '{heist,loots,4,pieces}' as moon_pieces,
-    balance #> '{heist,henchmen,stagCost}' as stag_cost
+    balance #> '{heist,henchmen,stagCost}' as stag_cost,
+    balance #> '{heist,henchmen,roachFindRatio}' as roach_find_ratio
 from public.game_config order by version desc limit 1;

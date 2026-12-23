@@ -226,7 +226,7 @@ public class BalanceCoreTests
             : _prices.ShopItems.First(item => item.Item.ToString() == choice).StageIndex;
     }
 
-    // 그 구역에서 새로 열린 것만 센다. 앞 구역에서 미뤄 둔 것은 이미 싸져 있다.
+    // 그 구역에서 새로 열린 것만 센다. 앞 구역에서 미뤄 둔 것은 이미 싸져 있고, 달 부하를 산 뒤에는 벌이가 불어 있다.
     private double MeasurePriceSeconds(int stage, Predicate<string> isCounted)
     {
         List<double> seconds = new();
@@ -234,6 +234,7 @@ public class BalanceCoreTests
         foreach (HeistAutoPlayer player in _payers)
         {
             Dictionary<string, int> counts = new();
+            int hiredMoment = player.Hires.Count > 0 ? player.Hires[0].Moment : int.MaxValue;
 
             foreach ((int moment, string choice, decimal cost) in player.Purchases)
             {
@@ -241,7 +242,7 @@ public class BalanceCoreTests
                 decimal income = player.MeasureIncome(moment, IncomeWindowSeconds);
                 bool isNew = player.Moments[moment - 1].StageIndex == stage && FindOpenStage(choice, nth) == stage;
 
-                if (isNew && income > 0m && isCounted(choice))
+                if (isNew && moment < hiredMoment && income > 0m && isCounted(choice))
                 {
                     seconds.Add((double)(cost / income));
                 }
