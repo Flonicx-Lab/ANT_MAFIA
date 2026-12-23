@@ -14,13 +14,25 @@ public class ErrandDesk
 
     public void Select(LootKind? kind) => Loot = kind;
 
+    // 특수한 물건은 하나만 놓여 심부름꾼이 멈춘다. 그것을 맡긴 옛 저장은 원래 장물로 바꾼다.
+    public void Restore(LootKind? kind, LootKind unlockedLoot)
+    {
+        if (kind.HasValue && SideLoot.IsSide(kind.Value))
+        {
+            SelectNewest(unlockedLoot);
+            return;
+        }
+
+        Loot = kind;
+    }
+
     // 달은 놓지 않는다.
     public void SelectNewest(LootKind unlockedLoot)
     {
         Loot = unlockedLoot == LootKind.Moon ? LootKind.Car : unlockedLoot;
     }
 
-    // 놓을 수 있는 장물을 차례로 고르고 끝에서 쉰 뒤 처음으로 돌아간다.
+    // 맡길 수 있는 장물을 차례로 고르고 끝에서 쉰 뒤 처음으로 돌아간다.
     public void SelectNext(List<LootKind> kinds)
     {
         int next = Loot == null ? 0 : kinds.IndexOf(Loot.Value) + 1;

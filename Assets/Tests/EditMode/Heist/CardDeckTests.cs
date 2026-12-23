@@ -87,6 +87,21 @@ public class CardDeckTests
     }
 
     [Test]
+    public void OwnedMateIsFoundFromEitherSideOnly()
+    {
+        CardLoadout loadout = new(HeistTestPrices.Create().Tuning);
+        CardDeck deck = new(loadout, null, new Random(1));
+        loadout.Add(CardKind.Charge);
+        loadout.Add(CardKind.Jaws);
+
+        Assert.That(deck.FindOwnedMate(CardKind.Overtime), Is.EqualTo(CardKind.Charge));
+        Assert.That(deck.FindOwnedMate(CardKind.Raid), Is.EqualTo(CardKind.Jaws));
+        Assert.That(deck.FindOwnedMate(CardKind.Broom), Is.Null);
+        Assert.That(deck.FindOwnedMate(CardKind.EndlessMarch), Is.Null);
+        Assert.That(deck.FindOwnedMate(CardKind.Whistle), Is.Null);
+    }
+
+    [Test]
     public void PickCountsOnceAndRerollOncePerOffer()
     {
         OpenOffer();

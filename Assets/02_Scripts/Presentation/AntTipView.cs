@@ -225,14 +225,14 @@ public class AntTipView : MonoBehaviour
         // 무슨 개미인지가 먼저 보이게 이름만 키우고 금빛으로 적는다.
         string name = ant.IsCapo ? AntGuide.CapoName : AntGuide.FindName(ant.Type);
         string job = ant.IsCapo
-            ? $"{AntGuide.DescribeCapo(_tuning)}\n지금 간부는 {_capos.Limit}마리 가운데 {_capos.Count}마리다"
+            ? $"{AntGuide.DescribeCapo(_tuning)}\n현재 간부 {_capos.Count}/{_capos.Limit}마리"
             : AntGuide.DescribeJob(ant.Type, _tuning);
         string text = HideoutTipView.Compose(name, job);
 
         if (ant.Evolution != AntEvolution.None)
         {
             string skill = AntGuide.DescribeSkill(ant.Evolution, _tuning);
-            text += $"\n{LootShopRow.FindName((LootKind)((int)ant.Evolution - 1))} 조각을 걸친 {skill}";
+            text += $"\n{skill}\n{LootShopRow.FindName((LootKind)((int)ant.Evolution - 1))} 운반으로 진화";
         }
 
         _label.text = text;

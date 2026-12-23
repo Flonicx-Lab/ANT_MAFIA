@@ -18,5 +18,5 @@ public class ShopRowContent
     public bool IsLocked { get; set; }
     public bool IsAvailable { get; set; }
 
-    public static string DescribeStageLock(int stageIndex) => $"{s_stageNames[stageIndex]}까지 열면 보인다";
+    public static string DescribeStageLock(int stageIndex) => $"{s_stageNames[stageIndex]}에서 해금";
 }

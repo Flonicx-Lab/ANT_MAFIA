@@ -12,19 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60d91bf1fec7c274fbff69c2612f6289, type: 3}
   m_Name: SO_CardLookTable
   m_EditorClassIdentifier: Assembly-CSharp::CardLookTable
-  _groups:
-  - _frame: {fileID: 21300000, guid: f3100eecee2346a88f5dad8324d5a38e, type: 3}
-    _shape: {fileID: 21300000, guid: d9fadb4796051f142b2b610ec54aee2b, type: 3}
-    _symbol: {fileID: 21300000, guid: 4a1daaf57ca5aa040879193c9f25796a, type: 3}
-  - _frame: {fileID: 21300000, guid: 6fa89a1188184c6b8e2829ff9dd010f5, type: 3}
-    _shape: {fileID: 21300000, guid: 3478ffabf752fb146a3513d808b73e84, type: 3}
-    _symbol: {fileID: 21300000, guid: 3662cec43519f0d4eb2d776d04c74596, type: 3}
-  - _frame: {fileID: 21300000, guid: 05ab6f8704ba4335a6b64bbb24b95054, type: 3}
-    _shape: {fileID: 21300000, guid: 5ab42f96f278ed540b6bd1e48a61592b, type: 3}
-    _symbol: {fileID: 21300000, guid: f4ff52feecbbcce469fc7bbc7c9d89a4, type: 3}
-  - _frame: {fileID: 21300000, guid: 6fa89a1188184c6b8e2829ff9dd010f5, type: 3}
-    _shape: {fileID: 21300000, guid: 63a9264f2c4a8fe4d9911c190e592a02, type: 3}
-    _symbol: {fileID: 21300000, guid: 26ab1126c4acdad4d94276680a385059, type: 3}
+  _passiveBack: {fileID: 21300000, guid: d9fadb4796051f142b2b610ec54aee2b, type: 3}
+  _activeBack: {fileID: 21300000, guid: 63a9264f2c4a8fe4d9911c190e592a02, type: 3}
   _arts:
   - {fileID: 21300000, guid: 95faa207bf850b242a0cae943e6a8868, type: 3}
   - {fileID: 21300000, guid: c4eb817082d56da41b05268813f6d3a8, type: 3}

@@ -1,15 +1,24 @@
 fileFormatVersion: 2
-guid: 26ab1126c4acdad4d94276680a385059
+guid: be77e891856f4ab4b914fcd5a89fe0f8
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 47947830988084915
-    second: CardSymbol_Instant_0
+      213: 1508803141540769871
+    second: Card_Corners_0
+  - first:
+      213: 3286337691516082710
+    second: Card_Corners_1
+  - first:
+      213: 6488304907723304148
+    second: Card_Corners_2
+  - first:
+      213: -9100525601589705871
+    second: Card_Corners_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -48,7 +57,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 200
@@ -72,10 +81,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 256
+    maxTextureSize: 1024
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -126,13 +135,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: CardSymbol_Instant_0
+      name: Card_Corners_0
       rect:
         serializedVersion: 2
-        x: 50
-        y: 5
-        width: 156
-        height: 246
+        x: 23
+        y: 470
+        width: 88
+        height: 107
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +150,74 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3b69bc95c485aa000800000000000000
-      internalID: 47947830988084915
+      spriteID: f40f787967850f410800000000000000
+      internalID: 1508803141540769871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_Corners_1
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 469
+        width: 90
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61a1bcaf7ba6b9d20800000000000000
+      internalID: 3286337691516082710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_Corners_2
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 25
+        width: 93
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dc6543efe61b0a50800000000000000
+      internalID: 6488304907723304148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_Corners_3
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 25
+        width: 93
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 173c5e79e2074b180800000000000000
+      internalID: -9100525601589705871
       vertices: []
       indices: 
       edges: []
@@ -161,7 +236,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      CardSymbol_Instant_0: 47947830988084915
+      Card_Corners_0: 1508803141540769871
+      Card_Corners_1: 3286337691516082710
+      Card_Corners_2: 6488304907723304148
+      Card_Corners_3: -9100525601589705871
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

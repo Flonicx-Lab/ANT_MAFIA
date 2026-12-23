@@ -33,11 +33,11 @@ public class CardPanel : MonoBehaviour
         _shownSeconds += Time.unscaledDeltaTime;
     }
 
-    public void Show(IReadOnlyList<CardKind> offers, bool canReroll)
+    public void Show(CardDeck deck, bool canReroll)
     {
         _rerollButton.gameObject.SetActive(canReroll);
         _offers.Clear();
-        _offers.AddRange(offers);
+        _offers.AddRange(deck.Offer);
         _shownSeconds = 0f;
         gameObject.SetActive(true);
 
@@ -49,7 +49,7 @@ public class CardPanel : MonoBehaviour
                 continue;
             }
 
-            _choices[i].Show(_offers[i]);
+            _choices[i].Show(_offers[i], deck.FindOwnedMate(_offers[i]));
         }
     }
 

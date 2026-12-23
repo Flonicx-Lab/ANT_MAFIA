@@ -36,7 +36,7 @@ public class MarketShopRow : MonoBehaviour
         if (item == null)
         {
             _row.SetIcon(null);
-            _row.Show(new ShopRowContent { Notice = "다 팔렸다" });
+            _row.Show(new ShopRowContent { Notice = "품절" });
             return;
         }
 
@@ -71,7 +71,7 @@ public class MarketShopRow : MonoBehaviour
 
         int maxCount = _prices.ShopItems.First(spec => spec.Item == item).MaxCount;
 
-        return maxCount > 1 ? $"{_game.Market.GetCount(item)}/{maxCount}" : "한 번";
+        return maxCount > 1 ? $"{_game.Market.GetCount(item)}/{maxCount}" : "1회";
     }
 
     private string DescribeWearer()
