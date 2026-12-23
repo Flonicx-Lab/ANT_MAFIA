@@ -36,6 +36,15 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     private string _tipText;
     private bool _isPointerOver;
 
+    // 목록이 구르는 동안에도 풍선이 줄을 따라가며 값표를 비켜 간다.
+    private void LateUpdate()
+    {
+        if (_isPointerOver)
+        {
+            ApplyTip();
+        }
+    }
+
     private void OnDisable()
     {
         _isPointerOver = false;

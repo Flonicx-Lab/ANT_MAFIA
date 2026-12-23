@@ -13,16 +13,17 @@ public class OwnerCryView : MonoBehaviour
     private const float ShakeSpeed = 55f;
     private const float ShakeSeconds = 0.6f;
     private const float MarginPixels = 14f;
-    private const float TipRight = 36.5f; // 종이 그림의 오른쪽과 아래에서 잰 꼬리 끝의 자리다
-    private const float TipBottom = 17.4f;
     private const float PlayAreaRatio = 0.68f; // 상점 기둥이 덮지 않는 왼쪽 화면이다
     private const float MinQuietSeconds = 20f;
     private const float MaxQuietSeconds = 24f; // 자리를 기다리는 6초를 더해도 30초를 넘지 않는다
     private const float RetrySeconds = 2f; // 풍선이 장물을 가려 말을 삼켰을 때 다시 해 보는 때다
     private const float PointRestSeconds = 6f; // 주인 위를 오갈 때마다 말이 쏟아지지 않게 한다
     private const float ClearGapPixels = 8f; // 비켜선 풍선과 장물 사이다
+    private const float StandGapPixels = 16f; // 박자에 튀는 장물의 원이 닿지 않는 틈이다
+    private const float ShoutRetrySeconds = 0.3f; // 장물이 비켜 외칠 자리가 났는지 다시 보는 때다
     private const int PatientRetryCount = 3; // 이만큼 삼킨 뒤에는 눌러 훔칠 장물만 피한다
 
+    private static readonly Vector2 s_tail = new(36.5f, 17.4f); // 종이 그림의 오른쪽과 아래에서 잰 꼬리 끝의 자리다
     private static readonly OwnerMood[] s_quietMoods =
     {
         OwnerMood.Idle, OwnerMood.Invite, OwnerMood.Nibbled, OwnerMood.MoneyReady, OwnerMood.AttackReady
@@ -33,6 +34,7 @@ public class OwnerCryView : MonoBehaviour
     [SerializeField] private ZoneView _zone;
     [SerializeField] private OwnerMeetView _meet;
     [SerializeField] private BeatLiftView _beat;
+    [SerializeField] private RectTransform _priceTags; // 말풍선이 덮지 않을 값표의 묶음이다
     [SerializeField] private RectTransform _bubble;
     [SerializeField] private Image _paper;
     [SerializeField] private Sprite _tailedPaper; // 꼬리까지 종이 한 장이다
@@ -55,6 +57,7 @@ public class OwnerCryView : MonoBehaviour
     private int _seenPieces;
     private float _quietSeconds;
     private float _pointRestSeconds;
+    private float _shoutRestSeconds;
     private float _showSeconds;
     private float _age;
 
@@ -62,6 +65,9 @@ public class OwnerCryView : MonoBehaviour
 
     // 창을 열어도 거두지 않는 말이다. 통째로 들 때의 외침과 누른 것에 하는 답이다.
     private bool IsKeptByOffer => _lastMood is OwnerMood.Lifted or OwnerMood.Pressed or OwnerMood.Pestered;
+
+    // 장물을 통째로 드는 동안의 말은 주인 곁에 빈자리가 없으면 하지 않는다. 다른 말은 비켜서서라도 한다.
+    private bool MustStandBeside => _lastMood == OwnerMood.Lifted || _game.BeatLoot != null;
 
     // 싸우거나 떠나는 동안과 창을 보거나 장물의 박자를 맞추는 동안에는 말을 걸지 않는다.
     private bool CanTalk => _zone.HasOwner && !_zone.IsOwnerBusy && !_meet.IsOpen && _game.BeatLoot == null;
@@ -91,6 +97,7 @@ public class OwnerCryView : MonoBehaviour
         _seenPieces = 0;
         _quietSeconds = 0f;
         _pointRestSeconds = 0f;
+        _shoutRestSeconds = 0f;
         _age = _showSeconds;
         _voice.Stop();
         _bubble.gameObject.SetActive(false);
@@ -101,19 +108,24 @@ public class OwnerCryView : MonoBehaviour
         _age += deltaSeconds;
         _quietSeconds -= deltaSeconds;
         _pointRestSeconds -= deltaSeconds;
-        WatchLoots(loots);
+        _shoutRestSeconds -= deltaSeconds;
         KeepClear(loots);
+        WatchLoots(loots);
 
         // 창을 열거나 말하던 주인이 떠나면 하던 말을 거둔다.
         if ((_zone.IsOwnerGone && _hired == null) || (_meet.IsOpen && !IsKeptByOffer))
         {
-            _voice.Stop();
-            _age = Mathf.Max(_age, _showSeconds - FadeSeconds);
+            Withdraw();
         }
 
         if (!IsShown && _quietSeconds <= 0f && CanTalk)
         {
             Talk(loots);
+        }
+
+        if (IsShown && !ShowBubble() && MustStandBeside)
+        {
+            Withdraw();
         }
 
         _bubble.gameObject.SetActive(IsShown);
@@ -124,7 +136,6 @@ public class OwnerCryView : MonoBehaviour
             return;
         }
 
-        ShowBubble();
         _label.maxVisibleCharacters = _voice.Follow(_age);
     }
 
@@ -178,8 +189,7 @@ public class OwnerCryView : MonoBehaviour
             // 박자를 놓쳐 다시 들어도 같은 장물에는 한 번만 지른다.
             if (loot.Loot.IsTreasure && loot.Loot != _stolen && loot.Loot.IsBeingLifted && loot.Lift.HasGathered)
             {
-                _stolen = loot.Loot;
-                Speak(OwnerMood.Lifted);
+                TryShout(loot.Loot);
             }
         }
 
@@ -187,20 +197,53 @@ public class OwnerCryView : MonoBehaviour
         _seenPieces = pieces;
     }
 
+    // 곁의 자리를 장물이나 박자 원이 덮고 있으면, 장물이 구멍 쪽으로 비켜 간 뒤에 지른다.
+    private void TryShout(Loot loot)
+    {
+        if (_shoutRestSeconds > 0f)
+        {
+            return;
+        }
+
+        Speak(OwnerMood.Lifted);
+
+        if (ShowBubble())
+        {
+            _stolen = loot;
+            return;
+        }
+
+        _shoutRestSeconds = ShoutRetrySeconds;
+        Cancel();
+    }
+
+    // 말과 목소리를 함께 거둔다. 막 시작한 말은 뜨지도 않게 한다.
+    private void Withdraw()
+    {
+        _voice.Stop();
+        _age = _age < PopSeconds ? _showSeconds : Mathf.Max(_age, _showSeconds - FadeSeconds);
+    }
+
+    // 하지 않은 말로 되돌린다.
+    private void Cancel()
+    {
+        _voice.Stop();
+        _age = _showSeconds;
+        _lines.PutBackLast();
+    }
+
     // 가만히 거는 말은 장물을 가릴 자리면 삼키고 조금 뒤에 다시 해 본다. 장물이 꽉 차도 주인이 벙어리가 되지는 않는다.
     private void Talk(IReadOnlyList<LootBiteView> loots)
     {
         OwnerMood mood = ChooseMood();
         Speak(mood);
-        ShowBubble();
 
-        if (_spot.IsShifted || CoversLoot(loots))
+        if (!ShowBubble() || CoversLoot(loots))
         {
-            _age = _showSeconds;
+            Cancel();
             _quietSeconds = RetrySeconds;
             _called = mood;
             _swallowCount++;
-            _lines.PutBackLast();
             return;
         }
 
@@ -252,7 +295,8 @@ public class OwnerCryView : MonoBehaviour
         _hired = null;
         _age = 0f;
         _lastMood = mood;
-        _spot.Reset();
+        // 통째로 든 장물은 왼쪽의 구멍으로 가므로 주인의 오른쪽에서 먼저 외친다.
+        _spot.Reset(mood == OwnerMood.Lifted);
         _isShouting = mood is OwnerMood.Lifted or OwnerMood.Lost;
         _quietSeconds = Random.Range(MinQuietSeconds, MaxQuietSeconds);
         _bubble.gameObject.SetActive(true);
@@ -266,29 +310,42 @@ public class OwnerCryView : MonoBehaviour
         LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
     }
 
-    // 꼬리는 그대로 두고 풍선을 주인 곁에 놓는다. 꼬리 끝을 축으로 커져야 몸에 닿지 않는다.
-    private void ShowBubble()
+    // 꼬리 끝을 주인에게 대고 풍선을 그 곁에 놓는다. 꼬리 끝을 축으로 커져야 몸에 닿지 않는다. 곁이 비어 있으면 참이다.
+    private bool ShowBubble()
     {
         float scale = _canvas.scaleFactor;
         Vector2 size = _bubble.rect.size * scale;
-        Vector2 tip = new Vector2(_bubble.rect.width - TipRight, TipBottom) * scale;
+        Vector2 tail = s_tail * scale;
         Vector2 point = _camera.WorldToScreenPoint(_hired != null ? _hired.CryPoint : _zone.OwnerCryPoint);
         float margin = MarginPixels * scale;
         var playArea = Rect.MinMaxRect(margin, margin, (Screen.width * PlayAreaRatio) - margin, Screen.height - margin);
-        Vector2 place = _spot.Find(new Rect(point - tip, size), playArea, ClearGapPixels * scale).position + tip;
-        bool isBeside = Vector2.Distance(place, point) < 1f;
+        _spot.SetRoom(playArea, StandGapPixels * scale);
+        // 주인이 화면 오른쪽 밖이면 꼬리가 그쪽 끝을 가리킨다.
+        point.x = Mathf.Min(point.x, playArea.xMax - tail.x);
+        bool isBeside = _spot.TryStandBeside(point, size, tail, out Rect place);
+
+        if (!isBeside && !MustStandBeside)
+        {
+            place = _spot.Find(place, playArea, ClearGapPixels * scale);
+        }
+
+        Vector2 tip = new(_spot.IsMirrored ? tail.x : size.x - tail.x, tail.y);
         float shake = Mathf.Sin(_age * ShakeSpeed) * ShakePixels * scale * Mathf.Clamp01(1f - (_age / ShakeSeconds));
-        _paper.sprite = isBeside ? _tailedPaper : _plainPaper;
+        _paper.sprite = isBeside || MustStandBeside ? _tailedPaper : _plainPaper;
+        _paper.transform.localScale = new Vector3(_spot.IsMirrored ? -1f : 1f, 1f, 1f);
         _bubble.pivot = tip / size;
-        _bubble.position = place + (_isShouting ? Vector2.right * shake : Vector2.zero);
+        _bubble.position = place.position + tip + (_isShouting ? Vector2.right * shake : Vector2.zero);
         _bubble.localScale = Vector3.one * Mathf.SmoothStep(0.4f, 1f, _age / PopSeconds);
         _group.alpha = Mathf.Clamp01((_showSeconds - _age) / FadeSeconds);
+
+        return isBeside;
     }
 
-    // 누르거나 통째로 드는 장물과 그 박자 원, 열린 창은 말풍선이 가리지 않는다.
+    // 누르거나 통째로 드는 장물과 그 박자 원, 열린 창, 값표는 말풍선이 가리지 않는다.
     private void KeepClear(IReadOnlyList<LootBiteView> loots)
     {
         _spot.ClearAreas();
+        _spot.KeepClear(_priceTags);
 
         if (_meet.IsOpen)
         {
@@ -304,10 +361,18 @@ public class OwnerCryView : MonoBehaviour
                 continue;
             }
 
-            Vector2 reach = hasRing ? Vector2.one * _beat.FindRingReach(loot) : loot.RemainingSize * 0.5f;
-            Vector2 min = _camera.WorldToScreenPoint(loot.RemainingCenter - reach);
-            Vector2 max = _camera.WorldToScreenPoint(loot.RemainingCenter + reach);
+            Vector2 half = loot.RemainingSize * 0.5f;
+            Vector2 min = _camera.WorldToScreenPoint(loot.RemainingCenter - half);
+            Vector2 max = _camera.WorldToScreenPoint(loot.RemainingCenter + half);
             _spot.KeepClear(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
+
+            if (hasRing)
+            {
+                Vector2 center = _camera.WorldToScreenPoint(loot.RemainingCenter);
+                Vector2 end = _camera.WorldToScreenPoint(
+                    loot.RemainingCenter + (Vector2.right * _beat.FindRingReach(loot)));
+                _spot.KeepClear(center, end.x - center.x);
+            }
         }
     }
 

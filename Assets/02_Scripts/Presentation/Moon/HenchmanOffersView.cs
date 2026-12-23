@@ -4,7 +4,7 @@ using UnityEngine;
 // 달 구역의 빈 주차장에 옛 주인 넷을 사는 단추를 걸고, 산 부하와 그 자리를 알린다.
 public class HenchmanOffersView : MonoBehaviour
 {
-    [SerializeField] private Camera _camera;
+    [SerializeField] private ZoneView _zone;
     [SerializeField] private PriceTagView[] _tags; // Henchman 순서다
     [SerializeField] private Transform[] _nails; // 단추가 걸리는 땅의 자리다. 사도 남은 단추는 움직이지 않는다
 
@@ -61,7 +61,7 @@ public class HenchmanOffersView : MonoBehaviour
             }
 
             Money cost = _game.Henchmen.GetCost(henchman);
-            _tags[i].Follow(cost, _game.CanPay(cost), _camera.WorldToScreenPoint(_nails[i].position));
+            _tags[i].Follow(cost, _game.CanPay(cost), _zone.FindTagPoint(_nails[i].position));
         }
     }
 

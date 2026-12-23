@@ -12,6 +12,9 @@ public class TipBubbleView : MonoBehaviour
     [SerializeField] private RectTransform _bubble;
     [SerializeField] private TMP_Text _label;
     [SerializeField] private Side _side; // 위에 누르거나 읽을 것이 붙어 있으면 옆에 띄운다
+    [SerializeField] private RectTransform _priceTags; // 옆에 띄운 풍선이 덮지 않을 값표의 묶음이다. 닿을 일이 없으면 비운다
+
+    private readonly BubbleSpot _spot = new();
 
     private Component _target;
     private string _shownText;
@@ -47,25 +50,25 @@ public class TipBubbleView : MonoBehaviour
             return;
         }
 
-        bool isMoved = _target != target;
+        // 상점의 목록은 구르고 값표도 움직이므로, 상점의 풍선은 매번 다시 놓아 값표를 비켜 간다.
+        bool isFollowing = _priceTags != null;
+        bool isWritten = _target == target && text == _shownText;
 
-        if (!isMoved && text == _shownText)
-        {
-            return;
-        }
-
-        if (isMoved)
+        if (_target != target || isFollowing)
         {
             _target = target;
             _area = area;
         }
 
-        _shownText = text;
-        // 켜진 뒤에 써야 풍선의 크기를 바로 잴 수 있다.
-        _bubble.gameObject.SetActive(true);
-        _label.text = text;
-        LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
-        Place();
+        if (!isWritten)
+        {
+            Write(text);
+        }
+
+        if (!isWritten || isFollowing)
+        {
+            Place();
+        }
     }
 
     public void Hide()
@@ -73,6 +76,15 @@ public class TipBubbleView : MonoBehaviour
         _target = null;
         _shownText = null;
         _bubble.gameObject.SetActive(false);
+    }
+
+    private void Write(string text)
+    {
+        _shownText = text;
+        // 켜진 뒤에 써야 풍선의 크기를 바로 잴 수 있다.
+        _bubble.gameObject.SetActive(true);
+        _label.text = text;
+        LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
     }
 
     // 위가 모자라면 아래로 내리고, 화면을 넘치면 안쪽으로 민다.
@@ -96,6 +108,23 @@ public class TipBubbleView : MonoBehaviour
 
         corner.x = Mathf.Clamp(corner.x, edge, Screen.width - size.x - edge);
         corner.y = Mathf.Clamp(corner.y, edge, Screen.height - size.y - edge);
+
+        if (_priceTags != null)
+        {
+            corner = AvoidPriceTags(new Rect(corner, size), gap);
+        }
+
         _bubble.position = corner + Vector2.Scale(size, _bubble.pivot);
+    }
+
+    // 가리킨 것을 덮지 않게 그 옆줄을 따라 위아래로만 비켜선다.
+    private Vector2 AvoidPriceTags(Rect home, float gap)
+    {
+        float edge = EdgePixels * _bubble.lossyScale.x;
+        _spot.Reset();
+        _spot.ClearAreas();
+        _spot.KeepClear(_priceTags);
+
+        return _spot.Find(home, Rect.MinMaxRect(home.xMin, edge, home.xMax, Screen.height - edge), gap).position;
     }
 }
