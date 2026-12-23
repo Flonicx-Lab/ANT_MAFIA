@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 구역의 주인 벌레 한 마리다. 상자 앞을 지키다 돈을 받고 떠나거나, 맞고 도망친다.
+// 구역의 주인 벌레 한 마리다. 상자 앞을 지키며 가리키면 고개를 들고, 돈을 받고 떠나거나 싸운다.
 public class OwnerView : MonoBehaviour
 {
     private const float BreathSeconds = 2.6f;
@@ -22,10 +22,26 @@ public class OwnerView : MonoBehaviour
     private const int HopCount = 5;
     private const float ShakeDistance = 0.09f;
     private const float ShakeSpeed = 46f;
+    private const float PointSeconds = 0.08f; // 가리키면 0.1초 안에 답한다
+    private const float RaiseDegrees = 6f;
+    private const float RaiseRatio = 0.06f;
+    private const float GlowRatio = 0.05f; // 키에 곱한 테두리의 굵기다. 멀리서 보는 큰 주인도 화면에서 같은 굵기다
+    private const float FlinchSeconds = 0.5f;
+    private const float FlinchHeight = 0.14f;
+    private const float FlinchDegrees = 7f;
+    private const float GloatSeconds = 1.8f;
+    private const float GloatRatio = 0.1f;
+    private const float GloatDegrees = 8f;
+    private const int LaughCount = 5;
+    private const float ReachRatio = 0.9f; // 그림 둘레의 빈 곳은 누르는 자리에서 뺀다
     private const float OrderPerUnit = 100f; // 장물과 개미처럼 발이 낮을수록 앞에 그린다
     private const int FrontOrder = 1700; // 치우는 상자보다 앞이다
 
+    private static readonly int s_strengthId = Shader.PropertyToID("_Strength");
+    private static readonly int s_reachId = Shader.PropertyToID("_Reach");
+
     [SerializeField] private SpriteRenderer _art; // 원점은 발바닥이다
+    [SerializeField] private SpriteRenderer _glow; // 그림의 자식이고 같은 그림을 쓴다
     [SerializeField] private bool _isArtFacingRight; // 그림이 오른쪽을 보면 켠다. 서 있을 때는 늘 왼쪽을 본다
     [SerializeField] private SpriteRenderer _shadow;
     [SerializeField] private SpriteRenderer _payment; // 받은 돈다발이다. 받기 전에는 숨긴다
@@ -34,11 +50,19 @@ public class OwnerView : MonoBehaviour
     private Vector3 _artHome;
     private Vector3 _artScale;
     private Vector3 _paymentHome;
+    private MaterialPropertyBlock _properties;
+    private float _pointedRatio;
+    private float _flinchAge = FlinchSeconds;
     private bool _isBusy;
 
     public Vector2 Position => transform.position;
 
     public float Height => _art.bounds.size.y;
+
+    public float Width => _art.bounds.size.x;
+
+    // 마우스가 올라와 있다.
+    public bool IsPointed { private get; set; }
 
     public Vector2 HeadPoint => new(_art.bounds.center.x, _art.bounds.max.y);
 
@@ -48,15 +72,32 @@ public class OwnerView : MonoBehaviour
         _artHome = _art.transform.localPosition;
         _artScale = _art.transform.localScale;
         _paymentHome = _payment.transform.localPosition;
+        _properties = new MaterialPropertyBlock();
     }
 
     private void Update()
     {
+        float goal = IsPointed && !_isBusy ? 1f : 0f;
+        _pointedRatio = Mathf.MoveTowards(_pointedRatio, goal, Time.unscaledDeltaTime / PointSeconds);
+        ShowGlow();
+
         if (!_isBusy)
         {
-            Squash(BreathRatio * Mathf.Sin(Time.time * Mathf.PI * 2f / BreathSeconds));
+            Stand();
         }
     }
+
+    // 그림의 크기에서 재므로 주인의 자리와 크기가 바뀌어도 따라간다.
+    public bool Contains(Vector2 point)
+    {
+        Bounds bounds = _art.bounds;
+        Vector2 gap = point - (Vector2)bounds.center;
+
+        return Mathf.Abs(gap.x) <= bounds.extents.x * ReachRatio && Mathf.Abs(gap.y) <= bounds.extents.y * ReachRatio;
+    }
+
+    // 넓힐 수 있게 된 순간 한 번 움찔한다.
+    public void Flinch() => _flinchAge = 0f;
 
     public void Show(bool isShown)
     {
@@ -67,10 +108,8 @@ public class OwnerView : MonoBehaviour
             return;
         }
 
-        _isBusy = false;
         transform.position = _home;
-        _art.transform.localPosition = _artHome;
-        _art.transform.localRotation = Quaternion.identity;
+        Rest();
         _art.flipX = _isArtFacingRight;
         _payment.enabled = false;
         SetOrder(-Mathf.RoundToInt(_home.y * OrderPerUnit));
@@ -123,24 +162,35 @@ public class OwnerView : MonoBehaviour
     public void Shake(float leap)
     {
         _isBusy = true;
-        SetOrder(FrontOrder);
         float height = Height * LeapHeightRatio * Mathf.Abs(leap) / transform.lossyScale.y;
         _art.transform.localPosition = _artHome
             + new Vector3(Mathf.Sin(Time.time * ShakeSpeed) * ShakeDistance, height, 0f);
         Lean(LeapDegrees * leap);
     }
 
-    // 몸에 매달린 자리다. 왼쪽 아래가 0, 오른쪽 위가 1이다.
-    public Vector2 FindClingPoint(Vector2 ratio)
+    // 이긴 주인이 가슴을 부풀리고 웃어 젖힌다.
+    public IEnumerator GloatRoutine()
     {
-        Bounds bounds = _art.bounds;
+        _isBusy = true;
+        _art.transform.localPosition = _artHome;
 
-        return (Vector2)bounds.min + Vector2.Scale(bounds.size, ratio);
+        for (float elapsed = 0f; elapsed < GloatSeconds; elapsed += Time.deltaTime)
+        {
+            float progress = elapsed / GloatSeconds;
+            float pride = Mathf.Sin(progress * Mathf.PI);
+            float laugh = Mathf.Abs(Mathf.Sin(progress * Mathf.PI * LaughCount));
+            Squash(GloatRatio * pride * (1f + laugh));
+            Lean(-GloatDegrees * pride);
+            yield return null;
+        }
+
+        Rest();
     }
 
     public IEnumerator FleeRoutine(float exitX)
     {
         _isBusy = true;
+        SetOrder(FrontOrder);
         _art.transform.localPosition = _artHome;
         Lean(0f);
 
@@ -166,9 +216,46 @@ public class OwnerView : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    private void Rest()
+    {
+        _isBusy = false;
+        _art.transform.localPosition = _artHome;
+        Lean(0f);
+    }
+
+    // 왼쪽을 보고 서므로 시계 방향으로 돌리면 고개가 들린다.
+    private void Stand()
+    {
+        _flinchAge = Mathf.Min(FlinchSeconds, _flinchAge + Time.deltaTime);
+        float flinch = Mathf.Sin(_flinchAge / FlinchSeconds * Mathf.PI);
+        float shiver = Mathf.Sin(_flinchAge * ShakeSpeed) * flinch;
+        float breath = Mathf.Sin(Time.time * Mathf.PI * 2f / BreathSeconds);
+        _art.transform.localPosition = _artHome + (Vector3.up * (FlinchHeight * flinch));
+        Squash((BreathRatio * breath) + (RaiseRatio * _pointedRatio));
+        Lean((FlinchDegrees * shiver) - (RaiseDegrees * _pointedRatio));
+    }
+
+    private void ShowGlow()
+    {
+        _glow.enabled = _pointedRatio > 0f;
+
+        if (!_glow.enabled)
+        {
+            return;
+        }
+
+        Vector2 size = _glow.sprite.bounds.size;
+        float width = Height * GlowRatio / _glow.transform.lossyScale.y;
+        _glow.GetPropertyBlock(_properties);
+        _properties.SetFloat(s_strengthId, _pointedRatio);
+        _properties.SetVector(s_reachId, new Vector4(width / size.x, width / size.y, size.x, size.y));
+        _glow.SetPropertyBlock(_properties);
+    }
+
     private void SetOrder(int order)
     {
-        _shadow.sortingOrder = order - 1;
+        _shadow.sortingOrder = order - 2;
+        _glow.sortingOrder = order - 1;
         _art.sortingOrder = order;
         _payment.sortingOrder = order + 1;
     }

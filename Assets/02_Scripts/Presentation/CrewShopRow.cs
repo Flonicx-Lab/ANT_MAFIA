@@ -81,7 +81,7 @@ public class CrewShopRow : MonoBehaviour
         return content;
     }
 
-    // 구역을 빼앗다 잃거나 간부로 합친 개미는 산 횟수에 남아 있으므로 살아 있는 수를 센다.
+    // 간부로 합친 개미는 산 횟수에 남아 있으므로 살아 있는 수를 센다.
     private int CountWorkers() => _game.Ants.Count(ant => ant.Kind == ColonyAntKind.Worker && !ant.IsCapo);
 
     private string DescribeTip()

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// 지금까지 차지한 구역을 기억하고, 다음 구역을 돈이나 힘으로 차지한다.
+// 지금까지 차지한 구역을 기억하고, 다음 구역을 차지한다.
 public class Turf
 {
     private readonly IReadOnlyList<StageSpec> _stages;
@@ -8,7 +8,8 @@ public class Turf
     public int StageIndex { get; private set; }
     public StageSpec Current => _stages[StageIndex];
 
-    private bool HasNext => StageIndex < _stages.Count - 1;
+    // 다 차지했으면 null이다.
+    public StageSpec Next => StageIndex < _stages.Count - 1 ? _stages[StageIndex + 1] : null;
 
     public Turf(IReadOnlyList<StageSpec> stages)
     {
@@ -19,44 +20,21 @@ public class Turf
 
     public HeistFailure Buy(HeistPurse purse)
     {
-        if (!HasNext)
+        if (Next == null)
         {
             return HeistFailure.MaxReached;
         }
 
-        if (!purse.TryPay(new Money(_stages[StageIndex + 1].ExpandCost)))
+        if (!purse.TryPay(new Money(Next.ExpandCost)))
         {
             return HeistFailure.NotEnoughMoney;
         }
 
-        StageIndex++;
+        Take();
 
         return HeistFailure.None;
     }
 
-    // 잃는 개미가 물고 있던 짐은 없어지지 않고 바닥 돈이 된다.
-    public HeistFailure Seize(AntCrew crew, HeistPurse purse)
-    {
-        HeistFailure failure = CheckSeize(crew);
-
-        if (failure == HeistFailure.None)
-        {
-            purse.DropToGround(new Money(crew.Lose(_stages[StageIndex + 1].SeizeAntCount)));
-            StageIndex++;
-        }
-
-        return failure;
-    }
-
-    public HeistFailure CheckSeize(AntCrew crew)
-    {
-        if (!HasNext)
-        {
-            return HeistFailure.MaxReached;
-        }
-
-        return crew.CountExpendable() < _stages[StageIndex + 1].SeizeAntCount
-            ? HeistFailure.NotEnoughAnts
-            : HeistFailure.None;
-    }
+    // 총공격에서 이겼을 때 바로 부른다.
+    public void Take() => StageIndex++;
 }

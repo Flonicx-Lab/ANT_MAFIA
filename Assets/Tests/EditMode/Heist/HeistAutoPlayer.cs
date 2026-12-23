@@ -172,7 +172,9 @@ public class HeistAutoPlayer
     {
         decimal? goal = FindGoal(out bool isStageGoal);
 
-        if (_style == HeistPlayStyle.Seizes && isStageGoal && _game.SeizeStage() == HeistFailure.None)
+        bool canWin = _style == HeistPlayStyle.Attacks && isStageGoal && _game.War.Odds == FightOdds.Winning;
+
+        if (canWin && _game.AttackOwner() == HeistFailure.None)
         {
             return;
         }

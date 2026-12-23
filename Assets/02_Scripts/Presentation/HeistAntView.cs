@@ -8,7 +8,6 @@ public class HeistAntView : MonoBehaviour
     private const float BiteDepth = 0.04f;
     private const float TouchDistance = 0.08f;
     private const float TiltSpeed = 540f;
-    private const float NextBiteGap = 0.42f; // 강철 이빨이 함께 뜯는 옆자리까지다
 
     [SerializeField] private AntBodyView _body;
     [SerializeField] private SortingGroup _sorting;
@@ -16,11 +15,11 @@ public class HeistAntView : MonoBehaviour
     [SerializeField] private AntEvolutionView _evolution;
     [SerializeField] private AntGearView _gear;
     [SerializeField] private AntCapoView _capo;
+    [SerializeField] private AntBruiseView _bruise;
     [SerializeField] private float _size = 1f; // 일개미가 1이다
     [SerializeField] private Vector2 _mouthOffset = new(0.37f, 0.275f); // 발 가운데 바닥에서 벌린 턱 사이까지다
 
     private readonly AntRoute _route = new();
-    private CrumbView _crumbs;
     private AntTraffic _traffic;
     private AntPathPlanner _planner;
     private int _lane;
@@ -55,6 +54,9 @@ public class HeistAntView : MonoBehaviour
     // 일을 멈추고 바라볼 곳이다. 일하는 중이면 null이다.
     public Vector2? Watched { get; set; }
 
+    // 총공격에 나가면 설 자리를 묻는 곳이다.
+    public TurfFightView Fight { private get; set; }
+
     // 비켜서기 전, 걷는 길 위의 발 자리다.
     public Vector2 Foot => Position;
 
@@ -78,7 +80,6 @@ public class HeistAntView : MonoBehaviour
     public void Begin(ColonyAnt ant, CrumbView crumbs, AntTraffic traffic)
     {
         Ant = ant;
-        _crumbs = crumbs;
         _chew = new AntChew(_body, crumbs);
         _traffic = traffic;
         Hole = traffic.FirstHole;
@@ -219,6 +220,9 @@ public class HeistAntView : MonoBehaviour
             case AntState.Waiting:
                 FollowSlot(deltaSeconds, _glide.Side);
                 break;
+            case AntState.Fighting:
+                Position = Fight.Follow(this, _glide, _body);
+                break;
         }
     }
 
@@ -232,6 +236,7 @@ public class HeistAntView : MonoBehaviour
         }
 
         _capo.Follow(deltaSeconds);
+        _bruise.Follow(deltaSeconds, Ant.IsBruised, IsWalking);
         transform.rotation = _traffic.FindTilt(this, TiltSpeed * deltaSeconds);
         Glide(deltaSeconds);
         Vector2 movement = _glide.LocalMovement;
@@ -289,7 +294,11 @@ public class HeistAntView : MonoBehaviour
             TearOff();
         }
 
-        if (_cargo.IsHeld && Ant.State is not (AntState.Carrying or AntState.Queuing))
+        if (Ant.State == AntState.Fighting)
+        {
+            _cargo.Abandon();
+        }
+        else if (_cargo.IsHeld && Ant.State is not (AntState.Carrying or AntState.Queuing))
         {
             StartDrop();
         }
@@ -302,7 +311,7 @@ public class HeistAntView : MonoBehaviour
         // 들기가 끝난 장물은 곧 없어진다. 달은 구멍에 걸려 있어 마저 밟는다.
         _lift = _lift != null && _lift.IsTrampled ? _lift : null;
 
-        if (Ant.State == AntState.Lifting)
+        if (Ant.State is AntState.Lifting or AntState.Fighting)
         {
             _body.SetMouthOpen(false);
             LeaveSpot();
@@ -315,17 +324,7 @@ public class HeistAntView : MonoBehaviour
         _cargo.Take(Ant, Spot, Hole);
         bool isRightSlot = Spot != null && Spot.IsRightSide(_slot);
 
-        if (Spot != null)
-        {
-            _crumbs.Tear(mouth, Position.y, Spot.CrumbColor);
-            Spot.AddBite(mouth);
-
-            if (_gear.HasTeeth)
-            {
-                Spot.AddBite(mouth + (Vector2.right * (NextBiteGap * Facing)));
-            }
-        }
-
+        _chew.Tear(Spot, mouth, Position.y, _gear.HasTeeth ? Facing : 0f);
         _planner.PlanExit(Position, Spot, isRightSlot);
         ReleaseSpot();
         Hole = _traffic.PickHole();

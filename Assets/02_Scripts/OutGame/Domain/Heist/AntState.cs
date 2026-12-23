@@ -6,5 +6,6 @@ public enum AntState
     Biting,
     Carrying,
     Queuing,
-    Lifting
+    Lifting,
+    Fighting
 }

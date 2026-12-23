@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 산 구역과 구멍 단계를 맵에 보여 준다. 돈이나 힘으로 차지하게 하고, 주인이 떠난 뒤의 상자 치우기와 화면 멀어지기를 잇는다.
+// 산 구역과 구멍 단계를 맵에 보여 준다. 상납금이나 총공격으로 차지하게 하고, 주인이 떠난 뒤의 상자 치우기와 화면 멀어지기를 잇는다.
 public class ZoneView : MonoBehaviour
 {
     private const float RevealSeconds = 0.5f;
@@ -26,7 +26,7 @@ public class ZoneView : MonoBehaviour
     [SerializeField] private MapGoodsView _goods;
     [SerializeField] private FogCover _fog;
     [SerializeField] private GameObject _antPrefab;
-    [SerializeField] private TurfOfferView _offer;
+    [SerializeField] private OwnerMeetView _meet;
     [SerializeField] private OwnerView[] _owners; // 구역을 여는 순서다
     [SerializeField] private TurfFightView _fight;
     [SerializeField] private TributeRunnerView _tribute;
@@ -43,15 +43,6 @@ public class ZoneView : MonoBehaviour
     private Vector2 _closeUpPoint;
     private float _closeUpRatio;
 
-    // 처음 화면보다 몇 배 넓게 보는지다.
-    public float ViewRatio => 1f / _zoom;
-
-    // 돈이 모여 지금 치울 수 있는 상자 줄이다. 없으면 null이다.
-    public CrateRowView ClearableRow => _offer.isActiveAndEnabled && HasNextStage
-        && _game.CanPay(new Money(_prices.Stages[_game.StageIndex + 1].ExpandCost))
-            ? _rows[_game.StageIndex]
-            : null;
-
     public bool CanWidenHole => _holeTag.isActiveAndEnabled && _holeTag.IsAffordable;
 
     // 다음 구역 주인의 머리 위다. 다 열었으면 화면 오른쪽 밖에서 소리친다.
@@ -61,7 +52,7 @@ public class ZoneView : MonoBehaviour
 
     private int HoleMaxCount => _prices.Purchases[HeistPurchase.HoleWidth].MaxCount;
 
-    // 힘으로 빼앗을 때 잃은 개미를 넘겨받는다.
+    // 총공격에 나선 개미가 설 자리를 정한다.
     public TurfFightView Fight => _fight;
 
     private bool HasNextStage => _game.StageIndex < _prices.Stages.Count - 1;
@@ -74,8 +65,8 @@ public class ZoneView : MonoBehaviour
 
     private void OnEnable()
     {
-        _offer.BuyPressed += OnOfferBuyPressed;
-        _offer.SeizePressed += OnOfferSeizePressed;
+        _meet.TributeChosen += OnMeetTributeChosen;
+        _meet.AttackChosen += OnMeetAttackChosen;
         _holeTag.Pressed += OnHoleTagPressed;
         _holeArea.Pressed += OnHoleAreaPressed;
 
@@ -85,17 +76,27 @@ public class ZoneView : MonoBehaviour
         }
     }
 
+    private void Update()
+    {
+        if (_isOpening || !HasNextStage || _game.IsFinished)
+        {
+            _meet.Leave();
+            return;
+        }
+
+        _meet.Follow(_owners[_game.StageIndex], _rows[_game.StageIndex].TagPoint);
+    }
+
     private void LateUpdate()
     {
-        ShowOffer();
         ShowHole();
         _tribute.Follow();
     }
 
     private void OnDisable()
     {
-        _offer.BuyPressed -= OnOfferBuyPressed;
-        _offer.SeizePressed -= OnOfferSeizePressed;
+        _meet.TributeChosen -= OnMeetTributeChosen;
+        _meet.AttackChosen -= OnMeetAttackChosen;
         _holeTag.Pressed -= OnHoleTagPressed;
         _holeArea.Pressed -= OnHoleAreaPressed;
 
@@ -129,12 +130,12 @@ public class ZoneView : MonoBehaviour
         }
 
         _fight.Clear();
+        _meet.Begin(game, prices);
         _tribute.Begin(game);
         _lamps.Begin(game.StageIndex);
 
         _fog.Cover(FindRow(game.StageIndex));
         ApplyZoom(s_zooms[game.StageIndex]);
-        ShowOffer();
         ShowHole();
     }
 
@@ -159,38 +160,29 @@ public class ZoneView : MonoBehaviour
         CloseUp(focus, ratio * room);
     }
 
-    // 지금 눌러야 하는 장물을 구역의 단추가 덮지 않게 한다. 없으면 null이다.
-    public void KeepClear(LootBiteView loot)
+    // 지금 눌러 훔칠 장물이 주인과 겹치면 장물이 먼저 눌리게 한다. 없으면 null이다.
+    public void KeepPressable(LootBiteView loot) => _meet.PressableLoot = loot;
+
+    // 여는 동안 다시 눌러 다음 구역이 열리지 않게 한다.
+    private void OnMeetTributeChosen()
     {
-        if (loot == null)
+        if (!_isOpening && _game.ExpandStage() == HeistFailure.None)
         {
-            _offer.KeptClear = null;
-            return;
-        }
-
-        Vector2 min = _camera.WorldToScreenPoint(loot.RemainingCenter - (loot.RemainingSize * 0.5f));
-        Vector2 max = _camera.WorldToScreenPoint(loot.RemainingCenter + (loot.RemainingSize * 0.5f));
-        _offer.KeptClear = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-    }
-
-    private void OnOfferBuyPressed()
-    {
-        Buy();
-    }
-
-    // 개미를 잃는 쪽은 되돌릴 수 없어 글이 적힌 단추로만 고른다.
-    private void OnOfferSeizePressed()
-    {
-        if (!_isOpening && _game.SeizeStage() == HeistFailure.None)
-        {
-            Open(true);
+            Hold();
+            StartCoroutine(PayRoutine(_owners[_game.StageIndex - 1]));
         }
     }
 
-    private void OnCrateRowPressed()
+    private void OnMeetAttackChosen()
     {
-        Buy();
+        if (!_isOpening && _game.AttackOwner() == HeistFailure.None)
+        {
+            Hold();
+            StartCoroutine(AttackRoutine(_owners[_game.StageIndex], _game.StageIndex));
+        }
     }
+
+    private void OnCrateRowPressed() => _meet.PressCrate();
 
     private void OnHoleTagPressed()
     {
@@ -202,35 +194,49 @@ public class ZoneView : MonoBehaviour
         _game.Buy(HeistPurchase.HoleWidth);
     }
 
-    // 여는 동안 다시 눌러 다음 구역이 열리지 않게 한다. 돈이 모자라면 아무 일도 없다.
-    private void Buy()
-    {
-        if (!_isOpening && _game.ExpandStage() == HeistFailure.None)
-        {
-            Open(false);
-        }
-    }
-
-    private void Open(bool isSeized)
+    private void Hold()
     {
         _isOpening = true;
-        _offer.Hide();
+        _meet.Leave();
         _game.Cards.Deck.Hold();
-        StartCoroutine(OpenRoutine(_game.StageIndex, isSeized));
+    }
+
+    private void Release()
+    {
+        _game.Cards.Deck.Release();
+        _isOpening = false;
+    }
+
+    private float FindExitX() => _camera.transform.position.x + (_camera.orthographicSize * _camera.aspect) + ExitMargin;
+
+    private IEnumerator PayRoutine(OwnerView owner)
+    {
+        yield return owner.TakeMoneyRoutine(_hole.transform.position, FindExitX());
+        yield return OpenRoutine(_game.StageIndex);
+    }
+
+    // 이기면 구역이 넘어와 있다. 지면 주인이 남아 으스댄다.
+    private IEnumerator AttackRoutine(OwnerView owner, int stageIndex)
+    {
+        yield return _fight.FightRoutine(owner, _game.War);
+
+        if (_game.StageIndex == stageIndex)
+        {
+            yield return owner.GloatRoutine();
+            Release();
+            yield break;
+        }
+
+        yield return owner.FleeRoutine(FindExitX());
+        yield return OpenRoutine(_game.StageIndex);
     }
 
     // 주인이 떠난 뒤에야 상자를 치우고, 땅이 드러날 때 등불을 켠다.
-    private IEnumerator OpenRoutine(int stageIndex, bool isSeized)
+    private IEnumerator OpenRoutine(int stageIndex)
     {
         CrateRowView opened = _rows[stageIndex - 1];
         CrateRowView next = FindRow(stageIndex);
-        float viewRight = _camera.transform.position.x + (_camera.orthographicSize * _camera.aspect);
-
-        OwnerView owner = _owners[stageIndex - 1];
-        yield return isSeized
-            ? _fight.FightRoutine(owner, viewRight + ExitMargin)
-            : owner.TakeMoneyRoutine(_hole.transform.position, viewRight + ExitMargin);
-        yield return opened.CarryAwayRoutine(_antPrefab, _hole.transform.position, viewRight + ExitMargin);
+        yield return opened.CarryAwayRoutine(_antPrefab, _hole.transform.position, FindExitX());
 
         if (next != null)
         {
@@ -258,8 +264,7 @@ public class ZoneView : MonoBehaviour
         }
 
         ApplyZoom(s_zooms[stageIndex]);
-        _game.Cards.Deck.Release();
-        _isOpening = false;
+        Release();
     }
 
     private CrateRowView FindRow(int stageIndex) => stageIndex < _rows.Length ? _rows[stageIndex] : null;
@@ -289,19 +294,6 @@ public class ZoneView : MonoBehaviour
             : row.FindEdgeX(_hole.transform.position.y) - CrateClearance;
 
         return Rect.MinMaxRect(left, center.y - halfHeight, right, center.y + halfHeight - HeadRoom);
-    }
-
-    private void ShowOffer()
-    {
-        if (_isOpening || !HasNextStage || _game.IsFinished)
-        {
-            _offer.Hide();
-            return;
-        }
-
-        StageSpec stage = _prices.Stages[_game.StageIndex + 1];
-        Vector2 point = _camera.WorldToScreenPoint(_owners[_game.StageIndex].Position);
-        _offer.Show(stage, _game.CanPay(new Money(stage.ExpandCost)), _game.CanSeizeStage(), point);
     }
 
     // 구멍은 화면과 함께 작아지다가 처음 폭의 0.7배에서 멈추고, 살 때마다 넓어진다.

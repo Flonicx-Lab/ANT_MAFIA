@@ -114,7 +114,7 @@ public class AntCrew
         _holeBacklog = 0d;
     }
 
-    // 함께 드는 중이 아닌 일개미만 잃을 수 있고, 처음 받은 수만큼은 남긴다.
+    // 함께 들거나 싸우는 중이 아닌 일개미만 합칠 수 있고, 처음 받은 수만큼은 남긴다.
     public int CountExpendable()
     {
         int spare = Math.Max(0, _ants.Count - _prices.Tuning.StartingWorkerCount);
@@ -122,7 +122,7 @@ public class AntCrew
         return Math.Min(spare, _ants.Count(IsExpendable));
     }
 
-    // 잃을 수 있는 개미 가운데 가장 오래 일한 개미다. 진화한 개미가 먼저고, 같으면 먼저 온 개미다.
+    // 합칠 수 있는 개미 가운데 가장 오래 일한 개미다. 진화한 개미가 먼저고, 같으면 먼저 온 개미다.
     public ColonyAnt FindVeteran()
     {
         return _ants.Where(IsExpendable)
@@ -131,9 +131,8 @@ public class AntCrew
             .First();
     }
 
-    // 진화하지 않은 개미부터, 그중에서는 나중에 온 개미부터 잃는다. 물고 있던 짐의 값을 돌려준다.
-    // 간부에게 합쳐지는 것이 아니면 leader는 null이다.
-    public decimal Lose(int count, ColonyAnt leader = null)
+    // 진화하지 않은 개미부터, 그중에서는 나중에 온 개미부터 간부에게 합쳐져 사라진다. 물고 있던 짐의 값을 돌려준다.
+    public decimal Lose(int count, ColonyAnt leader)
     {
         var lost = Enumerable.Reverse(_ants)
             .Where(IsExpendable)
@@ -143,11 +142,7 @@ public class AntCrew
 
         foreach (ColonyAnt ant in lost)
         {
-            if (_holeQueue.Remove(ant))
-            {
-                _slide.LetAntPass();
-            }
-
+            LeaveQueue(ant);
             ant.Wait();
             ant.Follow(leader);
             _ants.Remove(ant);
@@ -155,6 +150,47 @@ public class AntCrew
 
         return lost.Sum(ant => ant.CargoAmount);
     }
+
+    // 장물을 통째로 드는 개미만 싸움에 빠진다.
+    public static bool CanFight(ColonyAnt ant) => ant.State is not (AntState.Lifting or AntState.Fighting);
+
+    // 물고 있던 짐의 값을 돌려준다.
+    public decimal SendToFight()
+    {
+        decimal dropped = 0m;
+
+        foreach (ColonyAnt ant in _ants)
+        {
+            if (CanFight(ant))
+            {
+                LeaveQueue(ant);
+                dropped += ant.Fight();
+            }
+        }
+
+        return dropped;
+    }
+
+    // 싸운 개미만 돌아온다. 그동안 새로 산 개미는 하던 일을 한다.
+    public void ReturnFromFight(StageSpec stage, bool isBruised)
+    {
+        foreach (ColonyAnt ant in _ants)
+        {
+            if (ant.State != AntState.Fighting)
+            {
+                continue;
+            }
+
+            if (isBruised)
+            {
+                ant.Bruise();
+            }
+
+            ant.Return(_stats.CalculateReturnSeconds(ant, stage));
+        }
+    }
+
+    public void Heal() => _ants.ForEach(ant => ant.Heal());
 
     // 짐을 물었거나 이미 드는 개미는 힘을 보태지 못한다.
     public double CalculateFreeStrength()
@@ -231,7 +267,16 @@ public class AntCrew
 
     private static bool IsExpendable(ColonyAnt ant)
     {
-        return ant.Kind == ColonyAntKind.Worker && !ant.IsCapo && ant.State != AntState.Lifting;
+        return ant.Kind == ColonyAntKind.Worker && !ant.IsCapo && CanFight(ant);
+    }
+
+    // 미끄럼틀의 짐이 줄에서 빠진 개미를 기다리지 않게 한다.
+    private void LeaveQueue(ColonyAnt ant)
+    {
+        if (_holeQueue.Remove(ant))
+        {
+            _slide.LetAntPass();
+        }
     }
 
     // 황금 장물은 조각이 모두 금빛이라 행운으로 치지 않는다.
@@ -337,7 +382,7 @@ public class AntCrew
 
     private double CalculateWalkPace(ColonyAnt ant)
     {
-        double pace = _stats.Cards.WalkPace * (ant.IsHoneyed ? _prices.Tuning.HoneySpeedRatio : 1d);
+        double pace = _stats.Cards.WalkPace * ant.WorkPace * (ant.IsHoneyed ? _prices.Tuning.HoneySpeedRatio : 1d);
         bool isLured = ant.State == AntState.Returning && _isLuredByKind[(int)ant.Kind];
 
         return isLured ? pace * _prices.Tuning.AromaSpeedRatio : pace;

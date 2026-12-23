@@ -18,10 +18,10 @@ public class GameConfigTests
     private const string ValidJson = @"[{""version"":2,
         ""stages"":[
             {""id"":""sugar"",""expandCost"":0,""seizeAntCount"":0,""cells"":10,""walkSeconds"":1.4},
-            {""id"":""donut"",""expandCost"":20,""seizeAntCount"":2,""cells"":20,""walkSeconds"":1.8},
-            {""id"":""melon"",""expandCost"":600,""seizeAntCount"":5,""cells"":32,""walkSeconds"":3.4},
-            {""id"":""car"",""expandCost"":8000,""seizeAntCount"":8,""cells"":48,""walkSeconds"":4.4},
-            {""id"":""earth"",""expandCost"":60000,""seizeAntCount"":12,""cells"":64,""walkSeconds"":5}],
+            {""id"":""donut"",""expandCost"":20,""seizeAntCount"":10,""cells"":20,""walkSeconds"":1.8},
+            {""id"":""melon"",""expandCost"":600,""seizeAntCount"":28,""cells"":32,""walkSeconds"":3.4},
+            {""id"":""car"",""expandCost"":8000,""seizeAntCount"":70,""cells"":48,""walkSeconds"":4.4},
+            {""id"":""earth"",""expandCost"":60000,""seizeAntCount"":92,""cells"":64,""walkSeconds"":5}],
         ""heist"":{
           ""loots"": [
             {""openCost"": 0, ""placeCost"": 1, ""cells"": 1, ""pieces"": 12, ""piecePrice"": 1, ""biteSeconds"": 2.0, ""biteSpots"": 3, ""liftWeightRatio"": 0.6, ""pieceWeightRatio"": 1, ""holeBlockSeconds"": 0.05, ""autoLiftStageIndex"": 1},
@@ -222,7 +222,7 @@ public class GameConfigTests
 
     [TestCase(@"""version"":2,", "", TestName = "Parse_MissingValue_Throws")]
     [TestCase(@"""version"":2,", @"""version"":0,", TestName = "Parse_ZeroVersion_Throws")]
-    [TestCase(@"{""id"":""donut"",""expandCost"":20,""seizeAntCount"":2,""cells"":20,""walkSeconds"":1.8},", "",
+    [TestCase(@"{""id"":""donut"",""expandCost"":20,""seizeAntCount"":10,""cells"":20,""walkSeconds"":1.8},", "",
         TestName = "Parse_MissingStage_Throws")]
     [TestCase(@"""cells"":20,", @"""cells"":""많이"",", TestName = "Parse_WrongType_Throws")]
     public void Parse_BrokenJson_Throws(string original, string broken)

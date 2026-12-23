@@ -65,22 +65,18 @@ public class HeistFullRunTests
         Assert.That(total / 6d, Is.GreaterThan(1080d));
     }
 
-    // 힘으로만 빼앗는 것이 돈을 모으는 것보다 빠른 지름길이 되면 돈을 낼 까닭이 없다.
+    // 총공격이 한쪽으로 크게 빠르거나 느리면 상납금과 견줄 까닭이 없다.
     [Test]
-    public void SeizingEveryStageIsNoShortcut()
+    public void AttackingWhenStrongerStaysCloseToPaying()
     {
-        double bottleneck = 0d;
-        double seizes = 0d;
+        double?[] pays = Enumerable.Range(1, 24).AsParallel().AsOrdered()
+            .Select(seed => Play(HeistPlayStyle.Bottleneck, seed)).ToArray();
+        double?[] attacks = Enumerable.Range(1, 24).AsParallel().AsOrdered()
+            .Select(seed => Play(HeistPlayStyle.Attacks, seed)).ToArray();
+        TestContext.WriteLine($"상납금 {pays.Average()}, 총공격 {attacks.Average()}");
 
-        for (int seed = 1; seed <= 8; seed++)
-        {
-            bottleneck += Play(HeistPlayStyle.Bottleneck, seed) ?? LimitSeconds;
-            seizes += Play(HeistPlayStyle.Seizes, seed) ?? LimitSeconds;
-        }
-
-        TestContext.WriteLine($"막힌 곳 {bottleneck / 8d}, 힘으로 {seizes / 8d}");
-
-        Assert.That(seizes, Is.GreaterThan(bottleneck));
+        Assert.That(attacks, Has.None.Null);
+        Assert.That(attacks.Average() - pays.Average(), Is.InRange(-90d, 90d));
     }
 
     [Test]

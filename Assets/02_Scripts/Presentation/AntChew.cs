@@ -5,6 +5,7 @@ public class AntChew
 {
     private const int RamCrumbs = 3;
     private const int PullCrumbs = 2;
+    private const float NextBiteGap = 0.42f; // 강철 이빨이 함께 뜯는 옆자리까지다
 
     private readonly AntBodyView _body;
     private readonly CrumbView _crumbs;
@@ -22,6 +23,23 @@ public class AntChew
 
     // 다음 깨물기를 처음부터 센다.
     public void Reset() => _biteSeconds = 0d;
+
+    // 문 자리를 뜯어낸다. 장물이 이미 없어졌으면 loot는 null이다. 강철 이빨이 없으면 nextSide가 0이다.
+    public void Tear(LootBiteView loot, Vector2 mouth, float footY, float nextSide)
+    {
+        if (loot == null)
+        {
+            return;
+        }
+
+        _crumbs.Tear(mouth, footY, loot.CrumbColor);
+        loot.AddBite(mouth);
+
+        if (nextSide != 0f)
+        {
+            loot.AddBite(mouth + (Vector2.right * (NextBiteGap * nextSide)));
+        }
+    }
 
     public void Advance(double remainingSeconds, Vector2 mouth, float footY, Color crumbColor)
     {

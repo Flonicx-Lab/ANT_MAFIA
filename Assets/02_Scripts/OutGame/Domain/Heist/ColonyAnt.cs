@@ -4,6 +4,11 @@ using System.Linq;
 // 개미 한 마리의 상태와 문 짐, 진화, 계급을 담는다.
 public class ColonyAnt
 {
+    public const double BruisedPace = 0.5d;
+    private const int CapoFightStrength = 6;
+    private const int SoldierFightStrength = 4;
+    private const int WingedFightStrength = 3;
+
     private readonly int[] _carryCountsByLoot = new int[(int)LootKind.Moon];
     private LootKind _cargoKind;
 
@@ -39,6 +44,31 @@ public class ColonyAnt
 
     // 장물을 떠나며 꿀을 밟았다. 다음 장물을 깨물 때까지 빠르게 걷는다.
     public bool IsHoneyed { get; private set; }
+
+    // 총공격에서 져 눈에 멍이 들었다. 저장하지 않는다.
+    public bool IsBruised { get; private set; }
+
+    // 걷고 깨무는 빠르기에 곱한다.
+    public double WorkPace => IsBruised ? BruisedPace : 1d;
+
+    // 총공격에 보태는 힘이다. 카드와 강화는 이 힘을 바꾸지 않는다.
+    public int FightStrength
+    {
+        get
+        {
+            if (IsCapo)
+            {
+                return CapoFightStrength;
+            }
+
+            return Kind switch
+            {
+                ColonyAntKind.Soldier => SoldierFightStrength,
+                ColonyAntKind.Winged => WingedFightStrength,
+                _ => 1
+            };
+        }
+    }
 
     public ColonyAnt(ColonyAntKind kind, double walkSeconds)
     {
@@ -159,6 +189,23 @@ public class ColonyAnt
         State = AntState.Lifting;
         RemainingSeconds = seconds;
     }
+
+    // 하던 일을 놓고 싸우러 간다. 물고 있던 짐의 값을 돌려주고, 나른 것으로는 세지 않는다.
+    public decimal Fight()
+    {
+        ReleaseTarget();
+        decimal dropped = CargoAmount;
+        CargoAmount = 0m;
+        CargoPieces = 0;
+        IsHoneyed = false;
+        State = AntState.Fighting;
+
+        return dropped;
+    }
+
+    public void Bruise() => IsBruised = true;
+
+    public void Heal() => IsBruised = false;
 
     private void ReleaseTarget()
     {

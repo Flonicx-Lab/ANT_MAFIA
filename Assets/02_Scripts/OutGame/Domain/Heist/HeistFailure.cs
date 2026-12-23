@@ -13,5 +13,8 @@ public enum HeistFailure
     NotEquipped,
     PlacingClosed,
     NotEnoughAnts,
-    AlreadyPlaced
+    AlreadyPlaced,
+    Fighting,
+    Recovering,
+    KeepingBeat
 }

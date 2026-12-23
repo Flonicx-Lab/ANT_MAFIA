@@ -71,7 +71,9 @@ public class CrewStats
     {
         bool isUrged = !ant.IsCapo && ant.Target.HasCapo;
 
-        return isUrged ? Cards.BitePace * _tuning.CapoNearBiteRatio : Cards.BitePace;
+        double pace = Cards.BitePace * ant.WorkPace;
+
+        return isUrged ? pace * _tuning.CapoNearBiteRatio : pace;
     }
 
     // 급소 물기를 추첨하므로 깨물기가 끝날 때 한 번만 부른다.

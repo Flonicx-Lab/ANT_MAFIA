@@ -18,8 +18,8 @@ public static class HeistTestPrices
         {
             Stages = new[]
             {
-                Stage(0m, 0, 10, 1.4), Stage(20m, 2, 20, 1.8), Stage(600m, 5, 32, 3.4),
-                Stage(8000m, 8, 48, 4.4), Stage(60000m, 12, 64, 5)
+                Stage(0m, 0, 10, 1.4), Stage(20m, 10, 20, 1.8), Stage(600m, 28, 32, 3.4),
+                Stage(8000m, 70, 48, 4.4), Stage(60000m, 92, 64, 5)
             },
             Loots = new[]
             {
@@ -100,11 +100,11 @@ public static class HeistTestPrices
         };
     }
 
-    private static StageSpec Stage(decimal expandCost, int seizeAntCount, int cells, double walkSeconds)
+    private static StageSpec Stage(decimal expandCost, int ownerStrength, int cells, double walkSeconds)
     {
         return new StageSpec
         {
-            ExpandCost = expandCost, SeizeAntCount = seizeAntCount, Cells = cells, WalkSeconds = walkSeconds
+            ExpandCost = expandCost, OwnerStrength = ownerStrength, Cells = cells, WalkSeconds = walkSeconds
         };
     }
 
