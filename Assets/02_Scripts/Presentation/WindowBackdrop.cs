@@ -1,6 +1,7 @@
 using UnityEngine;
 
 // 카드와 멈춤 창이 떠 있는 동안 뒤의 글, 단추, 안내 손가락을 끈다.
+// 상점의 나무 선반은 제 CanvasGroup이 이 투명도를 따르지 않아 남는다. 함께 끄면 하늘 그림이 끝난 자리가 네모나게 비친다.
 [DefaultExecutionOrder(100)] // 창을 여닫는 화면이 이번 프레임을 마친 뒤에 봐야 한 프레임도 비치지 않는다
 public class WindowBackdrop : MonoBehaviour
 {

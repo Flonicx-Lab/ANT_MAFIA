@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using TMPro;
@@ -7,21 +6,21 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 결산에서 첫 개미와 군단, 다섯 표적, 서버 기록과 랭킹을 보여 주고, 닉네임 입력, 다시 보내기, 새 판, 로그아웃 요청을 전한다.
+// 결산의 신문을 펼치고, 기사와 서버 기록, 랭킹을 채우고, 닉네임 입력, 다시 보내기, 새 판, 로그아웃 요청을 전한다.
 public class ResultPanel : MonoBehaviour
 {
-    private const float StampIntervalSeconds = 0.3f;
     private const string InvalidNicknameCode = "AM003";
-    private const int SecondsPerMinute = 60;
+    private const int RankingRowCount = 10; // 서버가 주는 순위의 수다
+    private const string EmptyRow = ". . . . . . . . . .";
 
     [Header("화면")]
     [SerializeField] private RunFinisher _finisher;
     [SerializeField] private GameObject _panel; // 이 컴포넌트와 다른 오브젝트여야 숨긴 동안에도 이벤트를 받는다
-    [SerializeField] private ArmyView _army;
-    [SerializeField] private ArmyBowView _henchmen;
-    [SerializeField] private GameObject[] _targetStamps; // 서버 기획표 단계 순서
+    [SerializeField] private NewspaperView _newspaper;
 
-    [Header("결산 값")]
+    [Header("기사와 결산 값")]
+    [SerializeField] private TMP_Text _articleLabel;
+    [SerializeField] private TMP_Text _briefsLabel;
     [SerializeField] private TMP_Text _clearTimeLabel;
     [SerializeField] private Button _retryButton;
     [SerializeField] private Button _newRunButton;
@@ -33,9 +32,11 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private Button _nicknameButton;
     [SerializeField] private TMP_Text _nicknameMessageLabel; // 랭킹을 덮지 않도록 닉네임 오류는 따로 보인다
     [SerializeField] private TMP_Text _rankingLabel;
+    [SerializeField] private TMP_Text _rankingMessageLabel; // 순위를 못 받아도 빈 순위표는 남는다
 
     private RunRecordRepository _repository;
     private AuthSession _session;
+    private RunNews _news;
 
     private void OnEnable()
     {
@@ -61,8 +62,8 @@ public class ResultPanel : MonoBehaviour
         _session = session;
     }
 
-    // 표적은 결산이 다 드러난 뒤부터 찍는다.
-    public void Show(IReadOnlyList<ColonyAnt> ants, IReadOnlyList<Henchman> hired, float stampDelaySeconds)
+    // 찍은 사진이 없으면 photo는 null이다.
+    public void Show(HeistGame game, Texture photo)
     {
         // 두 번 열면 군단이 겹쳐 그려진다.
         if (_panel.activeSelf)
@@ -71,41 +72,24 @@ public class ResultPanel : MonoBehaviour
         }
 
         _nicknameGroup.SetActive(false);
-        _rankingLabel.text = string.Empty;
+        _rankingLabel.text = FormatRanking(new List<RankingEntry>());
+        _rankingMessageLabel.text = string.Empty;
+        _news = new RunNews(game);
+        _briefsLabel.text = NewsText.WriteBriefs(_news);
         _panel.SetActive(true);
-        SoundPlayer.Instance.BeginResult();
-
-        _army.Show(ants, hired);
         RefreshRecord();
-        StartCoroutine(StampTargetsRoutine(stampDelaySeconds));
-    }
-
-    // 게임 시간이 멈춰 있어도 찍히도록 실제 시간으로 기다린다.
-    private IEnumerator StampTargetsRoutine(float delaySeconds)
-    {
-        var interval = new WaitForSecondsRealtime(StampIntervalSeconds);
-
-        foreach (GameObject stamp in _targetStamps)
-        {
-            stamp.SetActive(false);
-        }
-
-        yield return new WaitForSecondsRealtime(delaySeconds);
-
-        foreach (GameObject stamp in _targetStamps)
-        {
-            yield return interval;
-            stamp.SetActive(true);
-            SoundPlayer.Instance.Play(SoundCue.Stamp);
-        }
-
-        yield return interval;
-        yield return _henchmen.BowRoutine();
-        SoundPlayer.Instance.EndStamps();
+        _newspaper.Open(game.Ants, game.Henchmen.Hired, photo);
     }
 
     private void RefreshRecord()
     {
+        // 결산을 펼치기 전에 온 기록은 펼칠 때 채운다.
+        if (_news == null)
+        {
+            return;
+        }
+
+        _articleLabel.text = NewsText.WriteArticle(_news, _finisher.Record);
         _retryButton.gameObject.SetActive(_finisher.Status == FinishStatus.Failed);
         // 기록이 확정되기 전에는 서버에 끝난 진행이 남아 있어, 다시 들어가도 새 판이 아니라 이 결산이 열린다.
         _newRunButton.gameObject.SetActive(_finisher.Status == FinishStatus.Finished);
@@ -190,6 +174,7 @@ public class ResultPanel : MonoBehaviour
 
             List<RankingEntry> entries = await _repository.LoadRankingAsync(destroyCancellationToken);
             _rankingLabel.text = FormatRanking(entries);
+            _rankingMessageLabel.text = entries.Count == 0 ? "아직 등록된 기록이 없습니다." : string.Empty;
         }
         catch (OperationCanceledException)
         {
@@ -198,7 +183,7 @@ public class ResultPanel : MonoBehaviour
         catch (Exception exception)
         {
             Debug.LogWarning($"랭킹을 불러오지 못했습니다. {exception.Message}", this);
-            _rankingLabel.text = "랭킹을 불러오지 못했습니다.";
+            _rankingMessageLabel.text = "랭킹을 불러오지 못했습니다.";
         }
     }
 
@@ -209,35 +194,29 @@ public class ResultPanel : MonoBehaviour
             return "시작 시간을 확인할 수 없어 기록되지 않았습니다.";
         }
 
-        string best = record.IsNewBest ? "최고 기록!" : $"최고 기록 {FormatSeconds(record.BestSeconds.Value)}";
-        return $"클리어 시간 {FormatSeconds(record.ClearSeconds.Value)} · {best}";
+        string best = record.IsNewBest ? "최고 기록!" : $"최고 기록 {NewsText.FormatSeconds(record.BestSeconds.Value)}";
+        return $"클리어 시간 {NewsText.FormatSeconds(record.ClearSeconds.Value)} · {best}";
     }
 
+    // 비어 있는 순위도 번호와 점을 인쇄해, 순위가 늦거나 적어도 신문이 비어 보이지 않게 한다.
     private static string FormatRanking(List<RankingEntry> entries)
     {
-        if (entries.Count == 0)
-        {
-            return "아직 등록된 기록이 없습니다.";
-        }
-
         var text = new StringBuilder();
 
         foreach (RankingEntry entry in entries)
         {
-            string mark = entry.IsMine ? "▶ " : string.Empty;
+            string mark = entry.IsMine ? "<size=60%>▶</size> " : string.Empty;
             // 이름은 왼쪽, 시간은 오른쪽 끝에 맞추려고 같은 줄에 두 번 적는다.
             text.Append($"<align=left>{mark}{entry.Rank}. {entry.Nickname}<line-height=0>\n");
-            text.AppendLine($"<align=right>{FormatSeconds(entry.ClearSeconds)}<line-height=90%>");
+            text.AppendLine($"<align=right>{NewsText.FormatSeconds(entry.ClearSeconds)}<line-height=84%>");
+        }
+
+        for (int rank = entries.Count + 1; rank <= RankingRowCount; rank++)
+        {
+            text.Append($"<align=left>{rank}.<line-height=0>\n");
+            text.AppendLine($"<align=right>{EmptyRow}<line-height=84%>");
         }
 
         return text.ToString();
-    }
-
-    // 먼저 0.1초로 반올림해야 59.97초가 「60.0초」로 보이지 않는다.
-    private static string FormatSeconds(decimal seconds)
-    {
-        decimal rounded = Math.Round(seconds, 1, MidpointRounding.AwayFromZero);
-        int minutes = (int)(rounded / SecondsPerMinute);
-        return $"{minutes}분 {rounded - (minutes * SecondsPerMinute):0.0}초";
     }
 }
