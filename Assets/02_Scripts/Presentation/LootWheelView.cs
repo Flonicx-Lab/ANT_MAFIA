@@ -5,7 +5,7 @@ using UnityEngine;
 public class LootWheelView : MonoBehaviour
 {
     private const float RollSeconds = 0.7f;
-    private const float RollDistance = 1.1f;
+    private const float RollRatio = 3.1f; // 바퀴 반지름에 곱한 굴러가는 거리다
     private const float TipSeconds = 0.3f;
     private const float FlatRatio = 0.35f;
     private const float LieSeconds = 1.2f;
@@ -65,18 +65,19 @@ public class LootWheelView : MonoBehaviour
     {
         Vector3 start = transform.localPosition;
         float radius = HalfHeight * transform.localScale.y;
+        float distance = RollRatio * radius;
         var bottom = new Vector3(start.x, start.y - radius, start.z);
 
         for (float elapsed = 0f; elapsed < RollSeconds; elapsed += Time.deltaTime)
         {
             float progress = 1f - Mathf.Pow(1f - (elapsed / RollSeconds), 2f);
-            float travel = side * RollDistance * progress;
+            float travel = side * distance * progress;
             transform.localPosition = bottom + new Vector3(travel, radius, 0f);
             transform.localRotation = Quaternion.Euler(0f, 0f, -travel / radius * Mathf.Rad2Deg);
             yield return null;
         }
 
-        Vector3 landed = bottom + (Vector3.right * (side * RollDistance));
+        Vector3 landed = bottom + (Vector3.right * (side * distance));
         Vector3 scale = transform.localScale;
         transform.localRotation = Quaternion.identity;
 

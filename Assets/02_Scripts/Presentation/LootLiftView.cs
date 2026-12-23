@@ -87,6 +87,10 @@ public class LootLiftView : MonoBehaviour
     // 모이는 개미가 다리를 타고 와야 한다.
     public bool IsGatheringOnBridge => _ride != null && !HasGathered;
 
+    // 땅 위를 나아가고 있다. 박자를 기다리느라 멈춘 동안은 아니다.
+    public bool IsMarching => HasHeaved && TipRatio <= 0f && !IsAloft
+        && _loot.Loot.IsBeingLifted && _loot.Loot.StepSeconds > 0d;
+
     private bool HasHeaved => _elapsed >= GatherSeconds + HeaveSeconds;
 
     private float TipRatio => Mathf.Clamp01((_elapsed - (_totalSeconds - TipSeconds)) / TipSeconds);

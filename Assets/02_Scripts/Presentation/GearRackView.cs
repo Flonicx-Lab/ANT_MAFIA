@@ -45,20 +45,20 @@ public class GearRackView : MonoBehaviour
     }
 
     // 마우스가 장비 위에 없으면 null이다.
-    public string FindTip(HideoutTipView tip, out Transform target)
+    public string FindTip(Camera camera, out Transform target)
     {
         target = null;
 
         for (int i = 0; i < _areas.Length; i++)
         {
-            if (!_areas[i].gameObject.activeSelf || !tip.IsPointing(_areas[i]))
+            if (!_areas[i].gameObject.activeSelf || !_areas[i].IsPointed(camera))
             {
                 continue;
             }
 
             target = _areas[i].transform;
 
-            return HideoutTipView.Compose(s_names[i], "모든 개미 착용 중");
+            return TipBubbleView.Compose(s_names[i], "모든 개미 착용 중");
         }
 
         return null;

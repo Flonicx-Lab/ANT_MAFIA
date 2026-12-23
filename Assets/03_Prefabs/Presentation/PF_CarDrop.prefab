@@ -272,7 +272,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: c6ce73ca0862ad5419dc7d008c459cc5, type: 3}
     - target: {fileID: 7488920856392609358, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
       propertyPath: _width
-      value: 4.7
+      value: 9.6
       objectReference: {fileID: 0}
     - target: {fileID: 7488920856392609358, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
       propertyPath: _cargoArt
@@ -316,15 +316,15 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: e099274fa710d9441b704488f73c07f6, type: 3}
     - target: {fileID: 8805440143902062149, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2.1
+      value: 4.289362
       objectReference: {fileID: 0}
     - target: {fileID: 8805440143902062149, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.8
+      value: 1.6340427
       objectReference: {fileID: 0}
     - target: {fileID: 8805440143902062149, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.04
+      value: 0.081702136
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -6,6 +6,7 @@ using NUnit.Framework;
 // 구역마다 불만이 하나이고, 맞는 것을 사면 시원해지며, 맞는 선택이 가장 크게 듣는지 자동 플레이로 지킨다.
 public class HeistChoiceTests
 {
+    private const int LaneCount = 4; // Unity에서는 더 나누면 메모리 정리에 서로 막혀 오히려 느리다
     private const int RunCount = 24;
     private const int SampleCount = 24; // 구역마다 떠 보는 순간의 수다
     private const int WindowMoments = 150; // 15초다
@@ -34,7 +35,8 @@ public class HeistChoiceTests
     [OneTimeSetUp]
     public void PlayRuns()
     {
-        var runs = Enumerable.Range(1, RunCount).AsParallel().AsOrdered().Select(Play).ToArray();
+        var runs = Enumerable.Range(1, RunCount).AsParallel().AsOrdered().WithDegreeOfParallelism(LaneCount)
+            .Select(Play).ToArray();
         _players = runs.Select(run => run.Player).ToArray();
         _samples = Enumerable.Range(0, s_complaints.Length)
             .Select(stage => runs.SelectMany(run => run.Samples.Where(sample => sample.Snapshot.StageIndex == stage))
@@ -113,7 +115,7 @@ public class HeistChoiceTests
     // 표본의 5분의 1도 살 수 없는 것은 그 구역의 선택으로 치지 않는다.
     private Dictionary<string, double> MeasureChoices(int stage)
     {
-        return ListChoices(stage).AsParallel()
+        return ListChoices(stage).AsParallel().WithDegreeOfParallelism(LaneCount)
             .Select(choice => (choice, gains: _samples[stage].Select(sample => MeasureGain(choice, sample))
                 .Where(gain => gain.HasValue).ToList()))
             .Where(result => result.gains.Count * 5 >= _samples[stage].Count)

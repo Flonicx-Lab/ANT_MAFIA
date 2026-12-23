@@ -8,15 +8,17 @@ public class BeatLiftView : MonoBehaviour
     private const int BeatsPerPress = 2;
     private const float RingMargin = 0.35f;
     private const float RingStartScale = 2.2f;
-    private const float RingWidth = 0.09f;
+    private const float RingWidth = 0.2f; // 붓 자국이 갈라져 보이는 만큼 넉넉하다
     private const float FlashSeconds = 0.25f;
     private const float JoltSeconds = 0.24f;
     private const float JoltHeight = 0.16f;
+    private const int JoltCrumbCount = 6;
     private const float ZoomSeconds = 0.45f;
     private const float ZoomHoldSeconds = 0.7f; // 돈다발이 솟아 땅에 닿을 때까지다
     private const int RingOrder = 800; // 장물과 개미보다 앞이다
 
     [SerializeField] private GroundDustView _dust;
+    [SerializeField] private CrumbView _crumbs;
     [SerializeField] private ZoneView _zone;
     [SerializeField] private PassageView _passage;
     [SerializeField] private Material _ringMaterial;
@@ -27,7 +29,7 @@ public class BeatLiftView : MonoBehaviour
     [SerializeField] private Color _targetColor = new(1f, 0.95f, 0.8f, 0.9f);
     [SerializeField] private Color _beatColor = new(1f, 0.96f, 0.86f, 0.6f); // 맞춘 원의 금색과 헷갈리지 않게 옅은 크림색이다
     [SerializeField] private Color _hitColor = new(1f, 0.773f, 0.29f, 1f);
-    [SerializeField] private Color _missColor = new(1f, 0.25f, 0.2f, 1f);
+    [SerializeField] private Color _missColor = new(0.36f, 0.27f, 0.3f, 1f); // 붉은색은 싸움에만 쓴다
 
     private LineRenderer _targetRing;
     private LineRenderer _beatRing;
@@ -108,7 +110,7 @@ public class BeatLiftView : MonoBehaviour
         }
     }
 
-    // 맞춘 순간 개미가 함께 발을 굴러 장물이 들썩이고 발밑에 먼지가 인다.
+    // 맞춘 순간 개미가 함께 발을 굴러 장물이 들썩이고 발밑에 먼지가 일고 부스러기가 떨어진다.
     private void Jolt(LootBiteView view, float deltaSeconds)
     {
         if (view == null)
@@ -124,6 +126,7 @@ public class BeatLiftView : MonoBehaviour
             if (!view.Lift.IsAloft)
             {
                 _dust.Show(view.transform.position, view.RemainingSize.x);
+                _crumbs.Burst(view.RemainingCenter, view.transform.position.y, JoltCrumbCount, view.CrumbColor);
             }
         }
 

@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 산 구역과 구멍 단계를 맵에 보여 준다. 상납금이나 총공격으로 차지하게 하고, 주인이 떠난 뒤의 상자 치우기와 화면 멀어지기를 잇는다.
+// 산 구역과 구멍 단계를 맵에 보여 준다. 상납금이나 총공격으로 차지하게 하고, 주인이 떠난 뒤의 길 치우기와 화면 멀어지기를 잇는다.
 public class ZoneView : MonoBehaviour
 {
     private const float RevealSeconds = 0.5f;
@@ -10,11 +10,11 @@ public class ZoneView : MonoBehaviour
     private const float HoleHalfHeight = 0.53f;
     private const float TagGapPixels = 26f;
     private const float ExitMargin = 3f;
-    private const float CrateClearance = 1.7f; // 상자 가운데부터 개미 발까지 비우는 폭이다
+    private const float BorderClearance = 1.7f; // 경계선부터 개미 발까지 비우는 폭이다
     private const float CloseUpZoom = 0.18f; // 장물로 다가갈 때 더하는 배율이다
     private const float HeadRoom = 0.7f; // 화면 위 끝부터 개미 발까지 비우는 높이다
-    // 구역 순서대로의 화면 배율이다.
-    private static readonly float[] s_zooms = { 1f, 0.75f, 0.577f, 0.444f, 0.3f };
+    // 구역 순서대로의 화면 배율이다. 거리는 자동차가 주차 칸에 통째로 보이는 만큼 물러난다.
+    private static readonly float[] s_zooms = { 1f, 0.75f, 0.577f, 0.4f, 0.3f };
     // 그 구역을 열 때 물러나는 시간이다. 마지막 언덕에서 가장 크게, 가장 오래 물러난다.
     private static readonly float[] s_zoomSeconds = { 0f, 1f, 1.1f, 1.2f, 2f };
 
@@ -22,7 +22,7 @@ public class ZoneView : MonoBehaviour
     [SerializeField] private HoleView _hole;
     [SerializeField] private ClickArea _holeArea;
     [SerializeField] private Transform _underground; // 구멍 자리에 둔다. 아래 것들은 화면이 멀어져도 그대로 보인다
-    [SerializeField] private CrateRowView[] _rows; // 구역을 여는 순서다
+    [SerializeField] private BorderView[] _rows; // 구역을 여는 순서다
     [SerializeField] private MapGoodsView _goods;
     [SerializeField] private FogCover _fog;
     [SerializeField] private GameObject _antPrefab;
@@ -71,9 +71,9 @@ public class ZoneView : MonoBehaviour
         _holeTag.Pressed += OnHoleTagPressed;
         _holeArea.Pressed += OnHoleAreaPressed;
 
-        foreach (CrateRowView row in _rows)
+        foreach (BorderView row in _rows)
         {
-            row.GetComponent<ClickArea>().Pressed += OnCrateRowPressed;
+            row.GetComponent<ClickArea>().Pressed += OnBorderPressed;
         }
     }
 
@@ -101,16 +101,16 @@ public class ZoneView : MonoBehaviour
         _holeTag.Pressed -= OnHoleTagPressed;
         _holeArea.Pressed -= OnHoleAreaPressed;
 
-        foreach (CrateRowView row in _rows)
+        foreach (BorderView row in _rows)
         {
-            row.GetComponent<ClickArea>().Pressed -= OnCrateRowPressed;
+            row.GetComponent<ClickArea>().Pressed -= OnBorderPressed;
         }
     }
 
     // 그 높이에서 열린 땅의 오른쪽 끝이다. 다 열었으면 끝이 없다.
     public float FindOpenRight(float y)
     {
-        CrateRowView row = FindRow(_game.StageIndex);
+        BorderView row = FindRow(_game.StageIndex);
 
         return row == null ? float.PositiveInfinity : row.FindEdgeX(y);
     }
@@ -184,7 +184,7 @@ public class ZoneView : MonoBehaviour
         }
     }
 
-    private void OnCrateRowPressed() => _meet.PressCrate();
+    private void OnBorderPressed() => _meet.PressBorder();
 
     private void OnHoleTagPressed()
     {
@@ -233,11 +233,11 @@ public class ZoneView : MonoBehaviour
         yield return OpenRoutine(_game.StageIndex);
     }
 
-    // 주인이 떠난 뒤에야 상자를 치우고, 땅이 드러날 때 등불을 켠다.
+    // 주인이 떠난 뒤에야 길을 치우고, 땅이 드러날 때 등불을 켠다.
     private IEnumerator OpenRoutine(int stageIndex)
     {
-        CrateRowView opened = _rows[stageIndex - 1];
-        CrateRowView next = FindRow(stageIndex);
+        BorderView opened = _rows[stageIndex - 1];
+        BorderView next = FindRow(stageIndex);
         yield return opened.CarryAwayRoutine(_antPrefab, _hole.transform.position, FindExitX());
 
         if (next != null)
@@ -269,7 +269,7 @@ public class ZoneView : MonoBehaviour
         Release();
     }
 
-    private CrateRowView FindRow(int stageIndex) => stageIndex < _rows.Length ? _rows[stageIndex] : null;
+    private BorderView FindRow(int stageIndex) => stageIndex < _rows.Length ? _rows[stageIndex] : null;
 
     // 구멍을 화면의 같은 자리에 두고 카메라를 물린다. 지하는 거꾸로 키워 화면에서 그대로 둔다.
     private void ApplyZoom(float zoom)
@@ -284,16 +284,16 @@ public class ZoneView : MonoBehaviour
         _underground.localScale = new Vector3(1f / zoom, 1f / zoom, 1f);
     }
 
-    // 개미가 모일 수 있는 범위다. 화면 밖과 막는 상자 줄은 쓰지 않는다. 아래 끝은 구멍 쪽에서 정한다.
+    // 개미가 모일 수 있는 범위다. 화면 밖과 막힌 길목은 쓰지 않는다. 아래 끝은 구멍 쪽에서 정한다.
     private Rect FindAntArea()
     {
         Vector2 center = _viewCenter;
         float halfHeight = _cameraSize / _zoom;
         float left = center.x - (halfHeight * _camera.aspect);
-        CrateRowView row = FindRow(_game.StageIndex);
+        BorderView row = FindRow(_game.StageIndex);
         float right = row == null
             ? center.x + (halfHeight * _camera.aspect)
-            : row.FindEdgeX(_hole.transform.position.y) - CrateClearance;
+            : row.FindEdgeX(_hole.transform.position.y) - BorderClearance;
 
         return Rect.MinMaxRect(left, center.y - halfHeight, right, center.y + halfHeight - HeadRoom);
     }
