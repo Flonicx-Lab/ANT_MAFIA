@@ -1,20 +1,19 @@
 using System;
 using System.Collections.Generic;
 
-// 암시장의 진열 순서와 산 물건, 장비를 찬 개미 유형을 기억한다.
+// 암시장의 진열 순서와 산 물건을 기억한다. 장비는 사면 모든 개미가 찬다.
 public class BlackMarket
 {
     private readonly IReadOnlyList<ShopItemSpec> _specs;
+    private readonly Turf _turf;
     private readonly Random _random;
     private readonly Dictionary<ShopItem, int> _countsByItem = new();
-    private readonly Dictionary<ColonyAntKind, ShopItem> _equipmentByKind = new();
     private ShopItemSpec _ruleOffer;
 
-    public IReadOnlyDictionary<ColonyAntKind, ShopItem> EquipmentByKind => _equipmentByKind;
-
-    public BlackMarket(IReadOnlyList<ShopItemSpec> specs, Random random)
+    public BlackMarket(IReadOnlyList<ShopItemSpec> specs, Turf turf, Random random)
     {
         _specs = specs;
+        _turf = turf;
         _random = random;
         DrawRule();
     }
@@ -23,52 +22,27 @@ public class BlackMarket
 
     public Dictionary<ShopItem, int> CopyCounts() => new(_countsByItem);
 
-    public bool HasEquipment(ColonyAntKind kind, ShopItem item) => FindEquipment(kind) == item;
+    // 다 팔렸거나 아직 팔지 않는 종류는 null이다.
+    public ShopItem? FindOffer(ShopCategory category) => FindOfferSpec(category)?.Item;
 
-    // 그 유형이 찬 장비다. 맨몸이면 null이다.
-    public ShopItem? FindEquipment(ColonyAntKind kind)
+    // 지금 살 것이 없는 종류가 다음 물건을 파는 구역이다. 다 팔렸으면 null이다.
+    public int? FindNextStageIndex(ShopCategory category)
     {
-        return _equipmentByKind.TryGetValue(kind, out ShopItem item) ? item : null;
-    }
+        int? next = null;
 
-    // 장비를 일개미, 장수개미, 날개개미 순으로 다음 유형에 옮긴다. 그 유형이 이미 찼으면 서로 바꾼다.
-    // 옮길 장비가 없으면 거짓이다.
-    public bool TryMoveEquipment(ColonyAntKind from)
-    {
-        if (!_equipmentByKind.Remove(from, out ShopItem moved))
+        foreach (ShopItemSpec spec in _specs)
         {
-            return false;
-        }
+            bool isWaiting = spec.Category == category && GetCount(spec.Item) < spec.MaxCount
+                && spec.StageIndex > _turf.StageIndex;
 
-        int kindCount = Enum.GetValues(typeof(ColonyAntKind)).Length;
-        var to = (ColonyAntKind)(((int)from + 1) % kindCount);
-
-        if (_equipmentByKind.TryGetValue(to, out ShopItem swapped))
-        {
-            _equipmentByKind[from] = swapped;
-        }
-
-        _equipmentByKind[to] = moved;
-
-        return true;
-    }
-
-    // 다음에 사는 장비를 찰 유형이다. 모두 찼으면 null이다.
-    public ColonyAntKind? FindUnequippedKind()
-    {
-        foreach (ColonyAntKind kind in Enum.GetValues(typeof(ColonyAntKind)))
-        {
-            if (!_equipmentByKind.ContainsKey(kind))
+            if (isWaiting && (next == null || spec.StageIndex < next))
             {
-                return kind;
+                next = spec.StageIndex;
             }
         }
 
-        return null;
+        return next;
     }
-
-    // 다 팔린 종류는 null이다.
-    public ShopItem? FindOffer(ShopCategory category) => FindOfferSpec(category)?.Item;
 
     public Money GetCost(ShopCategory category)
     {
@@ -87,16 +61,10 @@ public class BlackMarket
     public void Restore(HeistSnapshot snapshot)
     {
         _countsByItem.Clear();
-        _equipmentByKind.Clear();
 
         foreach (KeyValuePair<ShopItem, int> pair in snapshot.CountsByItem)
         {
             _countsByItem.Add(pair.Key, pair.Value);
-        }
-
-        foreach (KeyValuePair<ColonyAntKind, ShopItem> pair in snapshot.EquipmentByKind)
-        {
-            _equipmentByKind.Add(pair.Key, pair.Value);
         }
 
         _ruleOffer = null;
@@ -116,15 +84,26 @@ public class BlackMarket
         }
     }
 
+    // 하나 더 산 셈으로 재고 되돌린다.
+    public double MeasureAfter(ShopItem item, Func<double> measure)
+    {
+        int count = GetCount(item);
+        _countsByItem[item] = count + 1;
+
+        try
+        {
+            return measure();
+        }
+        finally
+        {
+            _countsByItem[item] = count;
+        }
+    }
+
     public void Take(ShopCategory category)
     {
         ShopItem item = FindOfferSpec(category).Item;
         _countsByItem[item] = GetCount(item) + 1;
-
-        if (category == ShopCategory.Equipment)
-        {
-            Equip(item);
-        }
 
         if (category == ShopCategory.Rule)
         {
@@ -136,12 +115,13 @@ public class BlackMarket
     {
         if (category == ShopCategory.Rule)
         {
-            return _ruleOffer;
+            return _ruleOffer != null && _ruleOffer.StageIndex <= _turf.StageIndex ? _ruleOffer : null;
         }
 
         foreach (ShopItemSpec spec in _specs)
         {
-            if (spec.Category == category && GetCount(spec.Item) < spec.MaxCount)
+            if (spec.Category == category && spec.StageIndex <= _turf.StageIndex
+                && GetCount(spec.Item) < spec.MaxCount)
             {
                 return spec;
             }
@@ -164,15 +144,5 @@ public class BlackMarket
         }
 
         _ruleOffer = remaining.Count == 0 ? null : remaining[_random.Next(remaining.Count)];
-    }
-
-    private void Equip(ShopItem item)
-    {
-        ColonyAntKind? kind = FindUnequippedKind();
-
-        if (kind.HasValue)
-        {
-            _equipmentByKind.Add(kind.Value, item);
-        }
     }
 }

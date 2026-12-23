@@ -22,13 +22,32 @@ public class HeistAutoPlayer
     private static readonly HeistWish s_wing = new(HeistPurchase.Winged);
     private static readonly HeistWish s_deal = new(ShopCategory.Rule, ShopItem.Bargain, LootKind.Watermelon);
     private static readonly HeistWish s_anyRule = new(ShopCategory.Rule, null, LootKind.Sugar);
-    private static readonly HeistWish s_bag = new(ShopCategory.Equipment, ShopItem.LeatherBag, LootKind.Donut);
-    private static readonly HeistWish s_road = new(ShopCategory.Map, ShopItem.HoneyRoad, LootKind.Watermelon);
-    private static readonly HeistWish s_hole2 = new(ShopCategory.Map, ShopItem.SecondHole, LootKind.Car);
+    private static readonly HeistWish s_gear = new(ShopCategory.Equipment, null, LootKind.Sugar);
+    private static readonly HeistWish s_mapGoods = new(ShopCategory.Map, null, LootKind.Sugar);
+
+    private static readonly HeistWish[] s_everything =
+    {
+        s_ant, s_soldier, s_jaw, s_walk, s_mouth, s_crit, s_hole, s_picker, s_anyRule, s_errand, s_boss, s_honey,
+        s_wing, s_gear, s_mapGoods
+    };
 
     private readonly HeistPriceTable _prices;
     private readonly HeistGame _game;
     private readonly HeistPlayStyle _style;
+    private readonly List<(int StageIndex, string Bottleneck)> _moments = new();
+    private readonly List<(int Moment, string Choice)> _purchases = new();
+
+    // 0.1초마다 어느 구역에서 무엇이 가장 막혔는지다.
+    public IReadOnlyList<(int StageIndex, string Bottleneck)> Moments => _moments;
+
+    // 무엇을 몇 번째 순간에 샀는지다.
+    public IReadOnlyList<(int Moment, string Choice)> Purchases => _purchases;
+
+    // 켜면 상납금을 내지 않고 이길 때까지 모아 총공격만 한다.
+    public bool NeverPaysOwner { get; set; }
+
+    // 사기 전에 부른다. 그 순간의 판을 떠 두는 데 쓴다.
+    public event Action<HeistGame> Shopping;
 
     public HeistAutoPlayer(HeistPriceTable prices, HeistGame game, HeistPlayStyle style)
     {
@@ -57,10 +76,32 @@ public class HeistAutoPlayer
             CollectByHand();
             _game.EmptySafe();
             LiftByHand();
+            _moments.Add((_game.StageIndex, FindBottleneck()));
+            Shopping?.Invoke(_game);
             Shop();
         }
 
         return null;
+    }
+
+    // 아무것도 사지 않고 손으로 놓고 줍기만 하며, 그동안 손에 들어온 돈을 돌려준다.
+    public decimal Work(double seconds)
+    {
+        decimal start = _game.Balance.Amount;
+        decimal spent = 0m;
+
+        for (int step = 0; step * StepSeconds < seconds && !_game.IsFinished; step++)
+        {
+            PickCard();
+            decimal before = _game.Balance.Amount;
+            PlaceByHand();
+            spent += before - _game.Balance.Amount;
+            _game.Advance(StepSeconds);
+            _game.CollectByCollector(_game.CollectorAllowance);
+            CollectByHand();
+        }
+
+        return _game.Balance.Amount - start + spent;
     }
 
     // 진화, 시너지 짝, 아무 카드 순으로 고른다.
@@ -172,11 +213,17 @@ public class HeistAutoPlayer
     {
         decimal? goal = FindGoal(out bool isStageGoal);
 
-        bool canWin = _style == HeistPlayStyle.Attacks && isStageGoal && _game.War.Odds == FightOdds.Winning;
+        bool attacks = NeverPaysOwner || _style == HeistPlayStyle.Attacks;
+        bool canWin = attacks && isStageGoal && _game.War.Odds == FightOdds.Winning;
 
         if (canWin && _game.AttackOwner() == HeistFailure.None)
         {
             return;
+        }
+
+        if (NeverPaysOwner && isStageGoal)
+        {
+            goal = null;
         }
 
         if (goal.HasValue && _game.Balance.Amount >= goal.Value)
@@ -205,6 +252,7 @@ public class HeistAutoPlayer
 
         if (_game.Balance.Amount >= GetCost(wish.Value) + reserve)
         {
+            _purchases.Add((_moments.Count, Name(wish.Value)));
             Buy(wish.Value);
         }
     }
@@ -254,9 +302,7 @@ public class HeistAutoPlayer
     {
         if (_style == HeistPlayStyle.Cheapest)
         {
-            return Cheapest(
-                s_ant, s_soldier, s_jaw, s_walk, s_mouth, s_crit, s_hole, s_picker, s_anyRule, s_errand, s_boss,
-                s_honey, s_wing, s_bag, s_road, s_hole2);
+            return Cheapest(s_everything);
         }
 
         if (_style == HeistPlayStyle.AntsOnly)
@@ -264,14 +310,12 @@ public class HeistAutoPlayer
             return Cheapest(s_ant, s_soldier);
         }
 
-        HeistWish? wish = bottleneck switch
+        if (_style == HeistPlayStyle.Misfits)
         {
-            "깨물기" => Cheapest(s_jaw, s_mouth, s_crit),
-            "걷기" => Cheapest(s_walk, s_road, s_wing, s_bag, s_mouth, s_ant),
-            "구멍" => Cheapest(s_hole, s_honey, s_hole2, s_mouth),
-            "줍기" => Cheapest(s_picker, s_ant),
-            _ => null
-        };
+            return Cheapest(s_everything.Except(ListCures(bottleneck)).ToArray());
+        }
+
+        HeistWish? wish = Cheapest(ListCures(bottleneck));
 
         if (wish != null)
         {
@@ -280,7 +324,19 @@ public class HeistAutoPlayer
 
         return bottleneck == "자리"
             ? Cheapest(s_jaw, s_mouth, s_deal)
-            : Cheapest(s_ant, s_soldier, s_wing, s_mouth, s_deal, s_errand, s_boss, s_bag, s_road);
+            : Cheapest(s_ant, s_soldier, s_wing, s_mouth, s_deal, s_errand, s_boss, s_gear, s_mapGoods);
+    }
+
+    private static HeistWish[] ListCures(string bottleneck)
+    {
+        return bottleneck switch
+        {
+            "깨물기" => new[] { s_jaw, s_crit, s_soldier, s_gear },
+            "걷기" => new[] { s_walk, s_mapGoods, s_wing, s_gear },
+            "구멍" => new[] { s_hole, s_honey, s_mouth },
+            "줍기" => new[] { s_picker },
+            _ => Array.Empty<HeistWish>()
+        };
     }
 
     private HeistWish? Cheapest(params HeistWish[] wishes)
@@ -308,6 +364,11 @@ public class HeistAutoPlayer
         return wish.Purchase.HasValue
             ? _game.Levels.GetCost(wish.Purchase.Value).Amount
             : _game.Market.GetCost(wish.Category.Value).Amount;
+    }
+
+    private string Name(HeistWish wish)
+    {
+        return wish.Purchase?.ToString() ?? _game.Market.FindOffer(wish.Category.Value).ToString();
     }
 
     private void Buy(HeistWish wish)

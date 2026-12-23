@@ -6,25 +6,68 @@ using NUnit.Framework;
 public class HeistFullRunTests
 {
     private const double LimitSeconds = 1800;
+    private const int LaneCount = 4; // Unity에서는 더 나누면 메모리 정리에 서로 막혀 오히려 느리다
 
-    private static double? Play(HeistPlayStyle style, int seed)
+    private double?[] _bottleneckSeconds; // 여러 시험이 견주는 기준이라 한 번만 돌린다
+
+    [OneTimeSetUp]
+    public void PlayBottleneckRuns()
+    {
+        _bottleneckSeconds = PlayAll(32, seed => Play(HeistPlayStyle.Bottleneck, seed));
+    }
+
+    // 판마다 따로 돌아 서로 건드리지 않으므로 함께 돌린다.
+    private static double?[] PlayAll(int count, Func<int, double?> play)
+    {
+        return Enumerable.Range(1, count).AsParallel().AsOrdered().WithDegreeOfParallelism(LaneCount)
+            .Select(play).ToArray();
+    }
+
+    private static double? Play(HeistPlayStyle style, int seed, double limitSeconds = LimitSeconds)
     {
         HeistPriceTable prices = HeistTestPrices.Create();
         HeistGame game = new(prices, new Random(seed));
 
-        return new HeistAutoPlayer(prices, game, style).Play(LimitSeconds);
+        return new HeistAutoPlayer(prices, game, style).Play(limitSeconds);
+    }
+
+    // 막힌 곳을 푸는 것만 빼고 사도 달을 판다.
+    [Test]
+    public void PlayerWhoBuysOnlyMisfitsStillSellsMoon()
+    {
+        double?[] seconds = PlayAll(16, seed => Play(HeistPlayStyle.Misfits, seed));
+        TestContext.WriteLine($"안 맞는 것만 {seconds.Average()}");
+
+        Assert.That(seconds, Has.None.Null);
+    }
+
+    // 총공격만 하는 사람도 상납금만 내는 사람과 비슷하게 끝나야 둘 다 고를 까닭이 있다.
+    [Test]
+    public void NeverPayingOwnerStaysCloseToPaying()
+    {
+        double?[] seconds = PlayAll(24, PlayWithoutPaying);
+        double? paying = _bottleneckSeconds.Take(24).Average();
+        TestContext.WriteLine($"상납금만 {paying}, 총공격만 {seconds.Average()}");
+
+        Assert.That(seconds, Has.None.Null);
+        Assert.That(seconds.Average() - paying, Is.InRange(-90d, 90d));
+    }
+
+    private static double? PlayWithoutPaying(int seed)
+    {
+        HeistPriceTable prices = HeistTestPrices.Create();
+        HeistGame game = new(prices, new Random(seed));
+
+        return new HeistAutoPlayer(prices, game, HeistPlayStyle.Bottleneck) { NeverPaysOwner = true }.Play(LimitSeconds);
     }
 
     [Test]
     public void BottleneckPlayerSellsMoonAroundTenMinutes()
     {
-        // 판마다 따로 돌아 서로 건드리지 않으므로 함께 돌린다.
-        double?[] seconds = Enumerable.Range(1, 32).AsParallel().AsOrdered()
-            .Select(seed => Play(HeistPlayStyle.Bottleneck, seed)).ToArray();
-        double? average = seconds.Average();
+        double? average = _bottleneckSeconds.Average();
         TestContext.WriteLine($"막힌 곳 {average}");
 
-        Assert.That(seconds, Has.None.Null);
+        Assert.That(_bottleneckSeconds, Has.None.Null);
 
         // 카드에 따라 판마다 크게 갈려 여덟 판의 평균은 10초쯤 흔들리므로 서른두 판으로 본다.
         // 목표는 8분에서 12분이다.
@@ -69,20 +112,19 @@ public class HeistFullRunTests
     [Test]
     public void AttackingWhenStrongerStaysCloseToPaying()
     {
-        double?[] pays = Enumerable.Range(1, 24).AsParallel().AsOrdered()
-            .Select(seed => Play(HeistPlayStyle.Bottleneck, seed)).ToArray();
-        double?[] attacks = Enumerable.Range(1, 24).AsParallel().AsOrdered()
-            .Select(seed => Play(HeistPlayStyle.Attacks, seed)).ToArray();
-        TestContext.WriteLine($"상납금 {pays.Average()}, 총공격 {attacks.Average()}");
+        double? pays = _bottleneckSeconds.Take(24).Average();
+        double?[] attacks = PlayAll(24, seed => Play(HeistPlayStyle.Attacks, seed));
+        TestContext.WriteLine($"상납금 {pays}, 총공격 {attacks.Average()}");
 
         Assert.That(attacks, Has.None.Null);
-        Assert.That(attacks.Average() - pays.Average(), Is.InRange(-90d, 90d));
+        Assert.That(attacks.Average() - pays, Is.InRange(-90d, 90d));
     }
 
+    // 빈칸을 비싼 수박으로 계속 채우면 늦지만 갇히지는 않는다.
     [Test]
     public void PlayerWhoKeepsFillingStillSellsMoon([Range(1, 8)] int seed)
     {
-        double? seconds = Play(HeistPlayStyle.KeepsFilling, seed);
+        double? seconds = Play(HeistPlayStyle.KeepsFilling, seed, 2700d);
         TestContext.WriteLine($"계속 채움 {seconds}");
 
         Assert.That(seconds, Is.Not.Null);

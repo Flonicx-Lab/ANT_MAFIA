@@ -10,11 +10,11 @@ public class AntGearView : MonoBehaviour
 
     private const float BarePieceDrop = 0.15f; // 배낭이 없으면 등에 바로 얹는다
 
-    private ShopItem? _worn;
+    private bool _hasBag;
     private Vector3 _bagPieceHome;
 
-    public bool HasTeeth => _worn == ShopItem.SteelTeeth;
-    public bool HasShoes => _worn == ShopItem.WheelShoes;
+    public bool HasTeeth { get; private set; }
+    public bool HasShoes { get; private set; }
 
     private void Awake()
     {
@@ -23,12 +23,18 @@ public class AntGearView : MonoBehaviour
         Show();
     }
 
-    // 맨몸이면 null이다.
-    public void Wear(ShopItem? item)
+    // 장비는 사면 모든 개미가 찬다.
+    public void Wear(BlackMarket market)
     {
-        if (_worn != item)
+        bool hasBag = market.GetCount(ShopItem.LeatherBag) > 0;
+        bool hasTeeth = market.GetCount(ShopItem.SteelTeeth) > 0;
+        bool hasShoes = market.GetCount(ShopItem.WheelShoes) > 0;
+
+        if (hasBag != _hasBag || hasTeeth != HasTeeth || hasShoes != HasShoes)
         {
-            _worn = item;
+            _hasBag = hasBag;
+            HasTeeth = hasTeeth;
+            HasShoes = hasShoes;
             Show();
         }
     }
@@ -36,7 +42,7 @@ public class AntGearView : MonoBehaviour
     // 배낭에 얹은 조각 수를 돌려준다. 입에는 나머지만 문다.
     public int LoadBag(int pieces, Sprite art)
     {
-        bool isLoaded = _worn == ShopItem.LeatherBag && pieces > 1;
+        bool isLoaded = _hasBag && pieces > 1;
         _bagPiece.enabled = isLoaded;
         _bagPiece.sprite = art;
 
@@ -45,12 +51,11 @@ public class AntGearView : MonoBehaviour
 
     public void EmptyBag() => _bagPiece.enabled = false;
 
-    // 나르는 도중에 배낭을 옮겨도 얹은 조각이 사라지지 않게 조각은 배낭과 따로 켜고 끈다.
+    // 나르는 도중에 배낭을 사도 등에 얹은 조각이 사라지지 않게 조각은 배낭과 따로 켜고 끈다.
     private void Show()
     {
-        bool hasBag = _worn == ShopItem.LeatherBag;
-        _bag.SetActive(hasBag);
-        _bagPiece.transform.localPosition = _bagPieceHome + (hasBag ? Vector3.zero : Vector3.down * BarePieceDrop);
+        _bag.SetActive(_hasBag);
+        _bagPiece.transform.localPosition = _bagPieceHome + (_hasBag ? Vector3.zero : Vector3.down * BarePieceDrop);
         _teeth.SetActive(HasTeeth);
 
         foreach (GameObject shoe in _shoes)

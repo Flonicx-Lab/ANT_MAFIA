@@ -10,7 +10,6 @@ public enum HeistFailure
     PlacingTooSoon,
     NotLiftable,
     NotOffered,
-    NotEquipped,
     PlacingClosed,
     NotEnoughAnts,
     AlreadyPlaced,

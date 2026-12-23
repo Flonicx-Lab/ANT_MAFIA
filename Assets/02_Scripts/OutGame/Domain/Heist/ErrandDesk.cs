@@ -1,13 +1,18 @@
 using System.Collections.Generic;
 
-// 심부름꾼이 놓을 장물을 기억하고, 유저의 손이 먼저 놓도록 차례를 양보한다.
+// 심부름꾼이 놓을 장물과 쉬는 시간을 기억하고, 유저의 손이 먼저 놓도록 차례를 양보한다.
 public class ErrandDesk
 {
     private bool _isYielding;
+    private double _restSeconds;
+    private double _restedSeconds;
 
     // null이면 쉰다.
     public LootKind? Loot { get; private set; }
     public int PlacedCount { get; private set; }
+
+    // 다음 장물을 얼마나 준비했는지다. 1이면 다 준비했다.
+    public double ReadyRatio => _restedSeconds < _restSeconds ? _restedSeconds / _restSeconds : 1d;
 
     // 손은 심부름꾼이 방금 놓은 뒤에도 기다리지 않는다.
     public bool HasPlacedLast { get; private set; }
@@ -46,10 +51,17 @@ public class ErrandDesk
         HasPlacedLast &= _isYielding;
     }
 
+    // 단계를 올리면 쉬던 중이라도 새 시간으로 쉰다. 처음 산 때는 바로 놓는다.
+    public void Rest(double seconds, double restSeconds)
+    {
+        _restedSeconds += seconds;
+        _restSeconds = PlacedCount == 0 ? 0d : restSeconds;
+    }
+
     // 양보는 한 번이다. 손을 떼면 바로 다시 일한다.
     public bool TryTakeTurn()
     {
-        bool canPlace = !_isYielding && Loot.HasValue;
+        bool canPlace = !_isYielding && Loot.HasValue && ReadyRatio >= 1d;
         _isYielding = false;
 
         return canPlace;
@@ -58,6 +70,7 @@ public class ErrandDesk
     public void CountPlacement()
     {
         PlacedCount++;
+        _restedSeconds = 0d;
         HasPlacedLast = true;
     }
 }

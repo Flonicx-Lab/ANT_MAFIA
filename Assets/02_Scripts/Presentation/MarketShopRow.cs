@@ -12,6 +12,7 @@ public class MarketShopRow : MonoBehaviour
 
     private HeistGame _game;
     private HeistPriceTable _prices;
+    private EffectMeter _meter;
 
     private void OnEnable()
     {
@@ -27,6 +28,7 @@ public class MarketShopRow : MonoBehaviour
     {
         _game = game;
         _prices = prices;
+        _meter = new EffectMeter(game, prices);
     }
 
     public void Refresh()
@@ -36,7 +38,7 @@ public class MarketShopRow : MonoBehaviour
         if (item == null)
         {
             _row.SetIcon(null);
-            _row.Show(new ShopRowContent { Notice = "품절" });
+            _row.Show(CreateEmptyContent());
             return;
         }
 
@@ -48,7 +50,7 @@ public class MarketShopRow : MonoBehaviour
         _row.Show(new ShopRowContent
         {
             Name = offer.Name,
-            Detail = offer.Description,
+            Detail = EffectGuide.Describe(offer.Item, _meter, _prices.Tuning) ?? offer.Description,
             Tip = offer.Description,
             Cost = cost.Amount,
             CountText = DescribeCount(offer.Item),
@@ -64,20 +66,19 @@ public class MarketShopRow : MonoBehaviour
 
     private string DescribeCount(ShopItem item)
     {
-        if (_category == ShopCategory.Equipment)
-        {
-            return DescribeWearer();
-        }
-
         int maxCount = _prices.ShopItems.First(spec => spec.Item == item).MaxCount;
 
         return maxCount > 1 ? $"{_game.Market.GetCount(item)}/{maxCount}" : "1회";
     }
 
-    private string DescribeWearer()
+    private ShopRowContent CreateEmptyContent()
     {
-        ColonyAntKind? kind = _game.Market.FindUnequippedKind();
+        int? stageIndex = _game.Market.FindNextStageIndex(_category);
 
-        return kind.HasValue ? AntGuide.FindName(kind.Value) : null;
+        return new ShopRowContent
+        {
+            Notice = stageIndex.HasValue ? ShopRowContent.DescribeStageLock(stageIndex.Value) : "품절",
+            IsLocked = stageIndex.HasValue
+        };
     }
 }

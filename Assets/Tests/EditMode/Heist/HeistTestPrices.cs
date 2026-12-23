@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -18,14 +19,14 @@ public static class HeistTestPrices
         {
             Stages = new[]
             {
-                Stage(0m, 0, 10, 1.4), Stage(20m, 10, 20, 1.8), Stage(600m, 28, 32, 3.4),
-                Stage(8000m, 70, 48, 4.4), Stage(60000m, 92, 64, 5)
+                Stage(0m, 0, 10, 1), Stage(15m, 9, 20, 1), Stage(400m, 16, 32, 1.5),
+                Stage(3500m, 31, 48, 5.4), Stage(18000m, 40, 64, 1.2)
             },
             Loots = new[]
             {
-                Loot(0m, 1m, 1, 12, 1m, 2.0, 3), Loot(22m, 12m, 2, 60, 2m, 2.4, 6),
-                Loot(290m, 200m, 4, 400, 6m, 3.2, 10), Loot(3000m, 2000m, 8, 1200, 18m, 4.8, 16),
-                Loot(10000m, 0m, 16, 8000, 30m, 7.0, 30),
+                Loot(0m, 1m, 1, 12, 1m, 4.6, 3), Loot(22m, 12m, 2, 60, 2m, 3, 6),
+                Loot(300m, 270m, 4, 400, 6.5m, 26, 10), Loot(1600m, 1300m, 8, 1200, 15m, 13, 16),
+                Loot(6600m, 0m, 16, 8000, 35m, 2.6, 30),
                 Loot(8m, 5m, 1, 24, 1m, 2.0, 3), Loot(60m, 60m, 2, 60, 4m, 1.0, 1),
                 Loot(500m, 350m, 3, 240, 7m, 3.0, 8), Loot(5000m, 2200m, 4, 600, 12m, 4.8, 12)
             }
@@ -33,41 +34,50 @@ public static class HeistTestPrices
             Purchases = CreatePurchases(),
             ShopItems = new[]
             {
-                Item(ShopItem.LeatherBag, ShopCategory.Equipment, 150m),
-                Item(ShopItem.SteelTeeth, ShopCategory.Equipment, 1200m),
-                Item(ShopItem.WheelShoes, ShopCategory.Equipment, 4000m),
-                Item(ShopItem.HoneyRoad, ShopCategory.Map, 1500m),
-                Item(ShopItem.SecondHole, ShopCategory.Map, 5000m),
-                Item(ShopItem.Slide, ShopCategory.Map, 12000m),
+                Item(ShopItem.LeatherBag, ShopCategory.Equipment, 150m, 1),
+                Item(ShopItem.SteelTeeth, ShopCategory.Equipment, 1500m, 2),
+                Item(ShopItem.WheelShoes, ShopCategory.Equipment, 11400m, 3),
+                Item(ShopItem.HoneyRoad, ShopCategory.Map, 5300m, 3),
+                Item(ShopItem.SecondHole, ShopCategory.Map, 4900m, 4),
+                Item(ShopItem.Slide, ShopCategory.Map, 15000m, 4),
                 new ShopItemSpec
                 {
-                    Item = ShopItem.Bargain, Category = ShopCategory.Rule, FirstCost = 500m, CostGrowth = 2.7m,
-                    MaxCount = 5
+                    Item = ShopItem.Bargain, Category = ShopCategory.Rule, FirstCost = 230m, CostGrowth = 2.7m,
+                    MaxCount = 5, StageIndex = 2
                 },
-                Item(ShopItem.Ledger, ShopCategory.Rule, 200m),
-                Item(ShopItem.GoldenOrder, ShopCategory.Rule, 2000m),
-                Item(ShopItem.BottomDeal, ShopCategory.Rule, 5000m)
+                Item(ShopItem.Ledger, ShopCategory.Rule, 600m, 2),
+                Item(ShopItem.GoldenOrder, ShopCategory.Rule, 1300m, 2),
+                Item(ShopItem.BottomDeal, ShopCategory.Rule, 1700m, 2)
             },
             Tuning = CreateTuning()
         };
+    }
+
+    // 다섯 구역을 모두 열어 구역 때문에 막히는 물건이 없는 가게다.
+    public static BlackMarket CreateMarket(HeistPriceTable prices, Random random)
+    {
+        Turf turf = new(prices.Stages);
+        turf.Restore(prices.Stages.Count - 1);
+
+        return new BlackMarket(prices.ShopItems, turf, random);
     }
 
     private static Dictionary<HeistPurchase, PurchaseSpec> CreatePurchases()
     {
         return new Dictionary<HeistPurchase, PurchaseSpec>
         {
-            { HeistPurchase.Worker, Purchase(4m, 1.2m, 28, 0) },
-            { HeistPurchase.Collector, Purchase(130m, 2.5m, 5, 1) },
-            { HeistPurchase.Soldier, Purchase(300m, 1.25m, 10, 2) },
-            { HeistPurchase.HoneyPot, Purchase(300m, 1.6m, 5, 2) },
-            { HeistPurchase.Winged, Purchase(2000m, 1.3m, 8, 3) },
-            { HeistPurchase.Jaw, Purchase(25m, 1.8m, 8, 0) },
-            { HeistPurchase.Walk, Purchase(35m, 2m, 6, 0) },
-            { HeistPurchase.Mouth, Purchase(90m, 3m, 5, 0) },
-            { HeistPurchase.Crit, Purchase(80m, 2m, 5, 1) },
-            { HeistPurchase.HoleWidth, Purchase(30m, 3.2m, 6, 0) },
-            { HeistPurchase.Errand, Purchase(600m, 1m, 1, 2) },
-            { HeistPurchase.Boss, Purchase(6000m, 1m, 1, 3) }
+            { HeistPurchase.Worker, Purchase(4m, 1.15m, 17, 0) },
+            { HeistPurchase.Collector, Purchase(4800m, 3m, 2, 4) },
+            { HeistPurchase.Soldier, Purchase(1600m, 1.4m, 4, 2) },
+            { HeistPurchase.HoneyPot, Purchase(280m, 3.6m, 3, 1) },
+            { HeistPurchase.Winged, Purchase(9000m, 1.6m, 3, 3) },
+            { HeistPurchase.Jaw, Purchase(5m, 14m, 2, 0) },
+            { HeistPurchase.Walk, Purchase(17000m, 2.4m, 2, 3) },
+            { HeistPurchase.Mouth, Purchase(250m, 2.5m, 2, 1) },
+            { HeistPurchase.Crit, Purchase(6m, 6m, 2, 0) },
+            { HeistPurchase.HoleWidth, Purchase(90m, 4m, 3, 1) },
+            { HeistPurchase.Errand, Purchase(600m, 3m, 4, 2) },
+            { HeistPurchase.Boss, Purchase(10000m, 1m, 1, 4) }
         };
     }
 
@@ -75,15 +85,16 @@ public static class HeistTestPrices
     {
         return new HeistTuning
         {
-            StartingWorkerCount = 2, PlaceIntervalSeconds = 0.15, JawSpeedPerLevel = 0.2, WalkSpeedPerLevel = 0.17,
-            CritChancePerLevel = 0.05, CritMultiplier = 3, SoldierBiteAmount = 4, SoldierBiteTimeRatio = 1.6,
-            WingedWalkTimeRatio = 0.4, HoneyRoadSpeedRatio = 1.25, HolePerSecond = 1.5, HoleWidthRate = 1,
-            HoneyPotRate = 0.6, SecondHoleRate = 1.5, HoleBacklogLimit = 3, CollectorPiecesPerSecond = 4.8m,
-            BargainRatePerCount = 0.1m, BagBiteAmount = 1, SteelTeethBiteAmount = 1,
-            WheelShoesWalkTimeRatio = 0.5, SlideWalkRatio = 0.5, SlideRollSeconds = 1.2, TheftsToGold = 3,
+            StartingWorkerCount = 2, PlaceIntervalSeconds = 0.15, ErrandRestSeconds = new[] { 8d, 5d, 3d, 1.5d },
+            JawSpeedPerLevel = 1.2, WalkSpeedPerLevel = 0.3,
+            CritChancePerLevel = 0.075, CritMultiplier = 3, SoldierBiteAmount = 3, SoldierBiteTimeRatio = 0.5,
+            WingedWalkTimeRatio = 0.25, HoneyRoadSpeedRatio = 2.5, HolePerSecond = 1, HoleWidthRate = 1,
+            HoneyPotRate = 1.3, SecondHoleRate = 1.5, HoleBacklogLimit = 3, CollectorPiecesPerSecond = 70m,
+            BargainRatePerCount = 0.1m, BagBiteAmount = 1, SteelTeethBiteAmount = 3,
+            WheelShoesWalkTimeRatio = 0.3, SlideWalkRatio = 0.5, SlideRollSeconds = 1.2, TheftsToGold = 3,
             GoldenPriceRatio = 3m, CarriesToEvolve = 7, SugarWalkSpeedRatio = 1.3,
             StickyBiteAmount = 1, MerchantLiftRatio = 3, IronJawBiteTimeRatio = 0.5, LiftStrength = 1,
-            SoldierLiftStrength = 4, LiftStrengthPerMouth = 0.5, LiftStartSeconds = 1.2, LiftWalkRatio = 1.5,
+            SoldierLiftStrength = 4, LiftStrengthPerMouth = 0.8, LiftStartSeconds = 1.2, LiftWalkRatio = 1.5,
             AromaRadius = 3, AromaSpeedRatio = 1.6, HoneyRadius = 3, HoneySeconds = 8, HoneySpeedRatio = 1.5,
             BossDelaySeconds = 1, TributePeriodSeconds = 30, TributeCostRatio = 0.05m, SafeInterestRatio = 0.1m,
             CapoMergeCount = 5, CapoLimit = 5, CapoWorkRatio = 6, CapoNearBiteRatio = 1.25,
@@ -141,8 +152,11 @@ public static class HeistTestPrices
         };
     }
 
-    private static ShopItemSpec Item(ShopItem item, ShopCategory category, decimal cost)
+    private static ShopItemSpec Item(ShopItem item, ShopCategory category, decimal cost, int stageIndex)
     {
-        return new ShopItemSpec { Item = item, Category = category, FirstCost = cost };
+        return new ShopItemSpec
+        {
+            Item = item, Category = category, FirstCost = cost, StageIndex = stageIndex
+        };
     }
 }

@@ -79,8 +79,11 @@ public class HeistGameTests
         }
     }
 
+    // 줍는 규칙만 보므로 두 번째 구역에서 바로 산다.
     private HeistGame CreateGameWithCollector()
     {
+        _prices.Purchases[HeistPurchase.Collector].StageIndex = 1;
+        _prices.Purchases[HeistPurchase.Collector].FirstCost = 130m;
         HeistGame game = CreateGame();
         Earn(game, 20m);
         game.ExpandStage();
@@ -106,7 +109,7 @@ public class HeistGameTests
     {
         HeistGame game = CreateGame();
 
-        Run(game, 4.0);
+        Run(game, 5.8);
         Assert.That(game.Loots[0].RemainingPieces, Is.LessThan(12));
         Assert.That(game.GroundMoney.Amount, Is.Zero);
 
@@ -206,11 +209,11 @@ public class HeistGameTests
 
         Run(game, 1.0);
         Assert.That(game.Balance.Amount, Is.EqualTo(balance));
-        Assert.That(game.CollectorAllowance, Is.EqualTo(4.8m * game.ReferenceAmount));
+        Assert.That(game.CollectorAllowance, Is.EqualTo(70m * game.ReferenceAmount));
 
         Run(game, 10.0);
         Assert.That(game.Balance.Amount, Is.EqualTo(balance));
-        Assert.That(game.CollectorAllowance, Is.EqualTo(3m * 4.8m * game.ReferenceAmount));
+        Assert.That(game.CollectorAllowance, Is.EqualTo(3m * 70m * game.ReferenceAmount));
     }
 
     [Test]
@@ -236,14 +239,14 @@ public class HeistGameTests
     public void HoneyPotShareFollowsHoleRate()
     {
         CrewLevels levels = new(_prices.Purchases);
-        CrewStats stats = new(_prices, levels, new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
+        CrewStats stats = new(_prices, levels, HeistTestPrices.CreateMarket(_prices, new Random(1)), new Random(1));
 
         Assert.That(stats.CalculateHoneyPotShare(false), Is.Zero);
 
         levels.Add(HeistPurchase.HoneyPot);
         levels.Add(HeistPurchase.HoleWidth);
 
-        Assert.That(stats.CalculateHoneyPotShare(false), Is.EqualTo(0.6 / 2.6).Within(0.0001));
+        Assert.That(stats.CalculateHoneyPotShare(false), Is.EqualTo(1.3 / 3.3).Within(0.0001));
         Assert.That(stats.CalculateHoneyPotShare(true), Is.EqualTo(1d));
     }
 
@@ -294,7 +297,7 @@ public class HeistGameTests
     }
 
     [Test]
-    public void LootIsPlacedByItselfOnlyWithErrand()
+    public void ErrandRestsWhileEveryAntHasBiteSpot()
     {
         _prices.Purchases[HeistPurchase.Errand].FirstCost = 0m;
         _prices.Purchases[HeistPurchase.Errand].StageIndex = 0;
@@ -305,8 +308,8 @@ public class HeistGameTests
         Assert.That(game.Loots.Count, Is.EqualTo(1));
 
         game.Buy(HeistPurchase.Errand);
-        Run(game, 3.0);
-        Assert.That(game.FreeCells, Is.Zero);
+        Run(game, 0.2);
+        Assert.That(game.ErrandPlacedCount, Is.Zero, "무는 자리가 넉넉하면 쉰다");
     }
 
     // 장물이 없어질 때까지 줍지 않고, 끝에 모두 주운 뒤 돈을 남김없이 쓴 판이다.
@@ -535,38 +538,38 @@ public class HeistGameTests
 
         game.Advance(0.1);
 
-        Assert.That(game.Loots[0].LiftRemainingSeconds, Is.EqualTo(1.2 + (1.4 * 1.5 * 0.6)).Within(0.001));
-        Assert.That(game.Loots[1].LiftRemainingSeconds, Is.EqualTo(1.2 + (1.4 * 1.5 * 3.5)).Within(0.001));
+        Assert.That(game.Loots[0].LiftRemainingSeconds, Is.EqualTo(1.2 + (1 * 1.5 * 0.6)).Within(0.001));
+        Assert.That(game.Loots[1].LiftRemainingSeconds, Is.EqualTo(1.2 + (1 * 1.5 * 3.5)).Within(0.001));
     }
 
     [Test]
     public void RuleSlotDrawsAmongRemainingRules()
     {
-        HeistGame game = CreateGame();
-        ShopItem first = game.Market.FindOffer(ShopCategory.Rule).Value;
+        BlackMarket market = HeistTestPrices.CreateMarket(_prices, new Random(1));
+        ShopItem first = market.FindOffer(ShopCategory.Rule).Value;
         int bargainCount = 0;
 
-        while (game.Market.FindOffer(ShopCategory.Rule) is ShopItem offer)
+        while (market.FindOffer(ShopCategory.Rule) is ShopItem offer)
         {
             bargainCount += offer == ShopItem.Bargain ? 1 : 0;
-            game.Market.Take(ShopCategory.Rule);
+            market.Take(ShopCategory.Rule);
         }
 
         Assert.That(bargainCount, Is.EqualTo(5));
-        Assert.That(Enumerable.Range(0, 40).Select(seed => new BlackMarket(_prices.ShopItems, new Random(seed))
+        Assert.That(Enumerable.Range(0, 40).Select(seed => HeistTestPrices.CreateMarket(_prices, new Random(seed))
             .FindOffer(ShopCategory.Rule)).Distinct().Count(), Is.GreaterThan(1), $"첫 진열 {first}");
     }
 
     [Test]
     public void EquipmentAndMapFollowFixedOrder()
     {
-        BlackMarket market = CreateGame().Market;
+        BlackMarket market = HeistTestPrices.CreateMarket(_prices, new Random(1));
 
         market.Take(ShopCategory.Equipment);
         market.Take(ShopCategory.Equipment);
 
-        Assert.That(market.HasEquipment(ColonyAntKind.Worker, ShopItem.LeatherBag), Is.True);
-        Assert.That(market.HasEquipment(ColonyAntKind.Soldier, ShopItem.SteelTeeth), Is.True);
+        Assert.That(market.GetCount(ShopItem.LeatherBag), Is.EqualTo(1));
+        Assert.That(market.GetCount(ShopItem.SteelTeeth), Is.EqualTo(1));
         Assert.That(market.FindOffer(ShopCategory.Equipment), Is.EqualTo(ShopItem.WheelShoes));
         Assert.That(market.FindOffer(ShopCategory.Map), Is.EqualTo(ShopItem.HoneyRoad));
     }

@@ -13,6 +13,7 @@ public class TurfWarTests
     {
         _prices = HeistTestPrices.Create();
         _prices.Tuning.CardFirstPieces = 1000000; // 카드 화면이 판을 멈추지 않게 한다
+        _prices.Stages[1].OwnerStrength = 10; // 힘을 견주는 규칙만 보므로 값을 맞춰도 바뀌지 않게 한다
     }
 
     private static HeistAntSnapshot CreateAnt(ColonyAntKind kind, bool isCapo = false)

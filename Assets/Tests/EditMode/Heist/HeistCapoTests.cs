@@ -34,7 +34,7 @@ public class HeistCapoTests
     private CrewStats CreateStats()
     {
         return new CrewStats(_prices, new CrewLevels(_prices.Purchases),
-            new BlackMarket(_prices.ShopItems, new Random(1)), new Random(1));
+            HeistTestPrices.CreateMarket(_prices, new Random(1)), new Random(1));
     }
 
     [Test]

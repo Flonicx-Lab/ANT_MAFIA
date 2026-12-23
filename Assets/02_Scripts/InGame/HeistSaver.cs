@@ -9,7 +9,7 @@ public class HeistSaver : MonoBehaviour
     private HeistProgressRepository _repository;
     private HeistGame _game;
     private int _configVersion;
-    private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int, int) _seenState;
+    private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) _seenState;
     private bool _hasUnsavedChange;
     private bool _isSaving;
     private float _secondsSinceFailure;
@@ -54,7 +54,7 @@ public class HeistSaver : MonoBehaviour
             return;
         }
 
-        (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int, int) state = ReadState();
+        (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) state = ReadState();
 
         if (state != _seenState)
         {
@@ -71,25 +71,11 @@ public class HeistSaver : MonoBehaviour
         _seenState = ReadState();
     }
 
-    private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int, int) ReadState()
+    private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) ReadState()
     {
         return (_game.Balance.Amount, _game.GroundMoney.Amount, _game.Safe.Amount.Amount, _game.StageIndex,
-            _game.Loots.Count, CountMarkedLoots(), _game.ErrandLoot, _game.IsFinished, ReadEquipment(),
+            _game.Loots.Count, CountMarkedLoots(), _game.ErrandLoot, _game.IsFinished,
             _game.Cards.Deck.Revision, _game.Capos.Count);
-    }
-
-    // 장비를 옮기는 데는 돈이 들지 않아 따로 살핀다. 유형마다 한 자리를 쓴다.
-    private int ReadEquipment()
-    {
-        int code = 0;
-
-        for (ColonyAntKind kind = ColonyAntKind.Worker; kind <= ColonyAntKind.Winged; kind++)
-        {
-            ShopItem? item = _game.Market.FindEquipment(kind);
-            code = (code * 10) + (item.HasValue ? (int)item.Value + 1 : 0);
-        }
-
-        return code;
     }
 
     private int CountMarkedLoots()
