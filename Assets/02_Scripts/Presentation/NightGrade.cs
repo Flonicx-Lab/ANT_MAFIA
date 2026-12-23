@@ -6,6 +6,7 @@ using UnityEngine.Rendering.Universal;
 public class NightGrade : MonoBehaviour
 {
     [SerializeField] private UniversalAdditionalCameraData _camera;
+    [SerializeField] private Camera _guideCamera; // 결산보다 뒤에 그려 신문을 덮으므로 함께 끈다
     [SerializeField] private Volume[] _stages; // 구역 순서다. 뒤 구역의 우선순위가 높아 앞 구역 위에 덮인다
     [SerializeField] private GameObject _resultPanel;
 
@@ -14,7 +15,9 @@ public class NightGrade : MonoBehaviour
 
     private void LateUpdate()
     {
-        _camera.renderPostProcessing = !_resultPanel.activeSelf;
+        bool isPlaying = !_resultPanel.activeSelf;
+        _camera.renderPostProcessing = isPlaying;
+        _guideCamera.enabled = isPlaying;
         Volume current = _stages[_stageIndex];
 
         if (current.weight < 1f)

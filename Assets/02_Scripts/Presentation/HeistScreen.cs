@@ -41,9 +41,11 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private LiftTrailView _liftTrail;
     [SerializeField] private MoneyCurtainView _curtain;
     [SerializeField] private HenchmanCrewView _henchmen;
+    [SerializeField] private MoonPhoto _photo;
 
     private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
+    private LootBiteView _moon; // 달이 걸리기 전과 들어간 뒤에는 없다
     private System.Predicate<Loot> _hasFreeSlot;
     private HeistGame _game;
     private HeistPriceTable _prices;
@@ -120,6 +122,7 @@ public class HeistScreen : MonoBehaviour
         _effects.Follow(Time.deltaTime, Ants);
         _beat.Draw(beatLoot, Time.deltaTime);
         _weakSpot.Follow(_game, _lootViews, Time.deltaTime);
+        _photo.Follow(_moon);
     }
 
     private void OnDisable()
@@ -156,7 +159,7 @@ public class HeistScreen : MonoBehaviour
         if (game.IsFinished)
         {
             _finisher.Finish();
-            ShowResult(0f);
+            ShowResult();
         }
     }
 
@@ -215,18 +218,18 @@ public class HeistScreen : MonoBehaviour
     private void OnCoinsMoonPaid()
     {
         _pause.gameObject.SetActive(false);
-        _curtain.Burst(() => ShowResult(MoneyCurtainView.SweepSeconds));
+        _curtain.Burst(ShowResult);
     }
 
     // 상점, 가격표, 카드 칸, 멈춤 단추, 개미 설명은 결산보다 앞에 그려지므로 함께 치운다. 저장 실패 알림은 남긴다.
-    private void ShowResult(float stampDelaySeconds)
+    private void ShowResult()
     {
         _shopPanel.gameObject.SetActive(false);
         _priceTags.SetActive(false);
         _cards.HideSlots();
         _pause.gameObject.SetActive(false);
         _antTip.enabled = false;
-        _result.Show(_game.Ants, _game.Henchmen.Hired, stampDelaySeconds);
+        _result.Show(_game, _photo.Picture);
     }
 
     // 박자를 맞추는 장물은 누르는 것이 박자다. 달은 깃발 없이 바로 든다.
@@ -292,6 +295,7 @@ public class HeistScreen : MonoBehaviour
     private void HangMoon(LootBiteView moon, bool isBuilt)
     {
         _moonBridge.Begin(moon.transform.position, isBuilt);
+        _moon = moon;
         moon.HangOver(_moonBridge);
         _traffic.OpenBridge(_moonBridge);
         moon.Rest();

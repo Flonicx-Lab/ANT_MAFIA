@@ -6,7 +6,7 @@ public class BrushRing
     private const int Segments = 64;
     private const float StrokeGrain = 0.09f;
     private const int Order = 800; // 장물과 개미보다 앞이다
-    private const string LayerName = "TransparentFX"; // 화면 효과가 끝난 뒤에 그려 원의 색을 지킨다
+    private const string LayerName = "TransparentFX"; // 화면 효과 뒤에 그려 원의 색을 지키고, 신문에 실을 사진에는 찍히지 않는다
 
     private readonly LineRenderer _line;
 
