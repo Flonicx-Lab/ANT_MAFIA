@@ -107,9 +107,9 @@ public class HeistScreen : MonoBehaviour
         _aura.Follow(_lootViews, Time.deltaTime);
         _stealCall.Follow(_lootViews);
         LootBiteView beatLoot = _game.BeatLoot == null ? null : FindView(_game.BeatLoot);
-        LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
-        _zone.KeepClear(pressable);
-        _upgradeCall.Follow(pressable != null, Time.deltaTime);
+        bool isStealing = _stealCall.Target != null || beatLoot != null;
+        _zone.SetQuiet(isStealing);
+        _upgradeCall.Follow(isStealing, Time.deltaTime);
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(Ants, _helpers);
         _hideout.Follow(Time.deltaTime);
@@ -172,7 +172,7 @@ public class HeistScreen : MonoBehaviour
         _aura.Begin(game, prices.Tuning);
         _upgradeCall.Begin(game);
         _helpers.Begin(game);
-        _antTip.Begin(prices.Tuning);
+        _antTip.Begin(game, prices.Tuning);
         _hideout.Begin(game, prices);
         _effects.Begin(game, FindView, _hole.transform);
         _cards.Begin(game);

@@ -26,6 +26,7 @@ public class CallView : MonoBehaviour
     [SerializeField] private Material _ringMaterial;
     [SerializeField] private SpriteRenderer _hand;
     [SerializeField] private Vector2 _fingertipOffset; // 손끝이 닿을 때 그림의 가운데 자리다
+    [SerializeField] private bool _isOnButton; // 화면 단추는 손 그림을 가리므로 손끝을 고리의 위 끝에 댄다
     [SerializeField] private TMP_Text _label;
     [SerializeField] private Canvas _canvas;
     [SerializeField] private Color _ringColor = new(1f, 0.16f, 0.12f);
@@ -67,7 +68,7 @@ public class CallView : MonoBehaviour
             ShowRipple(i, point, radius, viewRatio);
         }
 
-        ShowHand(point, viewRatio, hasHand);
+        ShowHand(_isOnButton ? point + (Vector2.up * radius.y) : point, viewRatio, hasHand);
         ShowLabel(point, radius, text);
     }
 
@@ -123,6 +124,7 @@ public class CallView : MonoBehaviour
         float gap = (LabelGapPixels * scale) + half.y;
         float below = _camera.WorldToScreenPoint(point + (Vector2.down * radius.y)).y - gap;
         float handTop = _hand.enabled ? HandTop * _camera.orthographicSize / _homeSize : 0f;
+        handTop += _isOnButton ? radius.y : 0f;
         float above = _camera.WorldToScreenPoint(point + (Vector2.up * Mathf.Max(radius.y, handTop))).y + gap;
         bool isBelow = above + half.y + margin > Screen.height;
         float right = (Screen.width * PlayAreaRatio) - half.x - margin;

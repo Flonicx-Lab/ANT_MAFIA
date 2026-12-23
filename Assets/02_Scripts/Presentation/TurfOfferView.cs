@@ -3,27 +3,24 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 다음 구역의 주인 곁에 두 가지 길을 나란히 보인다. 돈을 주고 넘겨받거나, 개미를 잃고 빼앗는다.
+// 다음 구역을 차지하는 두 단추를 할 수 있을 때만 띄운다. 돈으로 넓히거나, 개미를 잃고 빼앗는다.
 public class TurfOfferView : MonoBehaviour
 {
-    private const float EdgePixels = 22f; // 상점 가장자리의 그림자까지 비운다
-    private const float NeighborGapPixels = 5f;
-    // 고를 수 없는 길은 판까지 어두워져 고를 수 있는 길만 눈에 띈다.
-    private static readonly Color s_dimmed = new(0.42f, 0.34f, 0.36f);
-
     [SerializeField] private Button _buyButton;
-    [SerializeField] private TMP_Text _buyCaption;
+    [SerializeField] private OfferButtonView _buyOffer;
     [SerializeField] private TMP_Text _priceLabel;
     [SerializeField] private Button _seizeButton;
+    [SerializeField] private OfferButtonView _seizeOffer;
     [SerializeField] private TMP_Text _seizeLabel;
-    [SerializeField] private UiPalette _palette;
-    [SerializeField] private RectTransform _shop; // 이 왼쪽까지가 놀이판이다
-    [SerializeField] private RectTransform _neighbor; // 구멍 곁의 단추다. 떠 있는 동안 덮지 않는다
 
     private readonly Vector3[] _corners = new Vector3[4];
+    private StageSpec _shownStage;
 
-    // 눌러야 하는 장물의 화면 자리다. 단추가 덮으면 잘못 사게 되므로 겹치는 동안 숨는다. 없으면 null이다.
-    public Rect? KeptClear { private get; set; }
+    // 훔칠 장물을 부르는 동안이다. 큰 단추를 새로 띄우지 않는다.
+    public bool IsQuiet { get; set; }
+
+    // 두 단추가 다 떠 있어 큰 단추를 더 띄울 수 없다.
+    public bool IsFull => _buyOffer.isActiveAndEnabled && _seizeOffer.isActiveAndEnabled;
 
     public event Action BuyPressed;
     public event Action SeizePressed;
@@ -40,42 +37,40 @@ public class TurfOfferView : MonoBehaviour
         _seizeButton.onClick.RemoveListener(OnSeizeButtonClicked);
     }
 
-    // 상점이나 화면 끝에 걸리지 않게 당겨 놓는다. 자리는 묶음의 위 가운데다.
-    public void Show(StageSpec stage, bool canBuy, bool canSeize, Vector2 screenPoint)
+    public void Show(StageSpec stage, bool canBuy, bool canSeize)
     {
-        var rect = (RectTransform)transform;
-        var size = Vector2.Scale(rect.rect.size, rect.lossyScale);
-        _shop.GetWorldCorners(_corners);
-        float halfWidth = (size.x * 0.5f) + EdgePixels;
-        float right = _corners[0].x - halfWidth;
-        float x = Mathf.Clamp(screenPoint.x, Mathf.Min(FindLeftEdge() + (size.x * 0.5f), right), right);
-        float y = Mathf.Clamp(screenPoint.y, size.y + EdgePixels, Screen.height - EdgePixels);
-        rect.position = new Vector2(x, y);
-        bool isBlocking = KeptClear is Rect area
-            && area.Overlaps(new Rect(x - (size.x * 0.5f), y - size.y, size.x, size.y));
-        gameObject.SetActive(!isBlocking);
+        _buyOffer.Follow(canBuy, IsQuiet);
+        _seizeOffer.Follow(canSeize, IsQuiet);
 
-        _priceLabel.text = $"${stage.ExpandCost:#,##0.##}";
-        _buyButton.image.color = canBuy ? Color.white : s_dimmed;
-        _buyCaption.color = _palette.Find(canBuy ? UiColor.SelectedText : UiColor.LightText);
-        _priceLabel.color = _palette.Find(canBuy ? UiColor.SelectedText : UiColor.Expensive);
-        _seizeLabel.text = $"일개미 {stage.SeizeAntCount}마리를 잃는다";
-        _seizeButton.image.color = canSeize ? Color.white : s_dimmed;
-        _seizeLabel.color = _palette.Find(canSeize ? UiColor.Affordable : UiColor.Expensive);
-    }
-
-    public void Hide() => gameObject.SetActive(false);
-
-    private float FindLeftEdge()
-    {
-        if (!_neighbor.gameObject.activeInHierarchy)
+        if (stage == _shownStage)
         {
-            return EdgePixels;
+            return;
         }
 
-        _neighbor.GetWorldCorners(_corners);
+        _shownStage = stage;
+        _priceLabel.text = new Money(stage.ExpandCost).ToCostText();
+        _seizeLabel.text = $"일개미 {stage.SeizeAntCount}마리를 잃는다";
+    }
 
-        return _corners[2].x + NeighborGapPixels;
+    public void Hide()
+    {
+        _buyOffer.Hide();
+        _seizeOffer.Hide();
+    }
+
+    // 구역 넓히기 단추가 놀이판에서 차지하는 자리다. 떠 있지 않으면 null이다.
+    public Rect? FindBuyArea(Camera camera)
+    {
+        if (!_buyOffer.isActiveAndEnabled)
+        {
+            return null;
+        }
+
+        ((RectTransform)_buyOffer.transform).GetWorldCorners(_corners);
+        Vector2 min = camera.ScreenToWorldPoint(_corners[0]);
+        Vector2 max = camera.ScreenToWorldPoint(_corners[2]);
+
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
     private void OnBuyButtonClicked() => BuyPressed?.Invoke();

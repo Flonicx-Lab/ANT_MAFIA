@@ -3,6 +3,9 @@ using System;
 // 음수가 될 수 없는 금액을 나타낸다.
 public readonly struct Money
 {
+    private const decimal CentsPerDollar = 100m;
+    private const decimal WholeDollarAmount = 100m; // 이 금액부터 센트를 적지 않는다
+
     public decimal Amount { get; }
 
     public Money(decimal amount)
@@ -20,4 +23,24 @@ public readonly struct Money
     public Money Add(Money other) => new Money(Amount + other.Amount);
 
     public Money Subtract(Money other) => new Money(Amount - other.Amount);
+
+    // 내야 하는 돈이다. 살 수 없는 값이 살 수 있어 보이지 않게 올린다.
+    public string ToCostText()
+    {
+        decimal shown = Amount >= WholeDollarAmount
+            ? Math.Ceiling(Amount)
+            : Math.Ceiling(Amount * CentsPerDollar) / CentsPerDollar;
+
+        return $"${shown:#,##0.##}";
+    }
+
+    // 가진 돈이다. 모자란 돈이 넉넉해 보이지 않게 버린다.
+    public string ToOwnedText()
+    {
+        decimal shown = Amount >= WholeDollarAmount
+            ? Math.Floor(Amount)
+            : Math.Floor(Amount * CentsPerDollar) / CentsPerDollar;
+
+        return $"${shown:#,##0.##}";
+    }
 }

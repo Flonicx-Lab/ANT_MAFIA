@@ -27,6 +27,7 @@ public class AntTipView : MonoBehaviour
     private readonly List<RaycastResult> _hits = new();
     private PointerEventData _pointerData;
     private HeistTuning _tuning;
+    private CapoRanks _capos;
     private Component _shown;
     private SortingGroup _shownSorting;
     private AntEvolution _writtenEvolution;
@@ -48,8 +49,9 @@ public class AntTipView : MonoBehaviour
         Hide();
     }
 
-    public void Begin(HeistTuning tuning)
+    public void Begin(HeistGame game, HeistTuning tuning)
     {
+        _capos = game.Capos;
         _tuning = tuning;
         Hide();
     }
@@ -222,7 +224,9 @@ public class AntTipView : MonoBehaviour
         _isWrittenCapo = ant.IsCapo;
         // 무슨 개미인지가 먼저 보이게 이름만 키우고 금빛으로 적는다.
         string name = ant.IsCapo ? AntGuide.CapoName : AntGuide.FindName(ant.Type);
-        string job = ant.IsCapo ? AntGuide.DescribeCapo(_tuning) : AntGuide.DescribeJob(ant.Type, _tuning);
+        string job = ant.IsCapo
+            ? $"{AntGuide.DescribeCapo(_tuning)}\n지금 간부는 {_capos.Limit}마리 가운데 {_capos.Count}마리다"
+            : AntGuide.DescribeJob(ant.Type, _tuning);
         string text = HideoutTipView.Compose(name, job);
 
         if (ant.Evolution != AntEvolution.None)
