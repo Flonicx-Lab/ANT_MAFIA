@@ -13259,47 +13259,47 @@ MonoBehaviour:
   _button: {fileID: 1301486743}
   _sounds:
   - Name: SFX_Click
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: d7f240fc3e2826542a30cbb5bc101886, type: 3}
     Volume: 0.4
     GapSeconds: 0
     IsVaried: 0
   - Name: SFX_Buy
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: daeeca90ca94b7040a54102cbbdeb9e2, type: 3}
     Volume: 0.5
     GapSeconds: 0
     IsVaried: 0
   - Name: SFX_Land
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 41f8c492d6fdbc44d92f332f9f96fbdc, type: 3}
     Volume: 0.6
     GapSeconds: 0.1
     IsVaried: 1
   - Name: SFX_Bite
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: b47e7307a8527e945a29c1c76fc91c85, type: 3}
     Volume: 0.2
     GapSeconds: 0.25
     IsVaried: 1
   - Name: SFX_Lock
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: f602fc15f4b26874894c7d22034b214a, type: 3}
     Volume: 0.3
     GapSeconds: 0.25
     IsVaried: 1
   - Name: SFX_LockOpen
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 4593bfcb71bdc794e8ed07456740e4ea, type: 3}
     Volume: 0.8
     GapSeconds: 0
     IsVaried: 0
   - Name: SFX_Deliver
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 7d1cde20da938b1439cde8d6515501d4, type: 3}
     Volume: 0.2
     GapSeconds: 0.25
     IsVaried: 1
   - Name: SFX_PickUp
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 3c4c4d7ba4dc9df488248233f1c7b52d, type: 3}
     Volume: 0.35
     GapSeconds: 0.1
     IsVaried: 1
   - Name: SFX_Signal
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 3116a5feaec30e7498389078f0a86f81, type: 3}
     Volume: 0.7
     GapSeconds: 0
     IsVaried: 0
@@ -13314,22 +13314,22 @@ MonoBehaviour:
     GapSeconds: 0
     IsVaried: 0
   - Name: SFX_Thump
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 330c807c9bece6c418b004a98b4817b0, type: 3}
     Volume: 1
     GapSeconds: 0
     IsVaried: 0
   - Name: SFX_Fight
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 9262055affea45d47b5a4006f3f23f55, type: 3}
     Volume: 1
     GapSeconds: 0
     IsVaried: 0
   - Name: SFX_Crew
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: b65796a901f03714286601f52f9c5c5d, type: 3}
     Volume: 0.5
     GapSeconds: 0.1
     IsVaried: 0
   - Name: SFX_Card
-    Clip: {fileID: 0}
+    Clip: {fileID: 8300000, guid: 59f176ef43c3cc84e85d3818b1a31338, type: 3}
     Volume: 0.5
     GapSeconds: 0.1
     IsVaried: 0
