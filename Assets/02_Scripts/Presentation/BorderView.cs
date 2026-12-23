@@ -18,12 +18,15 @@ public class BorderView : MonoBehaviour
     [SerializeField] private Transform[] _pieces; // 원점은 땅에 닿는 밑면이다. 첫 자식이 그림자, 둘째가 그림이다
     [SerializeField] private Vector2[] _edge; // 두 땅이 갈리는 선이다. 위에서 아래 순서다
     [SerializeField] private Transform _tagAnchor;
+    [SerializeField] private Vector2 _tagSize; // 이 구역을 볼 때 상납금 쪽지가 덮는 땅의 크기다
     [SerializeField] private SortingGroup _sorting;
 
     private readonly List<(ExtraAnt Ant, int Piece, float Shift)> _carriers = new();
     private Vector3[] _homes;
 
     public Vector2 TagPoint => _tagAnchor.position;
+
+    public Rect TagArea => new(TagPoint - (_tagSize * 0.5f), _tagSize);
 
     // 그 높이에서 두 땅이 갈리는 가로 자리다. 어두운 덮개와 장물 자리가 이 선을 따른다.
     public float FindEdgeX(float y)

@@ -1,10 +1,11 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // 맵에 붙는 값표 하나의 값, 색, 자리를 보여 주고 눌림을 알린다. 화면 UI라서 멀어져도 작아지지 않는다.
-public class PriceTagView : MonoBehaviour
+public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Button _button;
     [SerializeField] private TMP_Text _priceLabel;
@@ -20,6 +21,9 @@ public class PriceTagView : MonoBehaviour
 
     public bool IsAffordable { get; private set; }
 
+    // 마우스가 올라와 있다.
+    public bool IsPointed { get; private set; }
+
     private void OnEnable()
     {
         _button.onClick.AddListener(OnButtonClicked);
@@ -28,7 +32,12 @@ public class PriceTagView : MonoBehaviour
     private void OnDisable()
     {
         _button.onClick.RemoveListener(OnButtonClicked);
+        IsPointed = false;
     }
+
+    public void OnPointerEnter(PointerEventData eventData) => IsPointed = true;
+
+    public void OnPointerExit(PointerEventData eventData) => IsPointed = false;
 
     public void Show(decimal cost, bool isAffordable, Vector2 screenPoint)
     {

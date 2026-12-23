@@ -77,8 +77,12 @@ public class LootPlacement : MonoBehaviour
 
     private bool IsFree(Vector2 point, Vector2 size, IReadOnlyList<LootBiteView> others, ZoneView zone)
     {
+        var seen = Vector2.Scale(size, new Vector2(WidthShare, DepthShare));
+        var area = new Rect(point - new Vector2(seen.x * 0.5f, 0f), seen);
+
         if (point.x + (size.x * 0.5f) > zone.FindOpenRight(point.y + (size.y * EdgeHeightRatio)) - BorderGap
-            || _goods.Covers(point, size))
+            || _goods.Covers(point, size)
+            || zone.HidesOwner(area))
         {
             return false;
         }

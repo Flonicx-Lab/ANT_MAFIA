@@ -29,12 +29,13 @@ public class HideoutView : MonoBehaviour
     [Header("직원 사기와 장물 고르기")]
     [SerializeField] private ClickArea _errandArea;
     [SerializeField] private ClickArea _bossArea;
-    [SerializeField] private Transform _errandTop; // 값표와 풍선이 붙는 곳이다
+    [SerializeField] private Transform _errandTop; // 값표가 걸리는 못이다
     [SerializeField] private Transform _bossTop;
     [SerializeField] private PriceTagView _errandTag;
     [SerializeField] private PriceTagView _bossTag;
     [SerializeField] private GameObject _orderNote; // 벽에 꽂은 주문서다
     [SerializeField] private SpriteRenderer _orderIcon;
+    [SerializeField] private SpriteRenderer _parcel; // 심부름꾼이 책상에서 싸는, 다음에 놓을 장물이다
     [SerializeField] private GameObject _restingMark;
     [SerializeField] private Sprite[] _orderIcons; // LootKind 순서다
 
@@ -44,7 +45,6 @@ public class HideoutView : MonoBehaviour
     private void OnEnable()
     {
         _errandArea.Pressed += OnErrandAreaPressed;
-        _bossArea.Pressed += OnBossAreaPressed;
         _errandTag.Pressed += OnErrandTagPressed;
         _bossTag.Pressed += OnBossTagPressed;
         _safe.Pressed += OnSafePressed;
@@ -53,7 +53,6 @@ public class HideoutView : MonoBehaviour
     private void OnDisable()
     {
         _errandArea.Pressed -= OnErrandAreaPressed;
-        _bossArea.Pressed -= OnBossAreaPressed;
         _errandTag.Pressed -= OnErrandTagPressed;
         _bossTag.Pressed -= OnBossTagPressed;
         _safe.Pressed -= OnSafePressed;
@@ -70,7 +69,7 @@ public class HideoutView : MonoBehaviour
         _shelf.Begin(game);
         _errandSpot.Begin(HasStaff(HeistPurchase.Errand));
         _bossSpot.Begin(HasStaff(HeistPurchase.Boss));
-        _desk.Begin(_errandSpot.IsFilled || _bossSpot.IsFilled);
+        _desk.Begin(_errandSpot.IsFilled);
         _rackSpot.Begin(_rack.HasGear);
         _safeSpot.Begin(game.StageIndex > 0);
         _shelfSpot.Begin(_shelf.HasTrophy);
@@ -82,7 +81,7 @@ public class HideoutView : MonoBehaviour
     {
         _errandSpot.Follow(HasStaff(HeistPurchase.Errand));
         _bossSpot.Follow(HasStaff(HeistPurchase.Boss));
-        _desk.Follow(_errandSpot.IsFilled || _bossSpot.IsFilled);
+        _desk.Follow(_errandSpot.IsFilled);
 
         if (_errandSpot.IsFilled)
         {
@@ -106,21 +105,10 @@ public class HideoutView : MonoBehaviour
 
     private void OnErrandAreaPressed()
     {
-        if (!HasStaff(HeistPurchase.Errand))
-        {
-            _game.Buy(HeistPurchase.Errand);
-            return;
-        }
-
-        if (!_game.IsFinished)
+        if (_errandSpot.IsFilled && !_game.IsFinished)
         {
             _game.SelectNextErrandLoot();
         }
-    }
-
-    private void OnBossAreaPressed()
-    {
-        _game.Buy(HeistPurchase.Boss);
     }
 
     private void OnErrandTagPressed()
@@ -153,10 +141,12 @@ public class HideoutView : MonoBehaviour
         _orderNote.SetActive(_errandSpot.IsFilled);
         _restingMark.SetActive(order == null);
         _orderIcon.enabled = order.HasValue;
+        _parcel.enabled = order.HasValue && _errandSpot.IsFilled;
 
         if (order.HasValue)
         {
             _orderIcon.sprite = _orderIcons[(int)order.Value];
+            _parcel.sprite = _orderIcon.sprite;
         }
     }
 
@@ -187,19 +177,19 @@ public class HideoutView : MonoBehaviour
 
     private string FindTip(out Transform target)
     {
-        if (_errandArea.IsPointed(_camera))
+        if (_errandTag.IsPointed || (_errandSpot.IsFilled && _errandArea.IsPointed(_camera)))
         {
             target = _errandTop;
             return DescribeStaff(HeistPurchase.Errand);
         }
 
-        if (_bossArea.IsPointed(_camera))
+        if (_bossTag.IsPointed || (_bossSpot.IsFilled && _bossArea.IsPointed(_camera)))
         {
             target = _bossTop;
             return DescribeStaff(HeistPurchase.Boss);
         }
 
-        if (_safe.Area.IsPointed(_camera))
+        if (_safeSpot.IsFilled && _safe.Area.IsPointed(_camera))
         {
             target = _safe.Top;
             return TipBubbleView.Compose("금고", DescribeSafe());
@@ -210,22 +200,12 @@ public class HideoutView : MonoBehaviour
 
     private string DescribeSafe()
     {
-        if (_game.StageIndex == 0)
-        {
-            return "구역을 차지하면 상납금 시작";
-        }
-
         return $"{_prices.Tuning.TributePeriodSeconds:0}초마다 차지한 구역의 상납금\n"
             + $"금고에 남긴 상납금의 이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%\n클릭: 모두 꺼내기";
     }
 
     private string DescribeStaff(HeistPurchase staff)
     {
-        if (_game.Levels.CheckOffer(staff, _game.StageIndex) == HeistFailure.NotUnlocked)
-        {
-            return ShopRowContent.DescribeStageLock(_prices.Purchases[staff].StageIndex);
-        }
-
         string job = AntGuide.DescribeJob(staff, _prices.Tuning);
 
         if (staff == HeistPurchase.Errand && HasStaff(staff))
