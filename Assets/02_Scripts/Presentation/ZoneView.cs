@@ -45,9 +45,9 @@ public class ZoneView : MonoBehaviour
 
     public bool CanWidenHole => _holeTag.isActiveAndEnabled && _holeTag.IsAffordable;
 
-    // 다음 구역 주인의 입이다. 다 열었으면 화면 오른쪽 밖에서 소리친다.
-    public Vector2 OwnerMouthPoint => HasNextStage
-        ? _owners[_game.StageIndex].MouthPoint
+    // 다음 구역 주인의 말풍선이 붙는 자리다. 다 열었으면 화면 오른쪽 밖에서 소리친다.
+    public Vector2 OwnerCryPoint => HasNextStage
+        ? _owners[_game.StageIndex].CryPoint
         : _viewCenter + new Vector2(_cameraSize / _zoom * _camera.aspect, 0f);
 
     private int HoleMaxCount => _prices.Purchases[HeistPurchase.HoleWidth].MaxCount;

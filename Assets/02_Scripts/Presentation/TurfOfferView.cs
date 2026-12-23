@@ -8,12 +8,12 @@ public class TurfOfferView : MonoBehaviour
 {
     private const int CapoIndex = 3; // 개미 칸은 ColonyAntKind 순서이고 간부가 마지막이다
     private const float AbsentAlpha = 0.35f;
-    private const float TailInset = 34f; // 꼬리가 창의 둥근 모서리까지 가지 않게 남기는 폭이다
+    private const float TailInset = 150f; // 주인의 그림자가 탁자 밖으로 나가지 않게 남기는 폭이다
     // 고를 수 없는 길은 판까지 어두워져 고를 수 있는 길만 눈에 띈다.
-    private static readonly Color s_dimmed = new(0.2f, 0.15f, 0.17f);
+    private static readonly Color s_dimmed = new(0.42f, 0.36f, 0.36f);
 
     [SerializeField] private UiPalette _palette;
-    [SerializeField] private RectTransform _tail; // 창의 자리는 그대로이고 꼬리만 주인을 가리킨다
+    [SerializeField] private RectTransform _shadow; // 창의 자리는 그대로이고 주인의 그림자만 주인 쪽에서 드리운다
 
     [Header("상납금")]
     [SerializeField] private Button _tributeButton;
@@ -57,7 +57,7 @@ public class TurfOfferView : MonoBehaviour
     // 열려 있는 동안 매 프레임 불러 돈, 힘, 남은 회복을 고친다.
     public void Show(HeistGame game, Money cost, float ownerScreenX)
     {
-        ShowTail(ownerScreenX);
+        ShowShadow(ownerScreenX);
         ShowTribute(game, cost);
         ShowStrength(game.War);
         ShowAnts(game);
@@ -70,21 +70,20 @@ public class TurfOfferView : MonoBehaviour
 
     private void OnAttackButtonClicked() => AttackPressed?.Invoke();
 
-    private void ShowTail(float ownerScreenX)
+    private void ShowShadow(float ownerScreenX)
     {
         var rect = (RectTransform)transform;
         float reach = (rect.rect.width * 0.5f) - TailInset;
         float x = (ownerScreenX - rect.TransformPoint(rect.rect.center).x) / rect.lossyScale.x;
-        _tail.anchoredPosition = new Vector2(Mathf.Clamp(x, -reach, reach), _tail.anchoredPosition.y);
+        _shadow.anchoredPosition = new Vector2(Mathf.Clamp(x, -reach, reach), _shadow.anchoredPosition.y);
     }
 
     private void ShowTribute(HeistGame game, Money cost)
     {
         bool canPay = game.CanPay(cost);
         ShowButton(_tributeButton, canPay);
-        Color text = _palette.Find(canPay ? UiColor.SelectedText : UiColor.LightText);
-        _tributeCaption.color = text;
-        _priceLabel.color = text;
+        _tributeCaption.color = _palette.Find(UiColor.LightText);
+        _priceLabel.color = _palette.Find(canPay ? UiColor.Affordable : UiColor.Expensive);
         _priceLabel.text = cost.ToCostText();
 
         _shortageLabel.text = canPay ? string.Empty : $"{cost.Subtract(game.Balance).ToCostText()} 모자람";

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 898b6a1129421a444988ae5b4cbecf0a
+guid: c4d870bcb387050479eb700da441b9ab
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 953663108776446690
-    second: Cry_Tail_0
+      213: -1953101332994337810
+    second: Table_Lay_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Cry_Tail_0
+      name: Table_Lay_0
       rect:
         serializedVersion: 2
-        x: 2
+        x: 0
         y: 0
-        width: 50
-        height: 120
+        width: 1280
+        height: 720
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 2eac3027b871c3d00800000000000000
-      internalID: 953663108776446690
+      spriteID: ee3d7848fa035e4e0800000000000000
+      internalID: -1953101332994337810
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Cry_Tail_0: 953663108776446690
+      Table_Lay_0: -1953101332994337810
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
