@@ -11,6 +11,9 @@ Shader "AntMafia/BittenSprite"
         [PerRendererData] _Gold ("Gold", Range(0, 1)) = 0
         [PerRendererData] _Flash ("Flash", Range(0, 1)) = 0
         _InnerTint ("Inner Tint", Color) = (0.74, 0.57, 0.47, 1)
+        _GoldGlow ("Gold Glow", Range(0, 8)) = 0
+        _MoonFace ("Moon Face Light", Range(0, 1)) = 0
+        _MoonGlow ("Moon Limb Glow", Range(0, 8)) = 0
     }
 
     SubShader
@@ -41,6 +44,10 @@ Shader "AntMafia/BittenSprite"
             float _Gold;
             float _Flash;
             half4 _InnerTint;
+            half _GoldGlow;
+            half _MoonFace;
+            half _MoonGlow;
+            half _Moonlight; // 달이 하늘에 걸려 있으면 1, 빠지면 0이다
 
             struct Attributes
             {
@@ -65,6 +72,16 @@ Shader "AntMafia/BittenSprite"
                 return gold + (half3(0.5, 0.42, 0.2) * smoothstep(0.08, 0.0, abs(sweep - 0.5)));
             }
 
+            // 화면이 담는 밝기를 넘겨 번짐이 일게 하는 빛이다.
+            half3 FindGlow(half3 color, float2 uv)
+            {
+                half gold = _Gold > 0.5 ? _GoldGlow * smoothstep(0.45, 0.9, color.g) : 0.0;
+                // 달은 얼굴이 아니라 빛을 받는 가장자리만 넘치게 해 무늬와 급소가 바래지 않는다.
+                half limb = smoothstep(0.28, 0.345, length(uv - 0.5));
+                half moon = _Moonlight * smoothstep(0.5, 0.85, color.g) * lerp(_MoonFace, _MoonGlow, limb);
+                return color * (gold + moon);
+            }
+
             Varyings Vert(Attributes input)
             {
                 Varyings output;
@@ -86,7 +103,9 @@ Shader "AntMafia/BittenSprite"
                 half rim = isOuter ? mask.g : mask.a;
                 color.rgb = lerp(color.rgb, color.rgb * _InnerTint.rgb, smoothstep(0.35, 0.65, rim));
                 color.rgb *= lerp(1.0, half3(0.35, 0.25, 0.2), _Shade);
+                half3 glow = FindGlow(color.rgb, input.uv);
                 color = ApplySceneLight(color, input.lightUV);
+                color.rgb = max(color.rgb, glow); // 등불 곁의 황금도 하얗게 날아가지 않는다
                 color.rgb = lerp(color.rgb, half3(1.0, 0.96, 0.8), _Flash * 0.65);
                 return color;
             }

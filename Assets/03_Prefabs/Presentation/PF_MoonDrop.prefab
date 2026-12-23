@@ -84,6 +84,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 3a18b3f3b6c58d44aa00a77bd8d9d442, type: 3}
+    - target: {fileID: 8661975803620144305, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: ca74f48480f49dd47817a0cae8c8e51f, type: 2}
     - target: {fileID: 8805440143902062149, guid: 8ebe8248a9414a749b99dffd7b25b88c, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.45

@@ -6,6 +6,7 @@ public class BrushRing
     private const int Segments = 64;
     private const float StrokeGrain = 0.09f;
     private const int Order = 800; // 장물과 개미보다 앞이다
+    private const string LayerName = "TransparentFX"; // 화면 효과가 끝난 뒤에 그려 원의 색을 지킨다
 
     private readonly LineRenderer _line;
 
@@ -13,6 +14,7 @@ public class BrushRing
     {
         _line = new GameObject(name).AddComponent<LineRenderer>();
         _line.transform.SetParent(parent, false);
+        _line.gameObject.layer = LayerMask.NameToLayer(LayerName);
         _line.sharedMaterial = material;
         _line.useWorldSpace = true;
         _line.sortingOrder = Order;

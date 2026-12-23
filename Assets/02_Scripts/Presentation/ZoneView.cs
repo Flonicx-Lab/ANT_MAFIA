@@ -18,6 +18,7 @@ public class ZoneView : MonoBehaviour
     private static readonly float[] s_zoomSeconds = { 0f, 1f, 1.1f, 1.2f, 2f };
 
     [SerializeField] private Camera _camera;
+    [SerializeField] private Camera _guideCamera; // 색이 바뀌면 안 되는 박자 원과 금액을 화면 효과 뒤에 그린다
     [SerializeField] private HoleView _hole;
     [SerializeField] private Transform _underground; // 구멍 자리에 둔다. 아래 것들은 화면이 멀어져도 그대로 보인다
     [SerializeField] private BorderView[] _rows; // 구역을 여는 순서다
@@ -29,6 +30,7 @@ public class ZoneView : MonoBehaviour
     [SerializeField] private TurfFightView _fight;
     [SerializeField] private TributeRunnerView _tribute;
     [SerializeField] private LampLights _lamps;
+    [SerializeField] private NightGrade _grade;
     [SerializeField] private PriceTagView _holeTag;
     [SerializeField] private Transform _holeNail; // 상인 옆 벽에서 값표가 걸리는 못이다
 
@@ -74,7 +76,7 @@ public class ZoneView : MonoBehaviour
 
     private void Awake()
     {
-        _view = new ZoneCamera(_camera, _underground);
+        _view = new ZoneCamera(_camera, _guideCamera, _underground);
     }
 
     private void OnEnable()
@@ -154,6 +156,7 @@ public class ZoneView : MonoBehaviour
         _meet.Begin(game, prices);
         _tribute.Begin(game);
         _lamps.Begin(game.StageIndex);
+        _grade.Begin(game.StageIndex);
 
         _fog.Cover(FindRow(game.StageIndex));
         _view.Apply(s_zooms[game.StageIndex]);
@@ -254,6 +257,7 @@ public class ZoneView : MonoBehaviour
         ChooseSpeaker(stageIndex);
 
         _lamps.Light(stageIndex);
+        _grade.Enter(stageIndex, RevealSeconds + s_zoomSeconds[stageIndex]);
         _fog.PrepareReveal(opened, next);
         SoundPlayer.Instance.EnterZone(stageIndex);
 

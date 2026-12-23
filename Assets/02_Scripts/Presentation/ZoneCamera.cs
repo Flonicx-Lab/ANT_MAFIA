@@ -13,6 +13,7 @@ public class ZoneCamera
     private const float PixelsPerUnit = 72f; // 1280x720 기준이다
 
     private readonly Camera _camera;
+    private readonly Camera _guideCamera;
     private readonly Transform _underground; // 구멍 자리에 둔다. 아래 것들은 화면이 멀어져도 그대로 보인다
     private readonly Vector2 _home;
     private readonly float _homeSize;
@@ -39,9 +40,10 @@ public class ZoneCamera
         }
     }
 
-    public ZoneCamera(Camera camera, Transform underground)
+    public ZoneCamera(Camera camera, Camera guideCamera, Transform underground)
     {
         _camera = camera;
+        _guideCamera = guideCamera;
         _underground = underground;
         _home = camera.transform.position;
         _homeSize = camera.orthographicSize;
@@ -116,6 +118,7 @@ public class ZoneCamera
 
         // 흔들린 만큼 다가가, 그림이 없는 화면 밖이 드러나지 않게 한다.
         _camera.orthographicSize = (HalfHeight - ShakeDistance) / closeUp;
+        _guideCamera.orthographicSize = _camera.orthographicSize;
         center += CalculateShake() / closeUp;
         _camera.transform.position = new Vector3(center.x, center.y, _camera.transform.position.z);
     }
