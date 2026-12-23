@@ -6,6 +6,7 @@ using UnityEngine;
 public class AntTraffic
 {
     private const int OrderPerUnit = 100;
+    private const float StartleDistance = 1.2f;
     private const int FlyingOrderBoost = 1500; // 걷는 개미와 장물보다 앞에 그린다
 
     private readonly HeistGame _game;
@@ -134,6 +135,18 @@ public class AntTraffic
 
         _firstIdleCount = 0;
         _secondIdleCount = 0;
+    }
+
+    // 곁에 떨어진 것에 가까운 개미만 움찔한다.
+    public void Startle(Vector2 point)
+    {
+        foreach (HeistAntView ant in _ants)
+        {
+            if (!ant.IsFlying && Vector2.Distance(ant.Foot, point) < StartleDistance)
+            {
+                ant.Startle();
+            }
+        }
     }
 
     public AntTrail FindTrail(Loot loot) => _game.IsSlideLoot(loot) ? _slideTrail : _holeTrail;

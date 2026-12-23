@@ -60,9 +60,9 @@ public class HeistMarketGoodsTests
             _market.Take(ShopCategory.Equipment);
         }
 
-        Assert.That(_stats.RollBiteAmount(worker), Is.EqualTo(2));
-        Assert.That(_stats.RollBiteAmount(soldier), Is.EqualTo(5));
-        Assert.That(_stats.RollBiteAmount(winged), Is.EqualTo(1));
+        Assert.That(_stats.RollBiteAmount(worker, out _), Is.EqualTo(2));
+        Assert.That(_stats.RollBiteAmount(soldier, out _), Is.EqualTo(5));
+        Assert.That(_stats.RollBiteAmount(winged, out _), Is.EqualTo(1));
         Assert.That(_stats.CalculateReturnSeconds(worker, stage), Is.EqualTo(walk).Within(0.001));
         Assert.That(_stats.CalculateReturnSeconds(winged, stage), Is.EqualTo(walk * 0.4 * 0.5).Within(0.001));
         Assert.That(_stats.CalculateCarrySeconds(winged, stage, _prices.Loots[0]), Is.EqualTo(walk * 0.4).Within(0.001));

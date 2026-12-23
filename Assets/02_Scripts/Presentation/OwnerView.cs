@@ -10,6 +10,12 @@ public class OwnerView : MonoBehaviour
     private const float PayHeight = 1.6f;
     private const float NodSeconds = 0.35f;
     private const float NodRatio = 0.14f;
+    private const float StaggerSeconds = 0.3f; // 돈다발의 무게에 휘청하는 시간이다
+    private const float StaggerDegrees = 9f;
+    private const float StaggerDrop = 0.12f;
+    private const float NodDegrees = 7f;
+    private const float LeapHeightRatio = 0.42f; // 먼지 위로 상체가 드러나는 높이다
+    private const float LeapDegrees = 16f;
     private const float LeaveSeconds = 1.1f;
     private const float FleeSeconds = 0.6f;
     private const float HopHeight = 0.22f;
@@ -31,6 +37,8 @@ public class OwnerView : MonoBehaviour
     private bool _isBusy;
 
     public Vector2 Position => transform.position;
+
+    public float Height => _art.bounds.size.y;
 
     public Vector2 HeadPoint => new(_art.bounds.center.x, _art.bounds.max.y);
 
@@ -62,6 +70,7 @@ public class OwnerView : MonoBehaviour
         _isBusy = false;
         transform.position = _home;
         _art.transform.localPosition = _artHome;
+        _art.transform.localRotation = Quaternion.identity;
         _art.flipX = _isArtFacingRight;
         _payment.enabled = false;
         SetOrder(-Mathf.RoundToInt(_home.y * OrderPerUnit));
@@ -86,27 +95,54 @@ public class OwnerView : MonoBehaviour
 
         _payment.transform.localPosition = _paymentHome;
 
-        for (float elapsed = 0f; elapsed < NodSeconds; elapsed += Time.deltaTime)
+        // 묵직한 돈다발에 손이 처지고 몸이 쏠렸다 돌아온다.
+        for (float elapsed = 0f; elapsed < StaggerSeconds; elapsed += Time.deltaTime)
         {
-            Squash(-NodRatio * Mathf.Sin(elapsed / NodSeconds * Mathf.PI));
+            float weight = Mathf.Sin(elapsed / StaggerSeconds * Mathf.PI);
+            _payment.transform.localPosition = _paymentHome + (Vector3.down * (StaggerDrop * weight));
+            Lean(StaggerDegrees * weight);
             yield return null;
         }
+
+        _payment.transform.localPosition = _paymentHome;
+
+        for (float elapsed = 0f; elapsed < NodSeconds; elapsed += Time.deltaTime)
+        {
+            float nod = Mathf.Sin(elapsed / NodSeconds * Mathf.PI);
+            Squash(-NodRatio * nod);
+            Lean(NodDegrees * nod);
+            yield return null;
+        }
+
+        Lean(0f);
 
         yield return LeaveRoutine(exitX, LeaveSeconds);
     }
 
-    // 먼지 속에서 맞는 동안 부른다.
-    public void Shake()
+    // 먼지 속에서 맞는 동안 부른다. leap은 먼지 위로 튀어나온 정도이고 부호는 기우는 쪽이다.
+    public void Shake(float leap)
     {
         _isBusy = true;
         SetOrder(FrontOrder);
-        _art.transform.localPosition = _artHome + (Vector3.right * (Mathf.Sin(Time.time * ShakeSpeed) * ShakeDistance));
+        float height = Height * LeapHeightRatio * Mathf.Abs(leap) / transform.lossyScale.y;
+        _art.transform.localPosition = _artHome
+            + new Vector3(Mathf.Sin(Time.time * ShakeSpeed) * ShakeDistance, height, 0f);
+        Lean(LeapDegrees * leap);
+    }
+
+    // 몸에 매달린 자리다. 왼쪽 아래가 0, 오른쪽 위가 1이다.
+    public Vector2 FindClingPoint(Vector2 ratio)
+    {
+        Bounds bounds = _art.bounds;
+
+        return (Vector2)bounds.min + Vector2.Scale(bounds.size, ratio);
     }
 
     public IEnumerator FleeRoutine(float exitX)
     {
         _isBusy = true;
         _art.transform.localPosition = _artHome;
+        Lean(0f);
 
         yield return LeaveRoutine(exitX, FleeSeconds);
     }
@@ -136,6 +172,8 @@ public class OwnerView : MonoBehaviour
         _art.sortingOrder = order;
         _payment.sortingOrder = order + 1;
     }
+
+    private void Lean(float degrees) => _art.transform.localRotation = Quaternion.Euler(0f, 0f, degrees);
 
     // 원점이 발바닥이라 눌려도 바닥에서 뜨지 않는다.
     private void Squash(float ratio)

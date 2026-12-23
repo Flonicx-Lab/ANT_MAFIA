@@ -9,8 +9,8 @@ public class CapoMergeView : MonoBehaviour
     private const float RingWidth = 0.45f;
     private const float RingHeight = 0.16f;
     private const float DustLift = 0.32f; // 발이 아니라 몸을 덮는다
-    private const float DustSize = 1.4f;
-    private const float DustGrowth = 0.6f;
+    private const float DustSize = 0.84f; // 간부 한 마리만 덮는다
+    private const float DustGrowth = 0.36f;
     private const int JoinerOrder = 1750; // 걷는 개미와 장물보다 앞이다
     private const int DustOrder = 1800;
 

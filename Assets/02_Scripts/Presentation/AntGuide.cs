@@ -35,16 +35,17 @@ public static class AntGuide
         };
     }
 
-    public static string FindName(ColonyAntKind kind)
+    public static HeistPurchase FindType(ColonyAntKind kind)
     {
         return kind switch
         {
-            ColonyAntKind.Worker => FindName(HeistPurchase.Worker),
-            ColonyAntKind.Soldier => FindName(HeistPurchase.Soldier),
-            ColonyAntKind.Winged => FindName(HeistPurchase.Winged),
-            _ => null
+            ColonyAntKind.Soldier => HeistPurchase.Soldier,
+            ColonyAntKind.Winged => HeistPurchase.Winged,
+            _ => HeistPurchase.Worker
         };
     }
+
+    public static string FindName(ColonyAntKind kind) => FindName(FindType(kind));
 
     public static string DescribeCapo(HeistTuning tuning)
     {

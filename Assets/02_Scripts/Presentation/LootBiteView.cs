@@ -10,6 +10,11 @@ public class LootBiteView : MonoBehaviour
     private const float PressMargin = 0.1f;
     private const float InnerLagRatio = 0.3f; // 속은 겉보다 이만큼 늦게 파인다
     private const int RestoredBiteCount = 3;
+    private const float PushDistance = 0.02f; // 개미 한 마리가 미는 거리다
+    private const float LongestPush = 0.03f;
+    private const float PushStiffness = 420f;
+    private const float PushDamping = 20f; // 뜯기는 순간 한 번 튕겨 돌아올 만큼 덜 죽인다
+    private const float LongestPushStep = 0.03f;
     private const float MoonShownRatio = 0.5f; // 달은 이보다 얇게 파이면 달로 알아보이지 않는다
     private static readonly int s_biteMaskId = Shader.PropertyToID("_BiteMask");
     private static readonly int s_goldId = Shader.PropertyToID("_Gold");
@@ -50,12 +55,18 @@ public class LootBiteView : MonoBehaviour
     private int _wholeBottom;
     private float _wholeWidth;
     private float _wholeMiddle;
+    private float _pushGoal;
+    private float _pushed; // 개미가 박고 당겨 밀린 거리다. 붙는 자리는 따라가지 않아 개미의 발이 미끄러지지 않는다
+    private float _pushSpeed;
 
     public Loot Loot { get; private set; }
     public LootLiftView Lift => _lift;
     public LootMarkView Mark => _mark;
     public LootLockView Lock => _lock;
     public Sprite CargoArt => Loot.IsGolden ? _goldenCargoArt : _cargoArt;
+
+    // 행운으로 뜯은 금빛 조각이다. 달과 특수한 물건은 없어 null이다.
+    public Sprite GoldenCargoArt => Loot.Kind == LootKind.Moon ? null : _goldenCargoArt;
     public Color CrumbColor => Loot.IsGolden ? s_goldenColor : _crumbColor;
     public float WholeHalfWidth => _wholeSize.x * 0.5f;
     public Vector2 WholeSize => _wholeSize;
@@ -154,7 +165,7 @@ public class LootBiteView : MonoBehaviour
         FitToGround();
     }
 
-    public void Drop() => _drop.Drop();
+    public void Drop(System.Action<LootBiteView> onLanded) => _drop.Drop(() => onLanded(this));
 
     public void Rest() => _drop.Rest();
 
@@ -195,12 +206,13 @@ public class LootBiteView : MonoBehaviour
     {
         Vector2 shrink = RemainingSize / _wholeSize;
         Vector2 goal = (Vector2)transform.position + (_spots.FindGoal(slot) * shrink);
-        Vector2Int cell = ToCell(goal);
+        Vector2 pushed = Vector2.right * _pushed;
+        Vector2Int cell = ToCell(goal + pushed);
         Vector2Int contact = _spots.IsFront(slot)
             ? _shape.FindFrontContact(cell.x, cell.y)
             : _shape.FindSideContact(cell.y, !_spots.IsRightSide(slot));
 
-        return ToWorld(contact);
+        return ToWorld(contact) - pushed;
     }
 
     // 다 뜯겨 작아진 장물도 누를 수 있게 남은 부분을 둘러싼 네모보다 조금 넓게 본다.
@@ -212,12 +224,17 @@ public class LootBiteView : MonoBehaviour
         return Mathf.Abs(gap.x) <= reach.x && Mathf.Abs(gap.y) <= reach.y;
     }
 
+    // 이번 프레임에 개미 한 마리가 박거나 당긴 힘이다. 오른쪽이 1이다.
+    public void Push(float force) => _pushGoal += force * PushDistance;
+
     public void AddBite(Vector2 point) => _bitePoints.Add(point);
 
     // 엔진에 남은 조각이 줄었으면 그만큼 파낸다. 한 번에 여럿이 뜯었으면 문 자리마다 나눠 판다.
     // 통째로 들어간 장물은 남은 조각이 0이 되어도 뜯긴 것이 아니므로 그대로 둔다.
     public void ApplyBites()
     {
+        FollowPush(Mathf.Min(Time.deltaTime, LongestPushStep));
+
         if ((Loot.IsBeingLifted && Loot.RemainingPieces == 0) || _lock != null)
         {
             _bitePoints.Clear();
@@ -248,6 +265,20 @@ public class LootBiteView : MonoBehaviour
         }
 
         _bitePoints.Clear();
+    }
+
+    // 여럿이 물면 힘을 더하되 정한 거리 안에 머문다.
+    private void FollowPush(float deltaSeconds)
+    {
+        float gap = Mathf.Clamp(_pushGoal, -LongestPush, LongestPush) - _pushed;
+        _pushGoal = 0f;
+        _pushSpeed += ((gap * PushStiffness) - (_pushSpeed * PushDamping)) * deltaSeconds;
+        _pushed = Mathf.Clamp(_pushed + (_pushSpeed * deltaSeconds), -LongestPush, LongestPush);
+
+        if (IsLanded && !Loot.IsBeingLifted)
+        {
+            _art.transform.parent.localPosition = Vector3.right * _pushed;
+        }
     }
 
     private void CreateShapes()

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public class PriceTagView : MonoBehaviour
 {
     // 살 수 없는 값표는 판까지 어두워져 살 수 있는 것만 눈에 띈다. 더 밝히면 밝은 판 위의 붉은 값이 흐려진다.
-    private static readonly Color s_dimmed = new(0.22f, 0.17f, 0.19f);
+    private static readonly Color s_dimmed = new(0.2f, 0.15f, 0.17f);
 
     [SerializeField] private Button _button;
     [SerializeField] private TMP_Text _priceLabel;
@@ -55,7 +55,7 @@ public class PriceTagView : MonoBehaviour
 
         Money money = new(cost);
         string price = _isOwned ? money.ToOwnedText() : money.ToCostText();
-        _priceLabel.text = string.IsNullOrEmpty(_caption) ? price : $"<size=62%>{_caption}</size>\n{price}";
+        _priceLabel.text = string.IsNullOrEmpty(_caption) ? price : $"<size=72%>{_caption}</size>\n{price}";
     }
 
     public void Hide() => gameObject.SetActive(false);

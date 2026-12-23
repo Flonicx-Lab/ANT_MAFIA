@@ -27,6 +27,7 @@ public class AntTipView : MonoBehaviour
     private readonly List<RaycastResult> _hits = new();
     private PointerEventData _pointerData;
     private HeistTuning _tuning;
+    private CapoRanks _capos;
     private Component _shown;
     private SortingGroup _shownSorting;
     private AntEvolution _writtenEvolution;
@@ -48,18 +49,19 @@ public class AntTipView : MonoBehaviour
         Hide();
     }
 
-    public void Begin(HeistTuning tuning)
+    public void Begin(HeistGame game, HeistTuning tuning)
     {
+        _capos = game.Capos;
         _tuning = tuning;
         Hide();
     }
 
-    // 개미를 모두 옮긴 뒤에 부른다.
+    // 개미를 모두 옮긴 뒤에 부른다. 꺼져 있으면 결산이 떠 있어 보이지 않는다.
     public void Follow(IReadOnlyList<HeistAntView> ants, HelperCrew helpers)
     {
         Pointer pointer = Pointer.current;
 
-        if (pointer == null)
+        if (pointer == null || !enabled)
         {
             Hide();
             return;
@@ -183,7 +185,7 @@ public class AntTipView : MonoBehaviour
 
         if (view is HeistAntView worker)
         {
-            ant.Type = worker.Type;
+            ant.Type = AntGuide.FindType(worker.Ant.Kind);
             ant.Evolution = worker.ShownEvolution;
             ant.IsCapo = worker.IsCapo;
             ant.Lift = worker.BodyLift;
@@ -222,7 +224,9 @@ public class AntTipView : MonoBehaviour
         _isWrittenCapo = ant.IsCapo;
         // 무슨 개미인지가 먼저 보이게 이름만 키우고 금빛으로 적는다.
         string name = ant.IsCapo ? AntGuide.CapoName : AntGuide.FindName(ant.Type);
-        string job = ant.IsCapo ? AntGuide.DescribeCapo(_tuning) : AntGuide.DescribeJob(ant.Type, _tuning);
+        string job = ant.IsCapo
+            ? $"{AntGuide.DescribeCapo(_tuning)}\n지금 간부는 {_capos.Limit}마리 가운데 {_capos.Count}마리다"
+            : AntGuide.DescribeJob(ant.Type, _tuning);
         string text = HideoutTipView.Compose(name, job);
 
         if (ant.Evolution != AntEvolution.None)

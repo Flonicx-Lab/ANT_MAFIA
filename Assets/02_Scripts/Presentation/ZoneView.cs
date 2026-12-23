@@ -147,6 +147,19 @@ public class ZoneView : MonoBehaviour
         ApplyZoom(_zoom);
     }
 
+    // 구멍에서 시작해 원 하나가 다 보이는 만큼만 다가간다. 아래 끝을 잡아 지하의 상자도 화면에 남긴다.
+    public void CloseUpOnHole(Vector2 center, float radius, float ratio)
+    {
+        float halfHeight = _cameraSize / _zoom;
+        float halfWidth = halfHeight * _camera.aspect;
+        Vector2 focus = new(_hole.transform.position.x, _viewCenter.y - halfHeight);
+        float right = (_viewCenter.x + halfWidth - focus.x) / Mathf.Max(0.01f, center.x + radius - focus.x);
+        float left = (focus.x - _viewCenter.x + halfWidth) / Mathf.Max(0.01f, focus.x - center.x + radius);
+        float top = halfHeight * 2f / Mathf.Max(0.01f, center.y + radius - focus.y);
+        float room = Mathf.Clamp01((Mathf.Min(right, left, top) - 1f) / CloseUpZoom);
+        CloseUp(focus, ratio * room);
+    }
+
     // 장물을 훔치라고 부르는 동안에는 큰 단추를 새로 띄우지 않는다.
     public void SetQuiet(bool isQuiet) => _offer.IsQuiet = isQuiet;
 

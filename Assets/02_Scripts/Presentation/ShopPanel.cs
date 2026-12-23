@@ -6,6 +6,9 @@ using UnityEngine.UI;
 // 보유 돈과 켜진 묶음의 줄을 엔진의 지금 상태에 맞춰 보여 준다.
 public class ShopPanel : MonoBehaviour
 {
+    private const float SwellSeconds = 0.18f;
+    private const float SwellRatio = 0.12f;
+
     [SerializeField] private TMP_Text _balanceLabel;
     [SerializeField] private TMP_Text _debtLabel;
 
@@ -33,6 +36,7 @@ public class ShopPanel : MonoBehaviour
     private int _shownStageIndex;
     private int _shownAntCount;
     private bool _isShownFinished;
+    private float _swellSeconds;
 
     private bool IsOutdated => _shownBalance != _game.Balance.Amount
         || _shownDebt != _game.Debt.Amount
@@ -51,6 +55,13 @@ public class ShopPanel : MonoBehaviour
     // 사기, 놓기, 열기는 모두 돈이나 빈칸을 바꾼다. 줄이 처리한 같은 프레임에 보이도록 늦게 확인한다.
     private void LateUpdate()
     {
+        // 들어온 돈만큼 숫자가 살짝 커졌다 돌아온다.
+        _swellSeconds = _game.Balance.Amount > _shownBalance
+            ? SwellSeconds
+            : Mathf.Max(0f, _swellSeconds - Time.deltaTime);
+        float swell = Mathf.Sin(_swellSeconds / SwellSeconds * Mathf.PI * 0.5f);
+        _balanceLabel.transform.localScale = Vector3.one * (1f + (SwellRatio * swell));
+
         if (IsOutdated)
         {
             Refresh();

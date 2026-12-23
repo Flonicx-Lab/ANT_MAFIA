@@ -148,8 +148,9 @@ public class AntTrail
         }
 
         Vector2 gap = second.Foot + second.Dodge - first.Foot - first.Dodge;
-        float overlapX = BodyWidth - Mathf.Abs(gap.x);
-        float overlapY = BodyHeight - Mathf.Abs(gap.y);
+        float bodyRatio = Mathf.Max(first.BodyRatio, second.BodyRatio);
+        float overlapX = (BodyWidth * bodyRatio) - Mathf.Abs(gap.x);
+        float overlapY = (BodyHeight * bodyRatio) - Mathf.Abs(gap.y);
 
         if (overlapX <= 0f || overlapY <= 0f)
         {

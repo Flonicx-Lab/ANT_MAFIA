@@ -10,16 +10,23 @@ public class BeatLiftView : MonoBehaviour
     private const float RingStartScale = 2.2f;
     private const float RingWidth = 0.09f;
     private const float FlashSeconds = 0.25f;
+    private const float JoltSeconds = 0.24f;
+    private const float JoltHeight = 0.16f;
+    private const float ZoomSeconds = 0.45f;
+    private const float ZoomHoldSeconds = 0.7f; // 돈다발이 솟아 땅에 닿을 때까지다
     private const int RingOrder = 800; // 장물과 개미보다 앞이다
 
+    [SerializeField] private GroundDustView _dust;
+    [SerializeField] private ZoneView _zone;
+    [SerializeField] private PassageView _passage;
     [SerializeField] private Material _ringMaterial;
     [SerializeField] private AudioSource _music;
     [SerializeField] private float _musicBpm = 126f;
     [SerializeField] private float _firstBeatSeconds; // 음원에서 첫 누름을 맞출 자리다
     [SerializeField] private float[] _toleranceSeconds = { 0.2f, 0.18f, 0.16f, 0.14f, 0.12f }; // LootKind 순서다
     [SerializeField] private Color _targetColor = new(1f, 0.95f, 0.8f, 0.9f);
-    [SerializeField] private Color _beatColor = new(1f, 0.75f, 0.2f, 1f);
-    [SerializeField] private Color _hitColor = new(0.45f, 1f, 0.45f, 1f);
+    [SerializeField] private Color _beatColor = new(1f, 0.96f, 0.86f, 0.6f); // 맞춘 원의 금색과 헷갈리지 않게 옅은 크림색이다
+    [SerializeField] private Color _hitColor = new(1f, 0.773f, 0.29f, 1f);
     [SerializeField] private Color _missColor = new(1f, 0.25f, 0.2f, 1f);
 
     private LineRenderer _targetRing;
@@ -29,8 +36,18 @@ public class BeatLiftView : MonoBehaviour
     private BeatJudge _judge;
     private float _flashSeconds;
     private Color _flashColor;
+    private bool _isJolting;
+    private float _joltAge = JoltSeconds;
+    private float _zoomRatio;
+    private float _zoomHold;
+    private Vector2 _zoomCenter;
+    private float _zoomRadius;
 
     private float IntervalSeconds => SecondsPerMinute / _musicBpm * BeatsPerPress;
+
+    // 달의 마지막 박자를 기다리거나, 맞춘 뒤 달이 구멍까지 가는 중이다.
+    private bool IsLastMoonBeat => _judge != null && _loot.Kind == LootKind.Moon
+        && _judge.HitCount >= LiftYard.GetBeatCount(LootKind.Moon) - 1;
 
     private void Awake()
     {
@@ -54,6 +71,8 @@ public class BeatLiftView : MonoBehaviour
         {
             Apply(_judge.Advance((decimal)deltaSeconds));
         }
+
+        _game.IsCrewWatching = IsLastMoonBeat;
     }
 
     public void Press()
@@ -65,8 +84,10 @@ public class BeatLiftView : MonoBehaviour
     }
 
     // 장물이 이번 프레임의 자리에 놓인 뒤에 부른다.
-    public void Draw(LootBiteView view)
+    public void Draw(LootBiteView view, float deltaSeconds)
     {
+        Jolt(view, deltaSeconds);
+        FollowZoom(view, deltaSeconds);
         bool isShown = view != null && _judge != null && !_judge.IsArrived;
         _targetRing.enabled = isShown;
         _beatRing.enabled = isShown && _judge.IsJudgingBeat && (float)_judge.SecondsToCenter < IntervalSeconds;
@@ -76,7 +97,7 @@ public class BeatLiftView : MonoBehaviour
             return;
         }
 
-        float radius = (view.RemainingSize.x * 0.5f) + RingMargin;
+        float radius = CalculateRadius(view);
         Color targetColor = _flashSeconds > 0f ? _flashColor : _targetColor;
         DrawRing(_targetRing, view.RemainingCenter, radius, targetColor);
 
@@ -86,6 +107,53 @@ public class BeatLiftView : MonoBehaviour
             DrawRing(_beatRing, view.RemainingCenter, radius * Mathf.Lerp(1f, RingStartScale, remaining), _beatColor);
         }
     }
+
+    // 맞춘 순간 개미가 함께 발을 굴러 장물이 들썩이고 발밑에 먼지가 인다.
+    private void Jolt(LootBiteView view, float deltaSeconds)
+    {
+        if (view == null)
+        {
+            return;
+        }
+
+        if (_isJolting)
+        {
+            _isJolting = false;
+            _joltAge = 0f;
+
+            if (!view.Lift.IsAloft)
+            {
+                _dust.Show(view.transform.position, view.RemainingSize.x);
+            }
+        }
+
+        _joltAge += deltaSeconds;
+        view.Lift.Jolt(JoltHeight * Mathf.Sin(Mathf.Clamp01(_joltAge / JoltSeconds) * Mathf.PI));
+    }
+
+    // 놓치면 바로 물러나고, 맞추면 돈다발이 나온 뒤 물러난다.
+    private void FollowZoom(LootBiteView view, float deltaSeconds)
+    {
+        bool isWaiting = IsLastMoonBeat || (_game.IsFinished && _passage.IsDropping(LootKind.Moon));
+        _zoomHold = isWaiting && _game.IsFinished ? ZoomHoldSeconds : _zoomHold - deltaSeconds;
+        float goal = isWaiting || _zoomHold > 0f ? 1f : 0f;
+
+        if (goal == 0f && _zoomRatio == 0f)
+        {
+            return;
+        }
+
+        if (view != null)
+        {
+            _zoomCenter = view.RemainingCenter;
+            _zoomRadius = CalculateRadius(view) * RingStartScale;
+        }
+
+        _zoomRatio = Mathf.MoveTowards(_zoomRatio, goal, deltaSeconds / ZoomSeconds);
+        _zone.CloseUpOnHole(_zoomCenter, _zoomRadius, Mathf.SmoothStep(0f, 1f, _zoomRatio));
+    }
+
+    private static float CalculateRadius(LootBiteView view) => (view.RemainingSize.x * 0.5f) + RingMargin;
 
     private void StartJudging(Loot loot)
     {
@@ -135,6 +203,7 @@ public class BeatLiftView : MonoBehaviour
             return;
         }
 
+        _isJolting = true;
         _game.AdvanceBeat(result == BeatResult.Arrived);
     }
 
