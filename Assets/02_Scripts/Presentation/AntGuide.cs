@@ -26,7 +26,7 @@ public static class AntGuide
         {
             HeistPurchase.Worker => "장물 뜯어 운반",
             HeistPurchase.Collector => "떨어진 돈 회수",
-            HeistPurchase.Soldier => $"한 번에 {tuning.SoldierBiteAmount}배 뜯기",
+            HeistPurchase.Soldier => "한 번에 크게 뜯기",
             HeistPurchase.HoneyPot => "조각 모아 한 번에 넣기",
             HeistPurchase.Winged => "날아서 빠르게 운반",
             HeistPurchase.Errand => "빈자리에 장물 배치",
@@ -49,17 +49,17 @@ public static class AntGuide
 
     public static string DescribeCapo(HeistTuning tuning)
     {
-        return $"일개미 {tuning.CapoWorkRatio}마리 몫\n"
-            + $"옆 개미 뜯기 {FormatRise(tuning.CapoNearBiteRatio)}";
+        return $"일개미 {tuning.CapoWorkRatio}마리 몫\n옆 개미도 빨리 뜯기";
     }
 
     // 하는 일만으로는 사는 까닭이 안 보이는 것만 적는다. 나머지는 null이다.
-    public static string DescribeBenefit(HeistPurchase type)
+    public static string DescribeBenefit(HeistPurchase type, HeistTuning tuning)
     {
         return type switch
         {
             HeistPurchase.Worker => "버는 속도 증가",
             HeistPurchase.HoneyPot => "개미굴 앞 줄 감소",
+            HeistPurchase.Soldier => $"일개미보다 {tuning.SoldierBiteAmount}배 뜯기",
             _ => null
         };
     }

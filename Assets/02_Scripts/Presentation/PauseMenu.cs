@@ -17,6 +17,11 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Slider _volumeSlider;
     [SerializeField] private TMP_Text _volumeLabel;
     [SerializeField] private Toggle _fullScreenToggle;
+    [SerializeField] private ClickArea _fullScreenArea;
+    [SerializeField] private Image _fullScreenPlate;
+    [SerializeField] private TMP_Text _fullScreenLabel;
+    [SerializeField] private Sprite _onPlate;
+    [SerializeField] private Sprite _offPlate;
     [SerializeField] private Button _signOutButton;
     [SerializeField] private TMP_Text _messageLabel;
     [SerializeField] private HeistSaver _saver;
@@ -42,6 +47,7 @@ public class PauseMenu : MonoBehaviour
         _resumeButton.onClick.AddListener(Close);
         _volumeSlider.onValueChanged.AddListener(OnVolumeSliderChanged);
         _fullScreenToggle.onValueChanged.AddListener(OnFullScreenToggleChanged);
+        _fullScreenArea.Pressed += OnFullScreenAreaPressed;
         _signOutButton.onClick.AddListener(OnSignOutClicked);
     }
 
@@ -58,7 +64,7 @@ public class PauseMenu : MonoBehaviour
         }
 
         // 브라우저나 운영체제가 전체 화면을 바꿀 수 있어 실제 상태를 따라간다.
-        _fullScreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
+        ShowFullScreen(Screen.fullScreen);
 
         if (_isSigningOut)
         {
@@ -72,6 +78,7 @@ public class PauseMenu : MonoBehaviour
         _resumeButton.onClick.RemoveListener(Close);
         _volumeSlider.onValueChanged.RemoveListener(OnVolumeSliderChanged);
         _fullScreenToggle.onValueChanged.RemoveListener(OnFullScreenToggleChanged);
+        _fullScreenArea.Pressed -= OnFullScreenAreaPressed;
         _signOutButton.onClick.RemoveListener(OnSignOutClicked);
         Close();
     }
@@ -101,6 +108,7 @@ public class PauseMenu : MonoBehaviour
         AudioListener.pause = true;
         _canLeaveUnsaved = false;
         _messageLabel.text = _defaultMessage;
+        ShowFullScreen(Screen.fullScreen);
         _window.SetActive(true);
         // 뒤에 남은 상점 단추가 엔터를 받지 않게 한다.
         _resumeButton.Select();
@@ -139,7 +147,27 @@ public class PauseMenu : MonoBehaviour
         _volumeLabel.text = $"{Mathf.RoundToInt(ratio * PercentPerRatio)}%";
     }
 
-    private void OnFullScreenToggleChanged(bool isOn) => Screen.fullScreen = isOn;
+    // 색을 구별하기 어려워도 알아보게 글로도 적는다.
+    private void ShowFullScreen(bool isOn)
+    {
+        _fullScreenToggle.SetIsOnWithoutNotify(isOn);
+        _fullScreenPlate.sprite = isOn ? _onPlate : _offPlate;
+        _fullScreenLabel.text = isOn ? "켜짐" : "꺼짐";
+    }
+
+    // 웹은 요청을 다음 입력까지 미루므로, 누를 때 요청해야 뗄 때 바로 켜진다.
+    private void OnFullScreenAreaPressed() => Screen.fullScreen = !Screen.fullScreen;
+
+    // 마우스는 누를 때 이미 바꿨으므로 뗄 때 오는 알림은 버린다. 키보드로 켤 때만 여기서 바꾼다.
+    private void OnFullScreenToggleChanged(bool isOn)
+    {
+        Pointer pointer = Pointer.current;
+
+        if (pointer == null || !pointer.press.wasReleasedThisFrame)
+        {
+            Screen.fullScreen = isOn;
+        }
+    }
 
     // 로그인 정보를 지우면 더 저장할 수 없으므로 마지막 저장이 끝난 뒤에 나간다.
     private void OnSignOutClicked()

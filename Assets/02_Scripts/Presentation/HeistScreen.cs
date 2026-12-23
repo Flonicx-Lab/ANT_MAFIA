@@ -112,7 +112,7 @@ public class HeistScreen : MonoBehaviour
         _zone.KeepPressable(pressable);
         _upgradeCall.Follow(pressable != null, Time.deltaTime);
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
-        _antTip.Follow(Ants, _helpers);
+        _antTip.Follow(Ants, _helpers, _lootViews);
         _hideout.Follow(Time.deltaTime);
         _effects.Follow(Time.deltaTime, Ants);
         _beat.Draw(beatLoot, Time.deltaTime);

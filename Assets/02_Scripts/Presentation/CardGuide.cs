@@ -14,7 +14,7 @@ public static class CardGuide
     private static readonly string[] s_effects = // CardKind 순서다. 두 줄까지 쓰고 숫자만 <b>로 감싼다
     {
         "<b>12초</b>마다 <b>3초</b> 동안\n모두 이동 <b>2배</b>",
-        "<b>10초</b>마다 개미 떼 낙하\n장물 크게 뜯기",
+        "<b>10초</b>마다 개미 낙하\n장물 크게 뜯기",
         "<b>8초</b>마다\n개미굴로 조각 발사",
         "<b>15초</b>마다 <b>5초</b> 동안\n장물 옆에 작은 굴",
         "<b>10초</b>마다\n떨어진 돈 모두 회수",
@@ -26,13 +26,13 @@ public static class CardGuide
         "줍는 돈 <b>+15%</b>",
         "통째로 드는 힘 <b>+20%</b>",
         "쉬지 않고 돌격\n모두 이동 <b>2.5배</b>",
-        "<b>10초</b>마다\n모든 장물에 개미 떼 낙하",
+        "<b>10초</b>마다 모든 장물에\n개미 떼 낙하",
         "쏜 조각 값 <b>3배</b>",
         "모든 장물 옆에\n작은 굴 항상 열림",
         "떨어진 돈\n즉시 회수",
         "파손된 장물도\n바로 통째로 들기",
         "가장 큰 장물 집중\n<b>8초</b> 동안 뜯기 <b>2배</b>",
-        "<b>10초</b> 동안\n굴에 넣은 조각 값 <b>2배</b>",
+        "<b>10초</b> 동안 굴에\n넣은 조각 값 <b>2배</b>",
         "<b>5초</b> 동안 모두\n이동, 뜯기 <b>1.5배</b>"
     };
 
@@ -42,6 +42,16 @@ public static class CardGuide
     public static bool IsActive(CardKind kind) => kind >= CardKind.AllOut;
 
     public static bool IsEvolution(CardKind kind) => kind >= CardKind.EndlessMarch && !IsActive(kind);
+
+    public static string DescribeGroup(CardKind kind)
+    {
+        if (IsActive(kind))
+        {
+            return "즉시발동";
+        }
+
+        return IsEvolution(kind) ? "패시브 · 진화" : "패시브";
+    }
 
     public static string FindName(CardKind kind) => s_names[(int)kind];
 

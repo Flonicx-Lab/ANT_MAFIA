@@ -37,7 +37,6 @@ public class ZoneView : MonoBehaviour
 
     private HeistGame _game;
     private HeistPriceTable _prices;
-    private EffectMeter _meter;
     private Vector2 _cameraHome;
     private float _cameraSize;
     private float _zoom;
@@ -143,7 +142,6 @@ public class ZoneView : MonoBehaviour
     {
         _game = game;
         _prices = prices;
-        _meter = new EffectMeter(game, prices);
         _isOpening = false;
         _goods.Begin(game);
         StopAllCoroutines();
@@ -365,6 +363,5 @@ public class ZoneView : MonoBehaviour
         Vector2 point = _camera.WorldToScreenPoint(rim);
         float gap = TagGapPixels * _camera.pixelHeight / 720f;
         _holeTag.Show(cost.Amount, _game.CanPay(cost), point + (Vector2.down * gap));
-        _holeTag.Describe(HeistPurchase.HoleWidth, _meter);
     }
 }

@@ -14,6 +14,7 @@ public class AntTipView : MonoBehaviour
     private const float ReachPerSize = 0.55f;
     private const float ReachPerViewHeight = 0.075f; // 화면이 멀어져도 잡는 넓이가 화면에서 줄지 않는다
     private const float BodyHeight = 0.3f;
+    private const float NearLootReaches = 4f; // 풍선의 폭 안에 드는 장물까지 살핀다
     private const int OrderPerUnit = 100;
 
     [SerializeField] private Camera _camera;
@@ -23,8 +24,8 @@ public class AntTipView : MonoBehaviour
     private readonly List<RaycastResult> _hits = new();
     private PointerEventData _pointerData;
     private HeistTuning _tuning;
-    private CapoRanks _capos;
     private Component _shown;
+    private Rect _tipArea;
     private SortingGroup _shownSorting;
     private AntEvolution _writtenEvolution;
     private bool _isWrittenCapo;
@@ -47,13 +48,12 @@ public class AntTipView : MonoBehaviour
 
     public void Begin(HeistGame game, HeistTuning tuning)
     {
-        _capos = game.Capos;
         _tuning = tuning;
         Hide();
     }
 
     // 개미를 모두 옮긴 뒤에 부른다. 꺼져 있으면 결산이 떠 있어 보이지 않는다.
-    public void Follow(IReadOnlyList<HeistAntView> ants, HelperCrew helpers)
+    public void Follow(IReadOnlyList<HeistAntView> ants, HelperCrew helpers, IReadOnlyList<LootBiteView> loots)
     {
         Pointer pointer = Pointer.current;
 
@@ -93,7 +93,7 @@ public class AntTipView : MonoBehaviour
 
             if (found != null)
             {
-                Open(found);
+                Open(found, loots);
             }
         }
 
@@ -204,21 +204,46 @@ public class AntTipView : MonoBehaviour
 
     private bool IsWithinReach(Ant ant, Vector2 point) => Vector2.Distance(FindCenter(ant), point) <= CalculateReach(ant);
 
-    private void Open(Component view)
+    private void Open(Component view, IReadOnlyList<LootBiteView> loots)
     {
         _shown = view;
+        _tipArea = FindTipArea(Read(view), loots);
         _shownSorting = view.GetComponentInChildren<SortingGroup>();
         Write(Read(view));
         _footMark.gameObject.SetActive(true);
+    }
+
+    // 개미 곁의 장물까지 한 덩어리로 보아, 풍선이 누를 장물을 덮지 않고 그 위에 뜨게 한다.
+    private Rect FindTipArea(Ant ant, IReadOnlyList<LootBiteView> loots)
+    {
+        float reach = CalculateReach(ant);
+        Bounds near = new(FindCenter(ant), new Vector3(reach * NearLootReaches, reach * NearLootReaches, 1f));
+        Bounds area = new(FindCenter(ant), new Vector3(reach, reach, 1f));
+
+        foreach (LootBiteView loot in loots)
+        {
+            Bounds art = loot.ArtBounds;
+            art.center = new Vector3(art.center.x, art.center.y, near.center.z);
+
+            if (near.Intersects(art))
+            {
+                area.Encapsulate(art);
+            }
+        }
+
+        Vector2 min = _camera.WorldToScreenPoint(area.min);
+        Vector2 max = _camera.WorldToScreenPoint(area.max);
+
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
     private void Write(Ant ant)
     {
         _writtenEvolution = ant.Evolution;
         _isWrittenCapo = ant.IsCapo;
-        // 무슨 개미인지가 먼저 보이게 이름만 키우고 금빛으로 적는다.
+        // 무슨 개미인지가 먼저 보이게 이름만 키워 적는다.
         string name = ant.IsCapo
-            ? $"{AntGuide.CapoName} {_capos.Count}/{_capos.Limit}"
+            ? AntGuide.CapoName
             : AntGuide.FindName(ant.Type);
         string job = ant.IsCapo
             ? AntGuide.DescribeCapo(_tuning)
@@ -230,7 +255,7 @@ public class AntTipView : MonoBehaviour
             text += $"\n{AntGuide.FindName(ant.Evolution)} {AntGuide.DescribeSkill(ant.Evolution, _tuning)}";
         }
 
-        _tip.Show(text, _shown);
+        _tip.Show(text, _shown, _tipArea);
     }
 
     private void Hide()

@@ -45,7 +45,6 @@ public class HideoutView : MonoBehaviour
 
     private HeistGame _game;
     private HeistPriceTable _prices;
-    private EffectMeter _meter;
     private float _safeTipWait;
 
     private void OnEnable()
@@ -68,7 +67,6 @@ public class HideoutView : MonoBehaviour
     {
         _game = game;
         _prices = prices;
-        _meter = new EffectMeter(game, prices);
         _errand.Begin(game.ErrandPlacedCount);
         _boss.Begin(game.AutoLiftCount);
         _rack.Begin(game);
@@ -196,7 +194,6 @@ public class HideoutView : MonoBehaviour
 
         Money cost = _game.Levels.GetCost(staff);
         tag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(top.position));
-        tag.Describe(staff, _meter);
     }
 
     private void ShowTip()
@@ -209,20 +206,34 @@ public class HideoutView : MonoBehaviour
             text = FindTip(out target);
         }
 
-        _tip.Show(text, target);
+        _tip.Show(text, target, target == null ? default : FindArea(target));
+    }
+
+    // 값표는 그 위에, 직원과 물건은 머리 위의 한 점에 띄운다.
+    private Rect FindArea(Transform target)
+    {
+        return target is RectTransform tag
+            ? TipBubbleView.FindArea(tag)
+            : new Rect(_camera.WorldToScreenPoint(target.position), Vector2.zero);
+    }
+
+    // 값표가 걸려 있으면 풍선이 값을 덮지 않게 값표 위에 띄운다.
+    private static Transform FindTipTarget(PriceTagView tag, Transform top)
+    {
+        return tag.isActiveAndEnabled ? tag.transform : top;
     }
 
     private string FindTip(out Transform target)
     {
         if (_errandTag.IsPointed || (_errandSpot.IsFilled && _errandArea.IsPointed(_camera)))
         {
-            target = _errandTop;
+            target = FindTipTarget(_errandTag, _errandTop);
             return DescribeStaff(HeistPurchase.Errand);
         }
 
         if (_bossTag.IsPointed || (_bossSpot.IsFilled && _bossArea.IsPointed(_camera)))
         {
-            target = _bossTop;
+            target = FindTipTarget(_bossTag, _bossTop);
             return DescribeStaff(HeistPurchase.Boss);
         }
 
@@ -242,8 +253,7 @@ public class HideoutView : MonoBehaviour
             return "구역 차지 후 상납금";
         }
 
-        return $"{_prices.Tuning.TributePeriodSeconds:0}초마다 상납금\n"
-            + $"남기면 이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%\n클릭해 꺼내기";
+        return $"누르면 돈 꺼내기\n남기면 이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%";
     }
 
     private string DescribeStaff(HeistPurchase staff)
@@ -255,7 +265,7 @@ public class HideoutView : MonoBehaviour
             string order = _game.ErrandLoot.HasValue ? LootShopRow.FindName(_game.ErrandLoot.Value) : RestingText;
             job += _game.IsPlacingClosed
                 ? $"\n{LootShopRow.PlacingClosedText}"
-                : $"\n지금 {order}, 클릭해 교체";
+                : $"\n지금 {order}, 누르면 교체";
         }
 
         return TipBubbleView.Compose(AntGuide.FindName(staff), job);
