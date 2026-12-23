@@ -62,19 +62,19 @@ public class SafeView : MonoBehaviour
 
     private int CountCoins()
     {
-        decimal round = _heist.Safe.CalculateTribute(_heist.StageIndex);
+        decimal round = _heist.Money.Safe.CalculateTribute(_heist.Zone.StageIndex);
 
         if (round == 0m)
         {
             return 0;
         }
 
-        return (int)Math.Min(_coins.Length, Math.Ceiling(_heist.Safe.Amount.Amount / (round * RoundsToFill) * _coins.Length));
+        return (int)Math.Min(_coins.Length, Math.Ceiling(_heist.Money.Safe.Amount.Amount / (round * RoundsToFill) * _coins.Length));
     }
 
     private void Show()
     {
-        bool hasMoney = _heist.Safe.Amount.Amount > 0m && !_heist.IsFinished;
+        bool hasMoney = _heist.Money.Safe.Amount.Amount > 0m && !_heist.IsFinished;
         bool isOpen = hasMoney || _shownCount > 0; // 마지막 동전이 빠진 뒤에 문을 닫는다
         _art.sprite = isOpen ? _openArt : _closedArt;
 

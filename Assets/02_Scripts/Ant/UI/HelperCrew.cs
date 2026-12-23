@@ -78,7 +78,7 @@ public class HelperCrew : MonoBehaviour
 
     private void SpawnBought(bool isEmerging)
     {
-        while (_collectors.Count < _heist.Levels.GetCount(HeistPurchase.Collector))
+        while (_collectors.Count < _heist.Shop.Levels.GetCount(HeistPurchase.Collector))
         {
             CollectorAntView collector = Instantiate(_collectorPrefab, transform);
             collector.Begin(_coins, _income, _collectors.Count);
@@ -90,7 +90,7 @@ public class HelperCrew : MonoBehaviour
             }
         }
 
-        while (_honeyPots.Count < _heist.Levels.GetCount(HeistPurchase.HoneyPot))
+        while (_honeyPots.Count < _heist.Shop.Levels.GetCount(HeistPurchase.HoneyPot))
         {
             HoneyPotAntView honeyPot = Instantiate(_honeyPotPrefab, transform);
             honeyPot.Begin(_hole, _honeyPots.Count);

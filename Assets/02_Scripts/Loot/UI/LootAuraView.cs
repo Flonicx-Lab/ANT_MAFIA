@@ -125,7 +125,7 @@ public class LootAuraView : MonoBehaviour
     // 벌집을 다 뜯어도 꿀은 마를 때까지 그 자리에 남는다.
     private void FollowHoney(float deltaSeconds)
     {
-        Loot hive = _heist.Aura.HoneySource;
+        Loot hive = _heist.Ant.Aura.HoneySource;
 
         if (hive != _shownHive)
         {
@@ -134,7 +134,7 @@ public class LootAuraView : MonoBehaviour
         }
 
         _flowRatio = Mathf.Clamp01(_flowRatio + (deltaSeconds / FlowSeconds));
-        float dry = Mathf.Clamp01((float)_heist.Aura.HoneyRatio / DryRatio);
+        float dry = Mathf.Clamp01((float)_heist.Ant.Aura.HoneyRatio / DryRatio);
 
         for (int i = 0; i < StreamCount; i++)
         {

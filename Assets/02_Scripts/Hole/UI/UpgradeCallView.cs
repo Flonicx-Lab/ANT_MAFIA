@@ -17,7 +17,7 @@ public class UpgradeCallView : MonoBehaviour
     {
         get
         {
-            foreach (Loot loot in _heist.Loots)
+            foreach (Loot loot in _heist.Loot.Loots)
             {
                 if (loot.IsJammed)
                 {
@@ -43,7 +43,7 @@ public class UpgradeCallView : MonoBehaviour
             return;
         }
 
-        bool isFirst = _heist.Levels.GetCount(HeistPurchase.HoleWidth) == 0;
+        bool isFirst = _heist.Shop.Levels.GetCount(HeistPurchase.HoleWidth) == 0;
         // 값표가 손보다 앞에 그려져, 손끝을 위 끝에 대야 손이 가려지지 않는다.
         Rect tag = TipBubbleView.FindArea((RectTransform)_holeTag.transform);
         Vector2 paperTop = _camera.ScreenToWorldPoint(Rect.NormalizedToPoint(tag, s_tagTouch));

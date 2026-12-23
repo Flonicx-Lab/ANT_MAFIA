@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
 using NUnit.Framework;
@@ -236,7 +235,7 @@ public class GameConfigTests
         string json = ValidJson.Replace(original, broken);
 
         Assert.That(json, Is.Not.EqualTo(ValidJson));
-        Assert.Throws<InvalidDataException>(() => GameConfig.Parse(json));
+        Assert.Throws<BrokenDataException>(() => GameConfig.Parse(json));
     }
 
     // 게임이 서버 값보다 먼저 올라가도 열려야 한다.
@@ -266,7 +265,7 @@ public class GameConfigTests
 
         Assert.That(GameConfig.Parse(json).HeistPrices.Henchmen.StagCost, Is.EqualTo(7m));
         Assert.That(broken, Is.Not.EqualTo(json));
-        Assert.Throws<InvalidDataException>(() => GameConfig.Parse(broken));
+        Assert.Throws<BrokenDataException>(() => GameConfig.Parse(broken));
     }
 
     [TestCase(@"""version"":2,", "", TestName = "Parse_MissingValue_Throws")]
@@ -279,12 +278,12 @@ public class GameConfigTests
         string json = ValidJson.Replace(original, broken);
 
         Assert.That(json, Is.Not.EqualTo(ValidJson));
-        Assert.Throws<InvalidDataException>(() => GameConfig.Parse(json));
+        Assert.Throws<BrokenDataException>(() => GameConfig.Parse(json));
     }
 
     [Test]
     public void Parse_EmptyResponse_Throws()
     {
-        Assert.Throws<InvalidDataException>(() => GameConfig.Parse("[]"));
+        Assert.Throws<BrokenDataException>(() => GameConfig.Parse("[]"));
     }
 }

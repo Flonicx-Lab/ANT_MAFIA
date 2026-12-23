@@ -34,8 +34,7 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private TMP_Text _rankingLabel;
     [SerializeField] private TMP_Text _rankingMessageLabel; // 순위를 못 받아도 빈 순위표는 남는다
 
-    private RunRecordRepository _repository;
-    private AuthSession _session;
+    private AccountManager _account;
     private RunNews _news;
 
     private void OnEnable()
@@ -56,10 +55,9 @@ public class ResultPanel : MonoBehaviour
         _signOutButton.onClick.RemoveListener(OnSignOutClicked);
     }
 
-    public void Begin(RunRecordRepository repository, AuthSession session)
+    public void Begin(AccountManager account)
     {
-        _repository = repository;
-        _session = session;
+        _account = account;
     }
 
     // 찍은 사진이 없으면 photo는 null이다.
@@ -78,7 +76,7 @@ public class ResultPanel : MonoBehaviour
         _briefsLabel.text = NewsText.WriteBriefs(_news);
         _panel.SetActive(true);
         RefreshRecord();
-        _newspaper.Open(heist.Ants, heist.Henchmen.Hired, photo);
+        _newspaper.Open(heist.Ant.Ants, heist.Shop.Henchmen.Hired, photo);
     }
 
     private void RefreshRecord()
@@ -121,7 +119,7 @@ public class ResultPanel : MonoBehaviour
     private void OnSignOutClicked()
     {
         SoundPlayer.Instance.PlayClick();
-        _session.SignOut();
+        _account.SignOut();
         Reenter();
     }
 
@@ -140,7 +138,7 @@ public class ResultPanel : MonoBehaviour
 
         try
         {
-            await _repository.SetNicknameAsync(_nicknameInput.text, destroyCancellationToken);
+            await _finisher.SetNicknameAsync(_nicknameInput.text, destroyCancellationToken);
             _nicknameGroup.SetActive(false);
             LoadRankingAsync(false);
         }
@@ -168,11 +166,11 @@ public class ResultPanel : MonoBehaviour
         {
             if (shouldCheckNickname)
             {
-                string nickname = await _repository.FindNicknameAsync(destroyCancellationToken);
+                string nickname = await _finisher.FindNicknameAsync(destroyCancellationToken);
                 _nicknameGroup.SetActive(nickname == null);
             }
 
-            List<RankingEntry> entries = await _repository.LoadRankingAsync(destroyCancellationToken);
+            List<RankingEntry> entries = await _finisher.LoadRankingAsync(destroyCancellationToken);
             _rankingLabel.text = FormatRanking(entries);
             _rankingMessageLabel.text = entries.Count == 0 ? "아직 등록된 기록이 없습니다." : string.Empty;
         }

@@ -58,10 +58,10 @@ public class HeistChoiceTests
 
         player.Shopping += heist =>
         {
-            int stage = heist.StageIndex;
+            int stage = heist.Zone.StageIndex;
             int moment = player.Moments.Count;
             felt = player.Moments[moment - 1].Bottleneck == s_complaints[stage] ? felt + 1 : 0;
-            bool canSample = heist.UnlockedLoot != LootKind.Moon && !heist.Cards.Deck.IsChoosing;
+            bool canSample = heist.Loot.UnlockedLoot != LootKind.Moon && !heist.Card.Deck.IsChoosing;
 
             if (canSample && felt >= FeltMoments && moment >= nextMoments[stage])
             {
@@ -98,14 +98,14 @@ public class HeistChoiceTests
         {
             prices.Purchases[purchase].FirstCost = 0m;
 
-            return heist.Buy(purchase) == HeistFailure.None;
+            return heist.Shop.Buy(purchase) == HeistFailure.None;
         }
 
         ShopItemSpec spec = prices.ShopItems.First(item => item.Item.ToString() == choice);
         spec.FirstCost = 0m;
 
-        return heist.Market.FindOffer(spec.Category) == spec.Item
-            && heist.BuyShopItem(spec.Category) == HeistFailure.None;
+        return heist.Shop.Market.FindOffer(spec.Category) == spec.Item
+            && heist.Shop.BuyShopItem(spec.Category) == HeistFailure.None;
     }
 
     private IEnumerable<string> ListChoices(int stage)

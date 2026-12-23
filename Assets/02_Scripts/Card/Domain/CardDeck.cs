@@ -59,9 +59,9 @@ public class CardDeck
     public void CountPieces(int pieces) => BarPieces += pieces;
 
     // 구역을 여는 장면이 끊기지 않게, 다시 풀 때까지 카드를 띄우지 않는다. 막대는 계속 찬다. 저장하지 않는다.
-    public void Hold() => _isHeld = true;
+    internal void Hold() => _isHeld = true;
 
-    public void Release() => _isHeld = false;
+    internal void Release() => _isHeld = false;
 
     // 막대가 찼으면 카드를 띄운다. 남은 조각은 다음 막대로 넘어간다.
     public void Refresh()
@@ -77,7 +77,7 @@ public class CardDeck
     }
 
     // 떠 있는 카드만 고를 수 있어 두 번 불려도 한 번만 반영된다.
-    public bool Pick(CardKind kind)
+    internal bool Pick(CardKind kind)
     {
         if (!_offer.Contains(kind))
         {
@@ -103,7 +103,7 @@ public class CardDeck
     }
 
     // 밑장 빼기를 샀는지는 부르는 쪽이 확인한다. 카드 화면마다 한 번이다.
-    public bool Reroll()
+    internal bool Reroll()
     {
         if (!IsChoosing || IsRerollUsed)
         {

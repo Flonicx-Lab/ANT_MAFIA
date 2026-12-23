@@ -38,7 +38,7 @@ public class HeistTurfTests
         HeistManager heist = CreateGame(2);
         Run(heist, 100);
 
-        Assert.That(heist.Safe.Amount.Amount, Is.Zero);
+        Assert.That(heist.Money.Safe.Amount.Amount, Is.Zero);
     }
 
     [Test]
@@ -49,15 +49,15 @@ public class HeistTurfTests
 
         // 차지한 식탁보와 정원 상납금의 5%다.
         decimal tribute = (_prices.Stages[1].ExpandCost + _prices.Stages[2].ExpandCost) * 0.05m;
-        Assert.That(heist.Safe.Amount.Amount, Is.EqualTo(tribute));
-        Assert.That(heist.Balance.Amount, Is.Zero);
+        Assert.That(heist.Money.Safe.Amount.Amount, Is.EqualTo(tribute));
+        Assert.That(heist.Money.Balance.Amount, Is.Zero);
 
         Run(heist, 30);
-        Assert.That(heist.Safe.Interest.Amount, Is.EqualTo(tribute * 0.1m));
+        Assert.That(heist.Money.Safe.Interest.Amount, Is.EqualTo(tribute * 0.1m));
 
         // 이자에는 이자가 붙지 않는다.
         Run(heist, 30);
-        Assert.That(heist.Safe.Interest.Amount, Is.EqualTo((tribute * 0.1m) + (tribute * 0.2m)));
+        Assert.That(heist.Money.Safe.Interest.Amount, Is.EqualTo((tribute * 0.1m) + (tribute * 0.2m)));
     }
 
     [Test]
@@ -67,9 +67,9 @@ public class HeistTurfTests
         Run(heist, 30.05);
 
         decimal tribute = _prices.Stages[1].ExpandCost * 0.05m;
-        Assert.That(heist.EmptySafe().Amount, Is.EqualTo(tribute));
-        Assert.That(heist.EmptySafe().Amount, Is.Zero);
-        Assert.That(heist.Balance.Amount, Is.EqualTo(tribute));
+        Assert.That(heist.Money.EmptySafe().Amount, Is.EqualTo(tribute));
+        Assert.That(heist.Money.EmptySafe().Amount, Is.Zero);
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(tribute));
     }
 
     [Test]
@@ -79,9 +79,9 @@ public class HeistTurfTests
         snapshot.Debt = new Money(4m);
         snapshot.SafeTribute = new Money(10m);
         HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
-        heist.EmptySafe();
+        heist.Money.EmptySafe();
 
-        Assert.That(heist.Debt.Amount, Is.Zero);
-        Assert.That(heist.Balance.Amount, Is.EqualTo(6m));
+        Assert.That(heist.Money.Debt.Amount, Is.Zero);
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(6m));
     }
 }

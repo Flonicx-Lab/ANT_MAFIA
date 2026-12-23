@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using NUnit.Framework;
 
 // 서버 함수가 돌려준 기록, 닉네임, 랭킹을 온전할 때만 받아들이는지 확인한다.
@@ -39,7 +38,7 @@ public class RunRecordRepositoryTests
     [TestCase(@"[{""clear_seconds"":""abc"",""best_seconds"":1}]")]
     public void ParseRecord_UnusableValue_Throws(string json)
     {
-        Assert.Throws<InvalidDataException>(() => RunRecordRepository.ParseRecord(json));
+        Assert.Throws<BrokenDataException>(() => RunRecordRepository.ParseRecord(json));
     }
 
     [Test]
@@ -67,6 +66,6 @@ public class RunRecordRepositoryTests
     [TestCase("{}")]
     public void ParseRanking_UnusableValue_Throws(string json)
     {
-        Assert.Throws<InvalidDataException>(() => RunRecordRepository.ParseRanking(json));
+        Assert.Throws<BrokenDataException>(() => RunRecordRepository.ParseRanking(json));
     }
 }

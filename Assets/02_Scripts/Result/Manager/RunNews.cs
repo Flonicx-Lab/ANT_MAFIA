@@ -17,13 +17,13 @@ public class RunNews
 
     public RunNews(HeistManager heist)
     {
-        AntCount = heist.Ants.Count;
-        Accomplices = heist.Henchmen.Hired;
+        AntCount = heist.Ant.Ants.Count;
+        Accomplices = heist.Shop.Henchmen.Hired;
         List<LootKind> stolenKinds = new();
 
         foreach (LootKind kind in Enum.GetValues(typeof(LootKind)))
         {
-            if (kind != LootKind.Moon && heist.HasLifted(kind))
+            if (kind != LootKind.Moon && heist.Lift.HasLifted(kind))
             {
                 stolenKinds.Add(kind);
             }

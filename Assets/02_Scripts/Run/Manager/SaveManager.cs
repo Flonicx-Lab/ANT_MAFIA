@@ -63,7 +63,7 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    public void Begin(HeistProgressRepository repository, HeistManager heist, int configVersion)
+    internal void Begin(HeistProgressRepository repository, HeistManager heist, int configVersion)
     {
         _repository = repository;
         _heist = heist;
@@ -73,16 +73,16 @@ public class SaveManager : MonoBehaviour
 
     private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) ReadState()
     {
-        return (_heist.Balance.Amount, _heist.GroundMoney.Amount, _heist.Safe.Amount.Amount, _heist.StageIndex,
-            _heist.Loots.Count, CountMarkedLoots(), _heist.ErrandLoot, _heist.IsFinished,
-            _heist.Cards.Deck.Revision, _heist.Capos.Count);
+        return (_heist.Money.Balance.Amount, _heist.Money.GroundMoney.Amount, _heist.Money.Safe.Amount.Amount, _heist.Zone.StageIndex,
+            _heist.Loot.Loots.Count, CountMarkedLoots(), _heist.Loot.ErrandLoot, _heist.IsFinished,
+            _heist.Card.Deck.Revision, _heist.Shop.Capos.Count);
     }
 
     private int CountMarkedLoots()
     {
         int count = 0;
 
-        foreach (Loot loot in _heist.Loots)
+        foreach (Loot loot in _heist.Loot.Loots)
         {
             count += loot.IsMarked ? 1 : 0;
         }

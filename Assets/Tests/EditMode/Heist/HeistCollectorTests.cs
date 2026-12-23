@@ -30,7 +30,7 @@ public class HeistCollectorTests
             Queue<decimal> dropped = new();
             player.Shopping += shopped =>
             {
-                decimal total = shopped.DroppedAmount;
+                decimal total = shopped.Money.DroppedAmount;
                 dropped.Enqueue(total);
 
                 if (dropped.Count <= WindowMoments)
@@ -40,9 +40,9 @@ public class HeistCollectorTests
 
                 double income = (double)(total - dropped.Dequeue()) * 10d / WindowMoments;
 
-                if (income > 0d && shopped.Levels.GetCount(HeistPurchase.Collector) > 0)
+                if (income > 0d && shopped.Shop.Levels.GetCount(HeistPurchase.Collector) > 0)
                 {
-                    ratios[shopped.StageIndex].Add((double)shopped.CollectRate / income);
+                    ratios[shopped.Zone.StageIndex].Add((double)shopped.Money.CollectRate / income);
                 }
             };
             player.Play(1800d);
@@ -120,14 +120,14 @@ public class HeistCollectorTests
         snapshot.Balance = new Money(46000m);
         snapshot.Loots = Array.Empty<HeistLootSnapshot>();
         heist = HeistManager.Restore(_prices, new Random(1), snapshot);
-        double strength = heist.Stats.CalculateLiftStrength(heist.Ants[0]);
+        double strength = heist.Ant.Stats.CalculateLiftStrength(heist.Ant.Ants[0]);
 
-        Assert.That(heist.Buy(HeistPurchase.Errand), Is.EqualTo(HeistFailure.None));
-        Assert.That(heist.Buy(HeistPurchase.Boss), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Shop.Buy(HeistPurchase.Errand), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Shop.Buy(HeistPurchase.Boss), Is.EqualTo(HeistFailure.None));
         heist.Advance(0.1);
         heist.Advance(0.1);
 
-        Assert.That(heist.ErrandPlacedCount, Is.EqualTo(1));
-        Assert.That(heist.Stats.CalculateLiftStrength(heist.Ants[0]), Is.GreaterThan(strength));
+        Assert.That(heist.Loot.ErrandPlacedCount, Is.EqualTo(1));
+        Assert.That(heist.Ant.Stats.CalculateLiftStrength(heist.Ant.Ants[0]), Is.GreaterThan(strength));
     }
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json;
@@ -39,7 +38,7 @@ public class GameConfig
     [JsonProperty("heist", Required = Required.Always)]
     private HeistValues Heist { get; set; }
 
-    // 서버 응답은 최신 버전 한 행만 든 배열이다. 값이 하나라도 빠지거나 0 이하면 InvalidDataException을 던진다.
+    // 서버 응답은 최신 버전 한 행만 든 배열이다. 값이 하나라도 빠지거나 0 이하면 BrokenDataException을 던진다.
     public static GameConfig Parse(string json)
     {
         GameConfig[] configs;
@@ -49,12 +48,12 @@ public class GameConfig
         }
         catch (JsonException exception)
         {
-            throw new InvalidDataException("기획표에 빠졌거나 형식이 틀린 값이 있습니다.", exception);
+            throw new BrokenDataException("기획표에 빠졌거나 형식이 틀린 값이 있습니다.", exception);
         }
 
         if (configs == null || configs.Length != 1)
         {
-            throw new InvalidDataException("서버에 기획표가 없습니다.");
+            throw new BrokenDataException("서버에 기획표가 없습니다.");
         }
 
         configs[0].Validate();
@@ -67,12 +66,12 @@ public class GameConfig
     {
         if (Stages == null || Stages.Count != StageCount)
         {
-            throw new InvalidDataException("기획표의 단계 수가 게임과 다릅니다.");
+            throw new BrokenDataException("기획표의 단계 수가 게임과 다릅니다.");
         }
 
         if (Version <= 0)
         {
-            throw new InvalidDataException("기획표에 0 이하의 값이 있습니다.");
+            throw new BrokenDataException("기획표에 0 이하의 값이 있습니다.");
         }
     }
 
@@ -88,12 +87,12 @@ public class GameConfig
         if (!hasAllRows || Heist.Loots.Concat(Heist.SideLoots).Any(loot => loot == null)
             || Heist.Purchases.Concat(Heist.Trainings).Any(pair => pair.Value == null))
         {
-            throw new InvalidDataException("기획표의 새 항목 수가 게임과 다릅니다.");
+            throw new BrokenDataException("기획표의 새 항목 수가 게임과 다릅니다.");
         }
 
         if (ListPositiveHeistNumbers().Any(number => number <= 0))
         {
-            throw new InvalidDataException("기획표의 새 값에 0 이하의 값이 있습니다.");
+            throw new BrokenDataException("기획표의 새 값에 0 이하의 값이 있습니다.");
         }
 
         // 처음 구역, 처음 장물, 마지막 장물(달)은 내지 않는 값이 있어 0을 받는다.
@@ -111,7 +110,7 @@ public class GameConfig
             < Heist.Purchases[HeistPurchase.Collector].MaxCount;
         if (hasErrandGap || hasCollectorGap || freeCosts.Any(cost => cost < 0) || hasUnknownStage || hasNegativeBlock)
         {
-            throw new InvalidDataException("기획표의 새 값이 범위를 벗어났습니다.");
+            throw new BrokenDataException("기획표의 새 값이 범위를 벗어났습니다.");
         }
     }
 

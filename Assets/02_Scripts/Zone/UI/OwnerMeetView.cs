@@ -84,9 +84,9 @@ public class OwnerMeetView : MonoBehaviour
     // 장물을 누르는 화면과 같은 Update에서 불러야 한 번 누른 것이 둘 다에 닿지 않는다.
     public void Follow(OwnerView owner)
     {
-        Money cost = new(_prices.Stages[_heist.StageIndex + 1].ExpandCost);
-        CanPay = _heist.CanPay(cost);
-        CanWin = _heist.War.Odds == FightOdds.Winning && _heist.CheckAttack() == HeistFailure.None;
+        Money cost = new(_prices.Stages[_heist.Zone.StageIndex + 1].ExpandCost);
+        CanPay = _heist.Money.CanPay(cost);
+        CanWin = _heist.Zone.War.Odds == FightOdds.Winning && _heist.Zone.CheckAttack() == HeistFailure.None;
         Point(IsPointing(owner) ? owner : null);
         CallOnce(owner);
 
@@ -196,9 +196,9 @@ public class OwnerMeetView : MonoBehaviour
     // 처음 만난 때, 돈이 모인 때, 힘이 주인을 넘은 때에 한 번씩만 부른다.
     private void CallOnce(OwnerView owner)
     {
-        if (_seenStageIndex != _heist.StageIndex)
+        if (_seenStageIndex != _heist.Zone.StageIndex)
         {
-            _seenStageIndex = _heist.StageIndex;
+            _seenStageIndex = _heist.Zone.StageIndex;
             _hasSeenMoney = false;
             _hasSeenStrength = false;
             _hasNews = false;

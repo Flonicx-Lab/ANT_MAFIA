@@ -41,11 +41,11 @@ public class ShopPanel : MonoBehaviour
     private bool _isShownFinished;
     private float _swellSeconds;
 
-    private bool IsOutdated => _shownBalance != _heist.Balance.Amount
-        || _shownDebt != _heist.Debt.Amount
-        || _shownFreeCells != _heist.FreeCells
-        || _shownStageIndex != _heist.StageIndex
-        || _shownAntCount != _heist.Ants.Count
+    private bool IsOutdated => _shownBalance != _heist.Money.Balance.Amount
+        || _shownDebt != _heist.Money.Debt.Amount
+        || _shownFreeCells != _heist.Loot.FreeCells
+        || _shownStageIndex != _heist.Zone.StageIndex
+        || _shownAntCount != _heist.Ant.Ants.Count
         || _isShownFinished != _heist.IsFinished;
 
     private void OnEnable()
@@ -59,7 +59,7 @@ public class ShopPanel : MonoBehaviour
     private void LateUpdate()
     {
         // 들어온 돈만큼 숫자가 살짝 커졌다 돌아온다.
-        _swellSeconds = _heist.Balance.Amount > _shownBalance
+        _swellSeconds = _heist.Money.Balance.Amount > _shownBalance
             ? SwellSeconds
             : Mathf.Max(0f, _swellSeconds - Time.deltaTime);
         float swell = Mathf.Sin(_swellSeconds / SwellSeconds * Mathf.PI * 0.5f);
@@ -134,21 +134,21 @@ public class ShopPanel : MonoBehaviour
 
     private void Refresh()
     {
-        if (_shownStageIndex != _heist.StageIndex)
+        if (_shownStageIndex != _heist.Zone.StageIndex)
         {
             Array.ForEach(_crewRows, row => row.Retire());
         }
 
-        _shownBalance = _heist.Balance.Amount;
-        _shownDebt = _heist.Debt.Amount;
-        _shownFreeCells = _heist.FreeCells;
-        _shownStageIndex = _heist.StageIndex;
-        _shownAntCount = _heist.Ants.Count;
+        _shownBalance = _heist.Money.Balance.Amount;
+        _shownDebt = _heist.Money.Debt.Amount;
+        _shownFreeCells = _heist.Loot.FreeCells;
+        _shownStageIndex = _heist.Zone.StageIndex;
+        _shownAntCount = _heist.Ant.Ants.Count;
         _isShownFinished = _heist.IsFinished;
 
-        _balanceLabel.text = _heist.Balance.ToOwnedText();
+        _balanceLabel.text = _heist.Money.Balance.ToOwnedText();
         _debtLabel.enabled = _shownDebt > 0m;
-        _debtLabel.text = $"외상 {_heist.Debt.ToCostText()}";
+        _debtLabel.text = $"외상 {_heist.Money.Debt.ToCostText()}";
         Array.ForEach(_lootRows, row => row.Refresh());
         Array.ForEach(_crewRows, row => row.Refresh());
         _crewStack.Arrange();

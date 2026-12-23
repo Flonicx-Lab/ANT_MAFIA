@@ -93,7 +93,7 @@ public class BalanceCoreTests
             {
                 (double now, double next) = meter.Compare(purchase);
                 Assert.That(Math.Abs(next - now), Is.GreaterThanOrEqualTo(now * FeltChange), $"{purchase} {i + 1}");
-                Assert.That(heist.Buy(purchase), Is.EqualTo(HeistFailure.None));
+                Assert.That(heist.Shop.Buy(purchase), Is.EqualTo(HeistFailure.None));
             }
         }
     }
@@ -139,7 +139,7 @@ public class BalanceCoreTests
         {
             HeistManager heist = OpenLastStage(CrewLevels.FindTrainee(purchase));
             EffectMeter meter = new(heist, _prices);
-            heist.Buy(purchase);
+            heist.Shop.Buy(purchase);
             (double now, double next) = meter.Compare(purchase);
             double growth = Math.Max(next / now, now / next);
 
@@ -282,7 +282,7 @@ public class BalanceCoreTests
 
         if (hired.HasValue)
         {
-            heist.Buy(hired.Value);
+            heist.Shop.Buy(hired.Value);
         }
 
         return heist;

@@ -13,16 +13,8 @@
 
 ## 2. 모듈 경계
 
-- 인게임은 컴포넌트 조합, 아웃게임은 UnityEngine에 의존하지 않는 순수 C# 경량 DDD
-
-| 위치 (Assets/02_Scripts 아래) | 내용 |
-| --- | --- |
-| InGame | RunDirector, StageController, AntMotor, CargoCarrier, 입력, 자동화 |
-| OutGame/Domain | Organization, Squad, Money, RunRecord |
-| Presentation | 카메라, StageView, DeliveryPointView, AntView, HudView |
-| Infrastructure | 인증, 기획표 조회, 저장 어댑터, 요청 대기열 |
-
-- 테스트 어셈블리는 기본 어셈블리를 참조할 수 없다. 그래서 OutGame/Domain에 별도 asmdef(엔진 참조 없음)를 두고 EditMode 테스트가 참조한다. 이 항목은 원본에 없는 설계 제안이다.
+- 코드는 기능 폴더 안의 UI, Manager, Domain, Infra로 나눈다. 층마다 어셈블리가 하나라 방향을 어기면 컴파일이 막힌다. 기준은 [구조 설계](구조_설계.md)다.
+- 시험은 Game.Domain, Game.Manager, Game.Infra를 참조한다.
 
 ```mermaid
 classDiagram

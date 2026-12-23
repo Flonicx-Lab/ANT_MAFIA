@@ -62,7 +62,7 @@ public class EffectMeterTests
 
         if (trainee.HasValue)
         {
-            heist.Buy(trainee.Value); // 훈련은 그 개미가 있어야 산다
+            heist.Shop.Buy(trainee.Value); // 훈련은 그 개미가 있어야 산다
         }
 
         for (int level = 0; level < _prices.Purchases[purchase].MaxCount; level++)
@@ -71,7 +71,7 @@ public class EffectMeterTests
 
             Assert.That(meter.Measure(purchase), Is.EqualTo(now), "재는 것만으로 산 수가 바뀌면 안 된다");
             Assert.That(next, Is.Not.EqualTo(now), "사도 그대로인 단계가 있다");
-            Assert.That(heist.Buy(purchase), Is.EqualTo(HeistFailure.None));
+            Assert.That(heist.Shop.Buy(purchase), Is.EqualTo(HeistFailure.None));
             Assert.That(meter.Measure(purchase), Is.EqualTo(next).Within(Tolerance), $"{purchase} {level + 1}단계");
         }
     }
@@ -97,11 +97,11 @@ public class EffectMeterTests
         HeistManager heist = Open();
         EffectMeter meter = new(heist, _prices);
 
-        while (heist.Market.FindOffer(category) is ShopItem item)
+        while (heist.Shop.Market.FindOffer(category) is ShopItem item)
         {
             double next = meter.Compare(item).Next;
 
-            Assert.That(heist.BuyShopItem(category), Is.EqualTo(HeistFailure.None));
+            Assert.That(heist.Shop.BuyShopItem(category), Is.EqualTo(HeistFailure.None));
             Assert.That(meter.Compare(item).Now, Is.EqualTo(next).Within(Tolerance), $"{item}");
         }
     }
@@ -113,7 +113,7 @@ public class EffectMeterTests
         foreach (int level in ListLevels(HeistPurchase.Jaw))
         {
             HeistManager heist = Open(snapshot => SetLevel(snapshot, HeistPurchase.Jaw, level + 1));
-            ColonyAnt ant = heist.Ants[0];
+            ColonyAnt ant = heist.Ant.Ants[0];
             CountSeconds(heist, () => ant.State != AntState.Biting);
 
             Assert.That(CountSeconds(heist, () => ant.State == AntState.Biting),
@@ -127,7 +127,7 @@ public class EffectMeterTests
         foreach (int level in ListLevels(HeistPurchase.Walk))
         {
             HeistManager heist = Open(snapshot => SetLevel(snapshot, HeistPurchase.Walk, level + 1));
-            ColonyAnt ant = heist.Ants[0];
+            ColonyAnt ant = heist.Ant.Ants[0];
             CountSeconds(heist, () => ant.State != AntState.Carrying);
             double carry = CountSeconds(heist, () => ant.State == AntState.Carrying);
             CountSeconds(heist, () => ant.State != AntState.Returning);
@@ -144,7 +144,7 @@ public class EffectMeterTests
         foreach (int level in ListLevels(HeistPurchase.Mouth))
         {
             HeistManager heist = Open(snapshot => SetLevel(snapshot, HeistPurchase.Mouth, level + 1));
-            ColonyAnt ant = heist.Ants[0];
+            ColonyAnt ant = heist.Ant.Ants[0];
             CountSeconds(heist, () => ant.State != AntState.Carrying);
 
             Assert.That(ant.CargoPieces, Is.EqualTo(new EffectMeter(heist, _prices).Measure(HeistPurchase.Mouth)));
@@ -168,8 +168,8 @@ public class EffectMeterTests
                 snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 60).ToArray();
                 snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Car, RemainingPieces = 100000 } };
             });
-            CountSeconds(heist, () => heist.HoleQueue.Count < 40);
-            decimal before = heist.GroundMoney.Amount;
+            CountSeconds(heist, () => heist.Ant.HoleQueue.Count < 40);
+            decimal before = heist.Money.GroundMoney.Amount;
 
             for (double seconds = 0d; seconds < MeasuredSeconds; seconds += StepSeconds)
             {
@@ -177,7 +177,7 @@ public class EffectMeterTests
             }
 
             decimal price = _prices.Loots[(int)LootKind.Car].PiecePrice;
-            double perSecond = (double)((heist.GroundMoney.Amount - before) / price) / MeasuredSeconds;
+            double perSecond = (double)((heist.Money.GroundMoney.Amount - before) / price) / MeasuredSeconds;
 
             Assert.That(perSecond, Is.EqualTo(new EffectMeter(heist, _prices).Measure(purchase)).Within(0.2));
         }

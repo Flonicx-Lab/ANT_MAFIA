@@ -34,7 +34,7 @@ public class RunNewsTests
     {
         HeistManager heist = Restore(new[] { LootKind.Moon }, new Henchman[0]);
 
-        Assert.That(new RunNews(heist).AntCount, Is.EqualTo(heist.Ants.Count));
+        Assert.That(new RunNews(heist).AntCount, Is.EqualTo(heist.Ant.Ants.Count));
     }
 
     [Test]

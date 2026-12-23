@@ -102,14 +102,14 @@ public class HeistBlockTests
         };
         HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
         heist.Advance(0.1);
-        heist.Steal(heist.Loots[0]);
+        heist.Lift.Steal(heist.Loot.Loots[0]);
 
         for (int i = 0; i < 70; i++)
         {
             heist.Advance(0.1);
         }
 
-        Assert.That(heist.GroundMoney.Amount, Is.EqualTo(4m));
-        Assert.That(heist.IsHoleBlocked, Is.True);
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(4m));
+        Assert.That(heist.Ant.IsHoleBlocked, Is.True);
     }
 }

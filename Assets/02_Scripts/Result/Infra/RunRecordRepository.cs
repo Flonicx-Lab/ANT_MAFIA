@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -64,7 +63,7 @@ public class RunRecordRepository
             var rows = JArray.Parse(json);
             if (rows.Count == 0)
             {
-                throw new InvalidDataException("기록 확정 응답에 줄이 없습니다.");
+                throw new BrokenDataException("기록 확정 응답에 줄이 없습니다.");
             }
 
             return new RunRecord((decimal?)rows[0]["clear_seconds"], (decimal?)rows[0]["best_seconds"]);
@@ -72,7 +71,7 @@ public class RunRecordRepository
         catch (Exception exception) when (exception is JsonException or ArgumentException or InvalidCastException
             or FormatException or InvalidOperationException or NullReferenceException)
         {
-            throw new InvalidDataException("기록 확정 응답의 형식이 틀립니다.", exception);
+            throw new BrokenDataException("기록 확정 응답의 형식이 틀립니다.", exception);
         }
     }
 
@@ -84,7 +83,7 @@ public class RunRecordRepository
         }
         catch (Exception exception) when (exception is JsonException or ArgumentException)
         {
-            throw new InvalidDataException("닉네임 응답의 형식이 틀립니다.", exception);
+            throw new BrokenDataException("닉네임 응답의 형식이 틀립니다.", exception);
         }
     }
 
@@ -105,7 +104,7 @@ public class RunRecordRepository
         catch (Exception exception) when (exception is JsonException or ArgumentException
             or NullReferenceException or InvalidCastException or FormatException)
         {
-            throw new InvalidDataException("랭킹 응답의 형식이 틀립니다.", exception);
+            throw new BrokenDataException("랭킹 응답의 형식이 틀립니다.", exception);
         }
     }
 }

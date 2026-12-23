@@ -100,7 +100,7 @@ public class CoinFieldView : MonoBehaviour
         // 달이 들어가기 전에 떨어지던 장물의 돈은 달의 돈이 아니다.
         if (_heist.IsFinished && amount == _heist.FinalAmount)
         {
-            _heist.Collect(amount);
+            _heist.Money.Collect(amount);
             MoonPaid?.Invoke();
             return;
         }
@@ -177,7 +177,7 @@ public class CoinFieldView : MonoBehaviour
                 continue;
             }
 
-            decimal collected = _heist.CollectByCollector(coin.Amount);
+            decimal collected = _heist.Money.CollectByCollector(coin.Amount);
             coin.Reduce(collected);
             total += collected;
 
@@ -188,7 +188,7 @@ public class CoinFieldView : MonoBehaviour
             }
         }
 
-        return total * _heist.Cards.Loadout.PickupMoneyRatio;
+        return total * _heist.Card.Loadout.PickupMoneyRatio;
     }
 
     // 화면이 멀어져도 누운 동전이 구멍 위로 몰리지 않게 벌리고, 창이 좁아지면 화면 안으로 당긴다.
@@ -272,7 +272,7 @@ public class CoinFieldView : MonoBehaviour
     // 이어 연 판의 바닥 돈처럼 화면에 없는 돈은 동전으로 놓는다.
     private void MatchGroundMoney(decimal arrivingAmount)
     {
-        decimal gap = _heist.GroundMoney.Amount - arrivingAmount;
+        decimal gap = _heist.Money.GroundMoney.Amount - arrivingAmount;
 
         foreach (CoinView coin in _coins)
         {
@@ -307,7 +307,7 @@ public class CoinFieldView : MonoBehaviour
 
         _isSweepRequested = false;
         // 지금 바닥 돈은 엔진이 쓸고 난 뒤에 들어온 돈이라 쓸린 몫이 아니다.
-        _sweptAmount = System.Math.Max(0m, arrivingAmount - _heist.GroundMoney.Amount);
+        _sweptAmount = System.Math.Max(0m, arrivingAmount - _heist.Money.GroundMoney.Amount);
         _lying.Clear();
         int sweptCount = 0;
 
@@ -369,7 +369,7 @@ public class CoinFieldView : MonoBehaviour
             }
 
             _lying.RemoveAt(i);
-            decimal received = _heist.Collect(coin.Amount) * _heist.Cards.Loadout.PickupMoneyRatio;
+            decimal received = _heist.Money.Collect(coin.Amount) * _heist.Card.Loadout.PickupMoneyRatio;
             _amounts.Show(coin.Landing, received, coin.LabelSize);
             coin.Leave(Vector2.MoveTowards(coin.Landing, to, PullDistance * ViewRatio));
             _hint.Hide();
@@ -414,7 +414,7 @@ public class CoinFieldView : MonoBehaviour
         }
 
         coin.ViewRatio = ViewRatio;
-        coin.RichestLook = s_richestLooks[_heist.StageIndex];
+        coin.RichestLook = s_richestLooks[_heist.Zone.StageIndex];
         coin.IsLucky = false;
         _coins.Add(coin);
 

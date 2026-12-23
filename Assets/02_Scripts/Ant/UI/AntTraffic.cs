@@ -106,7 +106,7 @@ public class AntTraffic
         {
             if (!loot.Loot.IsJammed)
             {
-                (_heist.UsesSecondHole(loot.Loot) ? _farLoots : _holeLoots).Add(loot);
+                (_heist.Ant.UsesSecondHole(loot.Loot) ? _farLoots : _holeLoots).Add(loot);
             }
         }
 
@@ -132,7 +132,7 @@ public class AntTraffic
         }
     }
 
-    public AntTrail FindTrail(Loot loot) => _heist.UsesSecondHole(loot) ? _farTrail : _holeTrail;
+    public AntTrail FindTrail(Loot loot) => _heist.Ant.UsesSecondHole(loot) ? _farTrail : _holeTrail;
 
     public void Separate(float deltaSeconds) => _holeTrail.Separate(_ants, deltaSeconds);
 
@@ -203,7 +203,7 @@ public class AntTraffic
     {
         _turns.Clear();
 
-        foreach (ColonyAnt queued in _heist.HoleQueue)
+        foreach (ColonyAnt queued in _heist.Ant.HoleQueue)
         {
             _turns.Add(_viewsByAnt[queued]);
         }

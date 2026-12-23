@@ -16,7 +16,7 @@ public class GearRackView : MonoBehaviour
     private readonly float[] _swingAges = new float[s_items.Length];
     private HeistManager _heist;
 
-    public bool HasGear => _heist.Market.GetCount(s_items[0]) > 0;
+    public bool HasGear => _heist.Shop.Market.GetCount(s_items[0]) > 0;
 
     public void Begin(HeistManager heist)
     {
@@ -28,7 +28,7 @@ public class GearRackView : MonoBehaviour
     {
         for (int i = 0; i < _areas.Length; i++)
         {
-            bool isBought = _heist.Market.GetCount(s_items[i]) > 0;
+            bool isBought = _heist.Shop.Market.GetCount(s_items[i]) > 0;
 
             // 새로 걸린 장비도 한 번 흔들린다.
             if (isBought && !_areas[i].gameObject.activeSelf)

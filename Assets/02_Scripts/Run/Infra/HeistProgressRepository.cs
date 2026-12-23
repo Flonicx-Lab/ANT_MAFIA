@@ -27,7 +27,7 @@ public class HeistProgressRepository
         _session = session;
     }
 
-    // 이어 갈 기록이 없으면 Snapshot이 null이다. 값이 온전하지 않으면 InvalidDataException을 던진다.
+    // 이어 갈 기록이 없으면 Snapshot이 null이다. 값이 온전하지 않으면 BrokenDataException을 던진다.
     public async Awaitable<(HeistSnapshot Snapshot, int ConfigVersion)> LoadAsync(CancellationToken cancellationToken)
     {
         string json = await _session.GetAsync(LoadPath, cancellationToken);
@@ -136,7 +136,7 @@ public class HeistProgressRepository
         catch (Exception exception) when (exception is JsonException or ArgumentException or NullReferenceException
             or InvalidCastException or FormatException or InvalidOperationException or OverflowException)
         {
-            throw new InvalidDataException("저장된 진행에 빠졌거나 형식이 틀린 값이 있습니다.", exception);
+            throw new BrokenDataException("저장된 진행에 빠졌거나 형식이 틀린 값이 있습니다.", exception);
         }
     }
 
@@ -269,7 +269,7 @@ public class HeistProgressRepository
 
         if (configVersion < 1 || !hasUsableStage || !hasUsableAnts || !hasUsableCounts)
         {
-            throw new InvalidDataException("저장된 진행의 구역, 개미, 횟수, 남은 조각이 맞지 않습니다.");
+            throw new BrokenDataException("저장된 진행의 구역, 개미, 횟수, 남은 조각이 맞지 않습니다.");
         }
     }
 
@@ -304,7 +304,7 @@ public class HeistProgressRepository
         if (name == null || !Enum.TryParse(name, out T value) || !Enum.IsDefined(typeof(T), value)
             || value.ToString() != name)
         {
-            throw new InvalidDataException($"알 수 없는 값입니다: {name}");
+            throw new BrokenDataException($"알 수 없는 값입니다: {name}");
         }
 
         return value;

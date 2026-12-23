@@ -11,7 +11,7 @@ public class CardFlow : MonoBehaviour
     private int _shownRevision;
     private bool _isPaused;
 
-    public bool IsChoosing => _heist.Cards.Deck.IsChoosing;
+    public bool IsChoosing => _heist.Card.Deck.IsChoosing;
 
     private void OnDisable() => Resume();
 
@@ -31,7 +31,7 @@ public class CardFlow : MonoBehaviour
 
     public void Follow()
     {
-        _slots.Show(_heist.Cards);
+        _slots.Show(_heist.Card);
 
         if (!IsChoosing)
         {
@@ -39,7 +39,7 @@ public class CardFlow : MonoBehaviour
             return;
         }
 
-        CardDeck deck = _heist.Cards.Deck;
+        CardDeck deck = _heist.Card.Deck;
 
         if (_shownRevision == deck.Revision)
         {
@@ -49,7 +49,7 @@ public class CardFlow : MonoBehaviour
         _shownRevision = deck.Revision;
         _isPaused = true;
         Time.timeScale = 0f;
-        bool canReroll = !deck.IsRerollUsed && _heist.Market.GetCount(ShopItem.BottomDeal) > 0;
+        bool canReroll = !deck.IsRerollUsed && _heist.Shop.Market.GetCount(ShopItem.BottomDeal) > 0;
         _panel.Show(deck, canReroll);
         SoundPlayer.Instance.Play(SoundCue.Card);
     }
@@ -70,7 +70,7 @@ public class CardFlow : MonoBehaviour
 
     private void OnPanelPicked(CardKind kind)
     {
-        if (!_heist.Cards.Deck.Pick(kind))
+        if (!_heist.Card.Pick(kind))
         {
             return;
         }
@@ -83,5 +83,5 @@ public class CardFlow : MonoBehaviour
         }
     }
 
-    private void OnPanelRerolled() => _heist.Cards.Deck.Reroll();
+    private void OnPanelRerolled() => _heist.Card.Reroll();
 }

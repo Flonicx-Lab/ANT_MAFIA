@@ -45,7 +45,7 @@ public class CardSlotsView : MonoBehaviour
         _tip.Hide();
     }
 
-    public void Show(HeistCards cards)
+    public void Show(CardManager cards)
     {
         float ratio = Mathf.Clamp01((float)cards.Deck.BarPieces / cards.Deck.NeededPieces);
         _barFill.anchorMax = new Vector2(ratio, 1f);

@@ -48,9 +48,9 @@ public class HenchmanCrewView : MonoBehaviour
         }
 
         _offers.Begin(heist);
-        heist.Henchmen.Struck += OnHenchmenStruck;
-        heist.Henchmen.Delivered += OnHenchmenDelivered;
-        heist.Henchmen.Found += OnHenchmenFound;
+        heist.Shop.Henchmen.Struck += OnHenchmenStruck;
+        heist.Shop.Henchmen.Delivered += OnHenchmenDelivered;
+        heist.Shop.Henchmen.Found += OnHenchmenFound;
     }
 
     // 장물과 다리가 이번 프레임의 자리에 놓인 뒤, 뜯긴 자리를 파기 전에 부른다.
@@ -65,16 +65,16 @@ public class HenchmanCrewView : MonoBehaviour
             return;
         }
 
-        foreach (Henchman henchman in _heist.Henchmen.Hired)
+        foreach (Henchman henchman in _heist.Shop.Henchmen.Hired)
         {
-            Follow(henchman, _heist.Henchmen.FindJob(henchman));
+            Follow(henchman, _heist.Shop.Henchmen.FindJob(henchman));
         }
 
         if (_moon != null)
         {
-            HenchmanJob stag = _heist.Henchmen.FindJob(Henchman.Stag);
+            HenchmanJob stag = _heist.Shop.Henchmen.FindJob(Henchman.Stag);
             _moon.RaisedHeight = stag == null ? 0f : HenchmanWork.FindMoonRaise(stag);
-            _strikes.Follow(_heist.Henchmen, _movers[(int)Henchman.Fly].View.Foot);
+            _strikes.Follow(_heist.Shop.Henchmen, _movers[(int)Henchman.Fly].View.Foot);
         }
     }
 
@@ -145,7 +145,7 @@ public class HenchmanCrewView : MonoBehaviour
     {
         HenchmanMover mover = _movers[(int)henchman];
         mover.View.gameObject.SetActive(true);
-        mover.Appear(point, (float)_heist.Henchmen.FindJob(henchman).ArriveSeconds);
+        mover.Appear(point, (float)_heist.Shop.Henchmen.FindJob(henchman).ArriveSeconds);
         _dust.Show(point, StagDustWidth);
         _cry.SayHired(henchman, mover.View);
     }
@@ -191,8 +191,8 @@ public class HenchmanCrewView : MonoBehaviour
             return;
         }
 
-        _heist.Henchmen.Struck -= OnHenchmenStruck;
-        _heist.Henchmen.Delivered -= OnHenchmenDelivered;
-        _heist.Henchmen.Found -= OnHenchmenFound;
+        _heist.Shop.Henchmen.Struck -= OnHenchmenStruck;
+        _heist.Shop.Henchmen.Delivered -= OnHenchmenDelivered;
+        _heist.Shop.Henchmen.Found -= OnHenchmenFound;
     }
 }

@@ -62,7 +62,7 @@ public class BiteLuckTests
         for (double elapsed = 0d; elapsed < 45d; elapsed += StepSeconds)
         {
             heist.Advance(StepSeconds);
-            lucks.UnionWith(heist.Ants.Where(ant => ant.State == AntState.Carrying).Select(ant => ant.Luck));
+            lucks.UnionWith(heist.Ant.Ants.Where(ant => ant.State == AntState.Carrying).Select(ant => ant.Luck));
         }
 
         return lucks;

@@ -33,7 +33,7 @@ public class MarketShopRow : MonoBehaviour
 
     public void Refresh()
     {
-        ShopItem? item = _heist.Market.FindOffer(_category);
+        ShopItem? item = _heist.Shop.Market.FindOffer(_category);
 
         if (item == null)
         {
@@ -43,8 +43,8 @@ public class MarketShopRow : MonoBehaviour
         }
 
         MarketOffer offer = Array.Find(_offers, candidate => candidate.Item == item);
-        Money cost = _heist.Market.GetCost(_category);
-        bool isAffordable = _heist.CanPay(cost);
+        Money cost = _heist.Shop.Market.GetCost(_category);
+        bool isAffordable = _heist.Money.CanPay(cost);
 
         _row.SetIcon(offer.Icon);
         _row.Show(new ShopRowContent
@@ -61,19 +61,19 @@ public class MarketShopRow : MonoBehaviour
 
     private void OnButtonPressed()
     {
-        SoundPlayer.Instance.PlayPurchase(_heist.BuyShopItem(_category));
+        SoundPlayer.Instance.PlayPurchase(_heist.Shop.BuyShopItem(_category));
     }
 
     private string DescribeCount(ShopItem item)
     {
         int maxCount = _prices.ShopItems.First(spec => spec.Item == item).MaxCount;
 
-        return maxCount > 1 ? $"{_heist.Market.GetCount(item)}/{maxCount}" : "1회 한정";
+        return maxCount > 1 ? $"{_heist.Shop.Market.GetCount(item)}/{maxCount}" : "1회 한정";
     }
 
     private ShopRowContent CreateEmptyContent()
     {
-        int? stageIndex = _heist.Market.FindNextStageIndex(_category);
+        int? stageIndex = _heist.Shop.Market.FindNextStageIndex(_category);
 
         return new ShopRowContent
         {

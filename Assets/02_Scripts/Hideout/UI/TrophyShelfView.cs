@@ -28,7 +28,7 @@ public class TrophyShelfView : MonoBehaviour
 
         for (int i = 0; i < _trophies.Length; i++)
         {
-            bool isStolen = heist.HasLifted((LootKind)i);
+            bool isStolen = heist.Lift.HasLifted((LootKind)i);
             _trophies[i].gameObject.SetActive(isStolen);
             _trophies[i].localScale = Vector3.one;
             _ages[i] = PopSeconds;
@@ -60,7 +60,7 @@ public class TrophyShelfView : MonoBehaviour
     {
         var kind = (LootKind)index;
 
-        if (_heist.HasLifted(kind) && !_passage.IsDropping(kind))
+        if (_heist.Lift.HasLifted(kind) && !_passage.IsDropping(kind))
         {
             _trophies[index].gameObject.SetActive(true);
             _ages[index] = 0f;

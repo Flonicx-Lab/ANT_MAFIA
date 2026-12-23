@@ -88,9 +88,9 @@ public class BeatLiftView : MonoBehaviour
     {
         _flashSeconds -= deltaSeconds;
 
-        if (_heist.BeatLoot != _loot)
+        if (_heist.Lift.BeatLoot != _loot)
         {
-            StartJudging(_heist.BeatLoot);
+            StartJudging(_heist.Lift.BeatLoot);
         }
 
         if (_judge != null)
@@ -100,7 +100,7 @@ public class BeatLiftView : MonoBehaviour
             PlayReady();
         }
 
-        _heist.IsCrewWatching = IsLastMoonBeat;
+        _heist.Ant.IsCrewWatching = IsLastMoonBeat;
     }
 
     public void Press()
@@ -288,7 +288,7 @@ public class BeatLiftView : MonoBehaviour
         {
             _burst.Miss();
             SoundPlayer.Instance.PlayRefusal();
-            _heist.RestartBeat();
+            _heist.Lift.RestartBeat();
             return;
         }
 
@@ -300,6 +300,6 @@ public class BeatLiftView : MonoBehaviour
         _burst.Hit(combo);
         _zone.Shake(ShakePixels * _joltPower);
         _isJolting = true;
-        _heist.AdvanceBeat(result == BeatResult.Arrived);
+        _heist.Lift.AdvanceBeat(result == BeatResult.Arrived);
     }
 }

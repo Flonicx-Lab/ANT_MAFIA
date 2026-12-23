@@ -38,7 +38,7 @@ public class CrewShopRow : MonoBehaviour
     // 다 산 줄을 치운다. 누르던 줄이 사라져 아랫줄이 대신 눌리지 않게, 묶음을 열거나 구역이 바뀔 때만 부른다.
     public void Retire()
     {
-        _isRetired = _heist.Levels.CheckOffer(_purchase, _heist.StageIndex) == HeistFailure.MaxReached;
+        _isRetired = _heist.Shop.Levels.CheckOffer(_purchase, _heist.Zone.StageIndex) == HeistFailure.MaxReached;
     }
 
     // 지금 살 수 있는 것과 다음 구역에 열릴 것만 보여 줄이 길어지지 않게 한다.
@@ -55,23 +55,23 @@ public class CrewShopRow : MonoBehaviour
 
     private bool IsNear()
     {
-        CrewLevels levels = _heist.Levels;
+        CrewLevels levels = _heist.Shop.Levels;
 
-        return levels.CheckOffer(_purchase, _heist.StageIndex) == HeistFailure.MaxReached
+        return levels.CheckOffer(_purchase, _heist.Zone.StageIndex) == HeistFailure.MaxReached
             || (levels.IsTraineeHired(_purchase)
-                && levels.FindOpenStageIndex(_purchase) <= _heist.StageIndex + 1);
+                && levels.FindOpenStageIndex(_purchase) <= _heist.Zone.StageIndex + 1);
     }
 
     private void OnButtonPressed()
     {
-        SoundPlayer.Instance.PlayPurchase(_heist.Buy(_purchase));
+        SoundPlayer.Instance.PlayPurchase(_heist.Shop.Buy(_purchase));
     }
 
     private ShopRowContent CreateContent()
     {
-        HeistFailure offer = _heist.Levels.CheckOffer(_purchase, _heist.StageIndex);
+        HeistFailure offer = _heist.Shop.Levels.CheckOffer(_purchase, _heist.Zone.StageIndex);
 
-        int count = _heist.Levels.GetCappedCount(_purchase);
+        int count = _heist.Shop.Levels.GetCappedCount(_purchase);
         bool isKnown = count > 0 || CrewLevels.FindTrainee(_purchase) != null;
 
         if (offer == HeistFailure.NotUnlocked && !isKnown)
@@ -101,14 +101,14 @@ public class CrewShopRow : MonoBehaviour
             return content;
         }
 
-        Money cost = _heist.Levels.GetCost(_purchase);
+        Money cost = _heist.Shop.Levels.GetCost(_purchase);
         content.Cost = cost.Amount;
-        content.IsAffordable = _heist.CanPay(cost);
+        content.IsAffordable = _heist.Money.CanPay(cost);
         content.IsAvailable = content.IsAffordable;
 
         return content;
     }
 
     // 최대까지 샀으면 다음에 열릴 구역이 없어 부르지 않는다.
-    private string DescribeNextLock() => ShopRowContent.DescribeStageLock(_heist.Levels.FindOpenStageIndex(_purchase));
+    private string DescribeNextLock() => ShopRowContent.DescribeStageLock(_heist.Shop.Levels.FindOpenStageIndex(_purchase));
 }

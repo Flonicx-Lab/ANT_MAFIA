@@ -24,16 +24,16 @@ public class AttackWhileLiftingTests
     {
         HeistManager heist = CreateGame(kind);
         Loot loot = StartBeat(heist);
-        heist.AdvanceBeat(false);
+        heist.Lift.AdvanceBeat(false);
         Run(heist, 0.5d);
         int pieces = loot.RemainingPieces;
         decimal money = heist.CreateSnapshot().GroundMoney.Amount;
 
-        Assert.IsTrue(heist.Ants.Any(ant => ant.State == AntState.Lifting));
-        Assert.AreEqual(HeistFailure.None, heist.AttackOwner());
+        Assert.IsTrue(heist.Ant.Ants.Any(ant => ant.State == AntState.Lifting));
+        Assert.AreEqual(HeistFailure.None, heist.Zone.AttackOwner());
 
-        Assert.IsTrue(heist.Ants.All(ant => ant.State == AntState.Fighting && ant.LiftedLoot == null));
-        Assert.IsNull(heist.BeatLoot);
+        Assert.IsTrue(heist.Ant.Ants.All(ant => ant.State == AntState.Fighting && ant.LiftedLoot == null));
+        Assert.IsNull(heist.Lift.BeatLoot);
         AssertIsPutDown(heist, loot, pieces, money);
     }
 
@@ -41,7 +41,7 @@ public class AttackWhileLiftingTests
     public void 저절로_드는_중에_총공격해도_장물은_그대로_남는다()
     {
         HeistManager heist = CreateGame(LootKind.Donut, LootKind.Donut);
-        Loot loot = heist.Loots.Single(other => other.Kind == LootKind.Donut);
+        Loot loot = heist.Loot.Loots.Single(other => other.Kind == LootKind.Donut);
 
         while (!loot.IsBeingLifted)
         {
@@ -53,7 +53,7 @@ public class AttackWhileLiftingTests
         decimal money = heist.CreateSnapshot().GroundMoney.Amount;
 
         Assert.IsFalse(loot.IsBeatLift);
-        Assert.AreEqual(HeistFailure.None, heist.AttackOwner());
+        Assert.AreEqual(HeistFailure.None, heist.Zone.AttackOwner());
 
         AssertIsPutDown(heist, loot, pieces, money);
     }
@@ -62,13 +62,13 @@ public class AttackWhileLiftingTests
     public void 힘_계산에_들던_개미도_들어간다()
     {
         HeistManager heist = CreateGame(LootKind.Donut);
-        int strength = heist.War.CrewStrength;
+        int strength = heist.Zone.War.CrewStrength;
 
         StartBeat(heist);
 
         Assert.AreEqual(AntCount, strength);
-        Assert.AreEqual(strength, heist.War.CrewStrength);
-        Assert.AreEqual(HeistFailure.None, heist.CheckAttack());
+        Assert.AreEqual(strength, heist.Zone.War.CrewStrength);
+        Assert.AreEqual(HeistFailure.None, heist.Zone.CheckAttack());
     }
 
     [Test]
@@ -76,20 +76,20 @@ public class AttackWhileLiftingTests
     {
         HeistManager heist = CreateGame(LootKind.Donut);
         Loot loot = StartBeat(heist);
-        heist.AttackOwner();
-        Assert.AreEqual(HeistFailure.None, heist.Buy(HeistPurchase.Worker));
+        heist.Zone.AttackOwner();
+        Assert.AreEqual(HeistFailure.None, heist.Shop.Buy(HeistPurchase.Worker));
         Run(heist, TurfWar.FightSeconds - 0.5d);
 
-        Assert.IsTrue(heist.War.IsFighting);
-        Assert.IsFalse(heist.CanLift(loot));
+        Assert.IsTrue(heist.Zone.War.IsFighting);
+        Assert.IsFalse(heist.Lift.CanLift(loot));
         Assert.IsFalse(loot.IsBeingLifted);
 
         Run(heist, 3d);
 
         Assert.IsFalse(loot.IsBeingLifted);
-        Assert.IsTrue(heist.CanLift(loot));
-        Assert.AreEqual(HeistFailure.None, heist.Steal(loot));
-        Assert.AreEqual(loot, heist.BeatLoot);
+        Assert.IsTrue(heist.Lift.CanLift(loot));
+        Assert.AreEqual(HeistFailure.None, heist.Lift.Steal(loot));
+        Assert.AreEqual(loot, heist.Lift.BeatLoot);
         Assert.AreEqual(loot.LiftSeconds, loot.LiftRemainingSeconds, 0.0001d);
     }
 
@@ -98,10 +98,10 @@ public class AttackWhileLiftingTests
     {
         HeistManager heist = CreateGame(LootKind.Donut);
         Loot loot = StartBeat(heist);
-        heist.AttackOwner();
+        heist.Zone.AttackOwner();
         Run(heist, 1d);
         HeistManager restored = HeistManager.Restore(_prices, new Random(1), heist.CreateSnapshot());
-        Loot kept = restored.Loots.Single(other => other.Kind == LootKind.Donut);
+        Loot kept = restored.Loot.Loots.Single(other => other.Kind == LootKind.Donut);
 
         Assert.AreEqual(loot.RemainingPieces, kept.RemainingPieces);
         Assert.IsTrue(kept.IsTreasure);
@@ -111,32 +111,32 @@ public class AttackWhileLiftingTests
     // 두 번 눌러도 싸움은 한 번이고, 싸우는 동안 조각과 돈이 바뀌지 않는다.
     private static void AssertIsPutDown(HeistManager heist, Loot loot, int pieces, decimal money)
     {
-        Assert.AreEqual(HeistFailure.Fighting, heist.AttackOwner());
+        Assert.AreEqual(HeistFailure.Fighting, heist.Zone.AttackOwner());
         Assert.IsFalse(loot.IsBeingLifted);
         Assert.AreEqual(pieces, loot.RemainingPieces);
         Assert.AreEqual(money, heist.CreateSnapshot().GroundMoney.Amount);
 
         Run(heist, TurfWar.FightSeconds - 0.5d);
 
-        Assert.IsTrue(heist.War.IsFighting);
-        Assert.Contains(loot, heist.Loots.ToArray());
+        Assert.IsTrue(heist.Zone.War.IsFighting);
+        Assert.Contains(loot, heist.Loot.Loots.ToArray());
         Assert.AreEqual(pieces, loot.RemainingPieces);
         Assert.AreEqual(money, heist.CreateSnapshot().GroundMoney.Amount);
     }
 
     private static Loot StartBeat(HeistManager heist)
     {
-        Loot loot = heist.Loots.Single(other => other.Kind != LootKind.Sugar);
+        Loot loot = heist.Loot.Loots.Single(other => other.Kind != LootKind.Sugar);
 
         while (!loot.IsKept)
         {
             heist.Advance(StepSeconds);
         }
 
-        HeistFailure failure = loot.Kind == LootKind.Moon ? heist.LiftMoon() : heist.Steal(loot);
+        HeistFailure failure = loot.Kind == LootKind.Moon ? heist.Lift.LiftMoon() : heist.Lift.Steal(loot);
         Assert.AreEqual(HeistFailure.None, failure);
         Run(heist, LiftYard.GetLeadSeconds(loot.Kind));
-        Assert.AreEqual(loot, heist.BeatLoot);
+        Assert.AreEqual(loot, heist.Lift.BeatLoot);
 
         return loot;
     }
@@ -172,7 +172,7 @@ public class AttackWhileLiftingTests
             CountsByItem = new Dictionary<ShopItem, int>()
         };
         HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
-        heist.RequireBeat();
+        heist.Lift.RequireBeat();
 
         return heist;
     }

@@ -17,46 +17,46 @@ public class HeistBeatTests
     public void 박자를_맞추기_전에는_달이_들어가지_않는다()
     {
         HeistManager heist = CreateMoonGame(true);
-        heist.LiftMoon();
+        heist.Lift.LiftMoon();
 
         Run(heist, 30d);
 
         Assert.IsFalse(heist.IsFinished);
-        Assert.IsNotNull(heist.BeatLoot);
+        Assert.IsNotNull(heist.Lift.BeatLoot);
     }
 
     [Test]
     public void 박자를_다_맞추면_판이_끝나고_달_값은_주워야_잔액이_된다()
     {
         HeistManager heist = CreateMoonGame(true);
-        heist.LiftMoon();
+        heist.Lift.LiftMoon();
 
         Run(heist, LiftYard.BeatLeadSeconds);
-        heist.AdvanceBeat(true);
+        heist.Lift.AdvanceBeat(true);
         Run(heist, 10d);
 
         Assert.IsTrue(heist.IsFinished);
-        Assert.AreEqual(0m, heist.Balance.Amount);
-        Assert.AreEqual(heist.FinalAmount, heist.GroundMoney.Amount);
-        Assert.AreEqual(0m, heist.CollectByCollector(heist.FinalAmount));
-        Assert.AreEqual(heist.FinalAmount, heist.Collect(heist.FinalAmount));
-        Assert.IsFalse(heist.Ants.Any(ant => ant.State == AntState.Lifting));
+        Assert.AreEqual(0m, heist.Money.Balance.Amount);
+        Assert.AreEqual(heist.FinalAmount, heist.Money.GroundMoney.Amount);
+        Assert.AreEqual(0m, heist.Money.CollectByCollector(heist.FinalAmount));
+        Assert.AreEqual(heist.FinalAmount, heist.Money.Collect(heist.FinalAmount));
+        Assert.IsFalse(heist.Ant.Ants.Any(ant => ant.State == AntState.Lifting));
     }
 
     [Test]
     public void 박자를_놓치면_처음부터_다시_든다()
     {
         HeistManager heist = CreateMoonGame(true);
-        heist.LiftMoon();
-        Loot moon = heist.BeatLoot;
+        heist.Lift.LiftMoon();
+        Loot moon = heist.Lift.BeatLoot;
         Run(heist, LiftYard.BeatLeadSeconds);
-        heist.AdvanceBeat(false);
+        heist.Lift.AdvanceBeat(false);
         Run(heist, 1d);
 
-        heist.RestartBeat();
+        heist.Lift.RestartBeat();
 
         Assert.AreEqual(moon.LiftSeconds, moon.LiftRemainingSeconds, 0.0001d);
-        Assert.IsTrue(heist.Ants.Any(ant => ant.LiftedLoot == moon));
+        Assert.IsTrue(heist.Ant.Ants.Any(ant => ant.LiftedLoot == moon));
     }
 
     [Test]
@@ -66,17 +66,17 @@ public class HeistBeatTests
 
         Run(heist, 30d);
 
-        Assert.IsNull(heist.BeatLoot);
-        Assert.IsTrue(heist.Loots.Single().IsKept);
+        Assert.IsNull(heist.Lift.BeatLoot);
+        Assert.IsTrue(heist.Loot.Loots.Single().IsKept);
     }
 
     [Test]
     public void 박자로_한_번_옮긴_종류는_저장해도_다시_맞추지_않는다()
     {
         HeistManager heist = CreateMoonGame(true);
-        heist.LiftMoon();
+        heist.Lift.LiftMoon();
         Run(heist, LiftYard.BeatLeadSeconds);
-        heist.AdvanceBeat(true);
+        heist.Lift.AdvanceBeat(true);
         Run(heist, 10d);
 
         HeistSnapshot snapshot = heist.CreateSnapshot();
@@ -88,14 +88,14 @@ public class HeistBeatTests
     public void 달은_절반이_남으면_더_뜯지_않고_들린다()
     {
         HeistManager heist = CreateMoonGame(true, 400);
-        Loot moon = heist.Loots.Single();
+        Loot moon = heist.Loot.Loots.Single();
         moon.TakePieces(int.MaxValue);
         heist.Advance(StepSeconds);
         heist.Advance(StepSeconds);
-        Loot fresh = heist.Loots.Single();
+        Loot fresh = heist.Loot.Loots.Single();
         fresh.TakePieces(fresh.RemainingPieces / 2 - 1);
 
-        Assert.IsFalse(heist.CanLift(fresh));
+        Assert.IsFalse(heist.Lift.CanLift(fresh));
 
         Run(heist, 600d);
 
@@ -108,18 +108,18 @@ public class HeistBeatTests
     public void 지켜보는_동안에는_달을_드는_개미만_움직인다()
     {
         HeistManager heist = CreateMoonGame(true, 60);
-        heist.LiftMoon();
+        heist.Lift.LiftMoon();
         Run(heist, LiftYard.BeatLeadSeconds);
-        ColonyAnt[] watchers = heist.Ants.Where(ant => ant.State != AntState.Lifting).ToArray();
+        ColonyAnt[] watchers = heist.Ant.Ants.Where(ant => ant.State != AntState.Lifting).ToArray();
         double[] seconds = watchers.Select(ant => ant.RemainingSeconds).ToArray();
 
-        heist.IsCrewWatching = true;
+        heist.Ant.IsCrewWatching = true;
         Run(heist, 2d);
 
         Assert.That(watchers, Is.Not.Empty);
         Assert.That(watchers.Select(ant => ant.RemainingSeconds), Is.EqualTo(seconds));
 
-        heist.AdvanceBeat(true);
+        heist.Lift.AdvanceBeat(true);
         Run(heist, 10d);
 
         Assert.IsTrue(heist.IsFinished);
@@ -129,13 +129,13 @@ public class HeistBeatTests
     public void 다리가_닿기_전에는_아무도_달을_뜯지_못하고_날개개미는_기다린다()
     {
         HeistManager heist = CreateMoonGame(true, 6, 10000, ColonyAntKind.Winged);
-        Loot moon = heist.Loots.Single();
+        Loot moon = heist.Loot.Loots.Single();
         moon.IsReachable = false;
 
         Run(heist, 30d);
 
         Assert.AreEqual(10000, moon.RemainingPieces);
-        Assert.IsTrue(heist.Ants.All(ant => ant.State == AntState.Waiting));
+        Assert.IsTrue(heist.Ant.Ants.All(ant => ant.State == AntState.Waiting));
 
         moon.IsReachable = true;
         Run(heist, 30d);
@@ -147,8 +147,8 @@ public class HeistBeatTests
     public void 몸이_달에_닿지_않은_개미는_깨무는_시간이_흐르지_않는다()
     {
         HeistManager heist = CreateMoonGame(true, 1, 10000);
-        Loot moon = heist.Loots.Single();
-        ColonyAnt ant = heist.Ants.Single();
+        Loot moon = heist.Loot.Loots.Single();
+        ColonyAnt ant = heist.Ant.Ants.Single();
 
         while (ant.State != AntState.Biting)
         {
@@ -166,15 +166,15 @@ public class HeistBeatTests
     public void 급소를_누르면_달이_크게_떨어지고_들_수_있게_되면_듣지_않는다()
     {
         HeistManager heist = CreateMoonGame(true, 0, 10000);
-        Loot moon = heist.Loots.Single();
+        Loot moon = heist.Loot.Loots.Single();
         int share = (int)(_prices.Loots[(int)LootKind.Moon].Pieces * _prices.Tuning.RaidPieceRatio);
 
-        Assert.IsTrue(heist.RaidMoon());
+        Assert.IsTrue(heist.Lift.RaidMoon());
         Assert.AreEqual(10000 - share, moon.RemainingPieces);
 
         moon.Keep();
 
-        Assert.IsFalse(heist.RaidMoon());
+        Assert.IsFalse(heist.Lift.RaidMoon());
         Assert.AreEqual(10000 - share, moon.RemainingPieces);
     }
 
@@ -182,9 +182,9 @@ public class HeistBeatTests
     public void 다리가_닿기_전에는_급소를_눌러도_듣지_않는다()
     {
         HeistManager heist = CreateMoonGame(true, 0, 10000);
-        heist.Loots.Single().IsReachable = false;
+        heist.Loot.Loots.Single().IsReachable = false;
 
-        Assert.IsFalse(heist.RaidMoon());
+        Assert.IsFalse(heist.Lift.RaidMoon());
     }
 
     private static void Run(HeistManager heist, double seconds)
@@ -224,7 +224,7 @@ public class HeistBeatTests
 
         if (isBeatRequired)
         {
-            heist.RequireBeat();
+            heist.Lift.RequireBeat();
         }
 
         return heist;

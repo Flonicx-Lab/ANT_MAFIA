@@ -29,11 +29,11 @@ public class TributeRunnerView : MonoBehaviour
     // 자리를 남은 시간으로만 정한다. 판이 멈추면 개미도 그 자리에 선다.
     public void Follow()
     {
-        float progress = 1f - ((float)_heist.Safe.SecondsToTribute / RunSeconds);
+        float progress = 1f - ((float)_heist.Money.Safe.SecondsToTribute / RunSeconds);
 
         for (int i = 0; i < _runners.Length; i++)
         {
-            if (progress <= 0f || _heist.IsFinished || i >= _heist.StageIndex)
+            if (progress <= 0f || _heist.IsFinished || i >= _heist.Zone.StageIndex)
             {
                 // 봉투를 문 개미가 구멍에 닿아 사라지는 때다.
                 if (_runners[i] != null && !_heist.IsFinished)

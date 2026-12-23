@@ -1,4 +1,3 @@
-using System.IO;
 using System.Threading;
 using UnityEngine;
 
@@ -33,7 +32,7 @@ public class GameConfigRepository
         {
             return GameConfig.Parse(json);
         }
-        catch (InvalidDataException)
+        catch (BrokenDataException)
         {
             return await LoadLatestAsync(cancellationToken);
         }

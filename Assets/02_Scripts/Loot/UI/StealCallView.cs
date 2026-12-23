@@ -38,7 +38,7 @@ public class StealCallView : MonoBehaviour
         {
             for (LootKind kind = LootKind.Sugar; kind < LootKind.Moon; kind++)
             {
-                if (_heist.HasLifted(kind))
+                if (_heist.Lift.HasLifted(kind))
                 {
                     return false;
                 }
@@ -105,7 +105,7 @@ public class StealCallView : MonoBehaviour
         Loot loot = view.Loot;
         bool isOnGround = !loot.IsBeingLifted && !view.Lift.IsCarried; // 내려놓은 장물은 제자리에 닿은 뒤에 부른다
 
-        return !_zone.IsOwnerBusy && _heist.BeatLoot?.Kind != LootKind.Moon
+        return !_zone.IsOwnerBusy && _heist.Lift.BeatLoot?.Kind != LootKind.Moon
             && (loot.IsTreasure || loot.Kind == LootKind.Moon) && loot.IsKept && isOnGround && !loot.IsMarked;
     }
 

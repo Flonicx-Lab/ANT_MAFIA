@@ -158,7 +158,7 @@ public class HeistFullRunTests
         HeistManager opened = new(prices, new Random(1));
         HeistAutoPlayer player = new(prices, opened, HeistPlayStyle.KeepsFilling);
 
-        for (int second = 0; second < LimitSeconds && opened.UnlockedLoot != LootKind.Moon; second++)
+        for (int second = 0; second < LimitSeconds && opened.Loot.UnlockedLoot != LootKind.Moon; second++)
         {
             player.Play(1d);
         }
@@ -167,7 +167,7 @@ public class HeistFullRunTests
         snapshot.ErrandLoot = LootKind.Watermelon;
         HeistManager heist = HeistManager.Restore(prices, new Random(1), snapshot);
 
-        Assert.That(heist.UnlockedLoot, Is.EqualTo(LootKind.Moon));
+        Assert.That(heist.Loot.UnlockedLoot, Is.EqualTo(LootKind.Moon));
         Assert.That(new HeistAutoPlayer(prices, heist, HeistPlayStyle.KeepsFilling).Play(LimitSeconds), Is.Not.Null);
     }
 

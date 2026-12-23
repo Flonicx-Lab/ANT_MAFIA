@@ -29,21 +29,21 @@ public class MapGoodsView : MonoBehaviour
     public void Begin(HeistManager heist)
     {
         _heist = heist;
-        _holeOpenRatio = heist.Market.GetCount(ShopItem.SecondHole);
-        _slideOpenRatio = heist.Market.GetCount(ShopItem.Slide);
+        _holeOpenRatio = heist.Shop.Market.GetCount(ShopItem.SecondHole);
+        _slideOpenRatio = heist.Shop.Market.GetCount(ShopItem.Slide);
         ShowBought();
     }
 
     // 산 프레임에 짐을 문 개미도 쓸 수 있게 개미보다 먼저 켠다.
     public void ShowBought()
     {
-        if (SecondHole == null && _heist.Market.GetCount(ShopItem.SecondHole) > 0)
+        if (SecondHole == null && _heist.Shop.Market.GetCount(ShopItem.SecondHole) > 0)
         {
             _secondHole.transform.position = PickSecondHoleSpot();
             _secondHole.gameObject.SetActive(true);
         }
 
-        _slide.gameObject.SetActive(_heist.Market.GetCount(ShopItem.Slide) > 0);
+        _slide.gameObject.SetActive(_heist.Shop.Market.GetCount(ShopItem.Slide) > 0);
     }
 
     // 첫 구멍의 크기와 화면 배율이 정해진 뒤 부른다.

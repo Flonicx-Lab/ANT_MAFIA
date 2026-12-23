@@ -29,15 +29,15 @@ public class HeistManagerTests
     // 줍고 진짜 장물을 누르기만 하면서 잔액을 모은다.
     private static void Earn(HeistManager heist, decimal amount)
     {
-        for (int i = 0; i < 100000 && heist.Balance.Amount < amount; i++)
+        for (int i = 0; i < 100000 && heist.Money.Balance.Amount < amount; i++)
         {
             heist.Advance(0.1);
-            heist.Collect(heist.GroundMoney.Amount);
-            heist.Loots.ToList().ForEach(loot => heist.Steal(loot));
+            heist.Money.Collect(heist.Money.GroundMoney.Amount);
+            heist.Loot.Loots.ToList().ForEach(loot => heist.Lift.Steal(loot));
 
-            if (heist.Loots.Count == 0)
+            if (heist.Loot.Loots.Count == 0)
             {
-                heist.PlaceLoot(LootKind.Sugar);
+                heist.Loot.PlaceLoot(LootKind.Sugar);
             }
         }
     }
@@ -86,9 +86,9 @@ public class HeistManagerTests
         _prices.Purchases[HeistPurchase.Collector].FirstCost = 130m;
         HeistManager heist = CreateGame();
         Earn(heist, _prices.Stages[1].ExpandCost);
-        heist.ExpandStage();
+        heist.Zone.ExpandStage();
         Earn(heist, 130m);
-        Assert.That(heist.Buy(HeistPurchase.Collector), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Shop.Buy(HeistPurchase.Collector), Is.EqualTo(HeistFailure.None));
 
         return heist;
     }
@@ -98,10 +98,10 @@ public class HeistManagerTests
     {
         HeistManager heist = CreateGame();
 
-        Assert.That(heist.Balance.Amount, Is.Zero);
-        Assert.That(heist.Ants.Count, Is.EqualTo(2));
-        Assert.That(heist.Loots.Single().Kind, Is.EqualTo(LootKind.Sugar));
-        Assert.That(heist.Buy(HeistPurchase.Worker), Is.EqualTo(HeistFailure.NotEnoughMoney));
+        Assert.That(heist.Money.Balance.Amount, Is.Zero);
+        Assert.That(heist.Ant.Ants.Count, Is.EqualTo(2));
+        Assert.That(heist.Loot.Loots.Single().Kind, Is.EqualTo(LootKind.Sugar));
+        Assert.That(heist.Shop.Buy(HeistPurchase.Worker), Is.EqualTo(HeistFailure.NotEnoughMoney));
     }
 
     [Test]
@@ -110,12 +110,12 @@ public class HeistManagerTests
         HeistManager heist = CreateGame();
 
         Run(heist, 5.8);
-        Assert.That(heist.Loots[0].RemainingPieces, Is.LessThan(12));
-        Assert.That(heist.GroundMoney.Amount, Is.Zero);
+        Assert.That(heist.Loot.Loots[0].RemainingPieces, Is.LessThan(12));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.Zero);
 
         Run(heist, 3.0);
-        Assert.That(heist.GroundMoney.Amount, Is.EqualTo(2m));
-        Assert.That(heist.Balance.Amount, Is.Zero);
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(2m));
+        Assert.That(heist.Money.Balance.Amount, Is.Zero);
     }
 
     // 바닥이 가득 차면 화면은 여러 짐의 값을 동전 하나에 더해 한 번에 줍는다.
@@ -124,13 +124,13 @@ public class HeistManagerTests
     {
         HeistManager heist = CreateGame();
         Run(heist, 7.0);
-        decimal mergedAmount = heist.GroundMoney.Amount;
+        decimal mergedAmount = heist.Money.GroundMoney.Amount;
 
         Assert.That(mergedAmount, Is.EqualTo(2m));
-        Assert.That(heist.Collect(mergedAmount), Is.EqualTo(mergedAmount));
-        Assert.That(heist.Balance.Amount, Is.EqualTo(mergedAmount));
-        Assert.That(heist.Collect(mergedAmount), Is.Zero);
-        Assert.That(heist.Balance.Amount, Is.EqualTo(mergedAmount));
+        Assert.That(heist.Money.Collect(mergedAmount), Is.EqualTo(mergedAmount));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(mergedAmount));
+        Assert.That(heist.Money.Collect(mergedAmount), Is.Zero);
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(mergedAmount));
     }
 
     [Test]
@@ -144,15 +144,15 @@ public class HeistManagerTests
 
         for (int i = 0; i < 600; i++)
         {
-            AntState[] previousStates = heist.Ants.Select(ant => ant.State).ToArray();
-            heist.PlaceLoot(LootKind.Sugar);
+            AntState[] previousStates = heist.Ant.Ants.Select(ant => ant.State).ToArray();
+            heist.Loot.PlaceLoot(LootKind.Sugar);
             heist.Advance(0.1);
 
             for (int j = 0; j < previousStates.Length; j++)
             {
-                if (previousStates[j] == AntState.Carrying && heist.Ants[j].State != AntState.Carrying)
+                if (previousStates[j] == AntState.Carrying && heist.Ant.Ants[j].State != AntState.Carrying)
                 {
-                    arrived.Add(heist.Ants[j]);
+                    arrived.Add(heist.Ant.Ants[j]);
                 }
             }
 
@@ -160,15 +160,15 @@ public class HeistManagerTests
             {
                 bool wasLoaded = previousStates[j] is AntState.Carrying or AntState.Queuing;
 
-                if (wasLoaded && heist.Ants[j].State == AntState.Returning)
+                if (wasLoaded && heist.Ant.Ants[j].State == AntState.Returning)
                 {
-                    Assert.That(heist.Ants[j], Is.SameAs(arrived[0]));
+                    Assert.That(heist.Ant.Ants[j], Is.SameAs(arrived[0]));
                     arrived.RemoveAt(0);
                     deliveredCount++;
                 }
             }
 
-            Assert.That(heist.HoleQueue, Is.EqualTo(arrived));
+            Assert.That(heist.Ant.HoleQueue, Is.EqualTo(arrived));
         }
 
         Assert.That(deliveredCount, Is.GreaterThan(12));
@@ -205,35 +205,35 @@ public class HeistManagerTests
     public void CollectorAllowanceDoesNotTouchBalanceUntilPickedUp()
     {
         HeistManager heist = CreateGameWithCollector();
-        decimal balance = heist.Balance.Amount;
+        decimal balance = heist.Money.Balance.Amount;
         decimal pieces = (decimal)_prices.Tuning.CollectorPiecesPerSecondByCount[0];
 
         Run(heist, 1.0);
-        Assert.That(heist.Balance.Amount, Is.EqualTo(balance));
-        Assert.That(heist.CollectorAllowance, Is.EqualTo(pieces * heist.ReferenceAmount));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(balance));
+        Assert.That(heist.Money.CollectorAllowance, Is.EqualTo(pieces * heist.Money.ReferenceAmount));
 
         Run(heist, 10.0);
-        Assert.That(heist.Balance.Amount, Is.EqualTo(balance));
-        Assert.That(heist.CollectorAllowance, Is.EqualTo(3m * pieces * heist.ReferenceAmount));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(balance));
+        Assert.That(heist.Money.CollectorAllowance, Is.EqualTo(3m * pieces * heist.Money.ReferenceAmount));
     }
 
     [Test]
     public void CollectorCannotPickMoreThanAllowanceOrGround()
     {
         HeistManager heist = CreateGameWithCollector();
-        heist.Collect(heist.GroundMoney.Amount);
-        decimal balance = heist.Balance.Amount;
+        heist.Money.Collect(heist.Money.GroundMoney.Amount);
+        decimal balance = heist.Money.Balance.Amount;
 
         Run(heist, 3.0);
-        decimal ground = heist.GroundMoney.Amount;
-        decimal allowance = heist.CollectorAllowance;
-        decimal picked = heist.CollectByCollector(1000m);
+        decimal ground = heist.Money.GroundMoney.Amount;
+        decimal allowance = heist.Money.CollectorAllowance;
+        decimal picked = heist.Money.CollectByCollector(1000m);
 
         Assert.That(picked, Is.EqualTo(Math.Min(ground, allowance)));
-        Assert.That(heist.CollectorAllowance, Is.EqualTo(allowance - picked));
-        Assert.That(heist.GroundMoney.Amount, Is.EqualTo(ground - picked));
-        Assert.That(heist.Balance.Amount, Is.EqualTo(balance + picked));
-        Assert.That(heist.CollectByCollector(1000m), Is.Zero);
+        Assert.That(heist.Money.CollectorAllowance, Is.EqualTo(allowance - picked));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(ground - picked));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(balance + picked));
+        Assert.That(heist.Money.CollectByCollector(1000m), Is.Zero);
     }
 
     [Test]
@@ -275,12 +275,12 @@ public class HeistManagerTests
         for (int i = 0; i < 9; i++)
         {
             heist.Advance(0.15);
-            Assert.That(heist.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
+            Assert.That(heist.Loot.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
         }
 
         heist.Advance(0.15);
-        Assert.That(heist.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.NotEnoughSpace));
-        Assert.That(heist.Loots.Select(loot => loot.RemainingPieces), Is.All.EqualTo(12));
+        Assert.That(heist.Loot.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.NotEnoughSpace));
+        Assert.That(heist.Loot.Loots.Select(loot => loot.RemainingPieces), Is.All.EqualTo(12));
     }
 
     [Test]
@@ -290,12 +290,12 @@ public class HeistManagerTests
 
         for (int i = 0; i < 9; i++)
         {
-            Assert.That(heist.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
-            Assert.That(heist.PlaceLoot(LootKind.Sugar), Is.Not.EqualTo(HeistFailure.None));
+            Assert.That(heist.Loot.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
+            Assert.That(heist.Loot.PlaceLoot(LootKind.Sugar), Is.Not.EqualTo(HeistFailure.None));
             heist.Advance(0.2);
         }
 
-        Assert.That(heist.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.NotEnoughSpace));
+        Assert.That(heist.Loot.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.NotEnoughSpace));
     }
 
     [Test]
@@ -304,14 +304,14 @@ public class HeistManagerTests
         _prices.Purchases[HeistPurchase.Errand].FirstCost = 0m;
         _prices.Purchases[HeistPurchase.Errand].StageIndex = 0;
         HeistManager heist = CreateGame();
-        heist.SelectErrandLoot(LootKind.Sugar);
+        heist.Loot.SelectErrandLoot(LootKind.Sugar);
 
         Run(heist, 1.0);
-        Assert.That(heist.Loots.Count, Is.EqualTo(1));
+        Assert.That(heist.Loot.Loots.Count, Is.EqualTo(1));
 
-        heist.Buy(HeistPurchase.Errand);
+        heist.Shop.Buy(HeistPurchase.Errand);
         Run(heist, 0.2);
-        Assert.That(heist.ErrandPlacedCount, Is.Zero, "무는 자리가 넉넉하면 쉰다");
+        Assert.That(heist.Loot.ErrandPlacedCount, Is.Zero, "무는 자리가 넉넉하면 쉰다");
     }
 
     // 장물이 없어질 때까지 줍지 않고, 끝에 모두 주운 뒤 돈을 남김없이 쓴 판이다.
@@ -320,7 +320,7 @@ public class HeistManagerTests
         _prices.Loots[(int)LootKind.Sugar].PlaceCost = sugarCost;
         HeistManager heist = CreateGame();
 
-        for (int i = 0; i < 6000 && heist.Loots.Count > 0; i++)
+        for (int i = 0; i < 6000 && heist.Loot.Loots.Count > 0; i++)
         {
             heist.Advance(0.1);
         }
@@ -333,18 +333,18 @@ public class HeistManagerTests
     {
         HeistManager heist = CreateEmptiedGame(100m);
         Run(heist, 20.0);
-        Assert.That(heist.Loots, Is.Empty, "바닥에 주울 돈이 남아 있으면 거저 주지 않는다");
+        Assert.That(heist.Loot.Loots, Is.Empty, "바닥에 주울 돈이 남아 있으면 거저 주지 않는다");
 
-        heist.Collect(heist.GroundMoney.Amount);
-        Assert.That(heist.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.NotEnoughMoney));
-        decimal balance = heist.Balance.Amount;
+        heist.Money.Collect(heist.Money.GroundMoney.Amount);
+        Assert.That(heist.Loot.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.NotEnoughMoney));
+        decimal balance = heist.Money.Balance.Amount;
         heist.Advance(0.1);
 
-        Assert.That(heist.Loots.Single().Kind, Is.EqualTo(LootKind.Sugar));
-        Assert.That(heist.Balance.Amount, Is.EqualTo(balance));
+        Assert.That(heist.Loot.Loots.Single().Kind, Is.EqualTo(LootKind.Sugar));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(balance));
 
         Run(heist, 1.0);
-        Assert.That(heist.Loots.Count, Is.EqualTo(1));
+        Assert.That(heist.Loot.Loots.Count, Is.EqualTo(1));
     }
 
     [Test]
@@ -352,11 +352,11 @@ public class HeistManagerTests
     {
         HeistManager heist = CreateEmptiedGame(2m);
         Run(heist, 20.0);
-        heist.Collect(heist.GroundMoney.Amount);
+        heist.Money.Collect(heist.Money.GroundMoney.Amount);
         Run(heist, 5.0);
 
-        Assert.That(heist.Loots, Is.Empty);
-        Assert.That(heist.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Loot.Loots, Is.Empty);
+        Assert.That(heist.Loot.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
     }
 
     [Test]
@@ -364,15 +364,15 @@ public class HeistManagerTests
     {
         HeistManager heist = CreateGame();
         Earn(heist, _prices.Stages[1].ExpandCost);
-        heist.ExpandStage();
+        heist.Zone.ExpandStage();
         decimal openCost = _prices.Loots[(int)LootKind.Donut].OpenCost;
         Earn(heist, openCost);
-        decimal balance = heist.Balance.Amount;
+        decimal balance = heist.Money.Balance.Amount;
 
-        Assert.That(heist.UnlockNextLoot(), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Loot.UnlockNextLoot(), Is.EqualTo(HeistFailure.None));
 
-        Assert.That(heist.Loots.Count(loot => loot.Kind == LootKind.Donut), Is.EqualTo(1));
-        Assert.That(heist.Balance.Amount, Is.EqualTo(balance - openCost));
+        Assert.That(heist.Loot.Loots.Count(loot => loot.Kind == LootKind.Donut), Is.EqualTo(1));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(balance - openCost));
     }
 
     [Test]
@@ -384,18 +384,18 @@ public class HeistManagerTests
         full.Loots = Enumerable.Range(0, 20)
             .Select(_ => new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 1 }).ToArray();
         HeistManager heist = HeistManager.Restore(_prices, new Random(1), full);
-        Assert.That(heist.UnlockNextLoot(), Is.EqualTo(HeistFailure.None));
-        Assert.That(heist.Loots.Any(loot => loot.Kind == LootKind.Donut), Is.False);
+        Assert.That(heist.Loot.UnlockNextLoot(), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Loot.Loots.Any(loot => loot.Kind == LootKind.Donut), Is.False);
 
         heist = HeistManager.Restore(_prices, new Random(1), heist.CreateSnapshot());
 
-        for (int i = 0; i < 600 && heist.Loots.All(loot => loot.Kind != LootKind.Donut); i++)
+        for (int i = 0; i < 600 && heist.Loot.Loots.All(loot => loot.Kind != LootKind.Donut); i++)
         {
             heist.Advance(0.1);
-            Assert.That(heist.PlaceLoot(LootKind.Sugar), Is.Not.EqualTo(HeistFailure.None), "밀린 자리를 빼앗지 않는다");
+            Assert.That(heist.Loot.PlaceLoot(LootKind.Sugar), Is.Not.EqualTo(HeistFailure.None), "밀린 자리를 빼앗지 않는다");
         }
 
-        Assert.That(heist.Loots.Count(loot => loot.Kind == LootKind.Donut), Is.EqualTo(1));
+        Assert.That(heist.Loot.Loots.Count(loot => loot.Kind == LootKind.Donut), Is.EqualTo(1));
         Assert.That(heist.CreateSnapshot().OwedLoot, Is.Null);
     }
 
@@ -409,12 +409,12 @@ public class HeistManagerTests
         HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
         heist.Advance(0.1);
-        Assert.That(heist.Loots.Single().Kind, Is.EqualTo(LootKind.Moon));
+        Assert.That(heist.Loot.Loots.Single().Kind, Is.EqualTo(LootKind.Moon));
 
-        heist.Loots[0].TakePieces(int.MaxValue);
+        heist.Loot.Loots[0].TakePieces(int.MaxValue);
         heist.Advance(0.1);
         heist.Advance(0.1);
-        Assert.That(heist.Loots.Single().RemainingPieces, Is.EqualTo(_prices.Loots[(int)LootKind.Moon].Pieces));
+        Assert.That(heist.Loot.Loots.Single().RemainingPieces, Is.EqualTo(_prices.Loots[(int)LootKind.Moon].Pieces));
     }
 
     [Test]
@@ -422,8 +422,8 @@ public class HeistManagerTests
     {
         HeistManager heist = CreateGame();
 
-        Assert.That(heist.Buy(HeistPurchase.Soldier), Is.EqualTo(HeistFailure.NotUnlocked));
-        Assert.That(heist.UnlockNextLoot(), Is.EqualTo(HeistFailure.NotUnlocked));
+        Assert.That(heist.Shop.Buy(HeistPurchase.Soldier), Is.EqualTo(HeistFailure.NotUnlocked));
+        Assert.That(heist.Loot.UnlockNextLoot(), Is.EqualTo(HeistFailure.NotUnlocked));
     }
 
     [Test]
@@ -433,7 +433,7 @@ public class HeistManagerTests
 
         Earn(heist, 20m);
 
-        Assert.That(heist.Ants.Select(ant => ant.Evolution), Is.All.EqualTo(AntEvolution.Sugar));
+        Assert.That(heist.Ant.Ants.Select(ant => ant.Evolution), Is.All.EqualTo(AntEvolution.Sugar));
     }
 
     [Test]
@@ -442,10 +442,10 @@ public class HeistManagerTests
         _prices.Loots[0].BiteSeconds = 100;
         _prices.Tuning.LiftStrength = 0.4;
         HeistManager heist = Open(Treasure(LootKind.Sugar, 6));
-        Loot sugar = heist.Loots[0];
+        Loot sugar = heist.Loot.Loots[0];
 
         Run(heist, 3.0);
-        Assert.That(heist.Steal(sugar), Is.EqualTo(HeistFailure.NotLiftable));
+        Assert.That(heist.Lift.Steal(sugar), Is.EqualTo(HeistFailure.NotLiftable));
 
         _prices.Tuning.LiftStrength = 2;
         Run(heist, 5.0);
@@ -453,18 +453,18 @@ public class HeistManagerTests
         Assert.That(sugar.IsBeingLifted, Is.False);
         Assert.That(sugar.RemainingPieces, Is.EqualTo(6));
 
-        Assert.That(heist.Steal(sugar), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Lift.Steal(sugar), Is.EqualTo(HeistFailure.None));
         Assert.That(sugar.IsBeingLifted, Is.True);
-        Assert.That(heist.Steal(sugar), Is.EqualTo(HeistFailure.NotLiftable));
-        Assert.That(heist.GroundMoney.Amount, Is.Zero);
+        Assert.That(heist.Lift.Steal(sugar), Is.EqualTo(HeistFailure.NotLiftable));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.Zero);
 
         Run(heist, 5.0);
-        Assert.That(heist.GroundMoney.Amount, Is.EqualTo(6m));
-        Assert.That(heist.Balance.Amount, Is.Zero);
-        Assert.That(heist.Loots, Is.Empty);
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(6m));
+        Assert.That(heist.Money.Balance.Amount, Is.Zero);
+        Assert.That(heist.Loot.Loots, Is.Empty);
 
-        heist.Collect(100m);
-        Assert.That(heist.Balance.Amount, Is.EqualTo(6m));
+        heist.Money.Collect(100m);
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(6m));
     }
 
     [Test]
@@ -475,8 +475,8 @@ public class HeistManagerTests
 
         Run(heist, 5.0);
 
-        Assert.That(heist.CanLift(heist.Loots[0]), Is.False);
-        Assert.That(heist.Steal(heist.Loots[0]), Is.EqualTo(HeistFailure.NotLiftable));
+        Assert.That(heist.Lift.CanLift(heist.Loot.Loots[0]), Is.False);
+        Assert.That(heist.Lift.Steal(heist.Loot.Loots[0]), Is.EqualTo(HeistFailure.NotLiftable));
     }
 
     [Test]
@@ -494,15 +494,15 @@ public class HeistManagerTests
 
         Run(heist, 0.5);
 
-        Assert.That(heist.Loots.Where(loot => loot.IsBeingLifted).Select(loot => loot.Kind),
+        Assert.That(heist.Loot.Loots.Where(loot => loot.IsBeingLifted).Select(loot => loot.Kind),
             Is.EqualTo(new[] { LootKind.Sugar, LootKind.Car }));
-        Assert.That(heist.Loots.Last().IsBeingLifted, Is.False);
+        Assert.That(heist.Loot.Loots.Last().IsBeingLifted, Is.False);
 
         snapshot.Loots = new[] { snapshot.Loots[snapshot.Loots.Count - 1] };
         snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 20).ToArray();
         HeistManager strong = HeistManager.Restore(_prices, new Random(1), snapshot);
         Run(strong, 0.5);
-        Assert.That(strong.Loots[0].IsBeingLifted, Is.True);
+        Assert.That(strong.Loot.Loots[0].IsBeingLifted, Is.True);
     }
 
     [Test]
@@ -512,7 +512,7 @@ public class HeistManagerTests
         HeistLootSnapshot sugar = new() { Kind = LootKind.Sugar, RemainingPieces = 12 };
         HeistManager heist = Open(sugar, sugar, Treasure(LootKind.Sugar, 12));
 
-        for (int i = 0; i < 100 && heist.Ants.Any(ant => ant.State != AntState.Biting); i++)
+        for (int i = 0; i < 100 && heist.Ant.Ants.Any(ant => ant.State != AntState.Biting); i++)
         {
             heist.Advance(0.1);
         }
@@ -522,12 +522,12 @@ public class HeistManagerTests
         _prices.Loots[0].BiteSeconds = 100;
         _prices.Tuning.LiftStrength = 1.21;
         heist.Advance(0.01);
-        Loot last = heist.Loots[2];
-        Assert.That(heist.Steal(last), Is.EqualTo(HeistFailure.None));
+        Loot last = heist.Loot.Loots[2];
+        Assert.That(heist.Lift.Steal(last), Is.EqualTo(HeistFailure.None));
 
-        Assert.That(heist.Ants.Where(ant => ant.LiftedLoot == last).Select(ant => ant.LastSpotIndex),
+        Assert.That(heist.Ant.Ants.Where(ant => ant.LiftedLoot == last).Select(ant => ant.LastSpotIndex),
             Is.EquivalentTo(new[] { 2, 2, 2, 1, 1 }));
-        Assert.That(heist.Ants.Count(ant => ant.State == AntState.Biting), Is.EqualTo(4));
+        Assert.That(heist.Ant.Ants.Count(ant => ant.State == AntState.Biting), Is.EqualTo(4));
     }
 
     [Test]
@@ -541,8 +541,8 @@ public class HeistManagerTests
 
         heist.Advance(0.1);
 
-        Assert.That(heist.Loots[0].LiftRemainingSeconds, Is.EqualTo(1.2 + (1 * 1.5 * 0.6)).Within(0.001));
-        Assert.That(heist.Loots[1].LiftRemainingSeconds, Is.EqualTo(1.2 + (1 * 1.5 * 3.5)).Within(0.001));
+        Assert.That(heist.Loot.Loots[0].LiftRemainingSeconds, Is.EqualTo(1.2 + (1 * 1.5 * 0.6)).Within(0.001));
+        Assert.That(heist.Loot.Loots[1].LiftRemainingSeconds, Is.EqualTo(1.2 + (1 * 1.5 * 3.5)).Within(0.001));
     }
 
     [Test]

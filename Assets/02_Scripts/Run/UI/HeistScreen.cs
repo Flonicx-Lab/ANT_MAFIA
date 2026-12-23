@@ -1,12 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 새 놀이 화면에서 판을 시작하고 엔진의 장물과 개미를 그대로 보여 준다.
+// 놀이 화면에서 판을 열고 닫으며, 매 프레임 화면들이 움직이는 순서를 정한다.
 public class HeistScreen : MonoBehaviour
 {
-    private const int GoneCrumbs = 16;
-    private const float TrainedGrowth = 0.08f; // 훈련할 때마다 몸이 커져 산 티가 난다
-
     [SerializeField] private ShopPanel _shopPanel;
     [SerializeField] private GameObject _priceTags; // 값표는 스스로 다시 켜지므로 묶음째 끈다
     [SerializeField] private LootBiteView[] _lootPrefabs; // LootKind 순서다
@@ -43,21 +40,15 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HenchmanCrewView _henchmen;
     [SerializeField] private MoonPhoto _photo;
 
-    private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
-    private LootBiteView _moon; // 달이 걸리기 전과 들어간 뒤에는 없다
-    private System.Predicate<Loot> _hasFreeSlot;
+    private LootStage _lootStage;
+    private AntStage _antStage;
     private HeistManager _heist;
-    private HeistPriceTable _prices;
 
     private IReadOnlyList<HeistAntView> Ants => _traffic.Ants;
+    private IReadOnlyList<LootBiteView> LootViews => _lootStage.Views;
 
     private bool IsStopped => _pause.IsOpen || _cards.IsChoosing;
-
-    private void Awake()
-    {
-        _hasFreeSlot = loot => FindView(loot).HasFreeSlot;
-    }
 
     private void OnEnable()
     {
@@ -74,7 +65,7 @@ public class HeistScreen : MonoBehaviour
             return;
         }
 
-        Press(_markPointer.FindPressed(_lootViews));
+        Press(_markPointer.FindPressed(LootViews));
         _beat.Follow(Time.deltaTime);
         _heist.Advance(Time.deltaTime);
     }
@@ -98,31 +89,31 @@ public class HeistScreen : MonoBehaviour
             return;
         }
 
-        SpawnNewLoots(true);
-        _lootViews.ForEach(view => view.Lift.Follow(_heist.Stats.FitsHole(view.Loot.Kind)));
-        SyncAnts();
+        _lootStage.SpawnNew(true);
+        _lootStage.FollowLifts();
+        _antStage.Sync();
         _moonBridge.Follow(Time.deltaTime);
         FollowMapGoods();
         _helpers.Follow(Time.deltaTime);
-        _henchmen.Follow(_lootViews);
-        _lootViews.ForEach(view => view.ApplyBites());
-        _lootViews.ForEach(FollowMark);
-        _ownerCry.Follow(_lootViews, Time.deltaTime);
-        RemoveGoneLoots();
-        _aura.Follow(_lootViews, Time.deltaTime);
-        _liftTrail.Follow(_lootViews, Time.deltaTime);
-        LootBiteView beatLoot = _heist.BeatLoot == null ? null : FindView(_heist.BeatLoot);
-        _stealCall.Follow(_lootViews, _beat.IsCueing ? beatLoot : null);
+        _henchmen.Follow(LootViews);
+        _lootStage.ApplyBites();
+        _lootStage.FollowMarks();
+        _ownerCry.Follow(LootViews, Time.deltaTime);
+        _lootStage.RemoveGone();
+        _aura.Follow(LootViews, Time.deltaTime);
+        _liftTrail.Follow(LootViews, Time.deltaTime);
+        LootBiteView beatLoot = _heist.Lift.BeatLoot == null ? null : _lootStage.Find(_heist.Lift.BeatLoot);
+        _stealCall.Follow(LootViews, _beat.IsCueing ? beatLoot : null);
         LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
         _zone.KeepPressable(pressable);
         _upgradeCall.Follow(pressable != null);
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
-        _antTip.Follow(Ants, _helpers, _lootViews);
+        _antTip.Follow(Ants, _helpers, LootViews);
         _hideout.Follow(Time.deltaTime);
         _effects.Follow(Time.deltaTime, Ants);
         _beat.Draw(beatLoot, Time.deltaTime);
-        _weakSpot.Follow(_heist, _lootViews, Time.deltaTime);
-        _photo.Follow(_moon);
+        _weakSpot.Follow(_heist, LootViews, Time.deltaTime);
+        _photo.Follow(_lootStage.Moon);
     }
 
     private void OnDisable()
@@ -135,24 +126,20 @@ public class HeistScreen : MonoBehaviour
     // 저장하지 않는 새 판이다. 로그인 없는 플레이 확인이 부른다.
     public void Begin(HeistPriceTable prices) => Open(new HeistManager(prices, new System.Random()), prices, true);
 
-    // 저장된 진행이 있으면 이어서 열고, 없으면(null) 새 판을 연다. 둘 다 서버에 저장한다.
-    public void Begin(GameConfig config, HeistSnapshot snapshot, HeistProgressRepository repository)
+    // 저장된 진행이 있으면 이어서 열고, 없으면 새 판을 연다. 둘 다 서버에 저장한다.
+    public void Begin(OpenRunUseCase run)
     {
-        HeistPriceTable prices = config.HeistPrices;
-        System.Random random = new();
-        HeistManager heist = snapshot == null
-            ? new HeistManager(prices, random)
-            : HeistManager.Restore(prices, random, snapshot);
-        Open(heist, prices, snapshot == null);
+        HeistManager heist = run.Open();
+        Open(heist, run.Prices, run.IsNewRun);
         // 끝난 판은 저장하지 않는다. 기록이 확정되며 지워진 진행을 늦은 저장이 다시 만든다.
         if (!heist.IsFinished)
         {
-            _saver.Begin(repository, heist, config.Version);
+            run.StartSaving(_saver, heist);
         }
 
-        if (snapshot != null)
+        if (!run.IsNewRun)
         {
-            SpreadAnts();
+            _antStage.Spread();
         }
 
         // 끝난 판은 마지막 저장이 이미 서버에 있어 바로 기록을 확정한다.
@@ -167,15 +154,15 @@ public class HeistScreen : MonoBehaviour
     private void Open(HeistManager heist, HeistPriceTable prices, bool isNewRun)
     {
         _heist = heist;
-        _prices = prices;
         _traffic = new AntTraffic(heist, _hole, _goods, _helpers);
-        heist.RequireBeat();
+        CreateStages(prices);
+        heist.Lift.RequireBeat();
         _beat.Begin(heist);
         _shopPanel.Begin(heist, prices);
         _coins.Begin(heist, isNewRun);
-        AvoidLoots();
+        _lootStage.AvoidLoots();
         gameObject.SetActive(true);
-        SoundPlayer.Instance.BeginRun(heist.StageIndex);
+        SoundPlayer.Instance.BeginRun(heist.Zone.StageIndex);
         _zone.Begin(_heist, prices);
         _ownerCry.Begin(heist);
         _stealCall.Begin(heist, _beat);
@@ -185,22 +172,37 @@ public class HeistScreen : MonoBehaviour
         _helpers.Begin(heist);
         _antTip.Begin(heist, prices.Tuning);
         _hideout.Begin(heist, prices);
-        _effects.Begin(heist, FindView, _hole.transform);
+        _effects.Begin(heist, _lootStage.Find, _hole.transform);
         _cards.Begin(heist);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
-        SpawnNewLoots(false);
+        _lootStage.SpawnNew(false);
     }
 
-    // 이어 연 판의 개미는 구멍에서 나오는 모습 없이, 엔진의 남은 시간만큼 길을 이미 걸은 자리에 둔다.
-    private void SpreadAnts()
+    private void CreateStages(HeistPriceTable prices)
     {
-        SyncAnts();
-
-        for (int i = 0; i < Ants.Count; i++)
+        _lootStage = new LootStage(_heist, _traffic, new LootStageParts
         {
-            Ants[i].SkipAhead(1f - ((i + 1f) / Ants.Count));
-        }
+            Parent = transform,
+            Prefabs = _lootPrefabs,
+            Prices = prices,
+            Spots = _spots,
+            Placement = _placement,
+            Zone = _zone,
+            Goods = _goods,
+            MoonBridge = _moonBridge,
+            Dust = _dust,
+            Crumbs = _crumbs,
+            Coins = _coins,
+        });
+        _antStage = new AntStage(_heist, _traffic, new AntStageParts
+        {
+            Parent = transform,
+            Prefabs = _antPrefabs,
+            Loots = _lootStage,
+            Crumbs = _crumbs,
+            Zone = _zone,
+        });
     }
 
     private void OnSaverStatusChanged()
@@ -240,106 +242,18 @@ public class HeistScreen : MonoBehaviour
             return;
         }
 
-        if (pressed.Loot == _heist.BeatLoot)
+        if (pressed.Loot == _heist.Lift.BeatLoot)
         {
             _beat.Press();
         }
         else if (pressed.Loot.Kind == LootKind.Moon)
         {
-            _heist.LiftMoon();
+            _heist.Lift.LiftMoon();
         }
         else
         {
-            _heist.Steal(pressed.Loot);
+            _heist.Lift.Steal(pressed.Loot);
         }
-    }
-
-    private void SpawnNewLoots(bool isDropping)
-    {
-        foreach (Loot loot in _heist.Loots)
-        {
-            if (FindView(loot) != null)
-            {
-                continue;
-            }
-
-            LootBiteView view = Instantiate(_lootPrefabs[(int)loot.Kind], transform);
-            view.Show(loot, _prices.Loots[(int)loot.Kind], _hole);
-            view.transform.position = _placement.Find(view, _spots, _lootViews, _zone);
-            loot.StandAt(view.transform.position.x, view.transform.position.y);
-            _lootViews.Add(view);
-            AvoidLoots();
-
-            if (loot.Kind == LootKind.Moon)
-            {
-                HangMoon(view, !isDropping);
-            }
-            else if (isDropping)
-            {
-                view.Drop(OnLootLanded);
-            }
-            else
-            {
-                view.Rest();
-            }
-        }
-    }
-
-    private void OnLootLanded(LootBiteView view)
-    {
-        _dust.ShowLanding(view.transform.position, view.WholeSize.x);
-        _traffic.Startle(view.transform.position);
-    }
-
-    // 이어 연 판의 다리는 이미 다 이어져 있다.
-    private void HangMoon(LootBiteView moon, bool isBuilt)
-    {
-        _moonBridge.Begin(moon.transform.position, isBuilt);
-        _moon = moon;
-        moon.HangOver(_moonBridge);
-        _traffic.OpenBridge(_moonBridge);
-        moon.Rest();
-    }
-
-    private void RemoveGoneLoots()
-    {
-        for (int i = _lootViews.Count - 1; i >= 0; i--)
-        {
-            LootBiteView view = _lootViews[i];
-
-            if (view.Loot.RemainingPieces > 0)
-            {
-                continue;
-            }
-
-            LeaveAll(view);
-            _lootViews.RemoveAt(i);
-            AvoidLoots();
-
-            // 통째로 든 장물은 통로를 마저 떨어진 뒤 통로가 치운다.
-            if (view.Loot.IsBeingLifted)
-            {
-                _hole.DropLoot(view.Lift, view.Loot.PaidAmount);
-                continue;
-            }
-
-            // 열린 가방은 돈을 쏟는 모습을 마저 보여 준 뒤 스스로 없어진다.
-            if (view.Lock != null)
-            {
-                view.Lock.BreakOpen(_dust, _coins);
-                continue;
-            }
-
-            _crumbs.Burst(view.Center, view.transform.position.y, GoneCrumbs, view.CrumbColor);
-            Destroy(view.gameObject);
-        }
-    }
-
-    // 눌러서 훔칠 수 있는 것만 빛난다. 저절로 드는 장물까지 빛나면 어느 것을 누를지 모른다.
-    private void FollowMark(LootBiteView view)
-    {
-        bool isPressable = view.Loot.IsTreasure || view.Loot.Kind == LootKind.Moon;
-        view.Mark.Follow(Time.deltaTime, isPressable && !_heist.IsFinished && _heist.CanLift(view.Loot));
     }
 
     // 구멍에 놓였지만 아직 동전이 되지 않은 돈이다.
@@ -360,140 +274,13 @@ public class HeistScreen : MonoBehaviour
         return amount;
     }
 
-    private void LeaveAll(LootBiteView loot)
-    {
-        foreach (HeistAntView ant in Ants)
-        {
-            if (ant.Spot == loot)
-            {
-                ant.LeaveSpot();
-            }
-        }
-    }
-
-    // 어느 구멍의 무리도 장물 자리를 덮지 않는다.
-    private void AvoidLoots()
-    {
-        _hole.Places.Avoid(_lootViews);
-        _goods.Avoid(_lootViews);
-    }
-
     private void FollowMapGoods()
     {
-        if (_heist.Market.GetCount(ShopItem.HoneyRoad) > 0)
+        if (_heist.Shop.Market.GetCount(ShopItem.HoneyRoad) > 0)
         {
             _traffic.HoleTrail.Pack();
             _traffic.FarTrail.Pack();
-            _honeyRoad.Follow(_traffic, _lootViews, Time.deltaTime);
+            _honeyRoad.Follow(_traffic, LootViews, Time.deltaTime);
         }
-    }
-
-    private void SyncAnts()
-    {
-        foreach (ColonyAnt ant in _heist.Ants)
-        {
-            if (_traffic.HasView(ant))
-            {
-                continue;
-            }
-
-            HeistAntView view = Instantiate(_antPrefabs[(int)ant.Kind], transform);
-            view.Begin(ant, _crumbs, _traffic);
-            view.Fight = _zone.Fight;
-            _traffic.Add(view);
-        }
-
-        _traffic.Shape(_lootViews);
-
-        foreach (HeistAntView view in Ants)
-        {
-            view.Gear.Wear(_heist.Market);
-            view.TrainedRatio = 1f + (TrainedGrowth * _heist.Levels.CountTrainings(view.Ant.Kind));
-            view.ObserveState();
-            ChooseSpot(view);
-            view.Watched = FindWatched();
-            view.Follow(Time.deltaTime);
-        }
-
-        _traffic.Separate(Time.deltaTime);
-
-        foreach (HeistAntView view in Ants)
-        {
-            view.Present(Time.deltaTime);
-        }
-    }
-
-    // 달의 마지막 박자에는 달을, 달이 들어간 뒤에는 구멍을 모두 바라본다.
-    private Vector2? FindWatched()
-    {
-        if (_heist.IsFinished)
-        {
-            return _hole.transform.position;
-        }
-
-        return _heist.IsCrewWatching && _heist.BeatLoot != null ? FindView(_heist.BeatLoot).RemainingCenter : null;
-    }
-
-    // 깨무는 개미는 엔진이 정한 장물로, 돌아오는 개미는 엔진이 고를 것으로 보이는 장물로 보낸다.
-    private void ChooseSpot(HeistAntView view)
-    {
-        ColonyAnt ant = view.Ant;
-
-        if (ant.State == AntState.Biting)
-        {
-            view.TrySetSpot(FindView(ant.Target));
-            return;
-        }
-
-        if (ant.State == AntState.Lifting)
-        {
-            view.JoinLift(FindView(ant.LiftedLoot).Lift);
-            return;
-        }
-
-        // 부르지 않은 개미가 들려 가는 달이나 아직 다리가 닿지 않은 달의 자리에 남아 하늘에 떠 있지 않게 한다.
-        bool isTooEarly = ant.Kind == ColonyAntKind.Winged && view.Spot != null && !view.Spot.Loot.IsReachable;
-
-        if (view.Spot != null && (view.Spot.Loot.IsBeingLifted || isTooEarly))
-        {
-            view.LeaveSpot();
-        }
-
-        bool hasNoSpot = view.Spot == null || view.Spot.Loot.RemainingPieces == 0;
-
-        if (ant.State == AntState.Waiting && hasNoSpot)
-        {
-            view.WaitByHole();
-        }
-        else if (ant.State == AntState.Returning && !view.IsDropping && hasNoSpot)
-        {
-            ClaimExpectedSpot(view);
-        }
-    }
-
-    private void ClaimExpectedSpot(HeistAntView view)
-    {
-        Loot loot = _heist.FindBiteTarget(view.Ant, _hasFreeSlot);
-
-        if (loot != null)
-        {
-            view.TrySetSpot(FindView(loot));
-            return;
-        }
-
-        view.WaitByHole();
-    }
-
-    private LootBiteView FindView(Loot loot)
-    {
-        foreach (LootBiteView view in _lootViews)
-        {
-            if (view.Loot == loot)
-            {
-                return view;
-            }
-        }
-
-        return null;
     }
 }

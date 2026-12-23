@@ -26,14 +26,14 @@ public class CardSkillsTests
     public void ChargeDoublesPaceForThreeSecondsEveryTwelve()
     {
         HeistManager heist = Open(LootKind.Sugar, 0);
-        heist.Cards.Loadout.Add(CardKind.Charge);
+        heist.Card.Loadout.Add(CardKind.Charge);
 
         Run(heist, 11.9);
-        Assert.That(heist.Cards.Loadout.WalkPace, Is.EqualTo(1d));
+        Assert.That(heist.Card.Loadout.WalkPace, Is.EqualTo(1d));
         Run(heist, 0.2);
-        Assert.That(heist.Cards.Loadout.WalkPace, Is.EqualTo(2d));
+        Assert.That(heist.Card.Loadout.WalkPace, Is.EqualTo(2d));
         Run(heist, 3d);
-        Assert.That(heist.Cards.Loadout.WalkPace, Is.EqualTo(1d));
+        Assert.That(heist.Card.Loadout.WalkPace, Is.EqualTo(1d));
     }
 
     // 도넛 60조각의 5%는 3개, 3%는 1개다.
@@ -42,21 +42,21 @@ public class CardSkillsTests
     public void SkillTakesShareAndPaysOnlyAfterFlight(CardKind kind, double periodSeconds, int remaining)
     {
         HeistManager heist = Open(LootKind.Donut, 0);
-        heist.Cards.Loadout.Add(kind);
+        heist.Card.Loadout.Add(kind);
 
         Run(heist, periodSeconds + Step);
 
-        Assert.That(heist.Loots[0].RemainingPieces, Is.EqualTo(remaining));
-        Assert.That(heist.GroundMoney.Amount, Is.EqualTo(0m));
+        Assert.That(heist.Loot.Loots[0].RemainingPieces, Is.EqualTo(remaining));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(0m));
         Run(heist, 1d);
-        Assert.That(heist.GroundMoney.Amount, Is.EqualTo((60 - remaining) * 2m));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo((60 - remaining) * 2m));
     }
 
     [Test]
     public void SnapshotCountsFlyingPieces()
     {
         HeistManager heist = Open(LootKind.Donut, 0);
-        heist.Cards.Loadout.Add(CardKind.Raid);
+        heist.Card.Loadout.Add(CardKind.Raid);
 
         Run(heist, 10d + Step);
 
@@ -67,55 +67,55 @@ public class CardSkillsTests
     public void TunnelTakesPiecesOfItsLootOnly()
     {
         HeistManager heist = Open(LootKind.Donut, 6);
-        heist.Cards.Loadout.Add(CardKind.Tunnel);
+        heist.Card.Loadout.Add(CardKind.Tunnel);
 
         Run(heist, 15d + Step);
 
-        Assert.That(heist.Cards.Skills.Tunnels.OpenLoots, Is.EquivalentTo(new[] { heist.Loots[0] }));
+        Assert.That(heist.Card.Skills.Tunnels.OpenLoots, Is.EquivalentTo(new[] { heist.Loot.Loots[0] }));
         Run(heist, 5d);
-        Assert.That(heist.Cards.Skills.Tunnels.OpenLoots, Is.Empty);
+        Assert.That(heist.Card.Skills.Tunnels.OpenLoots, Is.Empty);
     }
 
     [Test]
     public void TunnelClosesWhenLootIsLifted()
     {
         HeistManager heist = Open(new[] { LootKind.Donut }, 80, AntEvolution.None, true);
-        heist.Cards.Loadout.Add(CardKind.TunnelNet);
+        heist.Card.Loadout.Add(CardKind.TunnelNet);
         Run(heist, Step);
-        Assert.That(heist.Cards.Skills.Tunnels.OpenLoots, Is.EquivalentTo(new[] { heist.Loots[0] }));
+        Assert.That(heist.Card.Skills.Tunnels.OpenLoots, Is.EquivalentTo(new[] { heist.Loot.Loots[0] }));
 
-        heist.Loots[0].TakePieces(30);
+        heist.Loot.Loots[0].TakePieces(30);
         Run(heist, Step);
-        heist.Steal(heist.Loots[0]);
-        Assert.That(heist.Loots[0].IsBeingLifted, Is.True);
+        heist.Lift.Steal(heist.Loot.Loots[0]);
+        Assert.That(heist.Loot.Loots[0].IsBeingLifted, Is.True);
         Run(heist, Step);
 
-        Assert.That(heist.Cards.Skills.Tunnels.OpenLoots, Is.Empty);
+        Assert.That(heist.Card.Skills.Tunnels.OpenLoots, Is.Empty);
     }
 
     [Test]
     public void BroomSweepsGroundMoney()
     {
         HeistManager heist = Open(LootKind.Donut, 0);
-        heist.Cards.Loadout.Add(CardKind.Raid);
-        heist.Cards.Loadout.Add(CardKind.Broom);
+        heist.Card.Loadout.Add(CardKind.Raid);
+        heist.Card.Loadout.Add(CardKind.Broom);
 
         Run(heist, 20d + Step);
 
-        Assert.That(heist.Balance.Amount, Is.EqualTo(6m));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(6m));
     }
 
     [Test]
     public void MoneyWhirlCollectsAsSoonAsMoneyDrops()
     {
         HeistManager heist = Open(LootKind.Donut, 0);
-        heist.Cards.Loadout.Add(CardKind.Raid);
-        heist.Cards.Loadout.Add(CardKind.MoneyWhirl);
+        heist.Card.Loadout.Add(CardKind.Raid);
+        heist.Card.Loadout.Add(CardKind.MoneyWhirl);
 
         Run(heist, 11d);
 
-        Assert.That(heist.Balance.Amount, Is.EqualTo(6m));
-        Assert.That(heist.GroundMoney.Amount, Is.EqualTo(0m));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(6m));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(0m));
     }
 
     [Test]
@@ -175,51 +175,51 @@ public class CardSkillsTests
     {
         HeistManager four = Open(LootKind.Donut, 4, AntEvolution.Sticky);
         HeistManager five = Open(LootKind.Donut, 5, AntEvolution.Sticky);
-        four.Cards.Loadout.Add(CardKind.Slingshot);
-        five.Cards.Loadout.Add(CardKind.GoldCannon);
+        four.Card.Loadout.Add(CardKind.Slingshot);
+        five.Card.Loadout.Add(CardKind.GoldCannon);
 
         Run(four, Step);
         Run(five, Step);
 
-        Assert.That(four.Cards.Loadout.Has(SynergyKind.StickyCrumbs), Is.False);
-        Assert.That(five.Cards.Loadout.Has(SynergyKind.StickyCrumbs), Is.True);
+        Assert.That(four.Card.Loadout.Has(SynergyKind.StickyCrumbs), Is.False);
+        Assert.That(five.Card.Loadout.Has(SynergyKind.StickyCrumbs), Is.True);
     }
 
     [Test]
     public void SugarRushExtendsChargeUpToSixSeconds()
     {
         HeistManager heist = Open(LootKind.Donut, 20, AntEvolution.Sugar);
-        heist.Cards.Loadout.Add(CardKind.Charge);
+        heist.Card.Loadout.Add(CardKind.Charge);
 
         Run(heist, 12d + Step);
         Run(heist, 3.2);
-        Assert.That(heist.Cards.Loadout.WalkPace, Is.EqualTo(2d));
+        Assert.That(heist.Card.Loadout.WalkPace, Is.EqualTo(2d));
         Run(heist, 3d);
-        Assert.That(heist.Cards.Loadout.WalkPace, Is.EqualTo(1d));
+        Assert.That(heist.Card.Loadout.WalkPace, Is.EqualTo(1d));
     }
 
     [Test]
     public void EndlessMarchWithSugarRushRunsFaster()
     {
         HeistManager heist = Open(LootKind.Donut, 5, AntEvolution.Sugar);
-        heist.Cards.Loadout.Add(CardKind.EndlessMarch);
+        heist.Card.Loadout.Add(CardKind.EndlessMarch);
 
         Run(heist, 1d);
 
-        Assert.That(heist.Cards.Loadout.WalkPace, Is.EqualTo(2.5));
+        Assert.That(heist.Card.Loadout.WalkPace, Is.EqualTo(2.5));
     }
 
     [Test]
     public void CrackDoublesBitePaceForFiveSeconds()
     {
         HeistManager heist = Open(LootKind.Donut, 5, AntEvolution.IronJaw);
-        heist.Cards.Loadout.Add(CardKind.Raid);
+        heist.Card.Loadout.Add(CardKind.Raid);
 
         Run(heist, 10d + Step);
         Run(heist, Step);
-        Assert.That(heist.Cards.Loadout.BitePace, Is.EqualTo(2d));
+        Assert.That(heist.Card.Loadout.BitePace, Is.EqualTo(2d));
         Run(heist, 5d);
-        Assert.That(heist.Cards.Loadout.BitePace, Is.EqualTo(1d));
+        Assert.That(heist.Card.Loadout.BitePace, Is.EqualTo(1d));
     }
 
     // 각설탕을 일개미가 들면 가장 가까운 도넛의 25%가 부서진다.
@@ -229,14 +229,14 @@ public class CardSkillsTests
         _prices.Loots[(int)LootKind.Donut].BiteSeconds = 100;
         LootKind[] kinds = { LootKind.Sugar, LootKind.Moon, LootKind.Donut };
         HeistManager heist = Open(kinds, 6, AntEvolution.None, true);
-        heist.Cards.Loadout.Add(CardKind.Domino);
+        heist.Card.Loadout.Add(CardKind.Domino);
 
-        heist.Loots[0].TakePieces(6);
+        heist.Loot.Loots[0].TakePieces(6);
         Run(heist, Step);
-        heist.Steal(heist.Loots[0]);
+        heist.Lift.Steal(heist.Loot.Loots[0]);
         Run(heist, 8d, loot => loot.Kind == LootKind.Donut && loot.RemainingPieces < 60);
 
-        Assert.That(heist.Loots[heist.Loots.Count - 1].RemainingPieces, Is.LessThanOrEqualTo(45));
+        Assert.That(heist.Loot.Loots[heist.Loot.Loots.Count - 1].RemainingPieces, Is.LessThanOrEqualTo(45));
     }
 
     [Test]
@@ -244,15 +244,15 @@ public class CardSkillsTests
     {
         LootKind[] kinds = { LootKind.Sugar, LootKind.Sugar, LootKind.Sugar, LootKind.Sugar };
         HeistManager heist = Open(kinds, 40, AntEvolution.Merchant, true);
-        heist.Cards.Loadout.Add(CardKind.ChainHeist);
+        heist.Card.Loadout.Add(CardKind.ChainHeist);
 
-        heist.Loots[0].TakePieces(6);
+        heist.Loot.Loots[0].TakePieces(6);
         Run(heist, Step);
-        heist.Steal(heist.Loots[0]);
+        heist.Lift.Steal(heist.Loot.Loots[0]);
         Run(heist, 30d);
 
-        Assert.That(heist.Cards.Loadout.Has(SynergyKind.Earthquake), Is.True);
-        Assert.That(heist.Loots, Is.Empty);
+        Assert.That(heist.Card.Loadout.Has(SynergyKind.Earthquake), Is.True);
+        Assert.That(heist.Loot.Loots, Is.Empty);
     }
 
     private CrewStats CreateStats(CardLoadout cards)
@@ -314,7 +314,7 @@ public class CardSkillsTests
         {
             heist.Advance(Step);
 
-            foreach (Loot loot in heist.Loots)
+            foreach (Loot loot in heist.Loot.Loots)
             {
                 if (isDone != null && isDone(loot))
                 {

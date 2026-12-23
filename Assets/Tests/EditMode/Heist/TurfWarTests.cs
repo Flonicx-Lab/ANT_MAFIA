@@ -44,8 +44,8 @@ public class TurfWarTests
         HeistManager heist = CreateGame(6, 1, CreateAnt(ColonyAntKind.Winged), CreateAnt(ColonyAntKind.Soldier),
             CreateAnt(ColonyAntKind.Worker, true));
 
-        Assert.That(heist.War.CrewStrength, Is.EqualTo(2 + 3 + 4 + 6));
-        Assert.That(heist.War.OwnerStrength, Is.EqualTo(10));
+        Assert.That(heist.Zone.War.CrewStrength, Is.EqualTo(2 + 3 + 4 + 6));
+        Assert.That(heist.Zone.War.OwnerStrength, Is.EqualTo(10));
     }
 
     [TestCase(7, FightOdds.Losing)]
@@ -55,7 +55,7 @@ public class TurfWarTests
     [TestCase(11, FightOdds.Winning)]
     public void OddsFollowStrength(int workerCount, FightOdds odds)
     {
-        Assert.That(CreateGame(workerCount).War.Odds, Is.EqualTo(odds));
+        Assert.That(CreateGame(workerCount).Zone.War.Odds, Is.EqualTo(odds));
     }
 
     [Test]
@@ -63,15 +63,15 @@ public class TurfWarTests
     {
         HeistManager strong = CreateGame(11, seed);
         HeistManager weak = CreateGame(7, seed);
-        strong.AttackOwner();
-        weak.AttackOwner();
+        strong.Zone.AttackOwner();
+        weak.Zone.AttackOwner();
         Run(strong, 8.1);
         Run(weak, 8.1);
 
-        Assert.That(strong.StageIndex, Is.EqualTo(1));
-        Assert.That(strong.War.IsRecovering, Is.False);
-        Assert.That(weak.StageIndex, Is.Zero);
-        Assert.That(weak.War.IsRecovering, Is.True);
+        Assert.That(strong.Zone.StageIndex, Is.EqualTo(1));
+        Assert.That(strong.Zone.War.IsRecovering, Is.False);
+        Assert.That(weak.Zone.StageIndex, Is.Zero);
+        Assert.That(weak.Zone.War.IsRecovering, Is.True);
     }
 
     [Test]
@@ -92,18 +92,18 @@ public class TurfWarTests
     public void EveryAntComesBackUnchanged([Values(6, 14)] int workerCount)
     {
         HeistManager heist = CreateGame(workerCount, 1, CreateAnt(ColonyAntKind.Worker, true));
-        List<ColonyAnt> before = heist.Ants.ToList();
+        List<ColonyAnt> before = heist.Ant.Ants.ToList();
         int[] carryCounts = before.Select(ant => ant.CarryCount).ToArray();
-        heist.AttackOwner();
+        heist.Zone.AttackOwner();
 
-        Assert.That(heist.Ants.All(ant => ant.State == AntState.Fighting), Is.True);
-        Assert.That(heist.Ants.Select(ant => ant.CarryCount), Is.EqualTo(carryCounts));
+        Assert.That(heist.Ant.Ants.All(ant => ant.State == AntState.Fighting), Is.True);
+        Assert.That(heist.Ant.Ants.Select(ant => ant.CarryCount), Is.EqualTo(carryCounts));
 
         Run(heist, 8.1);
 
-        Assert.That(heist.Ants, Is.EqualTo(before));
-        Assert.That(heist.Ants.Any(ant => ant.State == AntState.Fighting), Is.False);
-        Assert.That(heist.Capos.Count, Is.EqualTo(1));
+        Assert.That(heist.Ant.Ants, Is.EqualTo(before));
+        Assert.That(heist.Ant.Ants.Any(ant => ant.State == AntState.Fighting), Is.False);
+        Assert.That(heist.Shop.Capos.Count, Is.EqualTo(1));
     }
 
     // 어느 순간에 싸우러 가도 물고 있던 짐의 값이 사라지거나 두 번 생기지 않는다.
@@ -114,10 +114,10 @@ public class TurfWarTests
         Run(heist, second);
         decimal before = heist.CreateSnapshot().GroundMoney.Amount;
 
-        Assert.That(heist.AttackOwner(), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Zone.AttackOwner(), Is.EqualTo(HeistFailure.None));
         Assert.That(heist.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(before));
-        Assert.That(heist.HoleQueue, Is.Empty);
-        Assert.That(heist.Loots.Sum(loot => loot.BiterCount), Is.Zero);
+        Assert.That(heist.Ant.HoleQueue, Is.Empty);
+        Assert.That(heist.Loot.Loots.Sum(loot => loot.BiterCount), Is.Zero);
     }
 
     [Test]
@@ -125,12 +125,12 @@ public class TurfWarTests
     {
         HeistManager heist = CreateGame(10);
         Run(heist, 3);
-        heist.AttackOwner();
-        int pieces = heist.Loots.Sum(loot => loot.RemainingPieces);
+        heist.Zone.AttackOwner();
+        int pieces = heist.Loot.Loots.Sum(loot => loot.RemainingPieces);
         Run(heist, 7.5);
 
-        Assert.That(heist.War.IsFighting, Is.True);
-        Assert.That(heist.Loots.Sum(loot => loot.RemainingPieces), Is.EqualTo(pieces));
+        Assert.That(heist.Zone.War.IsFighting, Is.True);
+        Assert.That(heist.Loot.Loots.Sum(loot => loot.RemainingPieces), Is.EqualTo(pieces));
     }
 
     [Test]
@@ -139,49 +139,49 @@ public class TurfWarTests
         HeistSnapshot snapshot = CreateGame(5).CreateSnapshot();
         snapshot.Balance = new Money(1000m);
         HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
-        heist.AttackOwner();
+        heist.Zone.AttackOwner();
 
-        Assert.That(heist.ExpandStage(), Is.EqualTo(HeistFailure.Fighting));
-        Assert.That(heist.AttackOwner(), Is.EqualTo(HeistFailure.Fighting));
-        Assert.That(heist.Balance.Amount, Is.EqualTo(1000m));
+        Assert.That(heist.Zone.ExpandStage(), Is.EqualTo(HeistFailure.Fighting));
+        Assert.That(heist.Zone.AttackOwner(), Is.EqualTo(HeistFailure.Fighting));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(1000m));
 
         Run(heist, 8.1);
 
-        Assert.That(heist.AttackOwner(), Is.EqualTo(HeistFailure.Recovering));
-        Assert.That(heist.ExpandStage(), Is.EqualTo(HeistFailure.None));
-        Assert.That(heist.StageIndex, Is.EqualTo(1));
+        Assert.That(heist.Zone.AttackOwner(), Is.EqualTo(HeistFailure.Recovering));
+        Assert.That(heist.Zone.ExpandStage(), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Zone.StageIndex, Is.EqualTo(1));
     }
 
     [Test]
     public void BruisesHalvePaceForThirtySeconds()
     {
         HeistManager heist = CreateGame(5);
-        heist.AttackOwner();
+        heist.Zone.AttackOwner();
         Run(heist, 8.1);
 
-        Assert.That(heist.Ants.All(ant => ant.IsBruised), Is.True);
-        Assert.That(heist.Ants[0].WorkPace, Is.EqualTo(0.5));
+        Assert.That(heist.Ant.Ants.All(ant => ant.IsBruised), Is.True);
+        Assert.That(heist.Ant.Ants[0].WorkPace, Is.EqualTo(0.5));
 
         Run(heist, 29.5);
-        Assert.That(heist.CheckAttack(), Is.EqualTo(HeistFailure.Recovering));
+        Assert.That(heist.Zone.CheckAttack(), Is.EqualTo(HeistFailure.Recovering));
 
         Run(heist, 1);
-        Assert.That(heist.Ants.Any(ant => ant.IsBruised), Is.False);
-        Assert.That(heist.CheckAttack(), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Ant.Ants.Any(ant => ant.IsBruised), Is.False);
+        Assert.That(heist.Zone.CheckAttack(), Is.EqualTo(HeistFailure.None));
     }
 
     [Test]
     public void SavingWhileFightingGoesBackToBeforeFight()
     {
         HeistManager heist = CreateGame(10);
-        heist.AttackOwner();
+        heist.Zone.AttackOwner();
         Run(heist, 4);
         HeistManager restored = HeistManager.Restore(_prices, new Random(1), heist.CreateSnapshot());
 
-        Assert.That(restored.StageIndex, Is.Zero);
-        Assert.That(restored.War.IsFighting, Is.False);
-        Assert.That(restored.Ants.Count, Is.EqualTo(10));
-        Assert.That(restored.CheckAttack(), Is.EqualTo(HeistFailure.None));
+        Assert.That(restored.Zone.StageIndex, Is.Zero);
+        Assert.That(restored.Zone.War.IsFighting, Is.False);
+        Assert.That(restored.Ant.Ants.Count, Is.EqualTo(10));
+        Assert.That(restored.Zone.CheckAttack(), Is.EqualTo(HeistFailure.None));
     }
 
     [Test]
@@ -191,16 +191,16 @@ public class TurfWarTests
         snapshot.StageIndex = 4;
         HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
-        Assert.That(heist.AttackOwner(), Is.EqualTo(HeistFailure.MaxReached));
-        Assert.That(heist.ExpandStage(), Is.EqualTo(HeistFailure.MaxReached));
+        Assert.That(heist.Zone.AttackOwner(), Is.EqualTo(HeistFailure.MaxReached));
+        Assert.That(heist.Zone.ExpandStage(), Is.EqualTo(HeistFailure.MaxReached));
     }
 
     private bool WinsWith(int workerCount, int seed)
     {
         HeistManager heist = CreateGame(workerCount, seed);
-        heist.AttackOwner();
+        heist.Zone.AttackOwner();
         Run(heist, 8.1);
 
-        return heist.StageIndex == 1;
+        return heist.Zone.StageIndex == 1;
     }
 }

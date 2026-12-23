@@ -49,12 +49,12 @@ public class SideLootTests
         snapshot.Balance = new Money(8m);
         HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
-        Assert.That(heist.PlaceLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.NotUnlocked));
-        Assert.That(heist.OpenSideLoot(LootKind.Wine), Is.EqualTo(HeistFailure.NotUnlocked));
-        Assert.That(heist.OpenSideLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.None));
-        Assert.That(heist.Balance.Amount, Is.Zero);
-        Assert.That(heist.Loots.Count(loot => loot.Kind == LootKind.Cheese), Is.EqualTo(1));
-        Assert.That(heist.OpenSideLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.MaxReached));
+        Assert.That(heist.Loot.PlaceLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.NotUnlocked));
+        Assert.That(heist.Loot.OpenSideLoot(LootKind.Wine), Is.EqualTo(HeistFailure.NotUnlocked));
+        Assert.That(heist.Loot.OpenSideLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Money.Balance.Amount, Is.Zero);
+        Assert.That(heist.Loot.Loots.Count(loot => loot.Kind == LootKind.Cheese), Is.EqualTo(1));
+        Assert.That(heist.Loot.OpenSideLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.MaxReached));
     }
 
     [Test]
@@ -62,8 +62,8 @@ public class SideLootTests
     {
         HeistManager heist = Open(LootKind.Donut, 2, Whole(LootKind.Wine, 60));
 
-        Assert.That(heist.PlaceLoot(LootKind.Wine), Is.EqualTo(HeistFailure.AlreadyPlaced));
-        Assert.That(heist.PlaceLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Loot.PlaceLoot(LootKind.Wine), Is.EqualTo(HeistFailure.AlreadyPlaced));
+        Assert.That(heist.Loot.PlaceLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.None));
     }
 
     [Test]
@@ -71,14 +71,14 @@ public class SideLootTests
     {
         HeistManager near = Open(LootKind.Sugar, 1, Whole(LootKind.Sugar, 12), Whole(LootKind.Cheese, 24));
         HeistManager far = Open(LootKind.Sugar, 1, Whole(LootKind.Sugar, 12), Whole(LootKind.Cheese, 24));
-        far.Loots[1].StandAt(50d, 0d);
-        double before = near.Ants[0].RemainingSeconds;
+        far.Loot.Loots[1].StandAt(50d, 0d);
+        double before = near.Ant.Ants[0].RemainingSeconds;
 
         near.Advance(0.1);
         far.Advance(0.1);
 
-        Assert.That(before - near.Ants[0].RemainingSeconds, Is.EqualTo(0.16).Within(0.0001));
-        Assert.That(before - far.Ants[0].RemainingSeconds, Is.EqualTo(0.1).Within(0.0001));
+        Assert.That(before - near.Ant.Ants[0].RemainingSeconds, Is.EqualTo(0.16).Within(0.0001));
+        Assert.That(before - far.Ant.Ants[0].RemainingSeconds, Is.EqualTo(0.1).Within(0.0001));
     }
 
     [Test]
@@ -90,11 +90,11 @@ public class SideLootTests
         Run(few, 20d);
         Run(enough, 20d);
 
-        Loot wine = few.Loots.Single(loot => loot.Kind == LootKind.Wine);
+        Loot wine = few.Loot.Loots.Single(loot => loot.Kind == LootKind.Wine);
         Assert.That(wine.RemainingPieces, Is.EqualTo(60));
-        Assert.That(few.HasLifted(LootKind.Wine), Is.False);
-        Assert.That(enough.HasLifted(LootKind.Wine), Is.True);
-        Assert.That(enough.GroundMoney.Amount, Is.EqualTo(240m));
+        Assert.That(few.Lift.HasLifted(LootKind.Wine), Is.False);
+        Assert.That(enough.Lift.HasLifted(LootKind.Wine), Is.True);
+        Assert.That(enough.Money.GroundMoney.Amount, Is.EqualTo(240m));
     }
 
     [Test]
@@ -106,47 +106,47 @@ public class SideLootTests
 
         heist.Advance(0.1);
 
-        Assert.That(heist.Loots.Count(loot => loot.Kind == LootKind.Sugar), Is.EqualTo(1));
+        Assert.That(heist.Loot.Loots.Count(loot => loot.Kind == LootKind.Sugar), Is.EqualTo(1));
     }
 
     [Test]
     public void HoneyFlowsOnlyAfterBiteAndDries()
     {
         HeistManager heist = Open(LootKind.Watermelon, 2, Whole(LootKind.Hive, 240));
-        Assert.That(heist.Aura.HoneySource, Is.Null);
+        Assert.That(heist.Ant.Aura.HoneySource, Is.Null);
 
-        for (int i = 0; i < 200 && heist.Aura.HoneySource == null; i++)
+        for (int i = 0; i < 200 && heist.Ant.Aura.HoneySource == null; i++)
         {
             heist.Advance(0.1);
         }
 
-        Assert.That(heist.Aura.HoneySource, Is.Not.Null);
-        Assert.That(heist.Ants.Any(ant => ant.IsHoneyed && ant.State == AntState.Carrying), Is.True);
+        Assert.That(heist.Ant.Aura.HoneySource, Is.Not.Null);
+        Assert.That(heist.Ant.Ants.Any(ant => ant.IsHoneyed && ant.State == AntState.Carrying), Is.True);
 
-        heist.Aura.Advance(8d);
-        Assert.That(heist.Aura.HoneySource, Is.Null);
+        heist.Ant.Aura.Advance(8d);
+        Assert.That(heist.Ant.Aura.HoneySource, Is.Null);
     }
 
     [Test]
     public void CashBagPaysAllAtOnceWhenLockBreaks()
     {
         HeistManager heist = Open(LootKind.Car, 6, Whole(LootKind.CashBag, 7));
-        Loot bag = heist.Loots[0];
+        Loot bag = heist.Loot.Loots[0];
 
         while (bag.RemainingPieces > 0)
         {
-            Assert.That(heist.GroundMoney.Amount, Is.Zero);
+            Assert.That(heist.Money.GroundMoney.Amount, Is.Zero);
             heist.Advance(0.1);
         }
 
-        Assert.That(heist.GroundMoney.Amount, Is.EqualTo(7200m));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(7200m));
         Assert.That(bag.PaidAmount, Is.EqualTo(7200m));
-        Assert.That(heist.HasLifted(LootKind.CashBag), Is.True);
-        Assert.That(heist.Ants.All(ant => ant.CargoAmount == 0m), Is.True);
+        Assert.That(heist.Lift.HasLifted(LootKind.CashBag), Is.True);
+        Assert.That(heist.Ant.Ants.All(ant => ant.CargoAmount == 0m), Is.True);
 
         Run(heist, 10d);
-        Assert.That(heist.GroundMoney.Amount, Is.EqualTo(7200m));
-        Assert.That(heist.Loots.Any(loot => loot.Kind == LootKind.CashBag), Is.False);
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(7200m));
+        Assert.That(heist.Loot.Loots.Any(loot => loot.Kind == LootKind.CashBag), Is.False);
     }
 
     [Test]
@@ -154,14 +154,14 @@ public class SideLootTests
     {
         HeistManager heist = Open(LootKind.Car, 2, Whole(LootKind.CashBag, 600), Whole(LootKind.Wine, 60));
 
-        Assert.That(heist.Cards.Actives.CanTrigger(CardKind.AllOut), Is.False);
+        Assert.That(heist.Card.Actives.CanTrigger(CardKind.AllOut), Is.False);
 
-        heist.Cards.Loadout.Add(CardKind.Raid);
-        heist.Cards.Loadout.Add(CardKind.AntRain);
+        heist.Card.Loadout.Add(CardKind.Raid);
+        heist.Card.Loadout.Add(CardKind.AntRain);
         Run(heist, 11d);
 
-        Assert.That(heist.Loots.Single(loot => loot.Kind == LootKind.Wine).RemainingPieces, Is.EqualTo(60));
-        Assert.That(heist.Cards.Skills.FlyingAmount + heist.GroundMoney.Amount, Is.Zero);
+        Assert.That(heist.Loot.Loots.Single(loot => loot.Kind == LootKind.Wine).RemainingPieces, Is.EqualTo(60));
+        Assert.That(heist.Card.Skills.FlyingAmount + heist.Money.GroundMoney.Amount, Is.Zero);
     }
 
     [Test]
@@ -173,8 +173,8 @@ public class SideLootTests
         snapshot.Loots = new[] { Whole(LootKind.Cheese, 12) };
         HeistManager half = HeistManager.Restore(_prices, new Random(1), snapshot);
 
-        Assert.That(whole.CanLift(whole.Loots[0]), Is.False);
-        Assert.That(half.CanLift(half.Loots[0]), Is.True);
+        Assert.That(whole.Lift.CanLift(whole.Loot.Loots[0]), Is.False);
+        Assert.That(half.Lift.CanLift(half.Loot.Loots[0]), Is.True);
     }
 
     [Test]
@@ -185,8 +185,8 @@ public class SideLootTests
 
         for (int i = 0; i < 4; i++)
         {
-            heist.SelectNextErrandLoot();
-            orders.Add(heist.ErrandLoot);
+            heist.Loot.SelectNextErrandLoot();
+            orders.Add(heist.Loot.ErrandLoot);
         }
 
         Assert.That(orders, Is.EqualTo(
@@ -202,7 +202,7 @@ public class SideLootTests
         HeistSnapshot snapshot = Open(LootKind.Donut, 2).CreateSnapshot();
         snapshot.ErrandLoot = saved;
 
-        Assert.That(HeistManager.Restore(_prices, new Random(1), snapshot).ErrandLoot, Is.EqualTo(expected));
+        Assert.That(HeistManager.Restore(_prices, new Random(1), snapshot).Loot.ErrandLoot, Is.EqualTo(expected));
     }
 
     [Test]
@@ -212,7 +212,7 @@ public class SideLootTests
         HeistManager heist = new(prices, new Random(seed));
         double? seconds = new HeistAutoPlayer(prices, heist, HeistPlayStyle.UsesSideLoots).Play(1800d);
         TestContext.WriteLine($"특수한 물건까지 {seconds}, 훔친 것 "
-            + string.Join(" ", SideLoot.Kinds.Where(heist.HasLifted)));
+            + string.Join(" ", SideLoot.Kinds.Where(heist.Lift.HasLifted)));
 
         Assert.That(seconds, Is.Not.Null);
     }

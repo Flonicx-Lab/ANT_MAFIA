@@ -21,7 +21,7 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private TMP_Text _messageLabel;
     [SerializeField] private SaveManager _saver;
 
-    private AuthSession _session;
+    private AccountManager _account;
     private float _timeScaleBeforeOpen;
     private bool _isSigningOut;
     private bool _canLeaveUnsaved;
@@ -72,9 +72,9 @@ public class PauseMenu : MonoBehaviour
     }
 
     // 로그인 없이 연 판에서는 부르지 않는다.
-    public void Begin(AuthSession session)
+    public void Begin(AccountManager account)
     {
-        _session = session;
+        _account = account;
     }
 
     private void Toggle()
@@ -115,7 +115,7 @@ public class PauseMenu : MonoBehaviour
         _window.SetActive(false);
         Time.timeScale = _timeScaleBeforeOpen;
         AudioListener.pause = false;
-        PlayerPrefs.Save();
+        VolumeManager.Save();
 
         // 게임을 끄는 중에는 이벤트 시스템이 먼저 사라질 수 있다.
         if (EventSystem.current != null)
@@ -195,7 +195,7 @@ public class PauseMenu : MonoBehaviour
     private void Leave()
     {
         Close();
-        _session?.SignOut();
+        _account?.SignOut();
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

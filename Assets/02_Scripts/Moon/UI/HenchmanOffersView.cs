@@ -54,20 +54,20 @@ public class HenchmanOffersView : MonoBehaviour
         {
             var henchman = (Henchman)i;
 
-            if (_heist.IsFinished || _heist.Henchmen.CheckHire(henchman) != HeistFailure.None)
+            if (_heist.IsFinished || _heist.Shop.Henchmen.CheckHire(henchman) != HeistFailure.None)
             {
                 _tags[i].gameObject.SetActive(false);
                 continue;
             }
 
-            Money cost = _heist.Henchmen.GetCost(henchman);
-            _tags[i].Follow(cost, _heist.CanPay(cost), _zone.FindTagPoint(_nails[i].position));
+            Money cost = _heist.Shop.Henchmen.GetCost(henchman);
+            _tags[i].Follow(cost, _heist.Money.CanPay(cost), _zone.FindTagPoint(_nails[i].position));
         }
     }
 
     private void OnTagPressed(Henchman henchman)
     {
-        HeistFailure result = _heist.Hire(henchman);
+        HeistFailure result = _heist.Shop.Hire(henchman);
         SoundPlayer.Instance.PlayPurchase(result);
 
         if (result == HeistFailure.None)

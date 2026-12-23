@@ -16,7 +16,7 @@ public class LootShopRow : MonoBehaviour
     private bool _isPlacing;
     private HeistTuning _tuning;
 
-    private bool IsUnlocked => _heist.IsLootOpen(_kind);
+    private bool IsUnlocked => _heist.Loot.IsLootOpen(_kind);
 
     private bool IsSide => SideLoot.IsSide(_kind);
 
@@ -34,7 +34,7 @@ public class LootShopRow : MonoBehaviour
         // 누른 채 판을 멈추면 떼는 알림이 오지 않아, 멈춘 동안 저절로 놓일 수 있다.
         if (_isPlacing && _button.IsHeld && Time.timeScale > 0f)
         {
-            _heist.PlaceLoot(_kind);
+            _heist.Loot.PlaceLoot(_kind);
         }
     }
 
@@ -63,7 +63,7 @@ public class LootShopRow : MonoBehaviour
         if (_isPlacing)
         {
             // 놓인 장물은 땅에 닿을 때 소리를 낸다.
-            if (_heist.PlaceLoot(_kind) != HeistFailure.None)
+            if (_heist.Loot.PlaceLoot(_kind) != HeistFailure.None)
             {
                 SoundPlayer.Instance.PlayRefusal();
             }
@@ -71,12 +71,12 @@ public class LootShopRow : MonoBehaviour
             return;
         }
 
-        SoundPlayer.Instance.PlayPurchase(IsSide ? _heist.OpenSideLoot(_kind) : _heist.UnlockNextLoot());
+        SoundPlayer.Instance.PlayPurchase(IsSide ? _heist.Loot.OpenSideLoot(_kind) : _heist.Loot.UnlockNextLoot());
     }
 
     private ShopRowContent CreateContent()
     {
-        if (_heist.StageIndex < (int)Home)
+        if (_heist.Zone.StageIndex < (int)Home)
         {
             // 바로 위의 원래 장물 줄이 같은 까닭을 이미 적어 이름만 적는다.
             return IsSide
@@ -87,12 +87,12 @@ public class LootShopRow : MonoBehaviour
         // 특수한 물건은 제 구역의 원래 장물 뒤에, 원래 장물은 앞 구역의 장물 뒤에 연다.
         LootKind previous = IsSide ? Home : _kind - 1;
 
-        if (_kind != LootKind.Sugar && !_heist.IsLootOpen(previous))
+        if (_kind != LootKind.Sugar && !_heist.Loot.IsLootOpen(previous))
         {
             return CreateLockedContent($"{FindName(previous)} 해금 필요");
         }
 
-        if (_heist.IsPlacingClosed && _kind != LootKind.Moon)
+        if (_heist.Loot.IsPlacingClosed && _kind != LootKind.Moon)
         {
             return CreateLockedContent(PlacingClosedText);
         }
@@ -135,13 +135,13 @@ public class LootShopRow : MonoBehaviour
     private void ApplyOffer(ShopRowContent content)
     {
         // 원래 장물은 자리가 없어도 열고, 첫 하나를 나중에 놓는다.
-        bool hasRoom = (!IsUnlocked && !IsSide) || _heist.HasRoom(_kind);
-        bool isPlaced = _heist.IsAlreadyPlaced(_kind);
+        bool hasRoom = (!IsUnlocked && !IsSide) || _heist.Loot.HasRoom(_kind);
+        bool isPlaced = _heist.Loot.IsAlreadyPlaced(_kind);
         decimal cost = IsUnlocked ? _spec.PlaceCost : _spec.OpenCost;
 
         content.Cost = cost;
-        content.IsAffordable = _heist.CanPay(new Money(cost));
-        bool isOnCredit = IsUnlocked && _heist.CanPlaceOnCredit(_kind);
+        content.IsAffordable = _heist.Money.CanPay(new Money(cost));
+        bool isOnCredit = IsUnlocked && _heist.Loot.CanPlaceOnCredit(_kind);
         content.IsAvailable = (content.IsAffordable || isOnCredit) && hasRoom && !isPlaced;
         content.CountText = isOnCredit ? "외상" : IsUnlocked ? "배치" : "해금";
 

@@ -25,20 +25,20 @@ public class HenchmanTests
         snapshot.Balance = new Money(9000000m);
         HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
-        Assert.That(s_everyone.Select(heist.Hire), Is.All.EqualTo(HeistFailure.NotUnlocked));
-        Assert.That(heist.Balance.Amount, Is.EqualTo(9000000m));
+        Assert.That(s_everyone.Select(heist.Shop.Hire), Is.All.EqualTo(HeistFailure.NotUnlocked));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(9000000m));
     }
 
     [Test]
     public void EachIsPaidForOnlyOnce()
     {
         HeistManager heist = CreateMoonGame();
-        decimal total = s_everyone.Sum(henchman => heist.Henchmen.GetCost(henchman).Amount);
-        decimal held = heist.Balance.Amount;
+        decimal total = s_everyone.Sum(henchman => heist.Shop.Henchmen.GetCost(henchman).Amount);
+        decimal held = heist.Money.Balance.Amount;
 
-        Assert.That(s_everyone.Select(heist.Hire), Is.All.EqualTo(HeistFailure.None));
-        Assert.That(s_everyone.Select(heist.Hire), Is.All.EqualTo(HeistFailure.MaxReached));
-        Assert.That(heist.Balance.Amount, Is.EqualTo(held - total));
+        Assert.That(s_everyone.Select(heist.Shop.Hire), Is.All.EqualTo(HeistFailure.None));
+        Assert.That(s_everyone.Select(heist.Shop.Hire), Is.All.EqualTo(HeistFailure.MaxReached));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(held - total));
     }
 
     [Test]
@@ -46,8 +46,8 @@ public class HenchmanTests
     {
         HeistManager heist = CreateMoonGame(money: 1m);
 
-        Assert.That(s_everyone.Select(heist.Hire), Is.All.EqualTo(HeistFailure.NotEnoughMoney));
-        Assert.That(heist.Henchmen.Hired, Is.Empty);
+        Assert.That(s_everyone.Select(heist.Shop.Hire), Is.All.EqualTo(HeistFailure.NotEnoughMoney));
+        Assert.That(heist.Shop.Henchmen.Hired, Is.Empty);
     }
 
     // 조각을 뗀 순간에는 돈이 없고, 저장하면 나르던 값까지 남는다.
@@ -56,18 +56,18 @@ public class HenchmanTests
     public void TornPieceBecomesMoneyOnlyAtHole(Henchman henchman, double flightSeconds)
     {
         HeistManager heist = CreateMoonGame();
-        heist.Hire(henchman);
+        heist.Shop.Hire(henchman);
         RunUntilStrike(heist, henchman);
 
-        Assert.That(heist.Loots.Single().RemainingPieces, Is.LessThan(MoonPieces));
-        Assert.That(heist.GroundMoney.Amount, Is.Zero);
+        Assert.That(heist.Loot.Loots.Single().RemainingPieces, Is.LessThan(MoonPieces));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.Zero);
         Assert.That(heist.CreateSnapshot().GroundMoney.Amount, Is.GreaterThan(0m));
 
         Run(heist, flightSeconds - (StepSeconds * 2d));
-        Assert.That(heist.GroundMoney.Amount, Is.Zero);
+        Assert.That(heist.Money.GroundMoney.Amount, Is.Zero);
 
         Run(heist, StepSeconds * 3d);
-        Assert.That(heist.GroundMoney.Amount, Is.GreaterThan(0m));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.GreaterThan(0m));
     }
 
     [Test]
@@ -81,19 +81,19 @@ public class HenchmanTests
     public void RoachFindsFifthOfDroppedMoney()
     {
         HeistManager heist = CreateMoonGame();
-        heist.Hire(Henchman.Mantis);
+        heist.Shop.Hire(Henchman.Mantis);
         Run(heist, 10d);
-        decimal searched = heist.DroppedAmount;
+        decimal searched = heist.Money.DroppedAmount;
         int foundCount = 0;
         Assert.That(searched, Is.GreaterThan(0m));
-        heist.Henchmen.Found += amount =>
+        heist.Shop.Henchmen.Found += amount =>
         {
-            Assert.That(amount, Is.EqualTo((heist.DroppedAmount - amount - searched) * 0.2m).Within(0.01m));
-            searched = heist.DroppedAmount;
+            Assert.That(amount, Is.EqualTo((heist.Money.DroppedAmount - amount - searched) * 0.2m).Within(0.01m));
+            searched = heist.Money.DroppedAmount;
             foundCount += amount > 0m ? 1 : 0;
         };
 
-        heist.Hire(Henchman.Roach);
+        heist.Shop.Hire(Henchman.Roach);
         Run(heist, 20d);
 
         Assert.That(foundCount, Is.GreaterThan(2));
@@ -105,12 +105,12 @@ public class HenchmanTests
         int pieces = (int)(_prices.Loots[(int)LootKind.Moon].Pieces * 0.6d);
         HeistManager alone = CreateMoonGame(pieces);
         HeistManager helped = CreateMoonGame(pieces);
-        helped.Hire(Henchman.Stag);
+        helped.Shop.Hire(Henchman.Stag);
         Run(alone, 12d);
         Run(helped, 12d);
 
-        Assert.That(alone.CanLift(alone.Loots.Single()), Is.False);
-        Assert.That(helped.CanLift(helped.Loots.Single()), Is.True);
+        Assert.That(alone.Lift.CanLift(alone.Loot.Loots.Single()), Is.False);
+        Assert.That(helped.Lift.CanLift(helped.Loot.Loots.Single()), Is.True);
     }
 
     // 떠받치기 전에 저장해도 산 만큼은 돌아온다.
@@ -118,26 +118,26 @@ public class HenchmanTests
     public void ReopenedStagStillHoldsMoonUp()
     {
         HeistManager heist = CreateMoonGame((int)(_prices.Loots[(int)LootKind.Moon].Pieces * 0.6d));
-        heist.Hire(Henchman.Stag);
+        heist.Shop.Hire(Henchman.Stag);
         HeistManager reopened = HeistManager.Restore(_prices, new Random(1), heist.CreateSnapshot());
 
-        Assert.That(reopened.Henchmen.Hired, Is.EqualTo(new[] { Henchman.Stag }));
-        Assert.That(reopened.CanLift(reopened.Loots.Single()), Is.True);
+        Assert.That(reopened.Shop.Henchmen.Hired, Is.EqualTo(new[] { Henchman.Stag }));
+        Assert.That(reopened.Lift.CanLift(reopened.Loot.Loots.Single()), Is.True);
     }
 
     [Test]
     public void EveryoneStopsWhenMoonCanBeLifted()
     {
         HeistManager heist = CreateMoonGame();
-        s_everyone.ToList().ForEach(henchman => heist.Hire(henchman));
+        s_everyone.ToList().ForEach(henchman => heist.Shop.Hire(henchman));
         Run(heist, 6d);
-        Loot moon = heist.Loots.Single();
+        Loot moon = heist.Loot.Loots.Single();
         moon.Keep();
         Run(heist, 5d);
         int pieces = moon.RemainingPieces;
         Run(heist, 5d);
 
-        Assert.That(s_everyone.Select(henchman => heist.Henchmen.FindJob(henchman).IsWorking), Is.All.False);
+        Assert.That(s_everyone.Select(henchman => heist.Shop.Henchmen.FindJob(henchman).IsWorking), Is.All.False);
         Assert.That(moon.RemainingPieces, Is.EqualTo(pieces));
     }
 
@@ -145,35 +145,35 @@ public class HenchmanTests
     public void NobodyWorksBeforeBridgeReachesMoon()
     {
         HeistManager heist = CreateMoonGame();
-        heist.Loots.Single().IsReachable = false;
-        heist.Hire(Henchman.Mantis);
+        heist.Loot.Loots.Single().IsReachable = false;
+        heist.Shop.Hire(Henchman.Mantis);
         Run(heist, 10d);
 
-        Assert.That(heist.Loots.Single().RemainingPieces, Is.EqualTo(MoonPieces));
+        Assert.That(heist.Loot.Loots.Single().RemainingPieces, Is.EqualTo(MoonPieces));
     }
 
     [Test]
     public void LastPieceIsLeftForPlayer()
     {
         HeistManager heist = CreateMoonGame(3);
-        heist.Hire(Henchman.Mantis);
+        heist.Shop.Hire(Henchman.Mantis);
         Run(heist, 12d);
 
-        Assert.That(heist.Loots.Single().RemainingPieces, Is.EqualTo(1));
+        Assert.That(heist.Loot.Loots.Single().RemainingPieces, Is.EqualTo(1));
     }
 
     private int MeasureBite(Henchman henchman)
     {
         HeistManager heist = CreateMoonGame();
-        heist.Hire(henchman);
+        heist.Shop.Hire(henchman);
         RunUntilStrike(heist, henchman);
 
-        return MoonPieces - heist.Loots.Single().RemainingPieces;
+        return MoonPieces - heist.Loot.Loots.Single().RemainingPieces;
     }
 
     private static void RunUntilStrike(HeistManager heist, Henchman henchman)
     {
-        for (int i = 0; i < 200 && heist.Henchmen.FindJob(henchman).StrikeCount == 0; i++)
+        for (int i = 0; i < 200 && heist.Shop.Henchmen.FindJob(henchman).StrikeCount == 0; i++)
         {
             Step(heist);
         }
@@ -182,7 +182,7 @@ public class HenchmanTests
     // 카드를 고르는 동안에는 시간이 멈추므로 바로 고른다.
     private static void Step(HeistManager heist)
     {
-        CardDeck deck = heist.Cards.Deck;
+        CardDeck deck = heist.Card.Deck;
 
         while (deck.IsChoosing)
         {

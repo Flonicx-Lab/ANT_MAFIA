@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,17 +18,13 @@ public class LoginPanel : MonoBehaviour
     [SerializeField] private PauseMenu _pause;
     [SerializeField] private DoorEntry _entry;
 
-    private AuthSession _session;
-    private GameConfigRepository _configRepository;
-    private HeistProgressRepository _progressRepository;
-    private RunRecordRepository _recordRepository;
+    private AccountManager _account;
+    private OpenRunUseCase _openRun;
 
     private void Awake()
     {
-        _session = new AuthSession();
-        _configRepository = new GameConfigRepository(_session);
-        _progressRepository = new HeistProgressRepository(_session);
-        _recordRepository = new RunRecordRepository(_session);
+        _account = new AccountManager();
+        _openRun = new OpenRunUseCase(_account);
     }
 
     private void OnEnable()
@@ -44,7 +39,7 @@ public class LoginPanel : MonoBehaviour
     private async void Start()
     {
         SoundPlayer.Instance.BeginLogin();
-        await EnterAsync(() => _session.RestoreAsync(destroyCancellationToken));
+        await EnterAsync(() => _account.RestoreAsync(destroyCancellationToken));
     }
 
     private void OnDisable()
@@ -60,14 +55,14 @@ public class LoginPanel : MonoBehaviour
     {
         SoundPlayer.Instance.PlayClick();
         await EnterAsync(() =>
-            _session.SignUpAsync(_emailInput.text, _passwordInput.text, destroyCancellationToken));
+            _account.SignUpAsync(_emailInput.text, _passwordInput.text, destroyCancellationToken));
     }
 
     private async void OnSignInClicked()
     {
         SoundPlayer.Instance.PlayClick();
         await EnterAsync(() =>
-            _session.SignInAsync(_emailInput.text, _passwordInput.text, destroyCancellationToken));
+            _account.SignInAsync(_emailInput.text, _passwordInput.text, destroyCancellationToken));
     }
 
     // 입력칸에서 누른 엔터다. 단추에 옮겨 간 뒤의 엔터는 그 단추가 스스로 받는다.
@@ -76,7 +71,7 @@ public class LoginPanel : MonoBehaviour
     private async void OnRetryClicked()
     {
         SoundPlayer.Instance.PlayClick();
-        await EnterAsync(() => _session.RestoreAsync(destroyCancellationToken));
+        await EnterAsync(() => _account.RestoreAsync(destroyCancellationToken));
     }
 
     private async Awaitable EnterAsync(Func<Awaitable> authenticate)
@@ -90,7 +85,7 @@ public class LoginPanel : MonoBehaviour
             _messageLabel.text = "로그인 중…";
             await authenticate();
             isAuthenticated = true;
-            if (_session.IsSignedIn)
+            if (_account.IsSignedIn)
             {
                 _entry.Begin();
                 await OpenRunAsync();
@@ -111,9 +106,9 @@ public class LoginPanel : MonoBehaviour
             _messageLabel.text = isRunFailure
                 ? "게임을 불러오지 못했습니다. 다시 시도해 주세요."
                 : GetFailureMessage(exception);
-            _retryButton.gameObject.SetActive(_session.IsSignedIn || exception.IsConnectionFailure);
+            _retryButton.gameObject.SetActive(_account.IsSignedIn || exception.IsConnectionFailure);
         }
-        catch (InvalidDataException exception)
+        catch (BrokenDataException exception)
         {
             Debug.LogError($"서버 자료를 쓸 수 없습니다. 기획표를 확인하세요. {exception.Message}", this);
             _messageLabel.text = "서버 데이터 오류로 접속할 수 없습니다.";
@@ -134,7 +129,7 @@ public class LoginPanel : MonoBehaviour
     // 요청하는 동안 꺼진 칸은 고른 표시를 잃으므로, 마우스 없이 이어서 칠 자리를 다시 고른다.
     private void SelectNextInput()
     {
-        if (_session.IsSignedIn)
+        if (_account.IsSignedIn)
         {
             _retryButton.Select();
             return;
@@ -148,25 +143,18 @@ public class LoginPanel : MonoBehaviour
     private async Awaitable OpenRunAsync()
     {
         _messageLabel.text = "저장 데이터를 불러오는 중…";
-        (HeistSnapshot snapshot, int version) = await _progressRepository.LoadAsync(destroyCancellationToken);
+        await _openRun.LoadProgressAsync(destroyCancellationToken);
 
         _messageLabel.text = "게임 데이터를 불러오는 중…";
-        GameConfig config = snapshot == null
-            ? await _configRepository.LoadLatestAsync(destroyCancellationToken)
-            : await _configRepository.LoadAsync(version, destroyCancellationToken);
+        await _openRun.LoadPricesAsync(destroyCancellationToken);
 
         await _entry.WaitUnboltedAsync(destroyCancellationToken);
-
-        if (snapshot == null)
-        {
-            await _recordRepository.BeginAsync(destroyCancellationToken);
-        }
-
+        await _openRun.StartClockAsync(destroyCancellationToken);
         await _entry.DarkenAsync(destroyCancellationToken);
-        _finisher.Begin(_recordRepository);
-        _result.Begin(_recordRepository, _session);
-        _pause.Begin(_session);
-        _heistScreen.Begin(config, snapshot, _progressRepository);
+        _openRun.StartRecord(_finisher);
+        _result.Begin(_account);
+        _pause.Begin(_account);
+        _heistScreen.Begin(_openRun);
         gameObject.SetActive(false);
     }
 

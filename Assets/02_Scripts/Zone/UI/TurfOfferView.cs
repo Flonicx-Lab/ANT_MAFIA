@@ -76,27 +76,27 @@ public class TurfOfferView : MonoBehaviour
     // 낼 수 있으면 밝은 종이 위에 먹으로, 없으면 그늘진 종이 위에 밝은 글로 적는다.
     private void ShowTribute(HeistManager heist, Money cost)
     {
-        bool canPay = heist.CanPay(cost);
+        bool canPay = heist.Money.CanPay(cost);
         ShowButton(_tributeButton, _tributeArts, canPay, Color.white);
         _tributeCaption.color = _palette.Find(canPay ? UiColor.PaperInk : UiColor.LightText);
         _tributeLine.color = _palette.Find(canPay ? UiColor.PaperMoney : UiColor.LightText);
         _tributeLine.text = canPay
             ? $"{cost.ToCostText()} · 전투 없음"
-            : $"{cost.Subtract(heist.Balance).ToCostText()} 부족";
+            : $"{cost.Subtract(heist.Money.Balance).ToCostText()} 부족";
     }
 
     private void ShowAttack(HeistManager heist)
     {
-        HeistFailure failure = heist.CheckAttack();
+        HeistFailure failure = heist.Zone.CheckAttack();
         bool canAttack = failure == HeistFailure.None;
-        bool isLosing = heist.War.Odds == FightOdds.Losing;
+        bool isLosing = heist.Zone.War.Odds == FightOdds.Losing;
         ShowButton(_attackButton, _attackArts, canAttack, isLosing ? s_risky : Color.white);
         _attackCaption.color = _palette.Find(UiColor.LightText);
         _attackLine.color = _palette.Find(UiColor.LightText);
         _attackLine.text = failure switch
         {
-            HeistFailure.None => DescribeFight(heist.War),
-            HeistFailure.Recovering => $"회복 중 · {Math.Ceiling(heist.War.RecoveryRemainingSeconds)}초",
+            HeistFailure.None => DescribeFight(heist.Zone.War),
+            HeistFailure.Recovering => $"회복 중 · {Math.Ceiling(heist.Zone.War.RecoveryRemainingSeconds)}초",
             HeistFailure.NotEnoughAnts => "싸울 개미 없음",
             _ => "전투 중"
         };

@@ -61,10 +61,10 @@ public class SkillEffectView : MonoBehaviour
             return;
         }
 
-        _heist.Cards.Skills.Fired -= OnSkillsFired;
-        _heist.Cards.Skills.Arrived -= OnSkillsArrived;
-        _heist.Cards.Swept -= OnCardsSwept;
-        _heist.Cards.Skills.SynergyActivated -= OnSkillsSynergyActivated;
+        _heist.Card.Skills.Fired -= OnSkillsFired;
+        _heist.Card.Skills.Arrived -= OnSkillsArrived;
+        _heist.Card.Swept -= OnCardsSwept;
+        _heist.Card.Skills.SynergyActivated -= OnSkillsSynergyActivated;
     }
 
     public void Begin(HeistManager heist, Func<Loot, LootBiteView> findLoot, Transform hole)
@@ -73,10 +73,10 @@ public class SkillEffectView : MonoBehaviour
         _findLoot = findLoot;
         _hole = hole;
         _isRestoring = true;
-        heist.Cards.Skills.Fired += OnSkillsFired;
-        heist.Cards.Skills.Arrived += OnSkillsArrived;
-        heist.Cards.Swept += OnCardsSwept;
-        heist.Cards.Skills.SynergyActivated += OnSkillsSynergyActivated;
+        heist.Card.Skills.Fired += OnSkillsFired;
+        heist.Card.Skills.Arrived += OnSkillsArrived;
+        heist.Card.Swept += OnCardsSwept;
+        heist.Card.Skills.SynergyActivated += OnSkillsSynergyActivated;
     }
 
     public void Follow(float deltaSeconds, IReadOnlyList<HeistAntView> ants)
@@ -99,12 +99,12 @@ public class SkillEffectView : MonoBehaviour
 
     private void OnSkillsArrived(decimal amount, int pieces)
     {
-        _coins.Launch(amount * _heist.Cards.Loadout.PriceRatio, _hole.position, false);
+        _coins.Launch(amount * _heist.Card.Loadout.PriceRatio, _hole.position, false);
     }
 
     private void OnCardsSwept(decimal received)
     {
-        CardKind kind = _heist.Cards.Loadout.Has(CardKind.MoneyWhirl) ? CardKind.MoneyWhirl : CardKind.Broom;
+        CardKind kind = _heist.Card.Loadout.Has(CardKind.MoneyWhirl) ? CardKind.MoneyWhirl : CardKind.Broom;
         _coins.RequestSweep(kind == CardKind.Broom);
         _income.Add(CardGuide.FindName(kind), received);
     }
@@ -132,7 +132,7 @@ public class SkillEffectView : MonoBehaviour
         }
 
         Vector2 foot = view.transform.position;
-        float flight = (float)_heist.Cards.Loadout.Tuning.FlightSeconds;
+        float flight = (float)_heist.Card.Loadout.Tuning.FlightSeconds;
 
         switch (kind)
         {
@@ -236,7 +236,7 @@ public class SkillEffectView : MonoBehaviour
     // 구멍 하나는 어두운 속과 흙 테두리 두 장이고, 목록에 그 순서로 담는다.
     private void FollowHoles()
     {
-        IReadOnlyList<Loot> loots = _heist.Cards.Skills.Tunnels.OpenLoots;
+        IReadOnlyList<Loot> loots = _heist.Card.Skills.Tunnels.OpenLoots;
 
         while (_holes.Count > loots.Count * 2)
         {
@@ -245,7 +245,7 @@ public class SkillEffectView : MonoBehaviour
         }
 
         // 땅굴망은 장물이 놓일 때마다 말없이 열린다. 이어 연 판에 이미 열린 것에는 소리가 없다.
-        if (_holes.Count < loots.Count * 2 && !_isRestoring && _heist.Cards.Loadout.Has(CardKind.TunnelNet))
+        if (_holes.Count < loots.Count * 2 && !_isRestoring && _heist.Card.Loadout.Has(CardKind.TunnelNet))
         {
             SoundPlayer.Instance.Play(SoundCue.CardTunnel);
         }
@@ -274,7 +274,7 @@ public class SkillEffectView : MonoBehaviour
     // 금은 땅에 간 것이라 장물이 들려 가도 처음 자리에 남는다.
     private void FollowCrack()
     {
-        LootBiteView view = _heist.Cards.Skills.IsCracked ? _findLoot(_heist.Cards.Skills.CrackedLoot) : null;
+        LootBiteView view = _heist.Card.Skills.IsCracked ? _findLoot(_heist.Card.Skills.CrackedLoot) : null;
 
         if (view == null)
         {
@@ -300,8 +300,8 @@ public class SkillEffectView : MonoBehaviour
     {
         int used = 0;
 
-        bool isFast = _heist.Cards.Skills.IsCharging
-            || _heist.Cards.Actives.GetRemainingSeconds(CardKind.Whistle) > 0d;
+        bool isFast = _heist.Card.Skills.IsCharging
+            || _heist.Card.Actives.GetRemainingSeconds(CardKind.Whistle) > 0d;
 
         for (int i = 0; isFast && i < ants.Count; i++)
         {

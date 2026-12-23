@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 
-// 서버 시계로 이번 판의 기록을 확정하고, 실패하면 다시 보낸다.
+// 서버 시계로 이번 판의 기록을 확정하고, 순위와 닉네임을 주고받는다.
 public class RecordManager : MonoBehaviour
 {
     private RunRecordRepository _repository;
@@ -13,7 +15,7 @@ public class RecordManager : MonoBehaviour
     // 확정되기 전에는 null이다.
     public RunRecord Record { get; private set; }
 
-    public void Begin(RunRecordRepository repository)
+    internal void Begin(RunRecordRepository repository)
     {
         _repository = repository;
     }
@@ -40,6 +42,22 @@ public class RecordManager : MonoBehaviour
         }
 
         FinishAsync();
+    }
+
+    // 닉네임이 없으면 null이다.
+    public Awaitable<string> FindNicknameAsync(CancellationToken cancellationToken)
+    {
+        return _repository.FindNicknameAsync(cancellationToken);
+    }
+
+    public Awaitable<string> SetNicknameAsync(string nickname, CancellationToken cancellationToken)
+    {
+        return _repository.SetNicknameAsync(nickname, cancellationToken);
+    }
+
+    public Awaitable<List<RankingEntry>> LoadRankingAsync(CancellationToken cancellationToken)
+    {
+        return _repository.LoadRankingAsync(cancellationToken);
     }
 
     private async void FinishAsync()
