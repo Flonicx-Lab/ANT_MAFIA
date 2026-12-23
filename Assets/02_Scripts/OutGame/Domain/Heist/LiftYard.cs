@@ -29,6 +29,9 @@ public class LiftYard
 
     public IReadOnlyCollection<LootKind> LiftedKinds => _liftedKinds;
 
+    // 달이 이만큼 남았을 때 들 수 있다. 사슴벌레가 떠받치면 오른다.
+    public double MoonRevealRatio { get; set; } = RevealPieceRatio;
+
     // 지정하지 않았는데 저절로 든 횟수다.
     public int AutoLiftCount { get; private set; }
 
@@ -239,7 +242,13 @@ public class LiftYard
 
     private bool NeedsBeat(LootKind kind) => _isBeatRequired && !SideLoot.IsSide(kind) && !_liftedKinds.Contains(kind);
 
-    private double CalculateHalfPieces(Loot loot) => _prices.Loots[(int)loot.Kind].Pieces * RevealPieceRatio;
+    // 이만큼 남으면 s_halfStrengths의 힘으로 든다.
+    private double CalculateHalfPieces(Loot loot)
+    {
+        double ratio = loot.Kind == LootKind.Moon ? MoonRevealRatio : RevealPieceRatio;
+
+        return _prices.Loots[(int)loot.Kind].Pieces * ratio;
+    }
 
     // 훔치기 전에는 절반 남은 진짜 장물과 달만 든다. 한 번 훔친 종류는 힘만 되면 얼마가 남았든 든다.
     private bool IsAllowed(Loot loot)

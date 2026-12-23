@@ -45,6 +45,7 @@ public class HeistGame
     public TributeSafe Safe { get; }
     public CapoRanks Capos { get; }
     public TurfWar War { get; }
+    public HenchmanCrew Henchmen { get; }
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
@@ -87,7 +88,8 @@ public class HeistGame
         && !CanPay(new Money(_prices.Loots[(int)LootKind.Sugar].PlaceCost)) && !CanPlaceOnCredit(LootKind.Sugar);
 
     // 구멍에 들어갔거나 들어가는 중이어서 곧 주울 돈이다.
-    private Money UnpaidMoney => GroundMoney.Add(new Money(Cards.Skills.FlyingAmount + _crew.CarriedAmount));
+    private Money UnpaidMoney => GroundMoney.Add(
+        new Money(Cards.Skills.FlyingAmount + Henchmen.FlyingAmount + _crew.CarriedAmount));
 
     public HeistGame(HeistPriceTable prices, Random random)
     {
@@ -106,6 +108,7 @@ public class HeistGame
         _table.Emptied += _placing.CountTheft;
         _crew.LockBroken += OnCrewLockBroken;
         Cards = new HeistCards(prices, _stats, _crew, _table, _lifts, _purse, random);
+        Henchmen = new HenchmanCrew(prices, _stats, _table, _lifts, Cards);
         _table.Place(LootKind.Sugar);
 
         for (int i = 0; i < prices.Tuning.StartingWorkerCount; i++)
@@ -147,7 +150,8 @@ public class HeistGame
             Loots = _table.Loots.Select(loot => loot.CreateSnapshot()).ToArray(),
             CountsByItem = Market.CopyCounts(),
             TheftsByLoot = new Dictionary<LootKind, int>(_placing.GoldenOrder.TheftsByLoot),
-            RuleOffer = Market.FindOffer(ShopCategory.Rule)
+            RuleOffer = Market.FindOffer(ShopCategory.Rule),
+            Henchmen = Henchmen.Hired.ToArray()
         };
     }
 
@@ -165,6 +169,7 @@ public class HeistGame
         _lifts.Step(seconds);
         _purse.DropToGround(new Money(_crew.Advance(seconds, _turf.Current)));
         Cards.Advance(seconds);
+        Henchmen.Advance(seconds, _purse);
         _lifts.Advance(seconds, StageIndex);
         War.Advance(seconds);
         Safe.Advance(seconds, StageIndex);
@@ -264,6 +269,11 @@ public class HeistGame
         ApplyPurchase(purchase);
 
         return HeistFailure.None;
+    }
+
+    public HeistFailure Hire(Henchman henchman)
+    {
+        return IsFinished ? HeistFailure.RunFinished : Henchmen.Buy(henchman, _purse);
     }
 
     // 달이 구멍에 걸리면 더 벌 길이 없다. 넓힐 돈이 모자라면 있는 돈만 받아 판이 막히지 않게 한다.
@@ -387,6 +397,7 @@ public class HeistGame
         _crew.Restore(snapshot.Ants, _turf.Current);
         Capos.Restore(snapshot.Ants);
         Cards.Deck.Restore(snapshot.Cards ?? new CardSnapshot());
+        Henchmen.Restore(snapshot.Henchmen);
     }
 
     private HeistFailure Pay(Money cost)
@@ -480,5 +491,6 @@ public class HeistGame
         IsFinished = true;
         _crew.Dismiss(loot);
         Cards.Skills.Land();
+        Henchmen.Land();
     }
 }

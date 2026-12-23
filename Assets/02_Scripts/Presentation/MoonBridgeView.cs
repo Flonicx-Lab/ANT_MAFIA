@@ -6,7 +6,7 @@ public class MoonBridgeView : MonoBehaviour
 {
     private const float SlotGap = 0.42f;
     private const float SlotStagger = 0.1f;
-    private const float FillGapSeconds = 0.25f; // 한꺼번에 와도 한 마리씩 붙는 것이 보인다
+    private const float FillGapSeconds = 0.22f; // 한꺼번에 와도 한 마리씩 붙는 것이 보인다
     private const float RushGapSeconds = 0.02f;
     private const float FillReach = 0.2f;
     private const float WaitGap = 0.45f;

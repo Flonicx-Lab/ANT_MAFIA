@@ -8,4 +8,5 @@ public class HeistPriceTable
     public IReadOnlyDictionary<HeistPurchase, PurchaseSpec> Purchases { get; set; }
     public IReadOnlyList<ShopItemSpec> ShopItems { get; set; }
     public HeistTuning Tuning { get; set; }
+    public HenchmanTuning Henchmen { get; set; } = new();
 }

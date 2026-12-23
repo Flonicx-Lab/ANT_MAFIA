@@ -23,8 +23,17 @@ public class CoinGround
     private float ViewLeft => _homeX - (_homeSize * _camera.aspect) + EdgeMargin;
     private float ViewRight => _homeX + (_homeSize * _camera.aspect * ((PlayRight * 2f) - 1f)) - EdgeMargin;
 
-    // 돈이 눕는 땅의 왼쪽 끝이다.
-    public float LeftEdge => _hole.position.x + ((Mathf.Max(_area.xMin, ViewLeft) - _hole.position.x) * _keptRatio);
+    // 지금 화면에서 돈이 눕는 땅이다.
+    public Rect Field
+    {
+        get
+        {
+            Vector2 min = Spread(new Vector2(Mathf.Max(_area.xMin, ViewLeft), _area.yMin), _keptRatio);
+            Vector2 max = Spread(new Vector2(Mathf.Min(_area.xMax, ViewRight), _area.yMax), _keptRatio);
+
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+    }
 
     // 구역의 화면으로 옮기기 전에 만들어야 처음 화면을 잰다.
     public CoinGround(Camera camera, Transform hole, Rect area)

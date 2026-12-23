@@ -102,6 +102,7 @@ public class HeistProgressRepository
                     offer = snapshot.Cards.Offer.Select(ToSavedName),
                     isRerollUsed = snapshot.Cards.IsRerollUsed,
                 },
+                henchmen = snapshot.Henchmen?.Select(henchman => henchman.ToString()),
             },
         };
 
@@ -191,7 +192,11 @@ public class HeistProgressRepository
                 property => ParseLootKind(property.Name),
                 property => (int)property.Value) ?? new Dictionary<LootKind, int>(),
             RuleOffer = ParseOptionalName<ShopItem>(market["ruleOffer"]),
-            Cards = ParseCards(heist["cards"])
+            Cards = ParseCards(heist["cards"]),
+            // 달 부하가 생기기 전에 저장한 기록에는 없다.
+            Henchmen = heist["henchmen"] is JArray henchmen
+                ? henchmen.Select(name => ParseName<Henchman>((string)name)).ToArray()
+                : Array.Empty<Henchman>()
         };
     }
 

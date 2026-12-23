@@ -83,7 +83,7 @@ public class CollectorAntView : MonoBehaviour
         _side = _walker.Position.x < Target.Value.x ? 1f : -1f;
 
         // 화면 왼쪽 끝의 돈은 오른쪽에 서서 줍는다.
-        if (FindStandPoint(Target.Value).x < _coins.LeftEdge)
+        if (FindStandPoint(Target.Value).x < _coins.Field.xMin)
         {
             _side = -1f;
         }

@@ -18,6 +18,7 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private RunFinisher _finisher;
     [SerializeField] private GameObject _panel; // 이 컴포넌트와 다른 오브젝트여야 숨긴 동안에도 이벤트를 받는다
     [SerializeField] private ArmyView _army;
+    [SerializeField] private ArmyBowView _henchmen;
     [SerializeField] private GameObject[] _targetStamps; // 서버 기획표 단계 순서
 
     [Header("결산 값")]
@@ -61,7 +62,7 @@ public class ResultPanel : MonoBehaviour
     }
 
     // 표적은 결산이 다 드러난 뒤부터 찍는다.
-    public void Show(IReadOnlyList<ColonyAnt> ants, float stampDelaySeconds)
+    public void Show(IReadOnlyList<ColonyAnt> ants, IReadOnlyList<Henchman> hired, float stampDelaySeconds)
     {
         // 두 번 열면 군단이 겹쳐 그려진다.
         if (_panel.activeSelf)
@@ -74,7 +75,7 @@ public class ResultPanel : MonoBehaviour
         _panel.SetActive(true);
         SoundPlayer.Instance.BeginResult();
 
-        _army.Show(ants);
+        _army.Show(ants, hired);
         RefreshRecord();
         StartCoroutine(StampTargetsRoutine(stampDelaySeconds));
     }
@@ -98,6 +99,8 @@ public class ResultPanel : MonoBehaviour
             SoundPlayer.Instance.Play(SoundCue.Stamp);
         }
 
+        yield return interval;
+        yield return _henchmen.BowRoutine();
         SoundPlayer.Instance.EndStamps();
     }
 

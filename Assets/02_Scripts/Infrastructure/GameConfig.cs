@@ -144,8 +144,11 @@ public class GameConfig
         IEnumerable<double> tuningNumbers = typeof(HeistTuning).GetProperties()
             .Select(property => property.GetValue(Heist.Tuning))
             .SelectMany(number => number is double[] steps ? steps : new[] { Convert.ToDouble(number) });
+        IEnumerable<double> henchmanNumbers = typeof(HenchmanTuning).GetProperties()
+            .Select(property => Convert.ToDouble(property.GetValue(Heist.Henchmen)));
 
-        return stageNumbers.Concat(lootNumbers).Concat(purchaseNumbers).Concat(shopNumbers).Concat(tuningNumbers);
+        return stageNumbers.Concat(lootNumbers).Concat(purchaseNumbers).Concat(shopNumbers).Concat(tuningNumbers)
+            .Concat(henchmanNumbers);
     }
 
     private HeistPriceTable CreateHeistPrices()
@@ -164,7 +167,8 @@ public class GameConfig
             Loots = Heist.Loots.Concat(Heist.SideLoots).ToArray(),
             Purchases = Heist.Purchases.Concat(Heist.Trainings).ToDictionary(pair => pair.Key, pair => pair.Value),
             ShopItems = Heist.ShopItems,
-            Tuning = Heist.Tuning
+            Tuning = Heist.Tuning,
+            Henchmen = Heist.Henchmen
         };
     }
 
@@ -211,6 +215,10 @@ public class GameConfig
 
         [JsonProperty("tuning", Required = Required.Always)]
         public HeistTuning Tuning { get; private set; }
+
+        // 게임이 서버 값보다 먼저 올라가도 열리게, 없으면 HenchmanTuning에 적힌 값을 쓴다.
+        [JsonProperty("henchmen", Required = Required.DisallowNull)]
+        public HenchmanTuning Henchmen { get; private set; } = new();
     }
 
     // 도메인 형식에는 JSON 표시를 달 수 없어, 값이 빠지면 거절하는 조건을 여기서 건다.

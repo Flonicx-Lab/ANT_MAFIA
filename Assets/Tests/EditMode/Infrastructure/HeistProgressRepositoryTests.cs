@@ -282,6 +282,21 @@ public class HeistProgressRepositoryTests
     }
 
     [Test]
+    public void HenchmenSurviveReopenAndAreMissingInOldRecord()
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.Henchmen = new[] { Henchman.Roach, Henchman.Stag };
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        JObject oldRecord = JObject.Parse(Save(game));
+        oldRecord.SelectToken("heist.henchmen").Parent.Remove();
+
+        (HeistSnapshot old, _) = HeistProgressRepository.Parse(WrapRow(oldRecord.ToString()));
+
+        Assert.That(Reopen(game).Henchmen.Hired, Is.EqualTo(new[] { Henchman.Roach, Henchman.Stag }));
+        Assert.That(old.Henchmen, Is.Empty);
+    }
+
+    [Test]
     public void OwedLootSurvivesReopenAndIsMissingInOldRecord()
     {
         HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();

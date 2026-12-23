@@ -119,6 +119,7 @@
 | 박자 | BeatLiftView의 `Apply`와 `BeatJudge.SecondsToCenter`, LootLiftView의 `HasGathered` |
 | 식구 | AntEvolutionView의 `PutOn` |
 | 승진 | AntCapoView의 `Promote`, 모자는 `HatSeconds` |
+| 달 부하 | HenchmanSounds의 `Follow`, 결산의 인사는 ArmyBowView의 `BowRoutine` |
 | 카드 | CardFlow의 `Follow`와 `OnPanelPicked`, SkillEffectView의 `OnSkillsSynergyActivated` |
 | 결산 | ResultPanel의 `StampTargetsRoutine` |
 
@@ -191,6 +192,8 @@
 | 싸움 | SFX_Fight | 1 | | |
 | 식구 | SFX_Crew | 0.5, 진화는 0.45배 | 0.1 | |
 | 승진 | SFX_Promote | 0.7 | | |
+| 달 부하의 일 | SFX_MoonFly, SFX_MoonMantis, SFX_MoonRoach, SFX_MoonStag | 0.35, 0.6, 0.4, 0.6 | 0.1 | 타격보다 0.1, 0.12, 0, 0.6초 먼저 튼다(HenchmanSounds의 `s_leadSeconds`) |
+| 달 부하의 인사 | SFX_CrewBow | 0.7 | 0.1 | |
 | 카드가 펼쳐질 때 | SFX_Card | 0.5 | 0.1 | |
 | 카드에 마우스가 들어갈 때 | SFX_CardHover | 0.25 | | |
 | 카드를 고를 때 | SFX_CardPick | 0.5 | | |

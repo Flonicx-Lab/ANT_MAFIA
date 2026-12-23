@@ -6,7 +6,7 @@ public class BridgeCurve
 {
     private const int RampSteps = 24;
     private const int StepCount = 30;
-    private const float RestLength = 2.3f; // 달 가운데를 지나 더 받치는 길이다. 달 반폭보다 조금 길다
+    private const float RestLength = 4.2f; // 달 가운데를 지나 더 받치는 길이다. 달 오른쪽에 붙는 부하의 발까지 받친다
     private const float ClingMargin = 0.35f; // 받침을 딛은 개미를 달 겉에 선 것으로 보지 않게 한다
     private const float OnDistance = 0.6f; // 길에서 이보다 멀면 땅에 선 것이다
     private const float FootMargin = 0.08f;

@@ -63,6 +63,14 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         Show(cost.Amount, notice, notice == null && game.CanPay(cost));
     }
 
+    // 개미굴 확장이 아닌 것을 파는 값표에 매 프레임 부른다.
+    public void Follow(Money cost, bool isAffordable, Vector2 screenPoint)
+    {
+        gameObject.SetActive(true);
+        transform.position = screenPoint;
+        Show(cost.Amount, null, isAffordable);
+    }
+
     // 부르는 동안 매 프레임 불러 커졌다 작아지게 하고, 부르지 않으면 바로 제 크기다.
     public void Pulse(bool isCalling)
     {

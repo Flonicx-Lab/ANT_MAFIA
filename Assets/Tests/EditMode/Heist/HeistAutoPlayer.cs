@@ -8,6 +8,12 @@ public class HeistAutoPlayer
     private const double StepSeconds = 0.1;
     private const double HandLiftDelaySeconds = 1.2;
 
+    // 싼 부하부터다.
+    public static readonly Henchman[] CheapestOrder =
+    {
+        Henchman.Roach, Henchman.Fly, Henchman.Mantis, Henchman.Stag
+    };
+
     private static readonly HeistWish s_ant = new(HeistPurchase.Worker);
     private static readonly HeistWish s_soldier = new(HeistPurchase.Soldier);
     private static readonly HeistWish s_jaw = new(HeistPurchase.Jaw);
@@ -43,7 +49,9 @@ public class HeistAutoPlayer
     private readonly List<(int Moment, string Choice, decimal Cost)> _purchases = new();
     private readonly List<(int Moment, LootKind? Loot, decimal Cost)> _openings = new();
     private readonly List<decimal> _earnings = new();
+    private readonly List<(int Moment, Henchman Henchman)> _hires = new();
     private decimal _earned;
+    private int _roachRunCount;
     private (int, LootKind, int, int) _lastHappening;
     private double _dullSeconds;
 
@@ -64,6 +72,15 @@ public class HeistAutoPlayer
 
     // 켜면 상납금을 내지 않고 이길 때까지 모아 총공격만 한다.
     public bool NeverPaysOwner { get; set; }
+
+    // 달 부하를 사는 차례다. 비우면 하나도 사지 않는다.
+    public IReadOnlyList<Henchman> HireOrder { get; set; } = CheapestOrder;
+
+    // 지금 손에 있는 돈이다.
+    public decimal HeldMoney => _game.Balance.Amount;
+
+    // 달 부하를 산 순간이다.
+    public IReadOnlyList<(int Moment, Henchman Henchman)> Hires => _hires;
 
     // 사기 전에 부른다. 그 순간의 판을 떠 두는 데 쓴다.
     public event Action<HeistGame> Shopping;
@@ -94,6 +111,7 @@ public class HeistAutoPlayer
             decimal held = _game.Balance.Amount;
             _game.CollectByCollector(_game.CollectorAllowance);
             CollectByHand();
+            CollectByRoach();
             _game.EmptySafe();
             _earned += _game.Balance.Amount - held;
             _earnings.Add(_earned);
@@ -233,6 +251,19 @@ public class HeistAutoPlayer
         _game.Collect(perSecond * (decimal)StepSeconds);
     }
 
+    // 화면의 바퀴벌레처럼 한 번 달릴 때 누운 돈을 다 쓸어 온다.
+    private void CollectByRoach()
+    {
+        int runCount = _game.Henchmen.FindJob(Henchman.Roach)?.StrikeCount ?? 0;
+
+        if (runCount > _roachRunCount)
+        {
+            _game.Collect(_game.GroundMoney.Amount);
+        }
+
+        _roachRunCount = runCount;
+    }
+
     private void LiftByHand()
     {
         foreach (Loot loot in _game.Loots.ToList())
@@ -277,6 +308,11 @@ public class HeistAutoPlayer
             return;
         }
 
+        if (SavesForHenchman())
+        {
+            return;
+        }
+
         string bottleneck = FindBottleneck();
 
         HeistWish? wish = Choose(bottleneck);
@@ -288,7 +324,8 @@ public class HeistAutoPlayer
         }
 
         int lootIndex = Math.Min((int)_game.UnlockedLoot, (int)LootKind.Car);
-        decimal reserve = bottleneck == "자리" ? 0m : _prices.Loots[lootIndex].PlaceCost * 0.5m;
+        bool isMoonJammed = _game.Loots.Any(loot => loot.Kind == LootKind.Moon && loot.IsJammed);
+        decimal reserve = bottleneck == "자리" || isMoonJammed ? 0m : _prices.Loots[lootIndex].PlaceCost * 0.5m;
 
         if (_game.Balance.Amount >= GetCost(wish.Value) + reserve)
         {
@@ -297,10 +334,30 @@ public class HeistAutoPlayer
         }
     }
 
+    // 달을 연 뒤에는 정한 차례로 부하를 산다. 살 만큼 모이는 중이면 다른 것을 사지 않는다.
+    private bool SavesForHenchman()
+    {
+        Henchman[] offers = HireOrder
+            .Where(henchman => _game.Henchmen.CheckHire(henchman) == HeistFailure.None).ToArray();
+
+        if (offers.Length == 0)
+        {
+            return false;
+        }
+
+        if (_game.Hire(offers[0]) == HeistFailure.None)
+        {
+            _hires.Add((_moments.Count, offers[0]));
+        }
+
+        return true;
+    }
+
     // 구매, 카드, 구역과 장물 열기, 주인과의 싸움을 벌어지는 일로 친다.
     private void MeasureDullness()
     {
-        var happening = (_game.StageIndex, _game.UnlockedLoot, _game.Cards.Deck.PickCount, _purchases.Count);
+        var happening = (_game.StageIndex, _game.UnlockedLoot, _game.Cards.Deck.PickCount,
+            _purchases.Count + _hires.Count);
         bool isBusy = happening != _lastHappening || _game.War.IsFighting || CanAffordAnything();
         _lastHappening = happening;
         _dullSeconds = isBusy ? 0d : _dullSeconds + StepSeconds;

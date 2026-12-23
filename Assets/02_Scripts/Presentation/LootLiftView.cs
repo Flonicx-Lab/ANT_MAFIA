@@ -43,7 +43,6 @@ public class LootLiftView : MonoBehaviour
     private LootShading _shading;
     private HoleView _hole;
     private MoonBridgeView _bridge; // 하늘의 장물만 있다
-    private BridgeRide _ride;
     private float _carriedRatio;
     private Vector2 _from;
     private Vector2 _to;
@@ -61,18 +60,20 @@ public class LootLiftView : MonoBehaviour
     private float _returnDegrees;
     private bool _isStuck; // 구멍이 좁아 턱에 걸렸다. 넓혀서 미끄러지는 동안도 그렇다
     private bool _fitsHole;
-    private MoonStomp _stomp;
+    public MoonStomp Stomp { get; private set; }
     private Vector3 _restPosition;
     private Quaternion _restRotation;
     private Vector3 _restScale;
 
     public LootBiteView Bite => _loot;
 
+    public BridgeRide Ride { get; private set; } // 하늘의 장물을 들기 시작한 뒤에만 있다
+
     // 들려 가거나 구멍에 걸렸어도 되돌아올 자리다.
     public Vector2 HomePoint => _hasCarried ? _from : (Vector2)transform.position;
 
     // 장물이 아직 하늘에 있다.
-    public bool IsAloft => _bridge != null && (_ride == null || _ride.GroundRatio <= 0f);
+    public bool IsAloft => _bridge != null && (Ride == null || Ride.GroundRatio <= 0f);
 
     // 개미가 모두 모여 들어 올리기 시작했다.
     public bool HasGathered => _totalSeconds > 0f && _elapsed >= _gatherSeconds;
@@ -87,7 +88,7 @@ public class LootLiftView : MonoBehaviour
     public bool HasSettled { get; private set; }
 
     // 모이는 개미가 다리를 타고 와야 한다.
-    public bool IsGatheringOnBridge => _ride != null && !IsCarried;
+    public bool IsGatheringOnBridge => Ride != null && !IsCarried;
 
     // 땅 위를 나아가고 있다. 박자를 기다리느라 멈춘 동안은 아니다.
     public bool IsMarching => HasHeaved && TipRatio <= 0f && !IsAloft
@@ -97,16 +98,15 @@ public class LootLiftView : MonoBehaviour
 
     private bool HasHeaved => _elapsed >= _gatherSeconds + HeaveSeconds;
 
-    private float BackSeconds => _ride == null ? ReturnSeconds : BridgeReturnSeconds;
+    private float BackSeconds => Ride == null ? ReturnSeconds : BridgeReturnSeconds;
 
-    private float TipRatio => _totalSeconds > 0f
-        ? Mathf.Clamp01((_elapsed - (_totalSeconds - TipSeconds)) / TipSeconds)
-        : 0f;
+    private float TipRatio =>
+        _totalSeconds > 0f ? Mathf.Clamp01((_elapsed - (_totalSeconds - TipSeconds)) / TipSeconds) : 0f;
 
     // 달이 다 들어가고도 구멍에 걸려 있다.
     public bool IsTrampled => _loot.Loot.Kind == LootKind.Moon && _loot.Loot.RemainingPieces == 0;
 
-    private bool IsStomping => IsTrampled && _stomp.IsStomping;
+    public bool IsStomping => IsTrampled && Stomp.IsStomping;
 
     // 유저가 누르지 않고 저절로 드는 장물은 걸리지 않는다.
     private bool IsCaughtOnRim => _loot.Loot.IsBeatLift || _loot.Loot.IsMarked;
@@ -122,7 +122,7 @@ public class LootLiftView : MonoBehaviour
 
             if (_loot.Loot.Kind == LootKind.Moon)
             {
-                return IsTrampled ? Mathf.Lerp(HoleSlide.EnterRatio, 1f, _stomp.Depth) : slide * HoleSlide.EnterRatio;
+                return IsTrampled ? Mathf.Lerp(HoleSlide.EnterRatio, 1f, Stomp.Depth) : slide * HoleSlide.EnterRatio;
             }
 
             if (_isStuck || !_fitsHole)
@@ -206,8 +206,8 @@ public class LootLiftView : MonoBehaviour
             _width = _loot.RemainingSize.x;
             _from = transform.position;
             _to = _hole.FindTipPoint(_width);
-            _ride = _bridge == null ? null : new BridgeRide(_bridge, _to);
-            _ride?.Move(0f, 0f);
+            Ride = _bridge == null ? null : new BridgeRide(_bridge, _to);
+            Ride?.Move(0f, 0f);
         }
 
         // 걸렸던 장물은 기운 그대로 이어서 미끄러진다.
@@ -234,8 +234,8 @@ public class LootLiftView : MonoBehaviour
     // 달을 다 든 뒤 통로가 부른다. 0에서 1까지 밟아 넣는다.
     public void Trample(float ratio)
     {
-        _stomp = new MoonStomp(ratio);
-        float shake = IsStomping ? RimDegrees * (1f - _stomp.Hop) * _stomp.Hop : 0f;
+        Stomp = new MoonStomp(ratio);
+        float shake = IsStomping ? RimDegrees * (1f - Stomp.Hop) * Stomp.Hop : 0f;
         ShowTipping(transform.position, shake);
     }
 
@@ -273,7 +273,7 @@ public class LootLiftView : MonoBehaviour
         _isReturning = true;
         _returnOffset = _body.localPosition - _restPosition;
         _returnScale = _body.localScale;
-        _returnDegrees = Mathf.DeltaAngle(_ride == null ? 0f : _ride.Degrees, _body.localEulerAngles.z);
+        _returnDegrees = Mathf.DeltaAngle(Ride == null ? 0f : Ride.Degrees, _body.localEulerAngles.z);
         _art.maskInteraction = SpriteMaskInteraction.None;
         _shading.Darken(0f);
     }
@@ -288,14 +288,14 @@ public class LootLiftView : MonoBehaviour
 
         float left = 1f - Mathf.SmoothStep(0f, 1f, _elapsed / BackSeconds);
         float ratio = _carriedRatio * left;
-        transform.position = _ride == null ? Vector2.Lerp(_from, _to, ratio) : _ride.Move(ratio, left);
+        transform.position = Ride == null ? Vector2.Lerp(_from, _to, ratio) : Ride.Move(ratio, left);
         float degrees = ((StaggerDegrees * Mathf.Sin(_elapsed / BackSeconds * Mathf.PI * 2f)) + _returnDegrees) * left;
-        degrees += _ride == null ? 0f : _ride.Degrees;
-        _body.localPosition = _restPosition + (_returnOffset * left);
+        degrees += Ride == null ? 0f : Ride.Degrees;
+        _body.SetLocalPositionAndRotation(
+            _restPosition + (_returnOffset * left), _restRotation * Quaternion.Euler(0f, 0f, degrees));
         _body.localScale = Vector3.Lerp(_restScale, _returnScale, left);
-        _body.localRotation = _restRotation * Quaternion.Euler(0f, 0f, degrees);
         _art.sortingOrder = BaseOrder;
-        _shading.ShowShadow(_ride == null ? 1f : _ride.GroundRatio);
+        _shading.ShowShadow(Ride == null ? 1f : Ride.GroundRatio);
 
         if (left <= 0f)
         {
@@ -311,11 +311,10 @@ public class LootLiftView : MonoBehaviour
         _carriedRatio = 0f;
         _art.sortingOrder = _loot.SortingOrder;
         transform.position = _from;
-        _body.localPosition = _restPosition;
-        _body.localRotation = _restRotation;
+        _body.SetLocalPositionAndRotation(_restPosition, _restRotation);
         _body.localScale = _restScale;
         _art.maskInteraction = SpriteMaskInteraction.None;
-        _shading.ShowShadow(_ride == null ? 1f : 0f);
+        _shading.ShowShadow(Ride == null ? 1f : 0f);
         _shading.Darken(0f);
     }
 
@@ -352,11 +351,12 @@ public class LootLiftView : MonoBehaviour
 
         if (IsStomping && index < MoonStomp.AntCount)
         {
-            return _stomp.FindPoint(index, _loot.RemainingCenter, _loot.RemainingSize * (_body.localScale.x * 0.5f));
+            Vector2 half = _loot.RemainingSize * (_body.localScale.x * 0.5f);
+
+            return Stomp.FindPoint(index, _loot.RemainingCenter, half);
         }
 
-        HolderRows rows = Rows;
-        Vector2 offset = rows.FindOffset(index);
+        Vector2 offset = Rows.FindOffset(index);
         Vector2 ground = (Vector2)transform.position + offset;
 
         // 손을 뗀 개미는 벌어진 구멍 위에 떠 있지 않게 물러선다.
@@ -366,16 +366,16 @@ public class LootLiftView : MonoBehaviour
             ground.x = Mathf.Max(ground.x, edge + (index % 3 * StepBackGap));
         }
 
-        if (_ride == null || _ride.GroundRatio >= 1f)
+        if (Ride == null || Ride.GroundRatio >= 1f)
         {
             return ground;
         }
 
         // 좁은 다리에서는 밑에 다 못 붙은 개미가 바깥에 겹치지 않고 두 줄로 앞장서 끈다.
-        int pullerIndex = index - (rows.ColumnCount * 2);
-        Vector2 onPath = pullerIndex < 0 ? _ride.FindHold(offset) : _ride.FindPull(pullerIndex, _width * 0.5f);
+        int pullerIndex = index - (Rows.ColumnCount * 2);
+        Vector2 onPath = pullerIndex < 0 ? Ride.FindHold(offset) : Ride.FindPull(pullerIndex, _width * 0.5f);
 
-        return Vector2.Lerp(onPath, ground, _ride.GroundRatio);
+        return Vector2.Lerp(onPath, ground, Ride.GroundRatio);
     }
 
     // 아무리 멀어도 들썩이기 전에 닿을 만큼 달린다.
@@ -391,7 +391,7 @@ public class LootLiftView : MonoBehaviour
     {
         if (IsStomping || _joltHeight > 0f)
         {
-            body.Heave(IsStomping ? _stomp.Hop : 0f);
+            body.Heave(IsStomping ? Stomp.Hop : 0f);
         }
         else if (HasGathered && !HasHeaved)
         {
@@ -451,10 +451,10 @@ public class LootLiftView : MonoBehaviour
         _carriedRatio = Mathf.Lerp(march, Mathf.SmoothStep(0f, 1f, march), 0.5f);
         float heaved = Mathf.Clamp01((_elapsed - _gatherSeconds) / HeaveSeconds);
         float raised = Mathf.Lerp(heaved * HeavedRatio, 1f, rise);
-        transform.position = _ride == null
+        transform.position = Ride == null
             ? Vector2.Lerp(_from, _to, _carriedRatio)
-            : _ride.Move(_carriedRatio, raised);
-        float slope = _ride == null ? 0f : _ride.Degrees;
+            : Ride.Move(_carriedRatio, raised);
+        float slope = Ride == null ? 0f : Ride.Degrees;
 
         float swayStrength = rise * (1f - Mathf.Clamp01(TipRatio / HoleSlide.StartRatio));
         float sway = Mathf.Sin(_stepPhase * Mathf.PI) * swayStrength * _swayPixels[(int)SideLoot.GetHome(_loot.Loot.Kind)];
@@ -463,7 +463,7 @@ public class LootLiftView : MonoBehaviour
         Vector2 up = Quaternion.Euler(0f, 0f, slope) * Vector2.up;
         Vector2 carried = (Vector2)transform.position + (up * height);
         ShowTipping(carried, slope + (sway * SwayDegreesPerPixel));
-        float groundRatio = _ride == null ? 1f : _ride.GroundRatio;
+        float groundRatio = Ride == null ? 1f : Ride.GroundRatio;
         _shading.ShowShadow(Mathf.Lerp(1f, CarriedShadowStrength, rise) * (1f - TipRatio) * groundRatio);
         _art.sortingOrder = BaseOrder;
     }

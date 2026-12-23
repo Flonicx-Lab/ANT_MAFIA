@@ -4,7 +4,7 @@ using UnityEngine;
 public readonly struct MoonStomp
 {
     public const int AntCount = 7; // 달 위에 올라 뛰는 개미의 수다
-    private const float JumpHeight = 0.9f;
+    public const float JumpHeight = 0.9f;
     private const float Spread = 0.7f; // 달 폭의 이만큼에 늘어선다
     private const float StompShare = 0.75f; // 밟는 동안이고, 나머지는 빠져 내려가는 동안이다
     private const float SinkRatio = 0.35f;

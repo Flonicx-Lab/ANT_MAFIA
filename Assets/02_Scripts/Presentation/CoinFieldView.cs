@@ -49,8 +49,8 @@ public class CoinFieldView : MonoBehaviour
     // 장물로 살짝 다가가는 화면은 넣지 않아, 누운 동전이 움직이지 않는다.
     public float ViewRatio => transform.lossyScale.x;
 
-    // 동전이 눕는 땅의 왼쪽 끝이다.
-    public float LeftEdge => _land.LeftEdge;
+    // 동전이 눕는 땅이다.
+    public Rect Field => _land.Field;
 
     private void Awake()
     {
@@ -351,18 +351,19 @@ public class CoinFieldView : MonoBehaviour
         }
 
         Vector2 current = _camera.ScreenToWorldPoint(pointer.position.ReadValue());
-        Sweep(_hasLastPointer ? _lastPointer : current, current);
+        Sweep(_hasLastPointer ? _lastPointer : current, current, 0f);
         _lastPointer = current;
         _hasLastPointer = true;
     }
 
-    private void Sweep(Vector2 from, Vector2 to)
+    // reach는 동전마다 다른 줍는 거리에 더하는 월드 거리다.
+    public void Sweep(Vector2 from, Vector2 to, float reach)
     {
         for (int i = _lying.Count - 1; i >= 0; i--)
         {
             CoinView coin = _lying[i];
 
-            if (CoinGround.CalculateDistance(coin.Landing, from, to) > coin.PickDistance * ViewRatio)
+            if (CoinGround.CalculateDistance(coin.Landing, from, to) > (coin.PickDistance * ViewRatio) + reach)
             {
                 continue;
             }
