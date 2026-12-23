@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 로그인 창과 구역의 곡, 통째로 옮기는 음악, 결산의 곡을 겹치며 바꾸고, 큰 소리와 말이 나는 동안 물러나게 한다.
+// 로그인 창과 구역의 곡, 통째로 옮기는 음악, 결산의 곡을 겹치며 바꾸고, 고른 크기를 따르고, 큰 소리와 말이 나는 동안 물러나게 한다.
 public class MusicPlayer : MonoBehaviour
 {
     private const float CrossSeconds = 2f; // 두 곡이 겹치는 시간이다
@@ -12,6 +12,7 @@ public class MusicPlayer : MonoBehaviour
     private const float DuckSeconds = 0.1f;
     private const float ReturnSeconds = 0.5f;
     private const float VoiceRatio = 0.7f;
+    private const float PreviewSeconds = 1f; // 막대를 마지막으로 움직인 뒤 더 들려주는 시간이다
 
     [SerializeField] private AudioSource[] _sources; // 셋이다. 구역이 잇달아 열려도 물러나던 곡을 끊지 않는다
     [SerializeField, Range(0f, 1f)] private float _volume = 0.4f;
@@ -20,10 +21,13 @@ public class MusicPlayer : MonoBehaviour
     [SerializeField] private AudioClip _clearClip;
     [SerializeField] private AudioSource _beatSource; // 통째로 옮기는 음악이다. 음원이 비어 있으면 구역의 곡을 낮춘다
     [SerializeField, Range(0f, 1f)] private float _beatVolume = 0.4f;
+    [SerializeField] private AudioSource _previewSource; // 멈춘 곡의 자리를 옮기지 않고 크기만 들려준다
 
     private readonly List<Duck> _ducks = new();
     private MusicTrack[] _tracks;
     private MusicTrack _beat;
+    private MusicTrack _preview;
+    private float _previewSeconds;
     private MusicTrack _current;
     private float _overlapSeconds; // 지금 곡의 것이다
     private float _stageRatio = 1f;
@@ -52,12 +56,21 @@ public class MusicPlayer : MonoBehaviour
     {
         _tracks = Array.ConvertAll(_sources, source => new MusicTrack(source));
         _beat = new MusicTrack(_beatSource);
+        _preview = new MusicTrack(_previewSource);
         _current = _tracks[0];
+
+        // 전체 크기는 효과음의 것이다.
+        Array.ForEach(_sources, source => source.ignoreListenerVolume = true);
+        _beatSource.ignoreListenerVolume = true;
+        _previewSource.ignoreListenerVolume = true;
+        _previewSource.ignoreListenerPause = true;
     }
 
     // 게임이 느려지거나 멈춰도 제 빠르기로 커지고 작아진다.
     private void Update()
     {
+        FollowPreview();
+
         if (AudioListener.pause)
         {
             return;
@@ -69,10 +82,10 @@ public class MusicPlayer : MonoBehaviour
 
         foreach (MusicTrack track in _tracks)
         {
-            track.Advance(Time.unscaledDeltaTime, _volume * _level);
+            track.Advance(Time.unscaledDeltaTime, _volume * SoundVolume.AudibleMusicRatio * _level);
         }
 
-        _beat.Advance(Time.unscaledDeltaTime, _beatVolume * _level);
+        _beat.Advance(Time.unscaledDeltaTime, _beatVolume * SoundVolume.AudibleMusicRatio * _level);
         LoopOverTail();
     }
 
@@ -119,6 +132,19 @@ public class MusicPlayer : MonoBehaviour
         _current.Return(BeatLeaveSeconds);
     }
 
+    // 멈춘 곡을 그 자리부터 잠깐 들려준다. 이어 부르면 그만큼 더 들려준다.
+    public void Preview()
+    {
+        MusicTrack paused = _current.IsWaiting ? _beat : _current;
+
+        if (_previewSeconds <= 0f && paused.Clip != null)
+        {
+            _preview.Enter(paused.Clip, true, paused.Seconds, DuckSeconds);
+        }
+
+        _previewSeconds = PreviewSeconds;
+    }
+
     // 다른 소리가 들려야 하는 동안 1보다 작게 둔다.
     public void SetStageRatio(float ratio) => _stageRatio = ratio;
 
@@ -130,6 +156,22 @@ public class MusicPlayer : MonoBehaviour
     public void DuckWhile(AudioSource source, float ratio)
     {
         _ducks.Add(new Duck { Source = source, Clip = source.clip, Ratio = ratio });
+    }
+
+    // 창을 닫으면 본 곡이 다시 나므로 바로 물러난다.
+    private void FollowPreview()
+    {
+        if (_previewSeconds > 0f)
+        {
+            _previewSeconds = AudioListener.pause ? _previewSeconds - Time.unscaledDeltaTime : 0f;
+
+            if (_previewSeconds <= 0f)
+            {
+                _preview.Leave(DuckSeconds);
+            }
+        }
+
+        _preview.Advance(Time.unscaledDeltaTime, _volume * SoundVolume.AudibleMusicRatio);
     }
 
     private float FindLevelGoal()

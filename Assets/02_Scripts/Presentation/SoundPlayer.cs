@@ -57,7 +57,7 @@ public class SoundPlayer : MonoBehaviour
         _playedTimes = new float[_sounds.Length];
         Array.Fill(_playedTimes, float.NegativeInfinity);
         _button.ignoreListenerPause = true;
-        SoundVolume.Apply();
+        SoundVolume.Load();
     }
 
     // 로그인 창이 떴다.
@@ -95,6 +95,9 @@ public class SoundPlayer : MonoBehaviour
             _music.LeaveBeat();
         }
     }
+
+    // 멈춤 창에서 배경음의 크기를 고르는 동안 지금 곡을 들려준다.
+    public void PreviewMusic() => _music.Preview();
 
     // 주인이 말하는 동안 배경음이 조금 물러난다.
     public void SetSpeaking(bool isSpeaking) => _music.SetSpeaking(isSpeaking);
