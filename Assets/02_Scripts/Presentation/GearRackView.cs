@@ -67,13 +67,13 @@ public class GearRackView : MonoBehaviour
     }
 
     // 마우스가 장비 위에 없으면 null이다.
-    public string FindTip(HideoutTipView tip, out Transform target)
+    public string FindTip(Camera camera, out Transform target)
     {
         target = null;
 
         for (int i = 0; i < _areas.Length; i++)
         {
-            if (!_areas[i].gameObject.activeSelf || !tip.IsPointing(_areas[i]))
+            if (!_areas[i].gameObject.activeSelf || !_areas[i].IsPointed(camera))
             {
                 continue;
             }
@@ -82,7 +82,7 @@ public class GearRackView : MonoBehaviour
             ColonyAntKind? wearer = FindWearer(s_items[i]);
             string wearerName = wearer.HasValue ? AntGuide.FindName(wearer.Value) : null;
 
-            return HideoutTipView.Compose(s_names[i], $"{wearerName} 착용 중\n클릭: 다른 개미에게");
+            return TipBubbleView.Compose(s_names[i], $"{wearerName} 착용 중\n클릭: 다른 개미에게");
         }
 
         return null;

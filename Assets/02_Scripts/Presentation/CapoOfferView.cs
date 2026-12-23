@@ -5,11 +5,10 @@ using UnityEngine.UI;
 // 일개미를 간부로 합치는 단추를 합칠 수 있을 때만 띄우고, 가리키면 간부를 설명한다.
 public class CapoOfferView : MonoBehaviour
 {
-    [SerializeField] private Camera _camera;
     [SerializeField] private Button _button;
     [SerializeField] private OfferButtonView _offer; // 스스로 다시 켜야 하므로 이 아래만 끄고 켠다
     [SerializeField] private OwnerMeetView _meet;
-    [SerializeField] private HideoutTipView _tip;
+    [SerializeField] private TipBubbleView _tip;
 
     private HeistGame _game;
     private string _tipText;
@@ -33,14 +32,14 @@ public class CapoOfferView : MonoBehaviour
     private void OnDisable()
     {
         _button.onClick.RemoveListener(OnButtonClicked);
-        _tip.Show(null, Vector2.zero);
+        _tip.Hide();
     }
 
     public void Begin(HeistGame game, HeistTuning tuning)
     {
         _game = game;
         string cost = $"일개미 {tuning.CapoMergeCount}마리가 간부 1마리로";
-        _tipText = HideoutTipView.Compose(AntGuide.CapoName, $"{cost}\n{AntGuide.DescribeCapo(tuning)}");
+        _tipText = TipBubbleView.Compose(AntGuide.CapoName, $"{cost}\n{AntGuide.DescribeCapo(tuning)}");
         _offer.Hide();
         Refresh();
     }
@@ -57,8 +56,7 @@ public class CapoOfferView : MonoBehaviour
         Pointer pointer = Pointer.current;
         bool isPointing = _offer.isActiveAndEnabled && pointer != null
             && RectTransformUtility.RectangleContainsScreenPoint(area, pointer.position.ReadValue());
-        Vector2 top = (Vector2)area.position + (Vector2.up * (area.rect.height * area.lossyScale.y * 0.5f));
-        _tip.Show(isPointing ? _tipText : null, _camera.ScreenToWorldPoint(top));
+        _tip.Show(isPointing ? _tipText : null, area);
     }
 
     private void OnButtonClicked() => _game.MergeCapo();

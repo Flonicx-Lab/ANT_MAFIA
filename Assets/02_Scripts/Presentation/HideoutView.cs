@@ -8,7 +8,7 @@ public class HideoutView : MonoBehaviour
     private const float SafeAmountSize = 1.4f; // 바닥 돈을 줍는 글자보다 크게 띄운다
 
     [SerializeField] private Camera _camera;
-    [SerializeField] private HideoutTipView _tip;
+    [SerializeField] private TipBubbleView _tip;
 
     [Header("자리")]
     [SerializeField] private HideoutSpotView _desk;
@@ -182,30 +182,30 @@ public class HideoutView : MonoBehaviour
             text = FindTip(out target);
         }
 
-        _tip.Show(text, target == null ? Vector2.zero : (Vector2)target.position);
+        _tip.Show(text, target);
     }
 
     private string FindTip(out Transform target)
     {
-        if (_tip.IsPointing(_errandArea))
+        if (_errandArea.IsPointed(_camera))
         {
             target = _errandTop;
             return DescribeStaff(HeistPurchase.Errand);
         }
 
-        if (_tip.IsPointing(_bossArea))
+        if (_bossArea.IsPointed(_camera))
         {
             target = _bossTop;
             return DescribeStaff(HeistPurchase.Boss);
         }
 
-        if (_tip.IsPointing(_safe.Area))
+        if (_safe.Area.IsPointed(_camera))
         {
             target = _safe.Top;
-            return HideoutTipView.Compose("금고", DescribeSafe());
+            return TipBubbleView.Compose("금고", DescribeSafe());
         }
 
-        return _rack.FindTip(_tip, out target);
+        return _rack.FindTip(_camera, out target);
     }
 
     private string DescribeSafe()
@@ -236,6 +236,6 @@ public class HideoutView : MonoBehaviour
                 : $"\n현재: {order}\n클릭: 다른 장물로";
         }
 
-        return HideoutTipView.Compose(AntGuide.FindName(staff), job);
+        return TipBubbleView.Compose(AntGuide.FindName(staff), job);
     }
 }

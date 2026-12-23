@@ -38,6 +38,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private UpgradeCallView _upgradeCall;
     [SerializeField] private OwnerCryView _ownerCry;
     [SerializeField] private LootAuraView _aura;
+    [SerializeField] private LiftTrailView _liftTrail;
 
     private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
@@ -105,6 +106,7 @@ public class HeistScreen : MonoBehaviour
         _ownerCry.Follow(_lootViews, Time.deltaTime);
         RemoveGoneLoots();
         _aura.Follow(_lootViews, Time.deltaTime);
+        _liftTrail.Follow(_lootViews, Time.deltaTime);
         _stealCall.Follow(_lootViews);
         LootBiteView beatLoot = _game.BeatLoot == null ? null : FindView(_game.BeatLoot);
         LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;

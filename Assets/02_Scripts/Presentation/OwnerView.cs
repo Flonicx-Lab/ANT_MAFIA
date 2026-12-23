@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 구역의 주인 벌레 한 마리다. 상자 앞을 지키며 가리키면 고개를 들고, 돈을 받고 떠나거나 싸운다.
+// 구역의 주인 벌레 한 마리다. 길목을 지키며 가리키면 고개를 들고, 돈을 받고 떠나거나 싸운다.
 public class OwnerView : MonoBehaviour
 {
     private const float BreathSeconds = 2.6f;
@@ -25,7 +25,7 @@ public class OwnerView : MonoBehaviour
     private const float PointSeconds = 0.08f; // 가리키면 0.1초 안에 답한다
     private const float RaiseDegrees = 6f;
     private const float RaiseRatio = 0.06f;
-    private const float GlowRatio = 0.05f; // 키에 곱한 테두리의 굵기다. 멀리서 보는 큰 주인도 화면에서 같은 굵기다
+    private const float GlowRatio = 0.16f; // 키에 곱한, 테두리와 번지는 빛을 합친 폭이다. 멀리서 보는 큰 주인도 화면에서 같은 굵기다
     private const float FlinchSeconds = 0.5f;
     private const float FlinchHeight = 0.14f;
     private const float FlinchDegrees = 7f;
@@ -35,7 +35,7 @@ public class OwnerView : MonoBehaviour
     private const int LaughCount = 5;
     private const float ReachRatio = 0.9f; // 그림 둘레의 빈 곳은 누르는 자리에서 뺀다
     private const float OrderPerUnit = 100f; // 장물과 개미처럼 발이 낮을수록 앞에 그린다
-    private const int FrontOrder = 1700; // 치우는 상자보다 앞이다
+    private const int FrontOrder = 1700; // 치우는 물건보다 앞이다
 
     private static readonly int s_strengthId = Shader.PropertyToID("_Strength");
     private static readonly int s_reachId = Shader.PropertyToID("_Reach");

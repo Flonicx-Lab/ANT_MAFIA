@@ -16,7 +16,7 @@ public class TurfFightView : MonoBehaviour
     private const float NearRing = 0.4f; // 주인의 폭에 곱한다
     private const float FarRing = 0.8f;
     private const float RingFlatness = 0.3f;
-    private const float RightRingRatio = 0.4f; // 오른쪽은 상자가 막아 바짝 붙는다
+    private const float RightRingRatio = 0.4f; // 오른쪽은 길이 막혀 바짝 붙는다
     private const float RingStep = 0.618f;
     private const float LungeRatio = 0.35f;
     private const float LungeSpeed = 7f;

@@ -11,14 +11,12 @@ public class OwnerMeetView : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private InputSystemUIInputModule _input;
     [SerializeField] private TurfOfferView _offer;
-    [SerializeField] private PriceTagView _tag; // 다음 구역의 상자에 붙는다
-    [SerializeField] private Texture2D _pressCursor;
-    [SerializeField] private Vector2 _cursorTip; // 커서 그림에서 손끝의 자리다
+    [SerializeField] private PriceTagView _tag; // 다음 구역을 막은 물건에 붙는다
 
     private HeistGame _game;
     private HeistPriceTable _prices;
     private OwnerView _pointed;
-    private bool _isCratePressed;
+    private bool _isBorderPressed;
     private int _seenStageIndex;
     private bool _hasSeenMoney;
     private bool _hasSeenStrength;
@@ -56,23 +54,23 @@ public class OwnerMeetView : MonoBehaviour
         Leave();
     }
 
-    // 상자는 주인 뒤에 있어 함께 눌릴 수 있다. 창은 Follow가 한 번만 여닫는다.
-    public void PressCrate() => _isCratePressed = true;
+    // 막은 물건은 주인 뒤에 있어 함께 눌릴 수 있다. 창은 Follow가 한 번만 여닫는다.
+    public void PressBorder() => _isBorderPressed = true;
 
     // 만날 주인이 없거나 떠나는 중이면 부른다.
     public void Leave()
     {
-        _isCratePressed = false;
+        _isBorderPressed = false;
         _offer.Hide();
         _tag.Hide();
         Point(null);
     }
 
     // 장물을 누르는 화면과 같은 Update에서 불러야 한 번 누른 것이 둘 다에 닿지 않는다.
-    public void Follow(OwnerView owner, Vector2 cratePoint)
+    public void Follow(OwnerView owner, Vector2 borderPoint)
     {
         Money cost = new(_prices.Stages[_game.StageIndex + 1].ExpandCost);
-        _tag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(cratePoint));
+        _tag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(borderPoint));
         Point(IsPointing(owner) ? owner : null);
         CallOnce(owner, _game.CanPay(cost));
 
@@ -82,7 +80,7 @@ public class OwnerMeetView : MonoBehaviour
             ToggleOffer();
         }
 
-        _isCratePressed = false;
+        _isBorderPressed = false;
 
         if (IsOpen)
         {
@@ -97,12 +95,12 @@ public class OwnerMeetView : MonoBehaviour
     private void OnOfferAttackPressed() => AttackChosen?.Invoke();
 
     // 값표는 손을 뗄 때 눌려, 누를 때 닫힌 창을 다시 연다.
-    private void OnTagPressed() => _isCratePressed = true;
+    private void OnTagPressed() => _isBorderPressed = true;
 
     private void ToggleOffer()
     {
         Pointer pointer = Pointer.current;
-        bool isOpenPressed = _isCratePressed || (_pointed != null && IsPressed(pointer));
+        bool isOpenPressed = _isBorderPressed || (_pointed != null && IsPressed(pointer));
 
         if (!IsOpen)
         {
@@ -149,8 +147,6 @@ public class OwnerMeetView : MonoBehaviour
         {
             owner.IsPointed = true;
         }
-
-        Cursor.SetCursor(owner != null ? _pressCursor : null, owner != null ? _cursorTip : Vector2.zero, CursorMode.Auto);
     }
 
     // 돈이 모인 때와 힘이 주인을 넘은 때에 한 번씩만 부른다.

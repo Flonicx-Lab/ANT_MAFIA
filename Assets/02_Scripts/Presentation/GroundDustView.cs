@@ -6,6 +6,7 @@ public class GroundDustView : MonoBehaviour
 {
     private const float LifeSeconds = 0.35f;
     private const float PuffRatio = 0.7f; // 한쪽 먼지의 폭이다. 부딪힌 것의 폭이 1이다
+    private const float LargestPuff = 3f; // 큰 장물의 먼지가 장물을 덮지 않게 한다
     private const float NearSide = 0.4f; // 가운데에서 잰, 먼지가 밀려나기 시작하는 곳과 멎는 곳이다
     private const float FarSide = 0.72f;
     private const float SizeSpread = 0.18f; // 양쪽이 찍어 낸 듯 같지 않게 한다
@@ -67,7 +68,8 @@ public class GroundDustView : MonoBehaviour
         Dust dust = _dusts[index];
         dust.Foot = foot;
         dust.Side = side;
-        dust.Scale = Mathf.Abs(side) * PuffRatio * Random.Range(1f - SizeSpread, 1f + SizeSpread) / _sprite.bounds.size.x;
+        float width = Mathf.Min(LargestPuff, Mathf.Abs(side) * PuffRatio);
+        dust.Scale = width * Random.Range(1f - SizeSpread, 1f + SizeSpread) / _sprite.bounds.size.x;
         dust.Age = 0f;
         dust.Renderer.flipX = side < 0f;
         dust.Renderer.sortingOrder = -Mathf.RoundToInt(foot.y * OrderPerUnit) - OrderDrop;

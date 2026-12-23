@@ -1,13 +1,12 @@
 using UnityEngine;
 
-// 장물 하나가 들 수 있게 됐는지를 붉은 테두리로, 지정됐는지를 깃발로 보여 준다.
+// 장물 하나가 들 수 있게 됐는지를 금빛 붓 테두리로, 지정됐는지를 깃발로 보여 준다.
 public class LootMarkView : MonoBehaviour
 {
-    private const float PulseSeconds = 1.2f;
-    private const float WeakestPulse = 0.45f;
     private const float HoldSeconds = 0.5f; // 깨무는 개미가 드나들 때마다 깜빡이지 않게 한다
     private const float FadeSpeed = 6f;
-    private const float GlowWidth = 0.13f;
+    private const float GlowWidth = 0.44f; // 테두리와 그 밖으로 번지는 빛을 합친 폭이다
+    private const float GlowPerSize = 0.06f; // 멀리서 보는 큰 장물도 화면에서 비슷한 굵기다
     private const float PlantSeconds = 0.18f;
     private const float PlantDrop = 0.35f;
     private const float WaveSpeed = 5f;
@@ -25,7 +24,6 @@ public class LootMarkView : MonoBehaviour
     private MaterialPropertyBlock _properties;
     private float _holdSeconds;
     private float _strength;
-    private float _pulseAge;
     private float _plantAge;
 
     private void Awake()
@@ -38,7 +36,7 @@ public class LootMarkView : MonoBehaviour
     public void Begin(Texture2D biteMask)
     {
         Vector2 size = _glow.sprite.bounds.size;
-        float width = GlowWidth / _glow.transform.lossyScale.x;
+        float width = (GlowWidth / _glow.transform.lossyScale.x) + (GlowPerSize * size.x);
         _glow.GetPropertyBlock(_properties);
         _properties.SetTexture(s_biteMaskId, biteMask);
         _properties.SetVector(s_reachId, new Vector4(width / size.x, width / size.y, size.x, size.y));
@@ -59,15 +57,11 @@ public class LootMarkView : MonoBehaviour
 
         if (!_glow.enabled)
         {
-            _pulseAge = 0f;
             return;
         }
 
-        // 가장 밝을 때 시작해 켜지는 순간이 눈에 띄게 한다.
-        _pulseAge += deltaSeconds;
-        float pulse = (Mathf.Cos(_pulseAge / PulseSeconds * Mathf.PI * 2f) + 1f) * 0.5f;
         _glow.GetPropertyBlock(_properties);
-        _properties.SetFloat(s_strengthId, _strength * Mathf.Lerp(WeakestPulse, 1f, pulse));
+        _properties.SetFloat(s_strengthId, _strength);
         _glow.SetPropertyBlock(_properties);
         _glow.sortingOrder = _loot.ArtOrder - 2; // 자동차 바퀴가 그 사이에 선다
     }
