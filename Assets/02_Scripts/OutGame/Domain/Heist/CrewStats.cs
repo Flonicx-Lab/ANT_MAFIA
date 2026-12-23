@@ -133,7 +133,7 @@ public class CrewStats
     // 흥정은 입에 물고 나른 조각에만 붙는다. 통째로 든 값에는 쓰지 않는다. 황금 조각이 섞였으면 isGolden이 참이다.
     public decimal CalculateCargoAmount(int pieces, Loot loot, LootSpec spec, out bool isGolden)
     {
-        decimal bargainRate = _tuning.BargainRatePerCount * _market.GetCount(ShopItem.Bargain);
+        decimal bargainRate = _tuning.BargainRatePerCount * _market.GetCappedCount(ShopItem.Bargain);
 
         decimal plainAmount = pieces * CalculatePiecePrice(loot, spec);
         decimal pieceAmount = CalculatePieceAmount(pieces, loot, spec);
@@ -200,7 +200,9 @@ public class CrewStats
     // 수금개미가 모두 1초에 줍는 값이다.
     public decimal CalculateCollectRate(decimal referenceAmount)
     {
-        return _tuning.CollectorPiecesPerSecond * _levels.GetCount(HeistPurchase.Collector) * referenceAmount;
+        int count = _levels.GetCappedCount(HeistPurchase.Collector);
+
+        return count == 0 ? 0m : (decimal)_tuning.CollectorPiecesPerSecondByCount[count - 1] * referenceAmount;
     }
 
     private double CalculateHoneyPotWidening()

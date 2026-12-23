@@ -8801,7 +8801,7 @@ MonoBehaviour:
     _icon: {fileID: 21300000, guid: dba3a049b3ba03043862e6121e6daad8, type: 3}
   - _item: 8
     _name: "\uD669\uAE08 \uC8FC\uBB38"
-    _description: "3\uBC88 \uD6D4\uCE58\uBA74 \uB2E4\uC74C\uC740 \uD669\uAE08"
+    _description: "2\uBC88 \uD6D4\uCE58\uBA74 \uB2E4\uC74C\uC740 \uD669\uAE08"
     _icon: {fileID: 21300000, guid: f6fc4c5a290e1654bb75c1eefd579564, type: 3}
   - _item: 9
     _name: "\uBC11\uC7A5 \uBE7C\uAE30"

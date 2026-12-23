@@ -99,8 +99,9 @@ public class HeistBeatTests
 
         Run(game, 600d);
 
+        int halfPieces = _prices.Loots[(int)LootKind.Moon].Pieces / 2;
         Assert.IsTrue(fresh.IsKept);
-        Assert.That(fresh.RemainingPieces, Is.InRange(3900, 4000));
+        Assert.That(fresh.RemainingPieces, Is.InRange((halfPieces * 0.97) - 1, halfPieces));
     }
 
     [Test]

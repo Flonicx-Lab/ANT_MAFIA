@@ -96,7 +96,9 @@ public class GameConfig
         // 구멍을 막지 않는 장물(달)이 있어 0을 받는다.
         bool hasNegativeBlock = Heist.Loots.Concat(Heist.SideLoots).Any(loot => loot.HoleBlockSeconds < 0);
         bool hasErrandGap = Heist.Tuning.ErrandRestSeconds.Length < Heist.Purchases[HeistPurchase.Errand].MaxCount;
-        if (hasErrandGap || freeCosts.Any(cost => cost < 0) || hasUnknownStage || hasNegativeBlock)
+        bool hasCollectorGap = Heist.Tuning.CollectorPiecesPerSecondByCount.Length
+            < Heist.Purchases[HeistPurchase.Collector].MaxCount;
+        if (hasErrandGap || hasCollectorGap || freeCosts.Any(cost => cost < 0) || hasUnknownStage || hasNegativeBlock)
         {
             throw new InvalidDataException("기획표의 새 값이 범위를 벗어났습니다.");
         }
