@@ -59,10 +59,21 @@ public class HenchmanCrew
         return moon == null || moon.IsBeingLifted || moon.IsJammed ? HeistFailure.NotUnlocked : HeistFailure.None;
     }
 
-    public void Add(Henchman henchman)
+    public HeistFailure Buy(Henchman henchman, HeistPurse purse)
     {
-        _hired.Add(henchman);
-        _jobsByHenchman.Add(henchman, CreateJob(henchman));
+        HeistFailure failure = CheckHire(henchman);
+
+        if (failure == HeistFailure.None && !purse.TryPay(GetCost(henchman)))
+        {
+            failure = HeistFailure.NotEnoughMoney;
+        }
+
+        if (failure == HeistFailure.None)
+        {
+            Add(henchman);
+        }
+
+        return failure;
     }
 
     // 떠받치던 달은 이어 열어도 그만큼 가볍다.
@@ -97,6 +108,12 @@ public class HenchmanCrew
 
     // 판이 끝날 때 나르던 조각을 모두 내려놓는다.
     public void Land() => Deliver(_flights.Advance(double.MaxValue));
+
+    private void Add(Henchman henchman)
+    {
+        _hired.Add(henchman);
+        _jobsByHenchman.Add(henchman, CreateJob(henchman));
+    }
 
     private HenchmanJob CreateJob(Henchman henchman)
     {

@@ -41,6 +41,17 @@ public enum SoundCue
     LandHive,
     LandCashBag,
     Promote,
+    Tribute,
+    CardRaid,
+    CardShot,
+    CardDomino,
+    CardTunnel,
+    CardBroom,
+    FightLost,
+    Golden,
+    HoneyPour,
+    BridgeStep,
+    BridgeDone,
 
     // 여기부터는 Henchman 순서다.
     MoonFly,

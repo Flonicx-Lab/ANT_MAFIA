@@ -24,6 +24,7 @@ public class BridgeAntView : MonoBehaviour
     private Vector2 _cheerPoint;
 
     public bool IsCheering { get; private set; }
+    public bool IsAttached { get; private set; }
     public Vector2 Position => _walker.Position;
     public Vector2 Slot => _slot;
 
@@ -54,6 +55,7 @@ public class BridgeAntView : MonoBehaviour
 
     public void SettleAtOnce()
     {
+        IsAttached = true;
         _walker.Route.Clear();
         _walker.PlaceAt(_slot);
         transform.rotation = Quaternion.Euler(0f, 0f, _slotDegrees);
@@ -86,6 +88,7 @@ public class BridgeAntView : MonoBehaviour
         }
         else if (hasArrived)
         {
+            IsAttached = true;
             _walker.PlaceAt(_slot + (Vector2.down * Sag));
             _walker.Face(1f);
         }

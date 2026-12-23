@@ -388,7 +388,7 @@ public class BalanceCoreTests
             ["함께 걷기"] = stats.CalculateRoadPace(10),
             ["가까운 굴"] = stats.UsesSecondHole(LootKind.Car) ? 1d : 0d,
             ["받는 속도"] = stats.CalculateHoleRate(false),
-            ["줍는 속도"] = (double)stats.CalculateCollectRate(100m),
+            ["줍는 속도"] = (double)stats.CalculateCollectRate(100m, 0m),
             ["들어가는 크기"] = stats.FitsHole(LootKind.Donut) ? 1d : 0d,
             ["드는 시간"] = stats.CalculateLiftSeconds(stage, car),
             ["싸우는 힘"] = stats.CalculateFightStrength(soldier),

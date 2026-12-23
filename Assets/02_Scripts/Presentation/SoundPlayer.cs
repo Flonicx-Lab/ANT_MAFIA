@@ -57,7 +57,11 @@ public class SoundPlayer : MonoBehaviour
         _playedTimes = new float[_sounds.Length];
         Array.Fill(_playedTimes, float.NegativeInfinity);
         _button.ignoreListenerPause = true;
+        SoundVolume.Apply();
     }
+
+    // 로그인 창이 떴다.
+    public void BeginLogin() => _music.PlayLogin();
 
     // 놀이 화면이 열렸다.
     public void BeginRun(int stageIndex)
@@ -161,6 +165,9 @@ public class SoundPlayer : MonoBehaviour
         PlayEffect(SoundCue.RingHit, 1f, Mathf.Pow(2f, semitones / 12f));
     }
 
+    // 다리가 달까지 자라는 동안 음이 한 옥타브 오른다.
+    public void PlayBridgeStep(float builtRatio) => PlayEffect(SoundCue.BridgeStep, 1f, Mathf.Pow(2f, builtRatio));
+
     public void PlayClick() => PlayButton(1f);
 
     public void PlayRefusal() => PlayButton(RefusalPitch);
@@ -177,14 +184,14 @@ public class SoundPlayer : MonoBehaviour
         PlayRefusal();
     }
 
-    // 상납금을 세어 넘기듯 구매 소리를 잇는다.
+    // 상납금을 세어 넘기듯 지폐 소리를 잇는다.
     public void PlayTribute() => StartCoroutine(TributeRoutine());
 
     private IEnumerator TributeRoutine()
     {
         for (int i = 0; i < TributeCount; i++)
         {
-            Play(SoundCue.Buy);
+            Play(SoundCue.Tribute);
             yield return new WaitForSeconds(TributeGapSeconds);
         }
     }

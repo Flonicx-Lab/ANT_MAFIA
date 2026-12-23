@@ -10,6 +10,7 @@ public class HeistGame
     private readonly LootTable _table;
     private readonly AntCrew _crew;
     private readonly CollectorAllowance _allowance = new();
+    private readonly IncomeMeter _income = new();
     private readonly HeistPurse _purse = new();
     private readonly ErrandDesk _errand = new();
     private readonly PlacingDesk _placing;
@@ -62,6 +63,11 @@ public class HeistGame
     public LootAura Aura => _crew.Aura;
     public decimal CollectorAllowance => _allowance.Amount;
 
+    // 수금개미가 모두 1초에 줍는 값이다.
+    public decimal CollectRate => _stats.CalculateCollectRate(ReferenceAmount, _income.PerSecond);
+
+    // 이 판을 연 뒤 바닥에 떨어진 돈을 모두 더한 값이다.
+    public decimal DroppedAmount => _purse.DroppedAmount;
     public int FreeCells => _placing.FreeCells;
 
     // 줍는 속도의 기준으로, 달을 뺀 가장 뒤쪽 장물의 한 입 값이다.
@@ -174,7 +180,8 @@ public class HeistGame
             Cards.Deck.Refresh();
         }
 
-        _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
+        _income.Advance(_purse.DroppedAmount, seconds);
+        _allowance.Accrue(CollectRate, seconds);
     }
 
     // 싸우는 동안에는 받지 않는다. 돈을 내고 싸움도 이기면 두 구역을 넘어간다.
@@ -266,15 +273,7 @@ public class HeistGame
 
     public HeistFailure Hire(Henchman henchman)
     {
-        HeistFailure failure = IsFinished ? HeistFailure.RunFinished : Henchmen.CheckHire(henchman);
-        failure = failure == HeistFailure.None ? Pay(Henchmen.GetCost(henchman)) : failure;
-
-        if (failure == HeistFailure.None)
-        {
-            Henchmen.Add(henchman);
-        }
-
-        return failure;
+        return IsFinished ? HeistFailure.RunFinished : Henchmen.Buy(henchman, _purse);
     }
 
     // 달이 구멍에 걸리면 더 벌 길이 없다. 넓힐 돈이 모자라면 있는 돈만 받아 판이 막히지 않게 한다.

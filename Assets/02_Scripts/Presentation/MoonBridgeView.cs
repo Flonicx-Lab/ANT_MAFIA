@@ -36,6 +36,7 @@ public class MoonBridgeView : MonoBehaviour
     private readonly List<AntPathPlanner> _queue = new(); // 다리 끝을 기다리는 차례다. 먼저 온 개미가 앞이다
     private readonly HashSet<AntPathPlanner> _waiting = new(); // 이번 프레임에도 기다리는 개미다
     private int _slotCount;
+    private int _attachedCount; // 붙은 소리를 낸 개미 수다
     private int _cheeringCount;
     private float _gapSeconds;
     private Vector2 _load;
@@ -61,6 +62,8 @@ public class MoonBridgeView : MonoBehaviour
             Fill(_foot, AntEvolution.None);
             _ants[^1].SettleAtOnce();
         }
+
+        _attachedCount = _ants.Count;
     }
 
     // 다리 끝에 닿은 개미가 부른다. 붙었으면 참이다.
@@ -142,9 +145,26 @@ public class MoonBridgeView : MonoBehaviour
             _ants[i].Follow(deltaSeconds, _load.x, Curve.IsOn(_ants[i].Position));
         }
 
+        AnnounceAttached();
+
         // 다른 일로 떠난 개미의 차례를 비운다.
         _queue.RemoveAll(ant => !_waiting.Contains(ant));
         _waiting.Clear();
+    }
+
+    // 이어 붙은 차례대로 소리를 내고, 마지막 개미가 붙으면 다리가 달에 닿은 것이다.
+    private void AnnounceAttached()
+    {
+        while (_attachedCount < _ants.Count && _ants[_attachedCount].IsAttached)
+        {
+            _attachedCount++;
+            SoundPlayer.Instance.PlayBridgeStep(_attachedCount / (float)_slotCount);
+
+            if (_attachedCount == _slotCount)
+            {
+                SoundPlayer.Instance.Play(SoundCue.BridgeDone);
+            }
+        }
     }
 
     private float CalculateSag(float distance)

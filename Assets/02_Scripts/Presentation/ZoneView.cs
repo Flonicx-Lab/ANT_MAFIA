@@ -226,6 +226,7 @@ public class ZoneView : MonoBehaviour
 
         if (_game.StageIndex == stageIndex)
         {
+            SoundPlayer.Instance.Play(SoundCue.FightLost);
             OwnerSpoke?.Invoke(OwnerMood.Won);
             yield return owner.GloatRoutine();
             Release();
@@ -318,14 +319,6 @@ public class ZoneView : MonoBehaviour
         Rect antArea = FindAntArea();
         _hole.Resize(ratio, antArea);
         _goods.Place(_view.Zoom, ratio, antArea);
-
-        if (_game.IsFinished || _game.Levels.CheckOffer(HeistPurchase.HoleWidth, _game.StageIndex) != HeistFailure.None)
-        {
-            _holeTag.Hide();
-            return;
-        }
-
-        Money cost = _game.GetCost(HeistPurchase.HoleWidth);
-        _holeTag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(_holeNail.position));
+        _holeTag.Follow(_game, HeistPurchase.HoleWidth, _camera.WorldToScreenPoint(_holeNail.position));
     }
 }

@@ -9,6 +9,9 @@ public class HeistPurse
     public Money GroundMoney { get; private set; } = new(0m);
     public Money Debt { get; private set; } = new(0m);
 
+    // 이 판을 연 뒤 바닥에 떨어진 돈을 모두 더한 값이다. 주워도 줄지 않고 저장하지 않는다.
+    public decimal DroppedAmount { get; private set; }
+
     public bool HasDebt => Debt.Amount > 0m;
 
     public void Restore(HeistSnapshot snapshot)
@@ -33,7 +36,11 @@ public class HeistPurse
 
     public void Borrow(Money cost) => Debt = Debt.Add(cost);
 
-    public void DropToGround(Money amount) => GroundMoney = GroundMoney.Add(amount);
+    public void DropToGround(Money amount)
+    {
+        GroundMoney = GroundMoney.Add(amount);
+        DroppedAmount += amount.Amount;
+    }
 
     // 바닥에 있는 만큼만 줍고 바닥에서 줄어든 값을 돌려준다. 들어오는 돈은 거기에 moneyRatio를 곱한 값이다.
     public decimal PickUp(decimal amount, decimal moneyRatio)

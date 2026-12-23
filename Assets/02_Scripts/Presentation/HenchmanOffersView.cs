@@ -56,12 +56,12 @@ public class HenchmanOffersView : MonoBehaviour
 
             if (_game.IsFinished || _game.Henchmen.CheckHire(henchman) != HeistFailure.None)
             {
-                _tags[i].Hide();
+                _tags[i].gameObject.SetActive(false);
                 continue;
             }
 
             Money cost = _game.Henchmen.GetCost(henchman);
-            _tags[i].Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(_nails[i].position));
+            _tags[i].Follow(cost, _game.CanPay(cost), _camera.WorldToScreenPoint(_nails[i].position));
         }
     }
 

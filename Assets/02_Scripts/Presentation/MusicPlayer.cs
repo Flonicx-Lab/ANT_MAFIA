@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 구역의 곡, 통째로 옮기는 음악, 결산의 곡을 겹치며 바꾸고, 큰 소리와 말이 나는 동안 물러나게 한다.
+// 로그인 창과 구역의 곡, 통째로 옮기는 음악, 결산의 곡을 겹치며 바꾸고, 큰 소리와 말이 나는 동안 물러나게 한다.
 public class MusicPlayer : MonoBehaviour
 {
     private const float CrossSeconds = 2f; // 두 곡이 겹치는 시간이다
@@ -16,6 +16,7 @@ public class MusicPlayer : MonoBehaviour
     [SerializeField] private AudioSource[] _sources; // 셋이다. 구역이 잇달아 열려도 물러나던 곡을 끊지 않는다
     [SerializeField, Range(0f, 1f)] private float _volume = 0.4f;
     [SerializeField] private Song[] _zoneSongs; // 구역을 여는 순서다. 비어 있으면 가까운 앞 구역의 곡을 잇는다
+    [SerializeField] private Song _loginSong; // 비어 있으면 로그인 창이 조용하다
     [SerializeField] private AudioClip _clearClip;
     [SerializeField] private AudioSource _beatSource; // 통째로 옮기는 음악이다. 음원이 비어 있으면 구역의 곡을 낮춘다
     [SerializeField, Range(0f, 1f)] private float _beatVolume = 0.4f;
@@ -74,6 +75,8 @@ public class MusicPlayer : MonoBehaviour
         _beat.Advance(Time.unscaledDeltaTime, _beatVolume * _level);
         LoopOverTail();
     }
+
+    public void PlayLogin() => PlaySong(_loginSong);
 
     // 판이 열릴 때 그 구역의 곡을 처음부터 튼다.
     public void Begin(int stageIndex)
@@ -149,7 +152,7 @@ public class MusicPlayer : MonoBehaviour
 
     private void PlaySong(Song song)
     {
-        _overlapSeconds = song.OverlapSeconds;
+        _overlapSeconds = song.Clip == null ? 0f : song.OverlapSeconds;
         SwitchTo(song.Clip, song.OverlapSeconds == 0f);
     }
 

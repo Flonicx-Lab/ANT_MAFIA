@@ -250,7 +250,7 @@ public class HeistCapoTests
 
     private static (double Queue, double Seconds) Measure(HeistPlayStyle style)
     {
-        const int RunCount = 12;
+        const int RunCount = 48; // 적으면 판마다 다른 길이에 묻힌다
         const int GardenIndex = 2;
         double queue = 0d;
         double seconds = 0d;

@@ -146,8 +146,8 @@ public class HideoutView : MonoBehaviour
 
     private void ShowOffers()
     {
-        ShowTag(_errandTag, HeistPurchase.Errand, _errandNail);
-        ShowTag(_bossTag, HeistPurchase.Boss, _bossNail);
+        _errandTag.Follow(_game, HeistPurchase.Errand, _camera.WorldToScreenPoint(_errandNail.position));
+        _bossTag.Follow(_game, HeistPurchase.Boss, _camera.WorldToScreenPoint(_bossNail.position));
 
         LootKind? order = _game.ErrandLoot;
         _orderNote.SetActive(_errandSpot.IsFilled);
@@ -177,18 +177,6 @@ public class HideoutView : MonoBehaviour
         _packedLoot.sprite = _orderIcons[(int)order.Value];
         _packedLoot.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.5f, 1f, ready));
         _packedSpot.localScale = Vector3.one * Mathf.Lerp(PackedStartRatio, 1f, ready);
-    }
-
-    private void ShowTag(PriceTagView tag, HeistPurchase staff, Transform nail)
-    {
-        if (_game.IsFinished || _game.Levels.CheckOffer(staff, _game.StageIndex) != HeistFailure.None)
-        {
-            tag.Hide();
-            return;
-        }
-
-        Money cost = _game.Levels.GetCost(staff);
-        tag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(nail.position));
     }
 
     private void ShowTip()
