@@ -179,6 +179,19 @@ public class CardSkills
         }
     }
 
+    // 카드 없이도 플레이어가 누른 장물에 낙하 습격을 한 번 내린다. 뜯을 수 없는 때면 거짓이다.
+    public bool TryRaid(Loot loot)
+    {
+        if (loot == null || !IsTarget(loot))
+        {
+            return false;
+        }
+
+        Raid(loot);
+
+        return true;
+    }
+
     private void Raid(Loot loot)
     {
         if (loot == null)
