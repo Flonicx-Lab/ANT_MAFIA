@@ -57,7 +57,8 @@ public class DoorEntry : MonoBehaviour
 
         for (float elapsed = 0f; elapsed < DarkenSeconds; elapsed += Mathf.Min(Time.unscaledDeltaTime, LongestStepSeconds))
         {
-            SetDarkness(elapsed / DarkenSeconds);
+            float light = 1f - (elapsed / DarkenSeconds);
+            SetDarkness(1f - (light * light)); // 고르게 덮으면 끝에서 갑자기 꺼져 보인다
             await Awaitable.NextFrameAsync(cancellationToken);
         }
 

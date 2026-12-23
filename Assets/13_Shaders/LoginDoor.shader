@@ -45,7 +45,7 @@ Shader "AntMafia/LoginDoor"
             static const float InkWidth = 6.5;
             static const float LidEdge = 1.5; // 눈꺼풀 위끝의 붓 자국은 늘이지 않는다
             static const float BrowRoom = 14.0; // 크게 뜬 눈이 밀어 올리는 폭이다
-            static const float WideRise = 5.5;
+            static const float WideRise = 7.0;
             static const float LookPixels = 4.5;
             static const float2 LeanPixels = float2(3.0, 2.0);
 
@@ -241,7 +241,7 @@ Shader "AntMafia/LoginDoor"
 
                 float height = saturate((FlameBase - source.y) / FlameHeight) * smoothstep(GlassTop, tip, source.y);
                 // 굽이가 밑에서 끝으로 타고 오른다.
-                float bend = Noise(_Seconds * 2.3 - height * 1.1, 3.0) * 5.0 + Noise(_Seconds * 5.7 - height * 2.6, 7.0) * 2.6;
+                float bend = Noise(_Seconds * 2.3 - height * 1.1, 3.0) * 6.5 + Noise(_Seconds * 5.7 - height * 2.6, 7.0) * 3.2;
                 source.x -= bend * height * height * calm;
 
                 float2 uv = (source - FlameRect.xy) / FlameRect.zw;
@@ -302,7 +302,7 @@ Shader "AntMafia/LoginDoor"
 
                 float lampDistance = length(position - LampCenter);
                 float reach = saturate(1.0 - lampDistance / LightRadius);
-                reach *= reach;
+                reach *= sqrt(reach); // 왼쪽 뿌리까지 옅게 닿는다
                 color *= 1.0 + _Flicker * reach * float3(0.30, 0.27, 0.22);
 
                 float halo = saturate(1.0 - lampDistance / 230.0);
@@ -313,6 +313,7 @@ Shader "AntMafia/LoginDoor"
 
                 float dustLight = saturate(1.0 - lampDistance / 430.0);
                 float dust = FindDust(position, 74.0, 1.0) + FindDust(position, 112.0, 2.0);
+                dust *= 1.0 - BoxMask(position, Hole, float2(2.0, 2.0)); // 눈구멍 안은 문 뒤라 먼지가 앞을 지나면 얼굴의 얼룩으로 보인다
                 color += float3(1.0, 0.62, 0.28) * dust * dustLight * (1.0 + 0.25 * _Flicker);
 
                 return half4(color, 1.0);

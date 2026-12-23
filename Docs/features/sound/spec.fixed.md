@@ -178,6 +178,7 @@
 | 달 다리에 붙기 | SFX_BridgeStep | 0.45 | 0.05 | 다리가 자라는 동안 한 옥타브 오른다 |
 | 달 다리 완성 | SFX_BridgeDone | 0.7 | | |
 | 타자 | SFX_TypeKey, SFX_TypeKeyDeep | 0.3 | | 둘을 섞고 ±5% |
+| 로그인 문 | SFX_DoorKnock, SFX_SlotShut, SFX_Unbolt | 0.5, 0.55, 0.5 | | [로그인 화면 살리기](../login-alive/spec.fixed.md)를 따른다 |
 | 떨어짐(제 음원이 없는 장물) | SFX_Land | 0.6 | 0.1 | 각설탕 1.15, 도넛 1, 수박 0.88, 자동차 0.76, 달 0.65배에 ±5% |
 | 장물마다의 떨어짐 | SFX_LandSugar, SFX_LandCheese, SFX_LandDonut, SFX_LandWine, SFX_LandWatermelon, SFX_LandHive, SFX_LandCar, SFX_LandCashBag, SFX_LandMoon | 0.6 | 0.1 | ±5% |
 | 물기 | SFX_Bite | 0.2 | 0.25 | ±5% |

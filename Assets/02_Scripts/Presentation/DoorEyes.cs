@@ -3,12 +3,13 @@ using UnityEngine;
 // 문 안의 눈을 고르지 않은 사이로 깜박이고, 문을 두드리면 크게 떴다가 두드린 쪽을 노려보게 한다.
 public class DoorEyes : MonoBehaviour
 {
-    private const float ShortestWaitSeconds = 1.6f;
-    private const float LongestWaitSeconds = 6.5f;
+    private const float ShortestWaitSeconds = 1.8f;
+    private const float LongestWaitSeconds = 7f;
+    private const float WaitSkew = 1.5f; // 클수록 짧게 기다리는 때가 많다
     private const float NarrowChance = 0.35f;
     private const float StareSeconds = 0.32f; // 크게 뜨고 있는 시간이다
     private const float GlareEndSeconds = 1.7f; // 크게 뜬 때부터 잰다
-    private const float GlareLidRatio = 0.3f;
+    private const float GlareLidRatio = 0.36f;
     private const float LidFollowSeconds = 0.025f;
     private const float LookFollowSeconds = 0.06f;
 
@@ -75,7 +76,7 @@ public class DoorEyes : MonoBehaviour
     {
         _isNarrow = !_isNarrow && Random.value < NarrowChance;
         _blink = _isNarrow ? EyeBlink.Narrow : EyeBlink.Quick;
-        _waitSeconds = Mathf.Lerp(ShortestWaitSeconds, LongestWaitSeconds, Random.value * Random.value);
+        _waitSeconds = Mathf.Lerp(ShortestWaitSeconds, LongestWaitSeconds, Mathf.Pow(Random.value, WaitSkew));
         _blinkElapsed = 0f;
     }
 
