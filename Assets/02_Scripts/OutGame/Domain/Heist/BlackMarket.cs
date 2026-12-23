@@ -20,6 +20,22 @@ public class BlackMarket
 
     public int GetCount(ShopItem item) => _countsByItem.GetValueOrDefault(item);
 
+    // 지금 가격표의 최대까지만 센다. 최대가 더 높던 때에 산 판을 열면 산 수가 이보다 많다.
+    public int GetCappedCount(ShopItem item)
+    {
+        int count = GetCount(item);
+
+        foreach (ShopItemSpec spec in _specs)
+        {
+            if (spec.Item == item)
+            {
+                return Math.Min(count, spec.MaxCount);
+            }
+        }
+
+        return count;
+    }
+
     public Dictionary<ShopItem, int> CopyCounts() => new(_countsByItem);
 
     // 다 팔렸거나 아직 팔지 않는 종류는 null이다.

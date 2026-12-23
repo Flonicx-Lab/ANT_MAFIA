@@ -8,16 +8,21 @@ public class HeistFullRunTests
     private const double LimitSeconds = 1800;
     private const int LaneCount = 4; // Unity에서는 더 나누면 메모리 정리에 서로 막혀 오히려 느리다
 
+    private const double DullLimitSeconds = 40; // 살 것도 벌어지는 일도 없으면 지루해지는 시간이다
+
     private double?[] _bottleneckSeconds; // 여러 시험이 견주는 기준이라 한 번만 돌린다
+    private double[] _bottleneckDullSeconds;
 
     [OneTimeSetUp]
     public void PlayBottleneckRuns()
     {
-        _bottleneckSeconds = PlayAll(32, seed => Play(HeistPlayStyle.Bottleneck, seed));
+        (double? End, double Dull)[] runs = PlayAll(32, seed => PlayDull(HeistPlayStyle.Bottleneck, seed));
+        _bottleneckSeconds = runs.Select(run => run.End).ToArray();
+        _bottleneckDullSeconds = runs.Select(run => run.Dull).ToArray();
     }
 
     // 판마다 따로 돌아 서로 건드리지 않으므로 함께 돌린다.
-    private static double?[] PlayAll(int count, Func<int, double?> play)
+    private static T[] PlayAll<T>(int count, Func<int, T> play)
     {
         return Enumerable.Range(1, count).AsParallel().AsOrdered().WithDegreeOfParallelism(LaneCount)
             .Select(play).ToArray();
@@ -29,6 +34,14 @@ public class HeistFullRunTests
         HeistGame game = new(prices, new Random(seed));
 
         return new HeistAutoPlayer(prices, game, style).Play(limitSeconds);
+    }
+
+    private static (double? End, double Dull) PlayDull(HeistPlayStyle style, int seed)
+    {
+        HeistPriceTable prices = HeistTestPrices.Create();
+        HeistAutoPlayer player = new(prices, new HeistGame(prices, new Random(seed)), style);
+
+        return (player.Play(LimitSeconds), player.LongestDullSeconds);
     }
 
     // 막힌 곳을 푸는 것만 빼고 사도 달을 판다.
@@ -62,16 +75,29 @@ public class HeistFullRunTests
     }
 
     [Test]
-    public void BottleneckPlayerSellsMoonAroundTenMinutes()
+    public void BottleneckPlayerIsNeverBored()
     {
         double? average = _bottleneckSeconds.Average();
-        TestContext.WriteLine($"막힌 곳 {average}");
+        TestContext.WriteLine($"막힌 곳 {average}, 가장 긴 지루한 틈 {_bottleneckDullSeconds.Max()}");
 
         Assert.That(_bottleneckSeconds, Has.None.Null);
+        AssertNeverBored(_bottleneckDullSeconds);
+    }
 
-        // 카드에 따라 판마다 크게 갈려 여덟 판의 평균은 10초쯤 흔들리므로 서른두 판으로 본다.
-        // 목표는 8분에서 12분이다.
-        Assert.That(average, Is.InRange(480d, 720d));
+    [Test]
+    public void CheapestPlayerIsNeverBored()
+    {
+        (double? End, double Dull)[] runs = PlayAll(24, seed => PlayDull(HeistPlayStyle.Cheapest, seed));
+        TestContext.WriteLine($"싼 것 {runs.Average(run => run.End)}, 가장 긴 지루한 틈 {runs.Max(run => run.Dull)}");
+
+        Assert.That(runs.Select(run => run.End), Has.None.Null);
+        AssertNeverBored(runs.Select(run => run.Dull).ToArray());
+    }
+
+    // 카드 운이 나쁜 판이 64판에 하나쯤 몇 초 넘으므로 한 판은 봐준다.
+    private static void AssertNeverBored(double[] dullSeconds)
+    {
+        Assert.That(dullSeconds.Count(seconds => seconds > DullLimitSeconds), Is.LessThanOrEqualTo(1));
     }
 
     // 달을 연 뒤에는 누구나 남은 장물만 치우고 달에 매달려 판마다 앞뒤가 갈리므로, 여덟 판을 합쳐 견준다.

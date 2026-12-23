@@ -57,7 +57,7 @@ public class CrewShopRow : MonoBehaviour
             };
         }
 
-        int count = _game.Levels.GetCount(_purchase);
+        int count = _game.Levels.GetCappedCount(_purchase);
         ShopRowContent content = new()
         {
             Name = AntGuide.FindName(_purchase) ?? _name,

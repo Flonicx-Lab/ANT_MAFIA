@@ -345,7 +345,7 @@ public class ZoneView : MonoBehaviour
     // 구멍은 화면과 함께 작아지다가 처음 폭의 0.7배에서 멈추고, 살 때마다 넓어진다.
     private void ShowHole()
     {
-        int count = _game.Levels.GetCount(HeistPurchase.HoleWidth);
+        int count = _game.Levels.GetCappedCount(HeistPurchase.HoleWidth);
         float growth = 1f + (HoleGrowthRatio * count / HoleMaxCount);
         float ratio = growth * Mathf.Max(_zoom, HoleMinRatio) / _zoom;
         Rect antArea = FindAntArea();
