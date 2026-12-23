@@ -1066,7 +1066,7 @@ GameObject:
   - component: {fileID: 3322382249248032017}
   - component: {fileID: 6625935854801624357}
   m_Layer: 5
-  m_Name: IconPlate
+  m_Name: IconGlow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1089,7 +1089,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 36, y: 0}
-  m_SizeDelta: {x: 56, y: 56}
+  m_SizeDelta: {x: 72, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3322382249248032017
 CanvasRenderer:
@@ -1111,7 +1111,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 2100000, guid: bed4b8aa1ed60aa47891ef9f6bdc86cb, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 0.9216, g: 0.8275, b: 0.6392, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -1119,7 +1119,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d9fadb4796051f142b2b610ec54aee2b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8222fd5af830b7b48955c2644d04d8e7, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1293,7 +1293,7 @@ MonoBehaviour:
   _dimSurface: {fileID: 21300000, guid: aab686c2ce40f9d4ea8ccc7b95568a08, type: 3}
   _lockedSurface: {fileID: 21300000, guid: 369d61888dcca3942b178f73236cbed8, type: 3}
   _icon: {fileID: 287713844648597882}
-  _iconPlate: {fileID: 6625935854801624357}
+  _iconGlow: {fileID: 6625935854801624357}
   _nameLabel: {fileID: 3662492697131552795}
   _detailLabel: {fileID: 169783540037125875}
   _noticeLabel: {fileID: 5803089257365463297}

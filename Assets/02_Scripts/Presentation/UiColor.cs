@@ -24,5 +24,6 @@ public enum UiColor
     SelectedText,
     ScreenTint,
     PaperInk,
-    PaperMoney
+    PaperMoney,
+    DimText
 }

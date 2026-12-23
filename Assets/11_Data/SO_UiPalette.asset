@@ -15,7 +15,8 @@ MonoBehaviour:
   _panelBack: {r: 0.0784, g: 0.0314, b: 0.051, a: 1}
   _paperText: {r: 0.949, g: 0.8784, b: 0.7373, a: 1}
   _lightText: {r: 0.9686, g: 0.8824, b: 0.7294, a: 1}
-  _lockedText: {r: 0.7098, g: 0.6275, b: 0.5412, a: 1}
+  _dimText: {r: 0.7216, g: 0.6196, b: 0.5137, a: 1}
+  _lockedText: {r: 0.5804, g: 0.4941, b: 0.4157, a: 1}
   _hintText: {r: 0.949, g: 0.8784, b: 0.7373, a: 0.5}
   _debtText: {r: 0.9804, g: 0.6, b: 0.451, a: 1}
   _affordable: {r: 1, g: 0.7961, b: 0.3412, a: 1}

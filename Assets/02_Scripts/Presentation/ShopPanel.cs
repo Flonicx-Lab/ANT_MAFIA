@@ -109,7 +109,7 @@ public class ShopPanel : MonoBehaviour
         {
             bool isSelected = tabs[i] == selectedTab;
             tabs[i].image.sprite = isSelected ? _selectedSurface : _unselectedSurface;
-            _tabLabels[i].color = _palette.Find(isSelected ? UiColor.PaperInk : UiColor.LockedText);
+            _tabLabels[i].color = _palette.Find(isSelected ? UiColor.Affordable : UiColor.DimText);
             _groups[i].gameObject.SetActive(isSelected);
 
             // 묶음마다 제 자리를 지니고 있어 돌아오면 보던 곳이 나온다.

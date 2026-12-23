@@ -8,6 +8,7 @@ public class UiPalette : ScriptableObject
     [SerializeField] private Color _panelBack;
     [SerializeField] private Color _paperText;
     [SerializeField] private Color _lightText;
+    [SerializeField] private Color _dimText; // 지금은 사지 못하는 줄과 고르지 않은 묶음의 글이다
     [SerializeField] private Color _lockedText;
     [SerializeField] private Color _hintText;
     [SerializeField] private Color _debtText;
@@ -62,6 +63,7 @@ public class UiPalette : ScriptableObject
             UiColor.ScreenTint => _screenTint,
             UiColor.PaperInk => _paperInk,
             UiColor.PaperMoney => _paperMoney,
+            UiColor.DimText => _dimText,
             _ => throw new System.ArgumentOutOfRangeException(nameof(color), color, null)
         };
     }

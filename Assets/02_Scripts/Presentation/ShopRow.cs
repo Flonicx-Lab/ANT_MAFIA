@@ -8,7 +8,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     private const float ShadeRatio = 0.6f;
     private const float SilhouetteAlpha = 0.55f;
-    private const float PlateAlpha = 0.3f;
+    private const float GlowAlpha = 0.2f;
 
     [SerializeField] private HoldButton _button;
 
@@ -18,7 +18,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private Sprite _dimSurface; // 지금은 사지 못하는 줄이다
     [SerializeField] private Sprite _lockedSurface;
     [SerializeField] private Image _icon;
-    [SerializeField] private Image _iconPlate; // 어두운 줄에서만 검보라 개미가 보이게 받치는 옅은 바탕이다
+    [SerializeField] private Image _iconGlow; // 검은 종이 위에서 검보라 개미가 보이게 뒤에 번지는 빛이다
 
     [Header("글")]
     [SerializeField] private TMP_Text _nameLabel;
@@ -92,7 +92,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     // 그림도 줄의 종이와 같은 빛을 받는다. 잠긴 줄은 그림자만 남긴다.
     private void ApplyIconLight(ShopRowContent content)
     {
-        _iconPlate.enabled = _icon.enabled && !content.IsLocked && !content.IsAvailable;
+        _iconGlow.enabled = _icon.enabled && !content.IsLocked;
 
         if (content.IsLocked)
         {
@@ -100,10 +100,11 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             return;
         }
 
-        _icon.color = Color.Lerp(Color.black, Color.white, content.IsAvailable ? 1f : ShadeRatio);
-        Color plate = _palette.Find(UiColor.CardPaper) * ShadeRatio;
-        plate.a = PlateAlpha;
-        _iconPlate.color = plate;
+        float lightRatio = content.IsAvailable ? 1f : ShadeRatio;
+        _icon.color = Color.Lerp(Color.black, Color.white, lightRatio);
+        Color glow = _palette.Find(UiColor.Affordable);
+        glow.a = GlowAlpha * lightRatio;
+        _iconGlow.color = glow;
     }
 
     private Sprite FindSurface(ShopRowContent content)
@@ -128,18 +129,13 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             return UiColor.LockedText;
         }
 
-        return content.IsAvailable ? UiColor.PaperInk : UiColor.LightText;
+        return content.IsAvailable ? UiColor.LightText : UiColor.DimText;
     }
 
-    // 외상으로 놓는 줄은 돈이 모자라도 불이 비친 종이라 종이 위의 색을 쓴다.
+    // 외상으로 놓는 줄은 돈이 모자라도 살 수 있는 색이다.
     private static UiColor FindPriceColor(ShopRowContent content)
     {
-        if (content.IsAvailable)
-        {
-            return UiColor.PaperMoney;
-        }
-
-        return content.IsAffordable ? UiColor.Affordable : UiColor.Expensive;
+        return content.IsAvailable || content.IsAffordable ? UiColor.Affordable : UiColor.Expensive;
     }
 
     private static void ShowText(TMP_Text label, string text, Color color)
