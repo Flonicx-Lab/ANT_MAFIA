@@ -14902,6 +14902,27 @@ MonoBehaviour:
     IsVaried: 1
     DuckRatio: 0
     OwnSource: {fileID: 0}
+  - Name: SFX_DoorKnock
+    Clip: {fileID: 8300000, guid: d5716b9fe96d3af49b4644f3e2d924d8, type: 3}
+    Volume: 0.5
+    GapSeconds: 0
+    IsVaried: 0
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
+  - Name: SFX_SlotShut
+    Clip: {fileID: 8300000, guid: c234ddf8771418c4a848d37674dcff58, type: 3}
+    Volume: 0.55
+    GapSeconds: 0
+    IsVaried: 0
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
+  - Name: SFX_Unbolt
+    Clip: {fileID: 8300000, guid: 05ca3f0feb962124ab1b39472082f645, type: 3}
+    Volume: 0.5
+    GapSeconds: 0
+    IsVaried: 0
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
   - Name: SFX_MoonFly
     Clip: {fileID: 8300000, guid: 86242cbafdc5c3f4689f43cfc8508173, type: 3}
     Volume: 0.35

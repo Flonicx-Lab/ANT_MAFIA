@@ -54,6 +54,9 @@ public enum SoundCue
     BridgeDone,
     TypeKey,
     TypeKeyDeep,
+    DoorKnock,
+    SlotShut,
+    Unbolt,
 
     // 여기부터는 Henchman 순서다.
     MoonFly,

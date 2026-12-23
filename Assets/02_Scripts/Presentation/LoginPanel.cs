@@ -17,6 +17,7 @@ public class LoginPanel : MonoBehaviour
     [SerializeField] private RunFinisher _finisher;
     [SerializeField] private ResultPanel _result;
     [SerializeField] private PauseMenu _pause;
+    [SerializeField] private DoorEntry _entry;
 
     private AuthSession _session;
     private GameConfigRepository _configRepository;
@@ -91,6 +92,7 @@ public class LoginPanel : MonoBehaviour
             isAuthenticated = true;
             if (_session.IsSignedIn)
             {
+                _entry.Begin();
                 await OpenRunAsync();
                 return;
             }
@@ -124,6 +126,7 @@ public class LoginPanel : MonoBehaviour
             _retryButton.gameObject.SetActive(true);
         }
 
+        _entry.Cancel();
         ApplyBusy(false);
         SelectNextInput();
     }
@@ -141,7 +144,7 @@ public class LoginPanel : MonoBehaviour
         input.Select();
     }
 
-    // 새 판의 시계는 가격표까지 받은 뒤, 판을 열기 바로 앞에 시작한다.
+    // 새 판의 시계는 가격표를 받고 빗장까지 풀린 뒤, 어두워지기 바로 앞에 시작한다.
     private async Awaitable OpenRunAsync()
     {
         _messageLabel.text = "저장 데이터를 불러오는 중…";
@@ -152,11 +155,14 @@ public class LoginPanel : MonoBehaviour
             ? await _configRepository.LoadLatestAsync(destroyCancellationToken)
             : await _configRepository.LoadAsync(version, destroyCancellationToken);
 
+        await _entry.WaitUnboltedAsync(destroyCancellationToken);
+
         if (snapshot == null)
         {
             await _recordRepository.BeginAsync(destroyCancellationToken);
         }
 
+        await _entry.DarkenAsync(destroyCancellationToken);
         _finisher.Begin(_recordRepository);
         _result.Begin(_recordRepository, _session);
         _pause.Begin(_session);
