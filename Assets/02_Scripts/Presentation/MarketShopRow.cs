@@ -61,7 +61,7 @@ public class MarketShopRow : MonoBehaviour
 
     private void OnButtonPressed()
     {
-        _game.BuyShopItem(_category);
+        SoundPlayer.Instance.PlayPurchase(_game.BuyShopItem(_category));
     }
 
     private string DescribeCount(ShopItem item)

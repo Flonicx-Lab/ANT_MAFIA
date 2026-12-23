@@ -109,6 +109,7 @@ public class CapoMergeView : MonoBehaviour
         merge.Joiners.ForEach(joiner => joiner.Remove());
         merge.Joiners.Clear();
         merge.Leader.PutOnHat();
+        SoundPlayer.Instance.Play(SoundCue.Crew);
         merge.Dust = Instantiate(_dustPrefab, transform);
         merge.Dust.gameObject.SetActive(true);
         merge.Dust.sortingOrder = DustOrder;

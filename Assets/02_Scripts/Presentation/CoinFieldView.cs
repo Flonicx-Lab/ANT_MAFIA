@@ -345,6 +345,7 @@ public class CoinFieldView : MonoBehaviour
             _amounts.Show(coin.Landing, received, coin.LabelSize);
             coin.Leave(Vector2.MoveTowards(coin.Landing, to, PullDistance * ViewRatio));
             _hint.Hide();
+            SoundPlayer.Instance.Play(SoundCue.PickUp);
         }
     }
 

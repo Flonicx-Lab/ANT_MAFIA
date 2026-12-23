@@ -62,11 +62,16 @@ public class LootShopRow : MonoBehaviour
 
         if (_isPlacing)
         {
-            _game.PlaceLoot(_kind);
+            // 놓인 장물은 땅에 닿을 때 소리를 낸다.
+            if (_game.PlaceLoot(_kind) != HeistFailure.None)
+            {
+                SoundPlayer.Instance.PlayRefusal();
+            }
+
             return;
         }
 
-        _ = IsSide ? _game.OpenSideLoot(_kind) : _game.UnlockNextLoot();
+        SoundPlayer.Instance.PlayPurchase(IsSide ? _game.OpenSideLoot(_kind) : _game.UnlockNextLoot());
     }
 
     private ShopRowContent CreateContent()

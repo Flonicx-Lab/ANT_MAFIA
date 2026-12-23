@@ -51,6 +51,7 @@ public class CardFlow : MonoBehaviour
         Time.timeScale = 0f;
         bool canReroll = !deck.IsRerollUsed && _game.Market.GetCount(ShopItem.BottomDeal) > 0;
         _panel.Show(deck, canReroll);
+        SoundPlayer.Instance.Play(SoundCue.Card);
     }
 
     public void HideSlots() => _slots.gameObject.SetActive(false);
@@ -69,7 +70,14 @@ public class CardFlow : MonoBehaviour
 
     private void OnPanelPicked(CardKind kind)
     {
-        if (_game.Cards.Deck.Pick(kind) && CardGuide.IsActive(kind))
+        if (!_game.Cards.Deck.Pick(kind))
+        {
+            return;
+        }
+
+        SoundPlayer.Instance.Play(SoundCue.Card);
+
+        if (CardGuide.IsActive(kind))
         {
             _effects.Announce(CardGuide.FindName(kind));
         }

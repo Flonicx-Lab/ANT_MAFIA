@@ -108,6 +108,7 @@ public class SkillEffectView : MonoBehaviour
     private void OnSkillsSynergyActivated(SynergyKind kind)
     {
         Announce(CardGuide.FindName(kind));
+        SoundPlayer.Instance.Play(SoundCue.Card);
     }
 
     private void OnSkillsFired(CardKind kind, Loot loot)

@@ -114,7 +114,7 @@ public class PassageView : MonoBehaviour
     }
 
     // 그 종류의 장물이 아직 받침에 닿지 않았다.
-    public bool IsDropping(LootKind kind) => _loots.Exists(loot => loot.View.Kind == kind);
+    public bool IsDropping(LootKind kind) => _loots.Exists(loot => loot.View.Bite.Loot.Kind == kind);
 
     public bool TryTakeLuck()
     {
@@ -144,18 +144,24 @@ public class PassageView : MonoBehaviour
     // 받은 장물은 받침에 닿을 때 여기서 치운다.
     public void DropLoot(LootLiftView view, decimal amount)
     {
-        float age = view.Kind == LootKind.Moon ? -LootLiftView.TrampleSeconds : 0f;
+        float age = view.Bite.Loot.Kind == LootKind.Moon ? -LootLiftView.TrampleSeconds : 0f;
         _loots.Add(new FallingLoot { View = view, Amount = amount, Age = age });
 
         if (age == 0f)
         {
-            LootSwallowed?.Invoke(FindWeightRatio(view));
+            Swallow(view);
         }
 
         AdvanceLoot(_loots.Count - 1, 0f);
     }
 
-    private static float FindWeightRatio(LootLiftView view) => s_weightRatios[(int)SideLoot.GetHome(view.Kind)];
+    private void Swallow(LootLiftView view)
+    {
+        LootSwallowed?.Invoke(FindWeightRatio(view));
+        view.Bite.LiftSound.BeginFall();
+    }
+
+    private static float FindWeightRatio(LootLiftView view) => s_weightRatios[(int)SideLoot.GetHome(view.Bite.Loot.Kind)];
 
     private int FindIdle()
     {
@@ -198,6 +204,7 @@ public class PassageView : MonoBehaviour
             Pay(piece, position);
             piece.Amount = 0m;
             piece.Renderer.enabled = false;
+            SoundPlayer.Instance.Play(SoundCue.Deliver);
             Press(1f);
         }
 
@@ -233,7 +240,7 @@ public class PassageView : MonoBehaviour
 
         if (isTrampled)
         {
-            LootSwallowed?.Invoke(FindWeightRatio(loot.View));
+            Swallow(loot.View);
         }
 
         float progress = Mathf.Clamp01(loot.Age / FallSeconds);
@@ -249,6 +256,7 @@ public class PassageView : MonoBehaviour
         }
 
         _loots.RemoveAt(index);
+        loot.View.Bite.LiftSound.EndFall();
         Destroy(loot.View.gameObject);
         float weightRatio = FindWeightRatio(loot.View);
         _coins.LaunchBundle(loot.Amount, landing, weightRatio);

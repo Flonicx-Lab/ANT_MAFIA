@@ -41,6 +41,7 @@ public class BeatLiftView : MonoBehaviour
     private HeistGame _game;
     private Loot _loot;
     private BeatJudge _judge;
+    private bool _hasReadied; // 이번 박자의 작은 북을 쳤다
     private float _flashSeconds;
     private Color _flashColor;
     private bool _isJolting;
@@ -73,6 +74,7 @@ public class BeatLiftView : MonoBehaviour
     {
         _game = game;
         _hasHitOnce = false;
+        SoundPlayer.Instance.BeginMusic();
     }
 
     // 엔진을 진행하기 전에 부른다. 이번 프레임에 맞춘 박자만큼 바로 나아간다.
@@ -88,6 +90,7 @@ public class BeatLiftView : MonoBehaviour
         if (_judge != null)
         {
             Apply(_judge.Advance((decimal)deltaSeconds));
+            PlayReady();
         }
 
         _game.IsCrewWatching = IsLastMoonBeat;
@@ -202,6 +205,8 @@ public class BeatLiftView : MonoBehaviour
     {
         _loot = loot;
         _judge = null;
+        _hasReadied = false;
+        SoundPlayer.Instance.SetBeating(loot != null);
 
         if (loot == null)
         {
@@ -229,6 +234,18 @@ public class BeatLiftView : MonoBehaviour
         _music.PlayDelayed(Mathf.Max(0f, -startSeconds));
     }
 
+    // 「하나, 둘」의 하나다. 누를 때보다 한 박자 앞서 친다.
+    private void PlayReady()
+    {
+        if (_hasReadied || !_judge.IsJudgingBeat || (float)_judge.SecondsToCenter > IntervalSeconds / BeatsPerPress)
+        {
+            return;
+        }
+
+        _hasReadied = true;
+        SoundPlayer.Instance.Play(SoundCue.BeatReady);
+    }
+
     private void Apply(BeatResult result)
     {
         if (result == BeatResult.None)
@@ -236,18 +253,22 @@ public class BeatLiftView : MonoBehaviour
             return;
         }
 
+        _hasReadied = false;
+
         _flashSeconds = FlashSeconds;
         _flashColor = result == BeatResult.Failed ? _missColor : _hitColor;
 
         if (result == BeatResult.Failed)
         {
             _burst.Miss();
+            SoundPlayer.Instance.PlayRefusal();
             _game.RestartBeat();
             PlayMusic();
             return;
         }
 
         _hasHitOnce = true;
+        SoundPlayer.Instance.Play(SoundCue.BeatHit);
         float combo = (float)_judge.HitCount / LiftYard.GetBeatCount(_loot.Kind);
         _joltPower = Mathf.Lerp(WeakestJolt, 1f, combo);
         _burst.Hit(combo);
