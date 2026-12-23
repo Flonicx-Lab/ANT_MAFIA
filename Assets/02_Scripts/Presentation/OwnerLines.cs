@@ -59,6 +59,10 @@ public class OwnerLines
             [OwnerMood.Pestered] = new[]
             {
                 "그만 눌러요! 배 터져요!", "저 초인종 아니거든요?"
+            },
+            [OwnerMood.Hired] = new[]
+            {
+                "달도 잼 맛이에요? 저 할래요!", "저 써 주는 거예요? 진짜로요?"
             }
         },
         // 사마귀. 정원을 아끼는 까칠한 정원사다. 짧은 반말로 겁을 준다.
@@ -112,6 +116,10 @@ public class OwnerLines
             [OwnerMood.Pestered] = new[]
             {
                 "한 번만 더 누르면 자른다.", "손가락이 몇 개나 남았어?"
+            },
+            [OwnerMood.Hired] = new[]
+            {
+                "달도 가지치기하면 되지?", "벨 거나 줘. 나머진 너희가 해."
             }
         },
         // 바퀴벌레. 뒷골목에서 살아남은 능글맞은 장사꾼이다. 누구나 형씨라고 부른다.
@@ -165,6 +173,10 @@ public class OwnerLines
             [OwnerMood.Pestered] = new[]
             {
                 "누를 때마다 한 마리씩 는다?", "형씨, 나 단단해. 소용없어."
+            },
+            [OwnerMood.Hired] = new[]
+            {
+                "형씨 밑에서 일하는 날도 오네.", "떨어진 돈은 내가 줍지, 보스."
             }
         },
         // 사슴벌레. 달을 지키는 늙은 두목이다. 낮고 느린 해라체로 말한다.
@@ -218,6 +230,10 @@ public class OwnerLines
             [OwnerMood.Pestered] = new[]
             {
                 "간지럽구나. 더 세게 눌러라.", "손자 녀석도 이러진 않는다."
+            },
+            [OwnerMood.Hired] = new[]
+            {
+                "좋다. 이 뿔로 달을 들어 주마.", "지키던 달을 내 손으로 드는구나."
             }
         }
     };

@@ -40,6 +40,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private LootAuraView _aura;
     [SerializeField] private LiftTrailView _liftTrail;
     [SerializeField] private MoneyCurtainView _curtain;
+    [SerializeField] private HenchmanCrewView _henchmen;
 
     private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
@@ -101,6 +102,7 @@ public class HeistScreen : MonoBehaviour
         _moonBridge.Follow(Time.deltaTime);
         FollowMapGoods();
         _helpers.Follow(Time.deltaTime);
+        _henchmen.Follow(_lootViews);
         _lootViews.ForEach(view => view.ApplyBites());
         _lootViews.ForEach(FollowMark);
         _ownerCry.Follow(_lootViews, Time.deltaTime);
@@ -174,6 +176,7 @@ public class HeistScreen : MonoBehaviour
         _zone.Begin(_game, prices);
         _ownerCry.Begin(game);
         _stealCall.Begin(game, _beat);
+        _henchmen.Begin(game);
         _aura.Begin(game, prices.Tuning);
         _upgradeCall.Begin(game);
         _helpers.Begin(game);

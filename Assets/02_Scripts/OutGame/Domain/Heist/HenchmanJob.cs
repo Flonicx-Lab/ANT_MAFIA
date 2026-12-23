@@ -1,8 +1,9 @@
 // 부하 하나가 달까지 온 뒤 되풀이하는 일의 때를 센다. 화면은 이 시계로 몸을 움직여 타격이 어긋나지 않는다.
 public class HenchmanJob
 {
-    private readonly double _periodSeconds;
     private double _arrivingSeconds;
+
+    public double PeriodSeconds { get; }
 
     public double ArriveSeconds { get; }
 
@@ -26,12 +27,12 @@ public class HenchmanJob
 
     // 타격한 뒤 다음 한 번을 시작할 때까지를 0에서 1로 잰다.
     public double RestRatio => HasStruck
-        ? (ElapsedSeconds - StrikeSeconds) / (_periodSeconds - StrikeSeconds)
+        ? (ElapsedSeconds - StrikeSeconds) / (PeriodSeconds - StrikeSeconds)
         : 0d;
 
     public HenchmanJob(double periodSeconds, double strikeSeconds, double arriveSeconds)
     {
-        _periodSeconds = periodSeconds;
+        PeriodSeconds = periodSeconds;
         StrikeSeconds = strikeSeconds;
         ArriveSeconds = arriveSeconds;
         _arrivingSeconds = arriveSeconds;
@@ -61,9 +62,9 @@ public class HenchmanJob
         IsWorking = true;
         ElapsedSeconds += seconds;
 
-        if (ElapsedSeconds >= _periodSeconds)
+        if (ElapsedSeconds >= PeriodSeconds)
         {
-            ElapsedSeconds = hasWork ? ElapsedSeconds - _periodSeconds : 0d;
+            ElapsedSeconds = hasWork ? ElapsedSeconds - PeriodSeconds : 0d;
             IsWorking = hasWork;
             return false;
         }

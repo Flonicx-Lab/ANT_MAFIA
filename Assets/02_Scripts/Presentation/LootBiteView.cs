@@ -68,6 +68,8 @@ public class LootBiteView : MonoBehaviour
 
     // 행운으로 뜯은 금빛 조각이다. 달과 특수한 물건은 없어 null이다.
     public Sprite GoldenCargoArt => Loot.Kind == LootKind.Moon ? null : _goldenCargoArt;
+    // 밑에서 떠받친 힘으로 들린 높이다. 매 프레임 새로 받는다.
+    public float RaisedHeight { private get; set; }
     public Color CrumbColor => Loot.IsGolden ? s_goldenColor : _crumbColor;
     public float WholeHalfWidth => _wholeSize.x * 0.5f;
     public Vector2 WholeSize => _wholeSize;
@@ -103,6 +105,14 @@ public class LootBiteView : MonoBehaviour
 
             return ToWorld(new Vector2Int(column, _shape.FindTopRow(column)));
         }
+    }
+
+    // 파인 곳까지 따라간, 그 자리에서 남은 부분의 맨 위 높이다.
+    public float FindTopY(float x)
+    {
+        int column = ToCell(new Vector2(x, RemainingCenter.y)).x;
+
+        return ToWorld(new Vector2Int(column, _shape.FindTopRow(column))).y;
     }
 
     private Vector2 RemainingCenterCell => new(
@@ -290,7 +300,7 @@ public class LootBiteView : MonoBehaviour
         if (IsLanded && !Loot.IsBeingLifted && !_lift.IsCarried)
         {
             _art.transform.parent.SetLocalPositionAndRotation(
-                new Vector3(_pushed, _mark.RestlessHeight, 0f), Quaternion.Euler(0f, 0f, _mark.RestlessTilt));
+                new Vector3(_pushed, _mark.RestlessHeight + RaisedHeight, 0f), Quaternion.Euler(0f, 0f, _mark.RestlessTilt));
         }
     }
 

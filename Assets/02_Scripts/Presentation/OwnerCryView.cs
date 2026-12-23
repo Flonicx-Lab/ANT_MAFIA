@@ -46,6 +46,7 @@ public class OwnerCryView : MonoBehaviour
     private readonly BubbleSpot _spot = new();
     private HeistGame _game;
     private Loot _stolen;
+    private HenchmanView _hired; // 방금 산 부하가 말하는 동안만 있다
     private OwnerMood? _called; // 주인이 다음에 바로 할 말이다
     private OwnerMood _lastMood;
     private bool _isShouting; // 놀란 말만 풍선이 떨린다
@@ -104,7 +105,7 @@ public class OwnerCryView : MonoBehaviour
         KeepClear(loots);
 
         // 창을 열거나 말하던 주인이 떠나면 하던 말을 거둔다.
-        if (_zone.IsOwnerGone || (_meet.IsOpen && !IsKeptByOffer))
+        if ((_zone.IsOwnerGone && _hired == null) || (_meet.IsOpen && !IsKeptByOffer))
         {
             _voice.Stop();
             _age = Mathf.Max(_age, _showSeconds - FadeSeconds);
@@ -125,6 +126,13 @@ public class OwnerCryView : MonoBehaviour
 
         ShowBubble();
         _label.maxVisibleCharacters = _voice.Follow(_age);
+    }
+
+    // 산 주인은 구역의 주인이 아니라 speaker의 머리 곁에서 말한다.
+    public void SayHired(Henchman henchman, HenchmanView speaker)
+    {
+        Speak((int)henchman, OwnerMood.Hired);
+        _hired = speaker;
     }
 
     private void OnZoneOwnerSpoke(OwnerMood mood) => Speak(mood);
@@ -236,20 +244,23 @@ public class OwnerCryView : MonoBehaviour
         };
     }
 
+    private void Speak(OwnerMood mood) => Speak(_zone.OwnerIndex, mood);
+
     // 꺼진 풍선은 글에 맞춰 커지지 않으므로 켠 뒤에 적는다.
-    private void Speak(OwnerMood mood)
+    private void Speak(int ownerIndex, OwnerMood mood)
     {
+        _hired = null;
         _age = 0f;
         _lastMood = mood;
         _spot.Reset();
         _isShouting = mood is OwnerMood.Lifted or OwnerMood.Lost;
         _quietSeconds = Random.Range(MinQuietSeconds, MaxQuietSeconds);
         _bubble.gameObject.SetActive(true);
-        string line = _lines.Next(_zone.OwnerIndex, mood, _zone.TollText);
+        string line = _lines.Next(ownerIndex, mood, _zone.TollText);
         // 풍선은 처음부터 다 뜬 크기이고 글자만 가려 둔다.
         _label.text = line;
         _label.maxVisibleCharacters = 0;
-        float speechSeconds = _voice.Begin(_zone.OwnerIndex, line);
+        float speechSeconds = _voice.Begin(ownerIndex, line);
         _zone.SpeechSeconds = speechSeconds;
         _showSeconds = speechSeconds + ReadSeconds;
         LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
@@ -261,7 +272,7 @@ public class OwnerCryView : MonoBehaviour
         float scale = _canvas.scaleFactor;
         Vector2 size = _bubble.rect.size * scale;
         Vector2 tip = new Vector2(_bubble.rect.width - TipRight, TipBottom) * scale;
-        Vector2 point = _camera.WorldToScreenPoint(_zone.OwnerCryPoint);
+        Vector2 point = _camera.WorldToScreenPoint(_hired != null ? _hired.CryPoint : _zone.OwnerCryPoint);
         float margin = MarginPixels * scale;
         var playArea = Rect.MinMaxRect(margin, margin, (Screen.width * PlayAreaRatio) - margin, Screen.height - margin);
         Vector2 place = _spot.Find(new Rect(point - tip, size), playArea, ClearGapPixels * scale).position + tip;
@@ -288,7 +299,7 @@ public class OwnerCryView : MonoBehaviour
         {
             bool hasRing = loot.Loot.IsKept || loot.Loot.IsBeatLift;
 
-            if (!hasRing && !loot.Loot.IsBeingLifted)
+            if (!hasRing && !loot.Loot.IsBeingLifted && _hired == null)
             {
                 continue;
             }

@@ -53,8 +53,8 @@ public class CoinFieldView : MonoBehaviour
     // 장물로 살짝 다가가는 화면은 넣지 않아, 누운 동전이 움직이지 않는다.
     public float ViewRatio => transform.lossyScale.x;
 
-    // 동전이 눕는 땅의 왼쪽 끝이다.
-    public float LeftEdge => _hole.position.x + ((_ground.xMin - _hole.position.x) * ViewRatio);
+    // 동전이 눕는 땅이다.
+    public Rect Field => new(ToView(_ground.min), _ground.size * ViewRatio);
 
     public void Begin(HeistGame game, bool isNewRun)
     {
@@ -324,18 +324,19 @@ public class CoinFieldView : MonoBehaviour
         }
 
         Vector2 current = _camera.ScreenToWorldPoint(pointer.position.ReadValue());
-        Sweep(_hasLastPointer ? _lastPointer : current, current);
+        Sweep(_hasLastPointer ? _lastPointer : current, current, 0f);
         _lastPointer = current;
         _hasLastPointer = true;
     }
 
-    private void Sweep(Vector2 from, Vector2 to)
+    // reach는 동전마다 다른 줍는 거리에 더하는 월드 거리다.
+    public void Sweep(Vector2 from, Vector2 to, float reach)
     {
         for (int i = _lying.Count - 1; i >= 0; i--)
         {
             CoinView coin = _lying[i];
 
-            if (CalculateDistance(coin.Landing, from, to) > coin.PickDistance * ViewRatio)
+            if (CalculateDistance(coin.Landing, from, to) > (coin.PickDistance * ViewRatio) + reach)
             {
                 continue;
             }
@@ -449,11 +450,11 @@ public class CoinFieldView : MonoBehaviour
         float right = _ground.xMax - margin;
         Vector2 point = new(Random.Range(left, right), Random.Range(_ground.yMin, _ground.yMax));
 
-        // 설정값은 처음 화면의 자리다. 구멍에서 같은 비율로 벌려 화면에서 같은 곳에 눕힌다.
-        Vector2 hole = _hole.position;
-
-        return hole + ((point - hole) * ViewRatio);
+        return ToView(point);
     }
+
+    // 설정값은 처음 화면의 자리다. 구멍에서 같은 비율로 벌려 화면에서 같은 곳에 눕힌다.
+    private Vector2 ToView(Vector2 point) => Vector2.LerpUnclamped(_hole.position, point, ViewRatio);
 
     private float MeasureGap(Vector2 point)
     {

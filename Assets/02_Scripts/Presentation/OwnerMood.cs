@@ -12,5 +12,6 @@ public enum OwnerMood
     Leaving,
     Pointed,
     Pressed,
-    Pestered
+    Pestered,
+    Hired
 }
