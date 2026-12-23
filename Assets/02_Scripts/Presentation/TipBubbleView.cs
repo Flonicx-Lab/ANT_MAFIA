@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 가리킨 것의 설명 풍선을 그것의 바로 위나 왼쪽에 띄우고, 다른 것을 가리킬 때까지 그 자리에 둔다.
+// 가리킨 것의 설명 풍선을 그것의 바로 위나 옆에 띄우고, 다른 것을 가리킬 때까지 그 자리에 둔다.
 public class TipBubbleView : MonoBehaviour
 {
     private const float GapPixels = 10.67f; // 1080p에서 16픽셀이다
@@ -11,11 +11,18 @@ public class TipBubbleView : MonoBehaviour
 
     [SerializeField] private RectTransform _bubble;
     [SerializeField] private TMP_Text _label;
-    [SerializeField] private bool _isLeft; // 상점 줄처럼 위아래에 읽을 것이 붙어 있으면 왼쪽에 띄운다
+    [SerializeField] private Side _side; // 위에 누르거나 읽을 것이 붙어 있으면 옆에 띄운다
 
     private Component _target;
     private string _shownText;
     private Rect _area; // 가리킨 것이 차지한 화면 자리다
+
+    private enum Side
+    {
+        Above,
+        Left,
+        Right
+    }
 
     // 이름만 키워 적는다. 모든 풍선이 같은 모양이다.
     public static string Compose(string name, string description)
@@ -77,9 +84,10 @@ public class TipBubbleView : MonoBehaviour
         float edge = EdgePixels * scale;
         Vector2 corner = new(_area.center.x - (size.x * 0.5f), _area.yMax + gap);
 
-        if (_isLeft)
+        if (_side != Side.Above)
         {
-            corner = new Vector2(_area.xMin - gap - size.x, _area.center.y - (size.y * 0.5f));
+            corner.x = _side == Side.Left ? _area.xMin - gap - size.x : _area.xMax + gap;
+            corner.y = _area.center.y - (size.y * 0.5f);
         }
         else if (corner.y + size.y + edge > Screen.height)
         {

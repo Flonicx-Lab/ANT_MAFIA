@@ -113,7 +113,7 @@ public class LootShopRow : MonoBehaviour
     // 달은 진화를 만들지 않아 무게만 알린다.
     private string DescribeCarry()
     {
-        string weight = _spec.PieceWeightRatio > 1d ? "무거워서 느린 운반" : null;
+        string weight = _spec.PieceWeightRatio > 1d ? "무거워 느림" : null;
 
         if (_kind == LootKind.Moon)
         {
@@ -122,7 +122,7 @@ public class LootShopRow : MonoBehaviour
 
         // 진화 순서는 장물 순서와 같고 앞에 None이 하나 있다.
         string evolution = AntGuide.FindName((AntEvolution)((int)_kind + 1));
-        string reward = $"{_tuning.CarriesToEvolve}번 운반하면 {evolution}";
+        string reward = $"{_tuning.CarriesToEvolve}번 운반하면\n{evolution}";
 
         return weight == null ? reward : $"{reward}\n{weight}";
     }

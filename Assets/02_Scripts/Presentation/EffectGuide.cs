@@ -12,7 +12,7 @@ public static class EffectGuide
 
         return purchase switch
         {
-            HeistPurchase.Jaw => $"{head} {LootShopRow.FindName(meter.Loot)} 뜯기 {Round(shown)}초",
+            HeistPurchase.Jaw => $"{head} 뜯기 {Round(shown)}초",
             HeistPurchase.Crit => $"{head} 급소 {Round(shown * PercentScale)}%",
             HeistPurchase.Mouth => $"{head} 한 입 {Round(shown)}조각",
             HeistPurchase.Walk => $"{head} 왕복 {Round(shown)}초",
@@ -31,7 +31,7 @@ public static class EffectGuide
             ShopItem.LeatherBag or ShopItem.SteelTeeth => $"사면 한 입 {Round(next)}조각",
             ShopItem.WheelShoes => $"사면 빈손 이동 {Round(next)}초",
             ShopItem.HoneyRoad => $"사면 왕복 {Round(next)}초",
-            ShopItem.SecondHole => $"사면 굴 1초에 {Round(next)}마리",
+            ShopItem.SecondHole => $"사면 1초에 {Round(next)}마리",
             ShopItem.Bargain => $"사면 웃돈 {Round(next * (double)tuning.BargainRatePerCount * PercentScale)}%",
             _ => null
         };

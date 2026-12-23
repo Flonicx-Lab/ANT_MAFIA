@@ -22,10 +22,10 @@ public static class SideLootGuide
 
         return kind switch
         {
-            LootKind.Cheese => $"옆 장물로 이동 {AntGuide.FormatRise(tuning.AromaSpeedRatio)}",
-            LootKind.Wine => $"{CountLifters(kind, tuning)}마리가 들면 {total}",
-            LootKind.Hive => $"꿀 밟으면 이동 {AntGuide.FormatRise(tuning.HoneySpeedRatio)}",
-            LootKind.CashBag => $"다 부수면 {total}",
+            LootKind.Cheese => $"옆 장물로\n이동 {AntGuide.FormatRise(tuning.AromaSpeedRatio)}",
+            LootKind.Wine => $"{CountLifters(kind, tuning)}마리가 들면\n{total}",
+            LootKind.Hive => $"꿀 밟으면\n이동 {AntGuide.FormatRise(tuning.HoneySpeedRatio)}",
+            LootKind.CashBag => $"다 부수면\n{total}",
             _ => null
         };
     }

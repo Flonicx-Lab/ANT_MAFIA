@@ -124,7 +124,7 @@ public class CardSlotsView : MonoBehaviour
             _tipText = TipBubbleView.Compose(CardGuide.FindName(kind), effect);
         }
 
-        _tip.Show(_tipText, _slots[index], TipBubbleView.FindArea((RectTransform)_slots[index].transform));
+        _tip.Show(_tipText, _slots[index], TipBubbleView.FindArea((RectTransform)_slots[^1].transform));
     }
 
     // 마우스가 펼친 카드 위에 없으면 -1이다.

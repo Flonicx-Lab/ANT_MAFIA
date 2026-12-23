@@ -63,7 +63,7 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
             _palette.Find(IsAffordable ? UiColor.PaperMoney : UiColor.Expensive));
 
         string price = $"<color=#{priceColor}>{new Money(_shownCost).ToCostText()}</color>";
-        _priceLabel.text = _caption.Length == 0 ? price : $"<size=67%>{_caption}</size>\n{price}";
+        _priceLabel.text = _caption.Length == 0 ? price : $"<size=75%>{_caption}</size>\n{price}";
     }
 
     private void OnButtonClicked()

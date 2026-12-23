@@ -366,10 +366,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
   m_Padding:
-    m_Left: 34
-    m_Right: 34
-    m_Top: 28
-    m_Bottom: 28
+    m_Left: 24
+    m_Right: 24
+    m_Top: 24
+    m_Bottom: 24
   m_ChildAlignment: 4
   m_Spacing: 0
   m_ChildForceExpandWidth: 0
@@ -522,7 +522,7 @@ MonoBehaviour:
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -15
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
@@ -1315,7 +1315,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TipBubbleView
   _bubble: {fileID: 3552928313629585274}
   _label: {fileID: 3859890740508224187}
-  _isLeft: 1
+  _side: 1
 --- !u!114 &889066880358695908
 MonoBehaviour:
   m_ObjectHideFlags: 0
