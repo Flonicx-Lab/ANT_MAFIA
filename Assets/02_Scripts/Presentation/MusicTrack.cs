@@ -14,7 +14,8 @@ public class MusicTrack
 
     public bool IsWaiting { get; private set; }
 
-    public float RemainingSeconds => _source.clip.length - _source.time;
+    // 화면이 오래 멈춘 사이 끝까지 가 버린 곡은 자리가 처음으로 돌아가 있으므로 남은 것이 없다고 본다.
+    public float RemainingSeconds => _source.isPlaying ? _source.clip.length - _source.time : 0f;
 
     // 0에서 1까지다. 들리는 크기는 이것의 곡선이다.
     public float Fade { get; private set; }
