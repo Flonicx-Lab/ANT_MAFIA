@@ -15,6 +15,7 @@ public class PickupAmountView : MonoBehaviour
     private const float LabelWidth = 2f; // 다섯 자리 금액의 폭이다
     private const float LabelHeight = 0.42f;
     private const float PlateGap = 0.08f;
+    private const decimal SmallestAmount = 0.01m;
 
     [SerializeField] private TMP_Text[] _labels; // 돌아가며 쓴다
     [SerializeField] private Camera _camera;
@@ -28,6 +29,7 @@ public class PickupAmountView : MonoBehaviour
     private float[] _sizes;
     private int _latest;
     private decimal _latestAmount;
+    private decimal _smallAmount; // 1센트가 안 돼 아직 적지 못한 돈이다
     private float _popAge;
 
     private void Awake()
@@ -54,13 +56,22 @@ public class PickupAmountView : MonoBehaviour
     // 크기는 보통 글자를 1로 본다. 이어 더한 돈은 가장 큰 크기로 쓴다.
     public void Show(Vector2 position, decimal amount, float size)
     {
+        _smallAmount += amount;
+
+        // 1센트가 안 되는 돈은 $0으로 보이므로 다음에 주운 돈과 함께 적는다.
+        if (_smallAmount < SmallestAmount)
+        {
+            return;
+        }
+
         if (_ages[_latest] >= JoinSeconds)
         {
             StartLabel(position + new Vector2(0f, StartHeight * transform.lossyScale.y));
         }
 
         // 보유 돈의 표시처럼 센트 아래를 버린다.
-        _latestAmount += amount;
+        _latestAmount += _smallAmount;
+        _smallAmount = 0m;
         _sizes[_latest] = Mathf.Max(_sizes[_latest], size);
         _labels[_latest].text = $"+{new Money(_latestAmount).ToOwnedText()}";
         float halfWidth = _labels[_latest].preferredWidth * 0.5f * _sizes[_latest];

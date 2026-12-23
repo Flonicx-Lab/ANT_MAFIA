@@ -107,7 +107,7 @@ public class TurfOfferView : MonoBehaviour
             _ => "패배 예상"
         };
 
-        return $"{war.CrewStrength} 대 {war.OwnerStrength} · {odds}";
+        return $"{war.CrewStrength} 대 {war.OwnerStrength}\n{odds}";
     }
 
     private static void ShowButton(Button button, Image[] arts, bool isUsable, Color usableColor)
