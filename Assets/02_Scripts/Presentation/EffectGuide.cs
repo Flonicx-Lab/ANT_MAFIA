@@ -16,7 +16,9 @@ public static class EffectGuide
             HeistPurchase.Crit => $"{head} 급소 {Round(shown * PercentScale)}%",
             HeistPurchase.Mouth => $"{head} 한 입 {Round(shown)}조각",
             HeistPurchase.Walk => $"{head} 왕복 {Round(shown)}초",
-            HeistPurchase.Collector => $"{head} 1초에 ${Round(shown)}",
+            HeistPurchase.Collector or HeistPurchase.CollectorTraining => $"{head} 1초에 ${Round(shown)}",
+            HeistPurchase.SoldierTraining or HeistPurchase.WingedTraining => $"{head} 한 입 {Round(shown)}조각",
+            HeistPurchase.HoneyPotTraining => $"{head} 1초에 {Round(shown)}마리",
             _ => null
         };
     }
@@ -28,10 +30,10 @@ public static class EffectGuide
 
         return item switch
         {
-            ShopItem.LeatherBag or ShopItem.SteelTeeth => $"사면 한 입 {Round(next)}조각",
+            ShopItem.SteelTeeth => $"사면 다 함께 뜯을 때 {Round(next)}배",
             ShopItem.WheelShoes => $"사면 빈손 이동 {Round(next)}초",
-            ShopItem.HoneyRoad => $"사면 왕복 {Round(next)}초",
-            ShopItem.SecondHole => $"사면 1초에 {Round(next)}마리",
+            ShopItem.HoneyRoad => $"사면 다 함께 걸을 때 {Round(next)}배",
+            ShopItem.Slide => $"사면 통째로 {Round(next)}초",
             ShopItem.Bargain => $"사면 웃돈 {Round(next * (double)tuning.BargainRatePerCount * PercentScale)}%",
             _ => null
         };

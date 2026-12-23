@@ -18,9 +18,9 @@ public class AntTraffic
     private readonly MapGoodsView _goods;
     private readonly HelperCrew _helpers;
     private readonly AntTrail _holeTrail = new();
-    private readonly AntTrail _slideTrail = new();
+    private readonly AntTrail _farTrail = new(); // 두 번째 개미굴로 가는 길이다
     private readonly List<LootBiteView> _holeLoots = new();
-    private readonly List<LootBiteView> _slideLoots = new();
+    private readonly List<LootBiteView> _farLoots = new();
     private readonly List<HeistAntView> _ants = new();
     private readonly Dictionary<ColonyAnt, HeistAntView> _viewsByAnt = new();
     private readonly List<HeistAntView> _turns = new();
@@ -33,12 +33,11 @@ public class AntTraffic
 
     // 사지 않았으면 null이다.
     public HoleView SecondHole => _goods.SecondHole;
-    public SlideView Slide => _goods.Slide;
 
     // 달을 열기 전에는 null이다.
     public MoonBridgeView Bridge { get; private set; }
     public AntTrail HoleTrail => _holeTrail;
-    public AntTrail SlideTrail => _slideTrail;
+    public AntTrail FarTrail => _farTrail;
 
     public AntTraffic(HeistGame game, HoleView hole, MapGoodsView goods, HelperCrew helpers)
     {
@@ -112,32 +111,29 @@ public class AntTraffic
     // 걷는 개미는 발 높이 순서로 그린다.
     private int FindWalkingOrder(HeistAntView ant)
     {
-        Vector2 foot = ant.transform.position;
-
-        if (Slide != null && ant.Ant.IsBoundForSlide && !ant.IsFlying && Slide.IsNear(foot))
-        {
-            return Slide.AntSortingOrder;
-        }
-
-        return -Mathf.RoundToInt(foot.y * OrderPerUnit);
+        return -Mathf.RoundToInt(ant.transform.position.y * OrderPerUnit);
     }
 
-    // 장물과 개미가 바뀐 만큼 큰 길을 다시 잡는다. 미끄럼틀을 쓰는 장물의 길은 미끄럼틀에서 시작한다.
+    // 장물과 개미가 바뀐 만큼 큰 길을 다시 잡는다. 먼 장물의 길은 두 번째 개미굴에서 시작한다.
+    // 굴에 걸린 장물은 제자리에 없어 길을 끌고 가지 않는다.
     public void Shape(IReadOnlyList<LootBiteView> loots)
     {
         _holeLoots.Clear();
-        _slideLoots.Clear();
+        _farLoots.Clear();
 
         foreach (LootBiteView loot in loots)
         {
-            (_game.IsSlideLoot(loot.Loot) ? _slideLoots : _holeLoots).Add(loot);
+            if (!loot.Loot.IsJammed)
+            {
+                (_game.UsesSecondHole(loot.Loot) ? _farLoots : _holeLoots).Add(loot);
+            }
         }
 
         _holeTrail.Shape(_hole.HeadPoint, _holeLoots, _ants);
 
-        if (Slide != null)
+        if (SecondHole != null)
         {
-            _slideTrail.Shape(Slide.FootPoint, _slideLoots, _ants);
+            _farTrail.Shape(SecondHole.HeadPoint, _farLoots, _ants);
         }
 
         SortTurns();
@@ -155,7 +151,7 @@ public class AntTraffic
         }
     }
 
-    public AntTrail FindTrail(Loot loot) => _game.IsSlideLoot(loot) ? _slideTrail : _holeTrail;
+    public AntTrail FindTrail(Loot loot) => _game.UsesSecondHole(loot) ? _farTrail : _holeTrail;
 
     public void Separate(float deltaSeconds) => _holeTrail.Separate(_ants, deltaSeconds);
 
@@ -170,20 +166,11 @@ public class AntTraffic
         }
     }
 
-    // 짐을 문 개미가 적게 향하는 구멍이다. 한 번 정하면 놓을 때까지 바꾸지 않는다.
-    public HoleView PickHole()
-    {
-        return SecondHole != null && CountLoaded(SecondHole) < CountLoaded(_hole) ? SecondHole : _hole;
-    }
-
-    // 첫 구멍이 막힌 동안에는 엔진도 두 번째 구멍으로 받는다.
-    public HoleView FindOpenHole(HoleView hole) => _game.IsHoleBlocked && SecondHole != null ? SecondHole : hole;
+    // 짐을 문 개미가 향하는 구멍이다. 엔진이 뜯은 장물의 거리로 정한다.
+    public HoleView FindHole(ColonyAnt ant) => ant.IsBoundForSecondHole && SecondHole != null ? SecondHole : _hole;
 
     // 꿀단지개미는 첫 구멍 둘레에만 선다.
     public HoneyPotAntView FindReceiver(HoleView hole) => hole == _hole ? _helpers.FindReceiver() : null;
-
-    // 기다리는 개미도 두 구멍에 반씩 나눈다. 개미마다 늘 같은 구멍이라 오락가락하지 않는다.
-    public HoleView PickIdleHole(int lane) => SecondHole != null && lane % 2 == 1 ? SecondHole : _hole;
 
     // 갈래를 한 번 정하면 놓을 때까지 바꾸지 않아, 앞이 빠질 때마다 구멍 쪽으로만 당겨진다.
     // 짐을 문 첫 개미는 갈래를 떠나 놓는 자리로 간다.
@@ -371,17 +358,5 @@ public class AntTraffic
 
     private static bool IsLoaded(ColonyAnt ant) => ant.State == AntState.Queuing || IsWalkingToHole(ant);
 
-    private static bool IsWalkingToHole(ColonyAnt ant) => ant.State == AntState.Carrying && !ant.IsBoundForSlide;
-
-    private int CountLoaded(HoleView hole)
-    {
-        int count = 0;
-
-        foreach (HeistAntView view in _ants)
-        {
-            count += IsLoaded(view.Ant) && view.Hole == hole ? 1 : 0;
-        }
-
-        return count;
-    }
+    private static bool IsWalkingToHole(ColonyAnt ant) => ant.State == AntState.Carrying;
 }

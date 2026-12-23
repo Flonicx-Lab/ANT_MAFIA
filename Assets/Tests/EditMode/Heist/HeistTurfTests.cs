@@ -47,16 +47,17 @@ public class HeistTurfTests
         HeistGame game = CreateGame(2, 2);
         Run(game, 30.05);
 
-        // 식탁보 $15와 정원 $400의 5%다.
-        Assert.That(game.Safe.Amount.Amount, Is.EqualTo(20.75m));
+        // 차지한 식탁보와 정원 상납금의 5%다.
+        decimal tribute = (_prices.Stages[1].ExpandCost + _prices.Stages[2].ExpandCost) * 0.05m;
+        Assert.That(game.Safe.Amount.Amount, Is.EqualTo(tribute));
         Assert.That(game.Balance.Amount, Is.Zero);
 
         Run(game, 30);
-        Assert.That(game.Safe.Interest.Amount, Is.EqualTo(2.075m));
+        Assert.That(game.Safe.Interest.Amount, Is.EqualTo(tribute * 0.1m));
 
-        // 이자 $2.075에는 이자가 붙지 않는다.
+        // 이자에는 이자가 붙지 않는다.
         Run(game, 30);
-        Assert.That(game.Safe.Interest.Amount, Is.EqualTo(2.075m + 4.15m));
+        Assert.That(game.Safe.Interest.Amount, Is.EqualTo((tribute * 0.1m) + (tribute * 0.2m)));
     }
 
     [Test]
@@ -65,9 +66,10 @@ public class HeistTurfTests
         HeistGame game = CreateGame(2, 1);
         Run(game, 30.05);
 
-        Assert.That(game.EmptySafe().Amount, Is.EqualTo(0.75m));
+        decimal tribute = _prices.Stages[1].ExpandCost * 0.05m;
+        Assert.That(game.EmptySafe().Amount, Is.EqualTo(tribute));
         Assert.That(game.EmptySafe().Amount, Is.Zero);
-        Assert.That(game.Balance.Amount, Is.EqualTo(0.75m));
+        Assert.That(game.Balance.Amount, Is.EqualTo(tribute));
     }
 
     [Test]

@@ -89,7 +89,7 @@ public class LootPlacement : MonoBehaviour
 
         foreach (LootBiteView other in others)
         {
-            Vector2 gap = point - (Vector2)other.transform.position;
+            Vector2 gap = point - other.Lift.HomePoint; // 들려 갔어도 되돌아올 자리를 비워 둔다
             float depth = gap.y > 0f ? other.WholeSize.y : size.y; // 앞에 선 쪽의 키만큼 떨어져야 한다
 
             if (Mathf.Abs(gap.x) < (size.x + other.WholeSize.x) * 0.5f * WidthShare

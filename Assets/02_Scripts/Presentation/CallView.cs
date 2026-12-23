@@ -85,9 +85,10 @@ public class CallView : MonoBehaviour
         float handTop = _hand.enabled ? HandTop * _camera.orthographicSize / _homeSize : 0f;
         float above = _camera.WorldToScreenPoint(point + (Vector2.up * Mathf.Max(radius.y, handTop))).y + gap;
         bool isBelow = above + half.y + margin > Screen.height;
-        float right = (Screen.width * PlayAreaRatio) - half.x - margin;
-        float x = Mathf.Clamp(_camera.WorldToScreenPoint(point).x, half.x + margin, right);
         float pop = 1f + (PopRatio * (1f - Mathf.Clamp01(_age / PopSeconds)));
+        float halfWidth = half.x * pop; // 튀어나오는 동안에도 화면 끝에서 잘리지 않는다
+        float right = (Screen.width * PlayAreaRatio) - halfWidth - margin;
+        float x = Mathf.Clamp(_camera.WorldToScreenPoint(point).x, halfWidth + margin, right);
         _label.transform.position = new Vector2(x, isBelow ? below : above);
         _label.transform.localScale = Vector3.one * pop;
     }

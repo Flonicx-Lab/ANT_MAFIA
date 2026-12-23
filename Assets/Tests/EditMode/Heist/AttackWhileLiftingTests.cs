@@ -162,7 +162,7 @@ public class AttackWhileLiftingTests
             TheftsByLoot = new Dictionary<LootKind, int>(),
             LiftedKinds = liftedKinds,
             UnlockedLoot = LootKind.Donut,
-            CountsByPurchase = new Dictionary<HeistPurchase, int>(),
+            CountsByPurchase = new Dictionary<HeistPurchase, int> { [HeistPurchase.HoleWidth] = 4 },
             Ants = Enumerable.Range(0, AntCount).Select(_ => new HeistAntSnapshot
             {
                 Kind = ColonyAntKind.Worker,

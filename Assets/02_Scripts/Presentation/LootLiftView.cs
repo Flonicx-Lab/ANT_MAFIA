@@ -18,6 +18,9 @@ public class LootLiftView : MonoBehaviour
     private const float HeavedRatio = 0.5f; // 들썩이는 동안 미리 올라오는 만큼이다
     private const float RimSeconds = 0.12f; // 유저가 누른 장물이 구멍 턱에 걸리는 시간이다
     private const float RimDegrees = 5f;
+    private const float StuckSlideRatio = 0.3f; // 몸이 구멍보다 커서 턱 위에 걸친다
+    private const float StuckDegrees = 1.5f; // 좁은 구멍에 낀 채 조금씩 흔들린다
+    private const float StuckSwaySpeed = 3f;
     private const float StaggerDegrees = 11f; // 박자를 놓친 장물이 기우뚱하는 정도다
     private const float StepBackRatio = 0.75f; // 벌어진 구멍 반폭까지 넣은, 물러서는 거리다
     private const float StepBackGap = 0.35f;
@@ -25,14 +28,10 @@ public class LootLiftView : MonoBehaviour
     private const float PixelsPerUnit = 72f; // 1280x720 기준이다
     private const float SwayDegreesPerPixel = 0.7f;
     private const float CarriedShadowStrength = 0.75f;
-    private const float FallingWidth = 0.62f; // 통로의 두 기둥 사이다
-    private const float FallingLength = 1.3f;
     private const float FallingDegrees = 90f;
     private const int OrderPerUnit = 100;
     private const int CarriedOrderBoost = 60; // 가는 길의 개미보다 앞이고, 더 앞에 놓인 장물보다는 뒤다
     private const int HolderOrderGap = 3;
-    private static readonly int s_shadeId = Shader.PropertyToID("_Shade");
-    private static readonly int s_flashId = Shader.PropertyToID("_Flash");
 
     [SerializeField] private LootBiteView _loot;
     [SerializeField] private Transform _body;
@@ -41,12 +40,11 @@ public class LootLiftView : MonoBehaviour
     [SerializeField] private float[] _swayPixels = { 2f, 3f, 4f, 6f, 6f }; // LootKind 순서다
 
     private readonly List<HeistAntView> _holders = new();
-    private MaterialPropertyBlock _properties;
+    private LootShading _shading;
     private HoleView _hole;
     private MoonBridgeView _bridge; // 하늘의 장물만 있다
     private BridgeRide _ride;
     private float _carriedRatio;
-    private Color _shadowColor;
     private Vector2 _from;
     private Vector2 _to;
     private float _totalSeconds;
@@ -61,12 +59,17 @@ public class LootLiftView : MonoBehaviour
     private Vector3 _returnOffset;
     private Vector3 _returnScale;
     private float _returnDegrees;
+    private bool _isStuck; // 구멍이 좁아 턱에 걸렸다. 넓혀서 미끄러지는 동안도 그렇다
+    private bool _fitsHole;
     private MoonStomp _stomp;
     private Vector3 _restPosition;
     private Quaternion _restRotation;
     private Vector3 _restScale;
 
     public LootKind Kind => _loot.Loot.Kind;
+
+    // 들려 가거나 구멍에 걸렸어도 되돌아올 자리다.
+    public Vector2 HomePoint => _hasCarried ? _from : (Vector2)transform.position;
 
     // 장물이 아직 하늘에 있다.
     public bool IsAloft => _bridge != null && (_ride == null || _ride.GroundRatio <= 0f);
@@ -115,27 +118,26 @@ public class LootLiftView : MonoBehaviour
     {
         get
         {
-            float slide = Mathf.Clamp01((TipRatio - HoleSlide.StartRatio) / (1f - HoleSlide.StartRatio));
+            float slide = HoleSlide.FindRatio(TipRatio);
 
             if (Kind == LootKind.Moon)
             {
-                return IsTrampled
-                    ? Mathf.Lerp(HoleSlide.EnterRatio, 1f, _stomp.Depth)
-                    : slide * HoleSlide.EnterRatio;
+                return IsTrampled ? Mathf.Lerp(HoleSlide.EnterRatio, 1f, _stomp.Depth) : slide * HoleSlide.EnterRatio;
             }
 
-            if (!IsCaughtOnRim)
+            if (_isStuck || !_fitsHole)
             {
-                return slide;
+                return Mathf.Lerp(Mathf.Min(slide, StuckSlideRatio), 1f, SlipRatio * SlipRatio);
             }
 
-            float moving = 1f - RimRatio;
-
-            return slide < HoleSlide.EnterRatio * moving
-                ? slide / moving
-                : Mathf.Max(HoleSlide.EnterRatio, (slide - RimRatio) / moving);
+            return IsCaughtOnRim ? HoleSlide.CatchOnRim(slide, RimRatio) : slide;
         }
     }
+
+    // 걸렸던 장물이 넓힌 구멍으로 미끄러져 들어간 만큼이다.
+    private float SlipRatio => _isStuck && _loot.Loot.IsBeingLifted
+        ? 1f - (float)(_loot.Loot.LiftRemainingSeconds / LiftYard.SlipSeconds)
+        : 0f;
 
     private int BaseOrder
     {
@@ -149,14 +151,13 @@ public class LootLiftView : MonoBehaviour
             int order = -Mathf.RoundToInt(transform.position.y * OrderPerUnit)
                 + (_bridge != null ? LootBiteView.SkyOrderBoost : 0);
 
-            return HasGathered ? order + CarriedOrderBoost : order;
+            return HasGathered ? _hole.FindCarriedOrder(transform.position, order + CarriedOrderBoost) : order;
         }
     }
 
     private void Awake()
     {
-        _properties = new MaterialPropertyBlock();
-        _shadowColor = _shadow.color;
+        _shading = new LootShading(_art, _shadow);
         _restPosition = _body.localPosition;
         _restRotation = _body.localRotation;
         _restScale = _body.localScale;
@@ -168,17 +169,24 @@ public class LootLiftView : MonoBehaviour
     public void UseBridge(MoonBridgeView bridge)
     {
         _bridge = bridge;
-        ShowShadow(0f);
+        _shading.ShowShadow(0f);
     }
 
     // 개미보다 먼저 부른다. 이번 프레임의 장물 자리를 정해야 개미가 그 밑에 선다.
-    public void Follow()
+    public void Follow(bool fitsHole)
     {
         Loot loot = _loot.Loot;
+        _fitsHole = fitsHole;
         HasSettled = false;
 
         if (loot.RemainingPieces == 0)
         {
+            return;
+        }
+
+        if (loot.IsJammed && _hasCarried)
+        {
+            Stick();
             return;
         }
 
@@ -202,7 +210,8 @@ public class LootLiftView : MonoBehaviour
             _ride?.Move(0f, 0f);
         }
 
-        _elapsed = _totalSeconds - (float)loot.LiftRemainingSeconds;
+        // 걸렸던 장물은 기운 그대로 이어서 미끄러진다.
+        _elapsed = _isStuck ? _totalSeconds : _totalSeconds - (float)loot.LiftRemainingSeconds;
 
         if (HasGathered)
         {
@@ -219,7 +228,7 @@ public class LootLiftView : MonoBehaviour
     {
         _joltHeight = height;
         _joltSquash = squash;
-        ApplyShading(s_flashId, flash);
+        _shading.Flash(flash);
     }
 
     // 달을 다 든 뒤 통로가 부른다. 0에서 1까지 밟아 넣는다.
@@ -230,6 +239,15 @@ public class LootLiftView : MonoBehaviour
         ShowTipping(transform.position, shake);
     }
 
+    // 구멍 턱에 기운 채 걸려 있다. 나르던 개미는 이미 떠났다.
+    private void Stick()
+    {
+        _isStuck = true;
+        _holders.Clear();
+        _elapsed = _totalSeconds;
+        ShowCarried();
+    }
+
     // 총공격이 들던 장물을 내려놓게 했다. 원래 자리로 돌아가고, 다음 들기는 처음부터 받는다.
     private void PutDown()
     {
@@ -237,6 +255,7 @@ public class LootLiftView : MonoBehaviour
         {
             _totalSeconds = 0f;
             _elapsed = 0f;
+            _isStuck = false;
             _holders.Clear();
             Jolt(0f, 0f, 0f);
         }
@@ -256,7 +275,7 @@ public class LootLiftView : MonoBehaviour
         _returnScale = _body.localScale;
         _returnDegrees = Mathf.DeltaAngle(_ride == null ? 0f : _ride.Degrees, _body.localEulerAngles.z);
         _art.maskInteraction = SpriteMaskInteraction.None;
-        ApplyShading(s_shadeId, 0f);
+        _shading.Darken(0f);
     }
 
     // 박자를 놓치면 기우뚱한 뒤 순간이동하지 않고 왔던 길로 되돌아가 내려앉는다.
@@ -276,7 +295,7 @@ public class LootLiftView : MonoBehaviour
         _body.localScale = Vector3.Lerp(_restScale, _returnScale, left);
         _body.localRotation = _restRotation * Quaternion.Euler(0f, 0f, degrees);
         _art.sortingOrder = BaseOrder;
-        ShowShadow(_ride == null ? 1f : _ride.GroundRatio);
+        _shading.ShowShadow(_ride == null ? 1f : _ride.GroundRatio);
 
         if (left <= 0f)
         {
@@ -296,8 +315,8 @@ public class LootLiftView : MonoBehaviour
         _body.localRotation = _restRotation;
         _body.localScale = _restScale;
         _art.maskInteraction = SpriteMaskInteraction.None;
-        ShowShadow(_ride == null ? 1f : 0f);
-        ApplyShading(s_shadeId, 0f);
+        _shading.ShowShadow(_ride == null ? 1f : 0f);
+        _shading.Darken(0f);
     }
 
     public void Join(HeistAntView ant)
@@ -401,14 +420,8 @@ public class LootLiftView : MonoBehaviour
         return BaseOrder + (HolderRows.IsFront(index) ? depth : -depth);
     }
 
-    // 통로에 세로로 들어맞는 배율과 그때 길이의 절반이다. 화면이 멀어지면 통로가 그 비율만큼 커진다.
-    public (float Scale, float HalfLength) FitInPassage(float passageRatio)
-    {
-        Vector2 size = _loot.RemainingSize;
-        float scale = Mathf.Min(1f, FallingWidth * passageRatio / size.y, FallingLength * passageRatio / size.x);
-
-        return (scale, size.x * scale * 0.5f);
-    }
+    public (float Scale, float HalfLength) FitInPassage(float passageRatio) =>
+        HoleSlide.FitInPassage(_loot.RemainingSize, passageRatio);
 
     // 구멍에 들어간 쪽을 아래로 하고 통로를 떨어지는 모습이다. 받는 자리는 남은 부분의 가운데다.
     public void ShowFalling(Vector2 center, float scale, int sortingOrder)
@@ -416,20 +429,16 @@ public class LootLiftView : MonoBehaviour
         var rotation = Quaternion.Euler(0f, 0f, FallingDegrees);
         _shadow.enabled = false;
         _art.sortingOrder = sortingOrder;
-        ApplyShading(s_shadeId, 0f);
-        ApplyShading(s_flashId, 0f);
+        _shading.Darken(0f);
+        _shading.Flash(0f);
         _body.localScale = new Vector3(scale, scale, 1f);
         Vector2 offset = rotation * (_loot.RemainingCenterInBody * scale);
         _body.SetPositionAndRotation(center - offset, rotation);
     }
 
     // 하나, 둘에 한 번씩 0에서 1로 올랐다 내려온다.
-    private float CalculateHeave()
-    {
-        float progress = Mathf.Clamp01((_elapsed - _gatherSeconds) / HeaveSeconds);
-
-        return Mathf.Abs(Mathf.Sin(progress * Mathf.PI * 2f));
-    }
+    private float CalculateHeave() =>
+        Mathf.Abs(Mathf.Sin(Mathf.Clamp01((_elapsed - _gatherSeconds) / HeaveSeconds) * Mathf.PI * 2f));
 
     private void ShowCarried()
     {
@@ -455,7 +464,7 @@ public class LootLiftView : MonoBehaviour
         Vector2 carried = (Vector2)transform.position + (up * height);
         ShowTipping(carried, slope + (sway * SwayDegreesPerPixel));
         float groundRatio = _ride == null ? 1f : _ride.GroundRatio;
-        ShowShadow(Mathf.Lerp(1f, CarriedShadowStrength, rise) * (1f - TipRatio) * groundRatio);
+        _shading.ShowShadow(Mathf.Lerp(1f, CarriedShadowStrength, rise) * (1f - TipRatio) * groundRatio);
         _art.sortingOrder = BaseOrder;
     }
 
@@ -465,8 +474,9 @@ public class LootLiftView : MonoBehaviour
         float slide = SlideRatio;
         float tip = Mathf.SmoothStep(0f, 1f, TipRatio / HoleSlide.StartRatio);
         // 턱에 걸린 동안 한 번 덜컥거린다.
-        bool isOnRim = !IsTrampled && slide == HoleSlide.EnterRatio;
+        bool isOnRim = !IsTrampled && !_isStuck && slide == HoleSlide.EnterRatio;
         swayDegrees += isOnRim ? RimDegrees * Mathf.Sin(_elapsed / RimSeconds * Mathf.PI * 2f) : 0f;
+        swayDegrees += _isStuck ? StuckDegrees * Mathf.Sin(Time.time * StuckSwaySpeed) : 0f;
         Vector2 middle = _loot.RemainingCenterInBody;
         Vector2 carriedCenter = carried + (Vector2)(Quaternion.Euler(0f, 0f, swayDegrees) * middle);
         HoleSlide pose = new(_hole, _loot.RemainingSize, Kind == LootKind.Moon, tip, slide, carriedCenter);
@@ -474,25 +484,16 @@ public class LootLiftView : MonoBehaviour
         Vector2 offset = rotation * (middle * pose.Scale);
         _body.SetPositionAndRotation(pose.Center - offset, rotation);
         _body.localScale = new Vector3(pose.Scale * (1f + (_joltSquash * 0.6f)), pose.Scale * (1f - _joltSquash), 1f);
-        ApplyShading(s_shadeId, slide * slide);
+        _shading.Darken(slide * slide);
 
         if (slide > 0f)
         {
             _art.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         }
 
-        if (TipRatio > 0f && SideLoot.GetHome(Kind) >= LootKind.Watermelon)
+        if (TipRatio > 0f && _fitsHole && SideLoot.GetHome(Kind) >= LootKind.Watermelon)
         {
             _hole.Widen();
         }
-    }
-
-    private void ShowShadow(float strength) => _shadow.color = _shadowColor * new Color(1f, 1f, 1f, strength);
-
-    private void ApplyShading(int propertyId, float strength)
-    {
-        _art.GetPropertyBlock(_properties);
-        _properties.SetFloat(propertyId, strength);
-        _art.SetPropertyBlock(_properties);
     }
 }

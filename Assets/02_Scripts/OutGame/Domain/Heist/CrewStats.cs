@@ -7,7 +7,6 @@ public class CrewStats
     public const double BossLiftRatio = 1.5d;
 
     private readonly HeistTuning _tuning;
-    private readonly int _firstStageCells;
     private readonly CrewLevels _levels;
     private readonly BlackMarket _market;
     private readonly Random _random;
@@ -20,7 +19,6 @@ public class CrewStats
     {
         Cards = cards ?? new CardLoadout(prices.Tuning);
         _tuning = prices.Tuning;
-        _firstStageCells = prices.Stages[0].Cells;
         _levels = levels;
         _market = market;
         _random = random;
@@ -72,34 +70,49 @@ public class CrewStats
     {
         bool isUrged = !ant.IsCapo && ant.Target.HasCapo;
 
-        double pace = Cards.BitePace * ant.WorkPace;
+        double pace = Cards.BitePace * ant.WorkPace * CalculateTeethPace(ant.Target.BiterCount);
 
         return isUrged ? pace * _tuning.CapoNearBiteRatio : pace;
+    }
+
+    // 강철 이빨은 여럿이 한 장물에 붙을수록 빨라진다.
+    public double CalculateTeethPace(int biterCount)
+    {
+        if (_market.GetCount(ShopItem.SteelTeeth) == 0)
+        {
+            return 1d;
+        }
+
+        return Math.Min(_tuning.TeethPaceLimit, 1d + (_tuning.TeethPacePerBiter * Math.Max(0, biterCount - 1)));
+    }
+
+    // 꿀길은 함께 걷는 개미가 많을수록 빨라진다. 나는 개미는 밟지 않는다.
+    public double CalculateRoadPace(int walkerCount)
+    {
+        return _market.GetCount(ShopItem.HoneyRoad) == 0
+            ? 1d
+            : Math.Min(_tuning.HoneyRoadPaceLimit, 1d + (_tuning.HoneyRoadPacePerAnt * walkerCount));
     }
 
     // 급소를 물지 않았을 때 한 번에 뜯는 조각 수다.
     public int CalculateBiteAmount(ColonyAnt ant)
     {
-        int amount = 1 + _levels.GetCount(HeistPurchase.Mouth);
+        int amount = 1 + _levels.GetCappedCount(HeistPurchase.Mouth);
 
         if (ant.Kind == ColonyAntKind.Soldier)
         {
-            amount *= _tuning.SoldierBiteAmount;
+            amount *= _tuning.SoldierBiteAmount
+                + (_tuning.SoldierBitePerTraining * _levels.GetCappedCount(HeistPurchase.SoldierTraining));
+        }
+
+        if (ant.Kind == ColonyAntKind.Winged)
+        {
+            amount *= 1 + (_tuning.WingedBitePerTraining * _levels.GetCappedCount(HeistPurchase.WingedTraining));
         }
 
         if (ant.Evolution == AntEvolution.Sticky)
         {
             amount += _tuning.StickyBiteAmount;
-        }
-
-        if (_market.GetCount(ShopItem.LeatherBag) > 0)
-        {
-            amount += _tuning.BagBiteAmount;
-        }
-
-        if (_market.GetCount(ShopItem.SteelTeeth) > 0)
-        {
-            amount += _tuning.SteelTeethBiteAmount;
         }
 
         return ant.IsCapo ? amount * _tuning.CapoWorkRatio : amount;
@@ -114,16 +127,29 @@ public class CrewStats
         return isCritical ? amount * _tuning.CritMultiplier : amount;
     }
 
-    // 미끄럼틀은 첫 구역 바깥의 장물에만 쓴다. 첫 구역의 물건만 첫 구역의 자리에 놓인다.
-    public bool IsSlideLoot(Loot loot)
-    {
-        bool isFar = SideLoot.GetHome(loot.Kind) != LootKind.Sugar || loot.SpotIndex >= _firstStageCells;
+    // 가죽 배낭을 메면 한 입을 등에 싣고 한 입을 더 문 뒤에 나른다.
+    public bool HasBag => _market.GetCount(ShopItem.LeatherBag) > 0;
 
-        return isFar && _market.GetCount(ShopItem.Slide) > 0;
+    // 정원부터 바깥의 장물은 두 번째 구멍이 더 가깝다.
+    public bool UsesSecondHole(LootKind kind)
+    {
+        return SideLoot.GetHome(kind) >= LootKind.Watermelon && _market.GetCount(ShopItem.SecondHole) > 0;
     }
 
-    // 날아서 나르는 개미는 땅 위의 시설을 쓰지 않는다.
-    public bool UsesSlide(ColonyAnt ant, Loot loot) => ant.Kind != ColonyAntKind.Winged && IsSlideLoot(loot);
+    // 총공격에 보태는 힘이다. 간부는 유형을 가리지 않고 같다.
+    public int CalculateFightStrength(ColonyAnt ant)
+    {
+        bool isTrained = ant.Kind == ColonyAntKind.Soldier && !ant.IsCapo;
+        int training = isTrained ? _levels.GetCappedCount(HeistPurchase.SoldierTraining) : 0;
+
+        return ant.FightStrength + (_tuning.SoldierFightPerTraining * training);
+    }
+
+    // 구멍을 넓힌 만큼 뒤 구역의 장물까지 통째로 들어간다. 첫 구역의 것은 처음부터 들어간다.
+    public bool FitsHole(LootKind kind)
+    {
+        return _levels.GetCappedCount(HeistPurchase.HoleWidth) >= (int)SideLoot.GetHome(kind);
+    }
 
     public decimal CalculatePiecePrice(Loot loot, LootSpec spec)
     {
@@ -158,7 +184,7 @@ public class CrewStats
     public double CalculateLiftStrength(ColonyAnt ant)
     {
         double strength = ant.Kind == ColonyAntKind.Soldier ? _tuning.SoldierLiftStrength : 1d;
-        strength *= 1d + (_tuning.LiftStrengthPerMouth * _levels.GetCount(HeistPurchase.Mouth));
+        strength *= 1d + (_tuning.LiftStrengthPerMouth * _levels.GetCappedCount(HeistPurchase.Mouth));
         strength *= _tuning.LiftStrength * Cards.LiftStrengthRatio;
         strength *= ant.IsCapo ? _tuning.CapoWorkRatio : 1d;
         strength *= _levels.GetCount(HeistPurchase.Boss) > 0 ? BossLiftRatio : 1d;
@@ -169,6 +195,7 @@ public class CrewStats
     public double CalculateLiftSeconds(StageSpec stage, LootSpec loot)
     {
         double walkSeconds = stage.WalkSeconds * _tuning.LiftWalkRatio * loot.LiftWeightRatio;
+        walkSeconds *= _market.GetCount(ShopItem.Slide) > 0 ? _tuning.SlideLiftRatio : 1d;
 
         return _tuning.LiftStartSeconds + (walkSeconds / CalculateWalkSpeed());
     }
@@ -181,7 +208,7 @@ public class CrewStats
         return seconds[Math.Min(level, seconds.Length) - 1];
     }
 
-    // 막힌 동안에는 첫 구멍을 뺀 꿀단지개미와 두 번째 구멍만 받는다.
+    // 막힌 동안에는 꿀단지개미만 받는다.
     public double CalculateHoleRate(bool isBlocked)
     {
         double cardRate = isBlocked ? 0d : Cards.HoleBonusPerSecond;
@@ -202,21 +229,27 @@ public class CrewStats
     {
         int count = _levels.GetCappedCount(HeistPurchase.Collector);
 
-        return count == 0 ? 0m : (decimal)_tuning.CollectorPiecesPerSecondByCount[count - 1] * referenceAmount;
+        if (count == 0)
+        {
+            return 0m;
+        }
+
+        decimal training = _tuning.CollectorRatePerTraining
+            * _levels.GetCappedCount(HeistPurchase.CollectorTraining);
+
+        return (decimal)_tuning.CollectorPiecesPerSecondByCount[count - 1] * referenceAmount * (1m + training);
     }
 
     private double CalculateHoneyPotWidening()
     {
-        return _tuning.HoneyPotRate * _levels.GetCount(HeistPurchase.HoneyPot);
+        double training = _tuning.HoneyPotRatePerTraining * _levels.GetCappedCount(HeistPurchase.HoneyPotTraining);
+
+        return _tuning.HoneyPotRate * _levels.GetCount(HeistPurchase.HoneyPot) * (1d + training);
     }
 
     private double CalculateHoleRatio(bool isBlocked)
     {
-        double firstHoleRatio = 1d + (_tuning.HoleWidthRate * _levels.GetCount(HeistPurchase.HoleWidth));
-        double helperRatio = CalculateHoneyPotWidening()
-            + (_tuning.SecondHoleRate * _market.GetCount(ShopItem.SecondHole));
-
-        return isBlocked ? helperRatio : firstHoleRatio + helperRatio;
+        return (isBlocked ? 0d : 1d) + CalculateHoneyPotWidening();
     }
 
     // 단계마다 같은 배수로 빨라져, 뒤 단계를 사도 처음만큼 티가 난다.
@@ -228,8 +261,7 @@ public class CrewStats
     private double CalculateWalkSpeed()
     {
         double speed = CalculateLevelSpeed(_tuning.WalkSpeedPerLevel, HeistPurchase.Walk);
-        speed *= Cards.WalkSpeedRatio;
 
-        return _market.GetCount(ShopItem.HoneyRoad) > 0 ? speed * _tuning.HoneyRoadSpeedRatio : speed;
+        return speed * Cards.WalkSpeedRatio;
     }
 }

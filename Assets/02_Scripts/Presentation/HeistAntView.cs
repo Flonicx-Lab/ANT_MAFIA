@@ -53,6 +53,9 @@ public class HeistAntView : MonoBehaviour
     // 일을 멈추고 바라볼 곳이다. 일하는 중이면 null이다.
     public Vector2? Watched { get; set; }
 
+    // 훈련으로 커진 몸의 비율이다.
+    public float TrainedRatio { private get; set; } = 1f;
+
     // 총공격에 나가면 설 자리를 묻는 곳이다.
     public TurfFightView Fight { private get; set; }
 
@@ -70,7 +73,7 @@ public class HeistAntView : MonoBehaviour
     public Vector2 MouthPosition => transform.TransformPoint(_mouthOffset);
 
     private Vector2 Position { get; set; }
-    private float SizeRatio => _evolution.SizeRatio * _capo.SizeRatio;
+    private float SizeRatio => _evolution.SizeRatio * _capo.SizeRatio * TrainedRatio;
 
     private float Facing => Spot != null && Spot.IsRightSide(_slot) ? -1f : 1f;
 
@@ -162,7 +165,7 @@ public class HeistAntView : MonoBehaviour
     {
         _route.Clear();
         // 놓는 도중에 구멍을 바꾸면 맡아 둔 자리가 풀리지 않는다.
-        Hole = IsDropping ? Hole : _traffic.PickIdleHole(_lane);
+        Hole = IsDropping ? Hole : _traffic.FirstHole;
         _planner.PlanQueue(Position, _traffic.FindQueuePoint(this));
     }
 
@@ -197,10 +200,6 @@ public class HeistAntView : MonoBehaviour
                 Face(Watched.Value.x - Position.x);
                 break;
             case AntState.Returning:
-                FollowWalk(deltaSeconds);
-                break;
-            case AntState.Carrying when Ant.IsBoundForSlide:
-                _planner.PlanSlide();
                 FollowWalk(deltaSeconds);
                 break;
             case AntState.Carrying:
@@ -322,23 +321,15 @@ public class HeistAntView : MonoBehaviour
         bool isRightSlot = Spot != null && Spot.IsRightSide(_slot);
 
         _chew.Tear(Spot, mouth, Position.y, _gear.HasTeeth ? Facing : 0f);
-        Hole = _traffic.PickHole();
+        Hole = _traffic.FindHole(Ant);
         _planner.PlanExit(this, Spot, isRightSlot, _traffic.FindQueuePoint(this));
         ReleaseSpot();
     }
 
     private void StartDrop()
     {
-        if (Ant.IsBoundForSlide)
-        {
-            _cargo.PutOn(_traffic.Slide, MouthPosition);
-            _route.Clear();
-            return;
-        }
-
         _cargo.Settle(Ant.PaidAmount);
         HoneyPotAntView receiver = _traffic.FindReceiver(Hole);
-        Hole = receiver == null ? _traffic.FindOpenHole(Hole) : Hole;
         _drop.Start(Hole, receiver, Ant.RemainingSeconds);
         _route.Clear();
     }

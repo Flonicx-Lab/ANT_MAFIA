@@ -50,7 +50,8 @@ public class TurfWarTests
     [TestCase(7, FightOdds.Losing)]
     [TestCase(8, FightOdds.Close)]
     [TestCase(9, FightOdds.Close)]
-    [TestCase(10, FightOdds.Winning)]
+    [TestCase(10, FightOdds.Close)]
+    [TestCase(11, FightOdds.Winning)]
     public void OddsFollowStrength(int workerCount, FightOdds odds)
     {
         Assert.That(CreateGame(workerCount).War.Odds, Is.EqualTo(odds));
@@ -59,7 +60,7 @@ public class TurfWarTests
     [Test]
     public void EnoughStrengthAlwaysWinsAndShortStrengthAlwaysLoses([Range(1, 12)] int seed)
     {
-        HeistGame strong = CreateGame(10, seed);
+        HeistGame strong = CreateGame(11, seed);
         HeistGame weak = CreateGame(7, seed);
         strong.AttackOwner();
         weak.AttackOwner();
@@ -73,14 +74,17 @@ public class TurfWarTests
     }
 
     [Test]
-    public void CloseFightWinsMoreOftenWithMoreStrength()
+    public void EqualStrengthIsEvenAndLessStrengthWinsLess()
     {
         int eight = Enumerable.Range(1, 300).Count(seed => WinsWith(8, seed));
         int nine = Enumerable.Range(1, 300).Count(seed => WinsWith(9, seed));
 
-        // 8은 셋 중 하나, 9는 셋 중 둘이다.
-        Assert.That(eight, Is.InRange(60, 140));
-        Assert.That(nine, Is.InRange(160, 240));
+        int even = Enumerable.Range(1, 300).Count(seed => WinsWith(10, seed));
+
+        // 힘이 같으면 반반이다. 8은 여섯 중 하나, 9는 셋 중 하나다.
+        Assert.That(eight, Is.InRange(25, 75));
+        Assert.That(nine, Is.InRange(75, 125));
+        Assert.That(even, Is.InRange(125, 175));
     }
 
     [Test]

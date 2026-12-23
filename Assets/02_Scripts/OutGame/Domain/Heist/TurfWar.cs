@@ -6,10 +6,12 @@ public class TurfWar
     public const double FightSeconds = 8d;
     public const double RecoverySeconds = 30d;
     private const int SureLossPercent = 70; // 주인 힘의 이만큼까지는 반드시 진다
-    private const int SureWinPercent = 100;
+    private const int EvenPercent = 100; // 주인과 힘이 같으면 반반이고, 넘으면 반드시 이긴다
+    private const double EvenChance = 0.5d;
 
     private readonly Turf _turf;
     private readonly AntCrew _crew;
+    private readonly CrewStats _stats;
     private readonly Random _random;
     private bool _isWinning;
 
@@ -30,7 +32,7 @@ public class TurfWar
 
             foreach (ColonyAnt ant in _crew.Ants)
             {
-                strength += AntCrew.CanFight(ant) ? ant.FightStrength : 0;
+                strength += AntCrew.CanFight(ant) ? _stats.CalculateFightStrength(ant) : 0;
             }
 
             return strength;
@@ -41,9 +43,9 @@ public class TurfWar
     {
         get
         {
-            int scaledStrength = CrewStrength * SureWinPercent;
+            int scaledStrength = CrewStrength * EvenPercent;
 
-            if (scaledStrength >= OwnerStrength * SureWinPercent)
+            if (scaledStrength > OwnerStrength * EvenPercent)
             {
                 return FightOdds.Winning;
             }
@@ -52,8 +54,9 @@ public class TurfWar
         }
     }
 
-    public TurfWar(Turf turf, AntCrew crew, Random random)
+    public TurfWar(Turf turf, AntCrew crew, CrewStats stats, Random random)
     {
+        _stats = stats;
         _turf = turf;
         _crew = crew;
         _random = random;
@@ -123,9 +126,10 @@ public class TurfWar
             return odds == FightOdds.Winning;
         }
 
-        double percent = (double)CrewStrength * SureWinPercent / OwnerStrength;
+        double percent = (double)CrewStrength * EvenPercent / OwnerStrength;
+        double chance = EvenChance * (percent - SureLossPercent) / (EvenPercent - SureLossPercent);
 
-        return _random.NextDouble() < (percent - SureLossPercent) / (SureWinPercent - SureLossPercent);
+        return _random.NextDouble() < chance;
     }
 
     private void Finish()

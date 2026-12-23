@@ -48,7 +48,7 @@ public class HoneyRoadView : MonoBehaviour
 
     private class Strand
     {
-        public bool IsStartOpen; // 구멍이나 미끄럼틀 앞에서 시작한다
+        public bool IsStartOpen; // 구멍 앞에서 시작한다
         public bool IsEndOpen; // 장물 앞에서 끝난다
         public LineRenderer Fill;
         public LineRenderer Rim;
@@ -69,9 +69,9 @@ public class HoneyRoadView : MonoBehaviour
         _usedCount = 0;
         Cover(traffic.HoleTrail, traffic, loots, deltaSeconds);
 
-        if (traffic.Slide != null)
+        if (traffic.SecondHole != null)
         {
-            Cover(traffic.SlideTrail, traffic, loots, deltaSeconds);
+            Cover(traffic.FarTrail, traffic, loots, deltaSeconds);
         }
 
         for (int i = _usedCount; i < _strands.Count; i++)
@@ -84,7 +84,7 @@ public class HoneyRoadView : MonoBehaviour
     {
         foreach (LootBiteView loot in loots)
         {
-            if (!loot.Loot.IsBeingLifted)
+            if (!loot.Loot.IsBeingLifted && !loot.Loot.IsJammed)
             {
                 return true;
             }
@@ -101,7 +101,7 @@ public class HoneyRoadView : MonoBehaviour
 
         foreach (LootBiteView loot in loots)
         {
-            if (traffic.FindTrail(loot.Loot) != trail || loot.Loot.IsBeingLifted)
+            if (traffic.FindTrail(loot.Loot) != trail || loot.Loot.IsBeingLifted || loot.Loot.IsJammed)
             {
                 continue;
             }

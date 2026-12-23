@@ -31,6 +31,12 @@ public class Loot
     // 달은 다리가 닿기 전에 아무도 뜯지 못한다. 다리를 놓는 화면이 정한다.
     public bool IsReachable { get; set; } = true;
 
+    // 구멍까지 들고 왔지만 구멍이 좁아 걸려 있다. 저장하지 않아 이어 연 판에서는 제자리에 있다.
+    public bool IsJammed { get; private set; }
+
+    // 개미가 붙어 뜯어도 되는 때다.
+    public bool CanBeBitten => !IsBeingLifted && !IsJammed && !IsKept;
+
     // 통째로 든 값에 웃돈까지 붙은 값이다. 구멍에 들어가기 전에는 0이다.
     public decimal PaidAmount { get; private set; }
 
@@ -109,6 +115,7 @@ public class Loot
 
     public void StartLift(double seconds)
     {
+        IsJammed = false;
         IsBeingLifted = true;
         IsBeatLift = false;
         LiftSeconds = seconds;
@@ -127,12 +134,20 @@ public class Loot
     // 남은 조각은 그대로다. 눌러 둔 것도 풀려, 다시 들려면 다시 눌러야 한다.
     public void PutDown()
     {
+        IsJammed = false;
         IsBeingLifted = false;
         IsBeatLift = false;
         IsMarked = false;
         LiftableSeconds = 0d;
         StepSeconds = 0d;
         _grantedSeconds = 0d;
+    }
+
+    // 구멍을 넓히면 그대로 들어가고, 총공격하면 제자리로 돌아간다.
+    public void Jam()
+    {
+        PutDown();
+        IsJammed = true;
     }
 
     public void Grant(double seconds) => _grantedSeconds += seconds;
@@ -145,11 +160,11 @@ public class Loot
 
     public void Pay(decimal amount) => PaidAmount = amount;
 
-    // 이번에 구멍에 들어갔으면 남아 있던 조각 수를, 아니면 0을 돌려준다.
-    public int AdvanceLift()
+    // 이번에 구멍에 닿았으면 참이다.
+    public bool AdvanceLift()
     {
         LiftRemainingSeconds -= StepSeconds;
 
-        return LiftRemainingSeconds > 0d ? 0 : TakePieces(RemainingPieces);
+        return LiftRemainingSeconds <= 0d;
     }
 }

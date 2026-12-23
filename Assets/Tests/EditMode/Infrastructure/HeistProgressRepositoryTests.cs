@@ -67,17 +67,17 @@ public class HeistProgressRepositoryTests
     public void ReopenedRunKeepsSavedState()
     {
         HeistGame game = PlayMidRun();
-        decimal cargo = game.Ants.Sum(ant => ant.CargoAmount) + game.SlideCargos.Sum(slid => slid.Amount)
+        decimal cargo = game.Ants.Sum(ant => ant.LoadAmount)
             + game.Cards.Skills.FlyingAmount;
 
         HeistGame reopened = Reopen(game);
 
         Assert.That(game.StageIndex, Is.GreaterThan(0));
         Assert.That(cargo, Is.GreaterThan(0m));
-        Assert.That(Save(reopened), Is.EqualTo(Save(game)));
+        Assert.That(JToken.DeepEquals(JObject.Parse(Save(reopened)), JObject.Parse(Save(game))), Is.True); // 0.00과 0.0은 같은 값이다
         Assert.That(reopened.Balance.Amount, Is.EqualTo(game.Balance.Amount));
         Assert.That(reopened.GroundMoney.Amount, Is.EqualTo(game.GroundMoney.Amount + cargo));
-        Assert.That(reopened.Ants.Sum(ant => ant.CargoAmount), Is.Zero);
+        Assert.That(reopened.Ants.Sum(ant => ant.LoadAmount), Is.Zero);
         Assert.That(reopened.Buy(HeistPurchase.Jaw), Is.EqualTo(game.Buy(HeistPurchase.Jaw)));
         Assert.That(reopened.Balance.Amount, Is.EqualTo(game.Balance.Amount));
     }

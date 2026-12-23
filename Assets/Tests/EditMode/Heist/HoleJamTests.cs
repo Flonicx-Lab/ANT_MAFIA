@@ -1,0 +1,178 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+// 좁은 개미굴에 통째로 든 장물이 걸리고, 넓히면 들어가고, 걸린 동안에도 판이 막히지 않는지 확인한다.
+public class HoleJamTests
+{
+    private const double StepSeconds = 0.05d;
+    private const int AntCount = 30;
+
+    private HeistPriceTable _prices;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _prices = HeistTestPrices.Create();
+        _prices.Tuning.CardFirstPieces = 1000000; // 카드 화면이 판을 멈추지 않게 한다
+    }
+
+    [Test]
+    public void NarrowHoleJamsLootAndWideningLetsItIn()
+    {
+        HeistGame game = CreateGame(LootKind.Donut);
+        Loot loot = JamTreasure(game);
+
+        Assert.That(loot.RemainingPieces, Is.EqualTo(20));
+        Assert.That(game.HasLifted(LootKind.Donut), Is.False);
+        Assert.That(game.Ants.Any(ant => ant.State == AntState.Lifting), Is.False);
+
+        decimal before = game.GroundMoney.Amount;
+        Assert.That(game.Buy(HeistPurchase.HoleWidth), Is.EqualTo(HeistFailure.None));
+        Run(game, LiftYard.SlipSeconds + 0.2d);
+
+        Assert.That(game.Loots.Contains(loot), Is.False);
+        Assert.That(game.HasLifted(LootKind.Donut), Is.True);
+        Assert.That(game.GroundMoney.Amount - before,
+            Is.EqualTo(20m * _prices.Loots[(int)LootKind.Donut].PiecePrice));
+    }
+
+    [Test]
+    public void FirstSugarFitsFromStart()
+    {
+        CrewStats stats = new(_prices, new CrewLevels(_prices.Purchases),
+            HeistTestPrices.CreateMarket(_prices, new Random(1)), new Random(1));
+
+        Assert.That(stats.FitsHole(LootKind.Sugar), Is.True);
+        Assert.That(stats.FitsHole(LootKind.Cheese), Is.True);
+        Assert.That(stats.FitsHole(LootKind.Donut), Is.False);
+    }
+
+    // 걸린 장물이 있어도 개미는 다른 장물을 뜯어 굴에 넣는다.
+    [Test]
+    public void JammedLootDoesNotStopQueue()
+    {
+        HeistGame game = CreateGame(LootKind.Donut);
+        JamTreasure(game);
+        decimal before = game.GroundMoney.Amount;
+        Assert.That(game.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
+        Run(game, 15d);
+
+        Assert.That(game.GroundMoney.Amount, Is.GreaterThan(before));
+    }
+
+    [Test]
+    public void AutoLiftSkipsLootThatWouldJam()
+    {
+        HeistGame game = CreateGame(LootKind.Donut, LootKind.Donut);
+        Run(game, 1.5d);
+
+        Assert.That(game.AutoLiftCount, Is.Zero);
+        Assert.That(game.Loots.Any(loot => loot.IsBeingLifted || loot.IsJammed), Is.False);
+    }
+
+    [Test]
+    public void AttackSendsJammedLootBack()
+    {
+        HeistGame game = CreateGame(LootKind.Donut);
+        Loot loot = JamTreasure(game);
+
+        Assert.That(game.AttackOwner(), Is.EqualTo(HeistFailure.None));
+        Assert.That(loot.IsJammed, Is.False);
+        Assert.That(loot.RemainingPieces, Is.EqualTo(20));
+
+        Run(game, TurfWar.FightSeconds + 3d);
+        Assert.That(game.Steal(loot), Is.EqualTo(HeistFailure.None));
+    }
+
+    // 껐다 켜면 제자리에 있고, 저절로 다시 들지 않는다. 조각과 돈은 그대로다.
+    [Test]
+    public void ReopenedRunKeepsJammedLootAtHome()
+    {
+        HeistGame game = CreateGame(LootKind.Donut);
+        JamTreasure(game);
+        HeistSnapshot snapshot = game.CreateSnapshot();
+        HeistGame reopened = HeistGame.Restore(_prices, new Random(1), snapshot);
+        Loot loot = reopened.Loots.Single(other => other.Kind == LootKind.Donut);
+        reopened.RequireBeat();
+        Run(reopened, 2d);
+
+        Assert.That(loot.RemainingPieces, Is.EqualTo(20));
+        Assert.That(loot.IsJammed || loot.IsBeingLifted, Is.False);
+        Assert.That(reopened.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(snapshot.GroundMoney.Amount));
+    }
+
+    // 달이 걸리면 더 벌 길이 없으므로, 돈이 모자라도 있는 돈으로 넓혀 끝낼 수 있다.
+    [Test]
+    public void JammedMoonNeverLocksRun()
+    {
+        HeistGame game = CreateGame(LootKind.Moon);
+        Loot moon = JamTreasure(game);
+        Assert.That(moon.IsJammed, Is.True);
+
+        for (int i = 0; i < _prices.Purchases[HeistPurchase.HoleWidth].MaxCount; i++)
+        {
+            Assert.That(game.Buy(HeistPurchase.HoleWidth), Is.EqualTo(HeistFailure.None));
+        }
+
+        Assert.That(game.Balance.Amount, Is.GreaterThanOrEqualTo(0m));
+        Run(game, LiftYard.SlipSeconds + 0.2d);
+        Assert.That(game.IsFinished, Is.True);
+    }
+
+    private static Loot JamTreasure(HeistGame game)
+    {
+        Loot loot = game.Loots.Single(other => other.Kind != LootKind.Sugar);
+
+        for (int i = 0; i < 1000 && !loot.IsKept; i++)
+        {
+            game.Advance(StepSeconds);
+        }
+
+        HeistFailure failure = loot.Kind == LootKind.Moon ? game.LiftMoon() : game.Steal(loot);
+        Assert.That(failure, Is.EqualTo(HeistFailure.None));
+
+        for (int i = 0; i < 1000 && !loot.IsJammed; i++)
+        {
+            game.AdvanceBeat(true);
+            game.Advance(StepSeconds);
+        }
+
+        Assert.That(loot.IsJammed, Is.True);
+
+        return loot;
+    }
+
+    private static void Run(HeistGame game, double seconds)
+    {
+        for (double elapsed = 0d; elapsed < seconds; elapsed += StepSeconds)
+        {
+            game.Advance(StepSeconds);
+        }
+    }
+
+    // 절반보다 적게 남아 바로 들 수 있는 장물 하나가 놓인 판이다. 개미굴은 한 번도 넓히지 않았다.
+    private HeistGame CreateGame(LootKind kind, params LootKind[] liftedKinds)
+    {
+        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        snapshot.StageIndex = kind == LootKind.Moon ? 4 : 3;
+        snapshot.Balance = new Money(1000m);
+        snapshot.UnlockedLoot = kind;
+        snapshot.LiftedKinds = liftedKinds;
+        snapshot.Ants = Enumerable.Range(0, AntCount).Select(_ => new HeistAntSnapshot
+        {
+            Kind = ColonyAntKind.Worker,
+            CarryCounts = new int[(int)LootKind.Moon]
+        }).ToArray();
+        snapshot.Loots = new[]
+        {
+            new HeistLootSnapshot { Kind = kind, RemainingPieces = 20, IsTreasure = kind != LootKind.Moon }
+        };
+        snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int>();
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        game.RequireBeat();
+
+        return game;
+    }
+}

@@ -40,15 +40,8 @@ public class AntPathPlanner
         }
 
         LeaveBridge(from, spot);
-        SlideView slide = _traffic.Slide;
-        bool isOnSlide = slide != null && slide.IsNear(from);
 
-        if (isOnSlide)
-        {
-            _route.Points.Add(slide.FootPoint);
-        }
-
-        if (isOnSlide || IsNearHole(from))
+        if (IsNearHole(from))
         {
             AntTrail trail = _traffic.FindTrail(spot.Loot);
             _traffic.AddAroundHoles(_route.Points, _route.FindEnd(from), trail.Start);
@@ -112,14 +105,13 @@ public class AntPathPlanner
         LeaveBridge(from, null);
 
         // 갈 곳도 장물 오른쪽이면 왼쪽으로 돌아 나올 까닭이 없다.
-        if (isRightSlot && !spot.IsInSky && (ant.Ant.IsBoundForSlide || goal.x < spot.transform.position.x))
+        if (isRightSlot && !spot.IsInSky && goal.x < spot.transform.position.x)
         {
             _route.AddFrontDetour(spot.transform.position, spot.WholeHalfWidth, false);
         }
 
         AntTrail trail = spot != null ? _traffic.FindTrail(spot.Loot) : _traffic.HoleTrail;
         bool isFromBridge = _route.Points.Count > 0 && _traffic.IsOnBridge(from);
-        goal = ant.Ant.IsBoundForSlide ? trail.Start : goal;
         trail.AddInbound(_route.Points, _route.FindEnd(from), goal, _lane);
 
         // 다리 위의 길은 다리 모양 그대로여야 한다.
@@ -132,14 +124,6 @@ public class AntPathPlanner
         }
 
         _route.KeepSoFar();
-    }
-
-    // 미끄럼틀은 화면이 멀어지는 동안에만 움직이지만, 그때도 위 끝에 닿게 매번 다시 잇는다.
-    public void PlanSlide()
-    {
-        _route.TrimToKept();
-        _route.Points.Add(_traffic.Slide.FootPoint);
-        _route.Points.Add(_traffic.Slide.DeckPoint);
     }
 
     // 모일 자리는 계속 바뀌므로 장물을 돌아 큰 길로 오는 데까지만 남기고 매번 다시 잇는다.

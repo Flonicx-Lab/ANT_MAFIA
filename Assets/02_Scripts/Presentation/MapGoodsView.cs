@@ -1,14 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 산 두 번째 구멍과 미끄럼틀을 첫 구멍 둘레에 놓고, 화면이 멀어져도 구멍 곁의 같은 자리에 둔다.
+// 산 두 번째 구멍을 먼 장물 곁의 빈 땅에 뚫고, 미끄럼틀은 화면이 멀어져도 첫 구멍 곁의 같은 자리에 둔다.
 public class MapGoodsView : MonoBehaviour
 {
-    private const float SecondHoleSize = 0.65f; // 첫 구멍에 대한 크기다
+    private const float SecondHoleSize = 0.55f; // 첫 구멍에 대한 크기다
     private const float OpenSeconds = 0.35f;
     private const float LootMargin = 0.2f;
-    // 첫 구멍 가운데에서 잰 자리다. 두 번째 구멍은 처음 화면의 거리이고 미끄럼틀은 구멍 크기를 따라 밀린다.
-    private static readonly Vector2 s_secondHoleOffset = new(-1.24f, 1.3f);
+    // 정원의 장물과 거리의 주차 칸 사이다. 화면이 멀어지면 커지는 미끄럼틀보다 위쪽이다. 앞에서부터 장물이 없는 곳을 고른다.
+    private static readonly Vector2[] s_secondHoleSpots = { new(3.9f, 3.4f), new(6.4f, 3f), new(1.4f, 3.2f) };
+    // 첫 구멍 가운데에서 잰 자리다. 구멍 크기를 따라 밀린다.
     private static readonly Vector2 s_slideOffset = new(0.86f, -0.36f);
 
     [SerializeField] private HoleView _hole;
@@ -16,6 +17,7 @@ public class MapGoodsView : MonoBehaviour
     [SerializeField] private SlideView _slide;
 
     private HeistGame _game;
+    private IReadOnlyList<LootBiteView> _loots;
     private float _holeOpenRatio;
     private float _slideOpenRatio;
 
@@ -35,7 +37,12 @@ public class MapGoodsView : MonoBehaviour
     // 산 프레임에 짐을 문 개미도 쓸 수 있게 개미보다 먼저 켠다.
     public void ShowBought()
     {
-        _secondHole.gameObject.SetActive(_game.Market.GetCount(ShopItem.SecondHole) > 0);
+        if (SecondHole == null && _game.Market.GetCount(ShopItem.SecondHole) > 0)
+        {
+            _secondHole.transform.position = PickSecondHoleSpot();
+            _secondHole.gameObject.SetActive(true);
+        }
+
         _slide.gameObject.SetActive(_game.Market.GetCount(ShopItem.Slide) > 0);
     }
 
@@ -47,7 +54,6 @@ public class MapGoodsView : MonoBehaviour
         if (SecondHole != null)
         {
             _holeOpenRatio = Mathf.MoveTowards(_holeOpenRatio, 1f, Time.deltaTime / OpenSeconds);
-            _secondHole.transform.position = center + (s_secondHoleOffset / zoom);
             float size = holeRatio * SecondHoleSize * Mathf.SmoothStep(0.1f, 1f, _holeOpenRatio);
             _secondHole.Resize(size, standArea);
             _hole.Places.ShareWith(_secondHole);
@@ -62,7 +68,11 @@ public class MapGoodsView : MonoBehaviour
         }
     }
 
-    public void Avoid(IReadOnlyList<LootBiteView> loots) => _secondHole.Places.Avoid(loots);
+    public void Avoid(IReadOnlyList<LootBiteView> loots)
+    {
+        _loots = loots;
+        _secondHole.Places.Avoid(loots);
+    }
 
     // 새 장물이 산 물건 위에 떨어지지 않게 한다. point는 장물 바닥의 가운데다.
     public bool Covers(Vector2 point, Vector2 size)
@@ -71,6 +81,35 @@ public class MapGoodsView : MonoBehaviour
 
         return (SecondHole != null && Grow(_secondHole.Area).Overlaps(loot))
             || (Slide != null && Grow(_slide.Area).Overlaps(loot));
+    }
+
+    private Vector2 PickSecondHoleSpot()
+    {
+        foreach (Vector2 spot in s_secondHoleSpots)
+        {
+            if (!IsTaken(new Rect(spot - (_secondHole.Area.size * 0.5f), _secondHole.Area.size)))
+            {
+                return spot;
+            }
+        }
+
+        return s_secondHoleSpots[0];
+    }
+
+    private bool IsTaken(Rect area)
+    {
+        foreach (LootBiteView loot in _loots)
+        {
+            Vector2 size = loot.WholeSize;
+            Vector2 home = loot.Lift.HomePoint;
+
+            if (area.Overlaps(new Rect(home.x - (size.x * 0.5f), home.y, size.x, size.y * 0.5f)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static Rect Grow(Rect area)

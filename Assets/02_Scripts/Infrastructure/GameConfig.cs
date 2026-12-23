@@ -13,6 +13,7 @@ public class GameConfig
     private const int LootCount = 5;
     private const int SideLootCount = 4;
     private const int PurchaseCount = 12;
+    private const int TrainingCount = 4;
     private const int ShopItemCount = 10;
 
     private static readonly JsonSerializerSettings s_settings = new JsonSerializerSettings
@@ -70,12 +71,15 @@ public class GameConfig
 
     private void ValidateHeist()
     {
-        bool hasAllRows = Heist.Loots.Length == LootCount && Heist.SideLoots.Length == SideLootCount && Heist.ShopItems.Length == ShopItemCount
-            && Heist.Purchases.Count == PurchaseCount
-            && Enum.GetValues(typeof(HeistPurchase)).Cast<HeistPurchase>().All(Heist.Purchases.ContainsKey)
+        bool hasAllRows = Heist.Loots.Length == LootCount && Heist.SideLoots.Length == SideLootCount
+            && Heist.ShopItems.Length == ShopItemCount
+            && Heist.Purchases.Count == PurchaseCount && Heist.Trainings.Count == TrainingCount
+            && Enum.GetValues(typeof(HeistPurchase)).Cast<HeistPurchase>()
+                .All(purchase => FindRows(purchase).ContainsKey(purchase))
             && Enum.GetValues(typeof(ShopItem)).Cast<ShopItem>()
                 .All(item => Heist.ShopItems.Any(spec => spec != null && spec.Item == item));
-        if (!hasAllRows || Heist.Loots.Concat(Heist.SideLoots).Any(loot => loot == null) || Heist.Purchases.Values.Any(spec => spec == null))
+        if (!hasAllRows || Heist.Loots.Concat(Heist.SideLoots).Any(loot => loot == null)
+            || Heist.Purchases.Concat(Heist.Trainings).Any(pair => pair.Value == null))
         {
             throw new InvalidDataException("기획표의 새 항목 수가 게임과 다릅니다.");
         }
@@ -90,7 +94,7 @@ public class GameConfig
         {
             Stages[0].ExpandCost, Heist.Loots[0].OpenCost, Heist.Loots[0].PlaceCost, Heist.Loots[LootCount - 1].PlaceCost
         };
-        bool hasUnknownStage = Heist.Purchases.Values.Select(spec => spec.StageIndex)
+        bool hasUnknownStage = Heist.Purchases.Concat(Heist.Trainings).Select(pair => pair.Value.StageIndex)
             .Concat(Heist.ShopItems.Select(spec => spec.StageIndex))
             .Any(stageIndex => stageIndex < 0 || stageIndex >= StageCount);
         // 구멍을 막지 않는 장물(달)이 있어 0을 받는다.
@@ -102,6 +106,11 @@ public class GameConfig
         {
             throw new InvalidDataException("기획표의 새 값이 범위를 벗어났습니다.");
         }
+    }
+
+    private Dictionary<HeistPurchase, PurchaseSpec> FindRows(HeistPurchase purchase)
+    {
+        return CrewLevels.FindTrainee(purchase) == null ? Heist.Purchases : Heist.Trainings;
     }
 
     private IEnumerable<double> ListPositiveHeistNumbers()
@@ -118,8 +127,11 @@ public class GameConfig
             .Concat(Heist.Loots.Skip(1).Select(loot => (double)loot.OpenCost))
             .Concat(Heist.Loots.Skip(1).Take(LootCount - 2).Select(loot => (double)loot.PlaceCost))
             .Concat(Heist.SideLoots.SelectMany(loot => new[] { (double)loot.OpenCost, (double)loot.PlaceCost }));
-        IEnumerable<double> purchaseNumbers = Heist.Purchases.Values
-            .SelectMany(spec => new[] { (double)spec.FirstCost, (double)spec.CostGrowth, spec.MaxCount });
+        IEnumerable<double> purchaseNumbers = Heist.Purchases.Concat(Heist.Trainings).Select(pair => pair.Value)
+            .SelectMany(spec => new[]
+            {
+                (double)spec.FirstCost, (double)spec.CostGrowth, spec.MaxCount, spec.CountPerStage
+            });
         IEnumerable<double> shopNumbers = Heist.ShopItems
             .SelectMany(spec => new[] { (double)spec.FirstCost, (double)spec.CostGrowth, spec.MaxCount });
         IEnumerable<double> tuningNumbers = typeof(HeistTuning).GetProperties()
@@ -143,7 +155,7 @@ public class GameConfig
                 })
                 .ToArray(),
             Loots = Heist.Loots.Concat(Heist.SideLoots).ToArray(),
-            Purchases = Heist.Purchases,
+            Purchases = Heist.Purchases.Concat(Heist.Trainings).ToDictionary(pair => pair.Key, pair => pair.Value),
             ShopItems = Heist.ShopItems,
             Tuning = Heist.Tuning
         };
@@ -182,6 +194,10 @@ public class GameConfig
 
         [JsonProperty("purchases", Required = Required.Always)]
         public Dictionary<HeistPurchase, PurchaseSpec> Purchases { get; private set; }
+
+        // 옛 게임은 모르는 구매가 purchases에 있으면 가격표를 거절하므로 따로 둔다.
+        [JsonProperty("trainings", Required = Required.Always)]
+        public Dictionary<HeistPurchase, PurchaseSpec> Trainings { get; private set; }
 
         [JsonProperty("shopItems", Required = Required.Always)]
         public ShopItemSpec[] ShopItems { get; private set; }

@@ -146,19 +146,40 @@ public class BlackMarket
         return null;
     }
 
-    // 규칙 칸은 순서 없이 남은 것 가운데 하나를 뽑는다. 방금 산 흥정도 다시 나올 수 있다.
+    // 규칙 칸은 지금 팔 수 있는 것 가운데 하나를 뽑는다. 없으면 가장 먼저 열릴 것을 걸어 둔다.
+    // 방금 산 흥정도 다시 나올 수 있다.
     private void DrawRule()
     {
         List<ShopItemSpec> remaining = new();
+        int nearest = Math.Max(_turf.StageIndex, FindNearestRuleStage());
 
         foreach (ShopItemSpec spec in _specs)
         {
-            if (spec.Category == ShopCategory.Rule && GetCount(spec.Item) < spec.MaxCount)
+            if (spec.Category == ShopCategory.Rule && GetCount(spec.Item) < spec.MaxCount
+                && spec.StageIndex <= nearest)
             {
                 remaining.Add(spec);
             }
         }
 
         _ruleOffer = remaining.Count == 0 ? null : remaining[_random.Next(remaining.Count)];
+    }
+
+    // 다 팔렸으면 0이다.
+    private int FindNearestRuleStage()
+    {
+        int? nearest = null;
+
+        foreach (ShopItemSpec spec in _specs)
+        {
+            bool isLeft = spec.Category == ShopCategory.Rule && GetCount(spec.Item) < spec.MaxCount;
+
+            if (isLeft && (nearest == null || spec.StageIndex < nearest))
+            {
+                nearest = spec.StageIndex;
+            }
+        }
+
+        return nearest ?? 0;
     }
 }

@@ -329,7 +329,7 @@ public class ZoneView : MonoBehaviour
             return;
         }
 
-        Money cost = _game.Levels.GetCost(HeistPurchase.HoleWidth);
+        Money cost = _game.GetCost(HeistPurchase.HoleWidth);
         Vector2 rim = (Vector2)_hole.transform.position + (Vector2.down * (HoleHalfHeight * ratio));
         Vector2 point = _camera.WorldToScreenPoint(rim);
         float gap = TagGapPixels * _camera.pixelHeight / 720f;

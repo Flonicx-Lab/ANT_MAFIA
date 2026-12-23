@@ -18,81 +18,79 @@ public class GameConfigTests
     private const string ValidJson = @"[{""version"":2,
         ""stages"":[
             {""id"":""sugar"",""expandCost"":0,""seizeAntCount"":0,""cells"":10,""walkSeconds"":1},
-            {""id"":""donut"",""expandCost"":15,""seizeAntCount"":9,""cells"":20,""walkSeconds"":1},
-            {""id"":""melon"",""expandCost"":400,""seizeAntCount"":16,""cells"":32,""walkSeconds"":1.5},
-            {""id"":""car"",""expandCost"":3500,""seizeAntCount"":31,""cells"":48,""walkSeconds"":4.8},
-            {""id"":""earth"",""expandCost"":18000,""seizeAntCount"":34,""cells"":64,""walkSeconds"":3}],
+            {""id"":""donut"",""expandCost"":25,""seizeAntCount"":5,""cells"":20,""walkSeconds"":1.6},
+            {""id"":""melon"",""expandCost"":320,""seizeAntCount"":15,""cells"":32,""walkSeconds"":2},
+            {""id"":""car"",""expandCost"":3000,""seizeAntCount"":30,""cells"":48,""walkSeconds"":7.8},
+            {""id"":""earth"",""expandCost"":45000,""seizeAntCount"":60,""cells"":64,""walkSeconds"":3}],
         ""heist"":{
           ""loots"": [
-            {""openCost"": 0, ""placeCost"": 1, ""cells"": 1, ""pieces"": 12, ""piecePrice"": 1, ""biteSeconds"": 4.6, ""biteSpots"": 3, ""liftWeightRatio"": 0.6, ""pieceWeightRatio"": 1, ""holeBlockSeconds"": 0.05, ""autoLiftStageIndex"": 1},
-            {""openCost"": 22, ""placeCost"": 12, ""cells"": 2, ""pieces"": 60, ""piecePrice"": 2, ""biteSeconds"": 3, ""biteSpots"": 6, ""liftWeightRatio"": 0.8, ""pieceWeightRatio"": 1.15, ""holeBlockSeconds"": 0.2, ""autoLiftStageIndex"": 2},
-            {""openCost"": 300, ""placeCost"": 270, ""cells"": 4, ""pieces"": 400, ""piecePrice"": 6.5, ""biteSeconds"": 28, ""biteSpots"": 10, ""liftWeightRatio"": 3, ""pieceWeightRatio"": 1.35, ""holeBlockSeconds"": 1, ""autoLiftStageIndex"": 3},
-            {""openCost"": 1600, ""placeCost"": 1300, ""cells"": 8, ""pieces"": 1200, ""piecePrice"": 15, ""biteSeconds"": 18, ""biteSpots"": 16, ""liftWeightRatio"": 3.5, ""pieceWeightRatio"": 1.6, ""holeBlockSeconds"": 2, ""autoLiftStageIndex"": null},
-            {""openCost"": 40000, ""placeCost"": 0, ""cells"": 16, ""pieces"": 24000, ""piecePrice"": 20, ""biteSeconds"": 3, ""biteSpots"": 30, ""liftWeightRatio"": 2, ""pieceWeightRatio"": 1.8, ""holeBlockSeconds"": 0, ""autoLiftStageIndex"": null}
+            {""cells"": 1, ""pieces"": 12, ""openCost"": 0, ""biteSpots"": 3, ""placeCost"": 1, ""piecePrice"": 1, ""biteSeconds"": 4.6, ""liftWeightRatio"": 0.6, ""holeBlockSeconds"": 0.05, ""pieceWeightRatio"": 1, ""autoLiftStageIndex"": 1},
+            {""cells"": 2, ""pieces"": 60, ""openCost"": 22, ""biteSpots"": 6, ""placeCost"": 12, ""piecePrice"": 2, ""biteSeconds"": 3, ""liftWeightRatio"": 0.8, ""holeBlockSeconds"": 0.2, ""pieceWeightRatio"": 1.15, ""autoLiftStageIndex"": 2},
+            {""cells"": 4, ""pieces"": 400, ""openCost"": 300, ""biteSpots"": 10, ""placeCost"": 270, ""piecePrice"": 6.5, ""biteSeconds"": 12, ""liftWeightRatio"": 3, ""holeBlockSeconds"": 1, ""pieceWeightRatio"": 1.35, ""autoLiftStageIndex"": 3},
+            {""cells"": 8, ""pieces"": 1200, ""openCost"": 1600, ""biteSpots"": 16, ""placeCost"": 1300, ""piecePrice"": 15, ""biteSeconds"": 9.7, ""liftWeightRatio"": 3.5, ""holeBlockSeconds"": 2, ""pieceWeightRatio"": 1.6, ""autoLiftStageIndex"": null},
+            {""cells"": 16, ""pieces"": 27000, ""openCost"": 220000, ""biteSpots"": 30, ""placeCost"": 0, ""piecePrice"": 20, ""biteSeconds"": 3, ""liftWeightRatio"": 2, ""holeBlockSeconds"": 0, ""pieceWeightRatio"": 1.8, ""autoLiftStageIndex"": null}
           ],
           ""sideLoots"": [
-            {""openCost"":8,""placeCost"":5,""cells"":1,""pieces"":24,""piecePrice"":1,""biteSeconds"":2,""biteSpots"":3,""liftWeightRatio"":1,""pieceWeightRatio"":1,""holeBlockSeconds"":0.2},
-            {""openCost"":60,""placeCost"":60,""cells"":2,""pieces"":60,""piecePrice"":4,""biteSeconds"":1,""biteSpots"":1,""liftWeightRatio"":1.3,""pieceWeightRatio"":1,""holeBlockSeconds"":0.6},
-            {""openCost"":500,""placeCost"":350,""cells"":3,""pieces"":240,""piecePrice"":7,""biteSeconds"":3,""biteSpots"":8,""liftWeightRatio"":1.25,""pieceWeightRatio"":1.2,""holeBlockSeconds"":0.8},
-            {""openCost"":5000,""placeCost"":2200,""cells"":4,""pieces"":600,""piecePrice"":12,""biteSeconds"":4.8,""biteSpots"":12,""liftWeightRatio"":1,""pieceWeightRatio"":1,""holeBlockSeconds"":0}
+            {""cells"":1,""pieces"":24,""openCost"":8,""biteSpots"":3,""placeCost"":5,""piecePrice"":1,""biteSeconds"":2,""liftWeightRatio"":1,""holeBlockSeconds"":0.2,""pieceWeightRatio"":1},
+            {""cells"":2,""pieces"":60,""openCost"":60,""biteSpots"":1,""placeCost"":60,""piecePrice"":4,""biteSeconds"":1,""liftWeightRatio"":1.3,""holeBlockSeconds"":0.6,""pieceWeightRatio"":1},
+            {""cells"":3,""pieces"":240,""openCost"":500,""biteSpots"":8,""placeCost"":350,""piecePrice"":7,""biteSeconds"":3,""liftWeightRatio"":1.25,""holeBlockSeconds"":0.8,""pieceWeightRatio"":1.2},
+            {""cells"":4,""pieces"":600,""openCost"":5000,""biteSpots"":12,""placeCost"":2200,""piecePrice"":12,""biteSeconds"":4.8,""liftWeightRatio"":1,""holeBlockSeconds"":0,""pieceWeightRatio"":1}
           ],
           ""purchases"": {
-            ""Worker"": {""firstCost"": 4, ""costGrowth"": 1.15, ""maxCount"": 17, ""stageIndex"": 0},
-            ""Collector"": {""firstCost"": 130, ""costGrowth"": 13, ""maxCount"": 3, ""stageIndex"": 1},
-            ""Soldier"": {""firstCost"": 1600, ""costGrowth"": 3, ""maxCount"": 4, ""stageIndex"": 2},
-            ""HoneyPot"": {""firstCost"": 90, ""costGrowth"": 3.6, ""maxCount"": 2, ""stageIndex"": 1},
-            ""Winged"": {""firstCost"": 8000, ""costGrowth"": 5, ""maxCount"": 3, ""stageIndex"": 3},
-            ""Jaw"": {""firstCost"": 5, ""costGrowth"": 14, ""maxCount"": 2, ""stageIndex"": 0},
-            ""Walk"": {""firstCost"": 7000, ""costGrowth"": 14, ""maxCount"": 2, ""stageIndex"": 3},
-            ""Mouth"": {""firstCost"": 1300, ""costGrowth"": 2, ""maxCount"": 2, ""stageIndex"": 2},
-            ""Crit"": {""firstCost"": 6, ""costGrowth"": 6, ""maxCount"": 2, ""stageIndex"": 0},
-            ""HoleWidth"": {""firstCost"": 150, ""costGrowth"": 4, ""maxCount"": 2, ""stageIndex"": 1},
-            ""Errand"": {""firstCost"": 400, ""costGrowth"": 6, ""maxCount"": 4, ""stageIndex"": 3},
-            ""Boss"": {""firstCost"": 20000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 4}
+            ""Worker"": {""firstCost"": 4, ""costGrowth"": 1.25, ""maxCount"": 21, ""stageIndex"": 0, ""countPerStage"": 7},
+            ""Collector"": {""firstCost"": 70, ""costGrowth"": 10.5, ""maxCount"": 4, ""stageIndex"": 1, ""countPerStage"": 1},
+            ""Soldier"": {""firstCost"": 900, ""costGrowth"": 2.4, ""maxCount"": 4, ""stageIndex"": 2, ""countPerStage"": 2},
+            ""HoneyPot"": {""firstCost"": 220, ""costGrowth"": 20, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
+            ""Winged"": {""firstCost"": 9000, ""costGrowth"": 1.8, ""maxCount"": 3, ""stageIndex"": 3, ""countPerStage"": 2},
+            ""Jaw"": {""firstCost"": 5, ""costGrowth"": 7.6, ""maxCount"": 5, ""stageIndex"": 0, ""countPerStage"": 1},
+            ""Walk"": {""firstCost"": 30, ""costGrowth"": 3.5, ""maxCount"": 5, ""stageIndex"": 1, ""countPerStage"": 2},
+            ""Mouth"": {""firstCost"": 400, ""costGrowth"": 2.8, ""maxCount"": 5, ""stageIndex"": 2, ""countPerStage"": 2},
+            ""Crit"": {""firstCost"": 6, ""costGrowth"": 7.4, ""maxCount"": 5, ""stageIndex"": 0, ""countPerStage"": 1},
+            ""HoleWidth"": {""firstCost"": 90, ""costGrowth"": 8, ""maxCount"": 4, ""stageIndex"": 1, ""countPerStage"": 1},
+            ""Errand"": {""firstCost"": 400, ""costGrowth"": 6, ""maxCount"": 4, ""stageIndex"": 3, ""countPerStage"": 4},
+            ""Boss"": {""firstCost"": 45000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 4, ""countPerStage"": 1}
+          },
+          ""trainings"": {
+            ""SoldierTraining"": {""firstCost"": 500, ""costGrowth"": 4.5, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
+            ""WingedTraining"": {""firstCost"": 2500, ""costGrowth"": 2.4, ""maxCount"": 3, ""stageIndex"": 3, ""countPerStage"": 2},
+            ""CollectorTraining"": {""firstCost"": 600, ""costGrowth"": 5.5, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
+            ""HoneyPotTraining"": {""firstCost"": 400, ""costGrowth"": 5.5, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1}
           },
           ""shopItems"": [
-            {""item"": ""LeatherBag"", ""category"": ""Equipment"", ""firstCost"": 150, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 1},
-            {""item"": ""SteelTeeth"", ""category"": ""Equipment"", ""firstCost"": 900, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 2},
-            {""item"": ""WheelShoes"", ""category"": ""Equipment"", ""firstCost"": 26000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 4},
-            {""item"": ""HoneyRoad"", ""category"": ""Map"", ""firstCost"": 4500, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 3},
-            {""item"": ""SecondHole"", ""category"": ""Map"", ""firstCost"": 10000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 4},
-            {""item"": ""Slide"", ""category"": ""Map"", ""firstCost"": 35000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 4},
-            {""item"": ""Bargain"", ""category"": ""Rule"", ""firstCost"": 400, ""costGrowth"": 8, ""maxCount"": 2, ""stageIndex"": 2},
-            {""item"": ""Ledger"", ""category"": ""Rule"", ""firstCost"": 150, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 2},
-            {""item"": ""GoldenOrder"", ""category"": ""Rule"", ""firstCost"": 1300, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 2},
-            {""item"": ""BottomDeal"", ""category"": ""Rule"", ""firstCost"": 1700, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 2}
+            {""item"": ""LeatherBag"", ""category"": ""Equipment"", ""firstCost"": 70, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 1},
+            {""item"": ""SteelTeeth"", ""category"": ""Equipment"", ""firstCost"": 1100, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 2},
+            {""item"": ""WheelShoes"", ""category"": ""Equipment"", ""firstCost"": 12000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 3},
+            {""item"": ""SecondHole"", ""category"": ""Map"", ""firstCost"": 1500, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 2},
+            {""item"": ""HoneyRoad"", ""category"": ""Map"", ""firstCost"": 17000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 3},
+            {""item"": ""Slide"", ""category"": ""Map"", ""firstCost"": 18000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 3},
+            {""item"": ""Bargain"", ""category"": ""Rule"", ""firstCost"": 800, ""costGrowth"": 6, ""maxCount"": 2, ""stageIndex"": 2},
+            {""item"": ""Ledger"", ""category"": ""Rule"", ""firstCost"": 80, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 1},
+            {""item"": ""GoldenOrder"", ""category"": ""Rule"", ""firstCost"": 1000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 2},
+            {""item"": ""BottomDeal"", ""category"": ""Rule"", ""firstCost"": 14000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 3}
           ],
           ""tuning"": {
-            ""aromaRadius"": 3,
-            ""aromaSpeedRatio"": 1.6,
-            ""honeyRadius"": 3,
-            ""honeySeconds"": 8,
-            ""honeySpeedRatio"": 1.5,
             ""startingWorkerCount"": 2,
-            ""tributePeriodSeconds"": 30,
-            ""tributeCostRatio"": 0.05,
-            ""safeInterestRatio"": 0.1,
             ""placeIntervalSeconds"": 0.15,
-            ""jawSpeedPerLevel"": 1.2,
-            ""walkSpeedPerLevel"": 0.3,
-            ""critChancePerLevel"": 0.075,
+            ""errandRestSeconds"": [8, 5, 3, 1.5],
+            ""jawSpeedPerLevel"": 0.5,
+            ""walkSpeedPerLevel"": 0.2,
+            ""critChancePerLevel"": 0.1,
             ""critMultiplier"": 3,
             ""soldierBiteAmount"": 3,
             ""soldierBiteTimeRatio"": 0.5,
             ""wingedWalkTimeRatio"": 0.25,
-            ""honeyRoadSpeedRatio"": 3,
-            ""holePerSecond"": 1,
-            ""holeWidthRate"": 1,
-            ""honeyPotRate"": 1.3,
-            ""secondHoleRate"": 1.5,
+            ""honeyRoadPacePerAnt"": 0.1,
+            ""honeyRoadPaceLimit"": 2.5,
+            ""holePerSecond"": 1.3,
+            ""honeyPotRate"": 1.5,
+            ""secondHoleWalkRatio"": 0.5,
             ""holeBacklogLimit"": 3,
-            ""collectorPiecesPerSecondByCount"": [4, 9, 60],
+            ""collectorPiecesPerSecondByCount"": [4, 12, 28, 80],
             ""bargainRatePerCount"": 0.25,
-            ""bagBiteAmount"": 1,
-            ""steelTeethBiteAmount"": 3,
+            ""teethPacePerBiter"": 0.08,
+            ""teethPaceLimit"": 2,
             ""wheelShoesWalkTimeRatio"": 0.3,
-            ""slideWalkRatio"": 0.5,
-            ""slideRollSeconds"": 1.2,
+            ""slideLiftRatio"": 0.35,
             ""theftsToGold"": 2,
             ""goldenPriceRatio"": 3,
             ""carriesToEvolve"": 7,
@@ -102,10 +100,27 @@ public class GameConfigTests
             ""ironJawBiteTimeRatio"": 0.5,
             ""liftStrength"": 1,
             ""soldierLiftStrength"": 4,
-            ""liftStrengthPerMouth"": 0.8,
+            ""liftStrengthPerMouth"": 0.35,
             ""liftStartSeconds"": 1.2,
             ""liftWalkRatio"": 1.5,
             ""bossDelaySeconds"": 1,
+            ""aromaRadius"": 3,
+            ""aromaSpeedRatio"": 1.6,
+            ""honeyRadius"": 3,
+            ""honeySeconds"": 8,
+            ""honeySpeedRatio"": 1.5,
+            ""soldierBitePerTraining"": 1,
+            ""soldierFightPerTraining"": 3,
+            ""wingedBitePerTraining"": 1,
+            ""collectorRatePerTraining"": 0.8,
+            ""honeyPotRatePerTraining"": 0.5,
+            ""tributePeriodSeconds"": 30,
+            ""tributeCostRatio"": 0.05,
+            ""safeInterestRatio"": 0.1,
+            ""capoMergeCount"": 5,
+            ""capoLimit"": 5,
+            ""capoWorkRatio"": 6,
+            ""capoNearBiteRatio"": 1.25,
             ""cardFirstPieces"": 44,
             ""cardPieceGrowth"": 2.05,
             ""cardSlotCount"": 6,
@@ -128,10 +143,6 @@ public class GameConfigTests
             ""cardGoldMultiplier"": 3,
             ""shovelPerSecond"": 1,
             ""bundleMoneyRatio"": 1.15,
-            ""capoMergeCount"": 5,
-            ""capoLimit"": 5,
-            ""capoWorkRatio"": 6,
-            ""capoNearBiteRatio"": 1.25,
             ""mightLiftRatio"": 1.2,
             ""synergyAntCount"": 5,
             ""rushExtendSeconds"": 0.1,
@@ -145,8 +156,7 @@ public class GameConfigTests
             ""premiumSeconds"": 10,
             ""premiumPriceRatio"": 2,
             ""whistleSeconds"": 5,
-            ""whistleSpeedRatio"": 1.5,
-            ""errandRestSeconds"": [8,5,3,1.5]
+            ""whistleSpeedRatio"": 1.5
           }
         }}]";
 
@@ -157,7 +167,7 @@ public class GameConfigTests
 
         Assert.That(config.Version, Is.EqualTo(2));
         Assert.That(config.Stages.Count, Is.EqualTo(5));
-        Assert.That(config.Stages[4].ExpandCost, Is.EqualTo(18000));
+        Assert.That(config.Stages[4].ExpandCost, Is.EqualTo(45000));
     }
 
     // 옛 값이 그대로 있는 서버 행도 읽어야 되돌릴 수 있다.
@@ -203,17 +213,19 @@ public class GameConfigTests
     [TestCase(@"""openCost"": 0, ", "", TestName = "Parse_MissingZeroableValue_Throws")]
     [TestCase(@", ""stageIndex"": 3}", "}", TestName = "Parse_MissingStageIndex_Throws")]
     [TestCase(@"""cells"":32,", "", TestName = "Parse_MissingStageValue_Throws")]
-    [TestCase(@"""expandCost"":15,", @"""expandCost"":0,", TestName = "Parse_ZeroExpandCost_Throws")]
+    [TestCase(@"""expandCost"":25,", @"""expandCost"":0,", TestName = "Parse_ZeroExpandCost_Throws")]
     [TestCase(@"""openCost"": 22,", @"""openCost"": 0,", TestName = "Parse_ZeroOpenCost_Throws")]
     [TestCase(@"""placeCost"": 1300", @"""placeCost"": 0", TestName = "Parse_ZeroPlaceCost_Throws")]
     [TestCase(@", ""liftWeightRatio"": 0.8", "", TestName = "Parse_MissingLiftWeight_Throws")]
     [TestCase(@", ""pieceWeightRatio"": 1.6", "", TestName = "Parse_MissingPieceWeight_Throws")]
     [TestCase(@"""pieceWeightRatio"": 1.6", @"""pieceWeightRatio"": 0", TestName = "Parse_ZeroPieceWeight_Throws")]
     [TestCase(@"""holeBlockSeconds"": 0.2", @"""holeBlockSeconds"": -1", TestName = "Parse_NegativeHoleBlock_Throws")]
-    [TestCase(@"""holePerSecond"": 1,", @"""holePerSecond"": 0,", TestName = "Parse_ZeroTuning_Throws")]
-    [TestCase(@"""collectorPiecesPerSecondByCount"": [4, 9, 60]", @"""collectorPiecesPerSecondByCount"": [8]",
+    [TestCase(@"""holePerSecond"": 1.3,", @"""holePerSecond"": 0,", TestName = "Parse_ZeroTuning_Throws")]
+    [TestCase(@"""collectorPiecesPerSecondByCount"": [4, 12, 28, 80]", @"""collectorPiecesPerSecondByCount"": [8]",
         TestName = "Parse_MissingCollectorStep_Throws")]
     [TestCase(@"""Boss""", @"""99""", TestName = "Parse_UnknownPurchase_Throws")]
+    [TestCase(@"""SoldierTraining""", @"""Worker""", TestName = "Parse_MissingTraining_Throws")]
+    [TestCase(@", ""countPerStage"": 7", "", TestName = "Parse_MissingCountPerStage_Throws")]
     [TestCase(@"""item"": ""Slide""", @"""item"": ""Ledger""", TestName = "Parse_DuplicateShopItem_Throws")]
     public void Parse_BrokenHeistValues_Throws(string original, string broken)
     {
@@ -225,7 +237,7 @@ public class GameConfigTests
 
     [TestCase(@"""version"":2,", "", TestName = "Parse_MissingValue_Throws")]
     [TestCase(@"""version"":2,", @"""version"":0,", TestName = "Parse_ZeroVersion_Throws")]
-    [TestCase(@"{""id"":""donut"",""expandCost"":15,""seizeAntCount"":9,""cells"":20,""walkSeconds"":1},", "",
+    [TestCase(@"{""id"":""donut"",""expandCost"":25,""seizeAntCount"":5,""cells"":20,""walkSeconds"":1.6},", "",
         TestName = "Parse_MissingStage_Throws")]
     [TestCase(@"""cells"":20,", @"""cells"":""많이"",", TestName = "Parse_WrongType_Throws")]
     public void Parse_BrokenJson_Throws(string original, string broken)

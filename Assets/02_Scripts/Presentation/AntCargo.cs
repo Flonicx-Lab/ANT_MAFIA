@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 개미 한 마리가 입과 배낭에 실은 조각을 들고 있다가 구멍, 꿀단지개미, 미끄럼틀에 넘긴다.
+// 개미 한 마리가 입과 배낭에 실은 조각을 들고 있다가 구멍이나 꿀단지개미에 넘긴다.
 public class AntCargo
 {
     public const float BigSize = 2f;
@@ -86,12 +86,6 @@ public class AntCargo
         }
 
         receiver.Catch(mouth, Amount, _art, _luck);
-    }
-
-    public void PutOn(SlideView slide, Vector2 mouth)
-    {
-        Empty();
-        slide.Receive(mouth, _art);
     }
 
     // 행운을 문 개미는 화면에 한 마리만 있다. 금빛 조각 그림이 없는 장물은 금빛으로 보이지 않는다.

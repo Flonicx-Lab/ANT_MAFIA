@@ -4,9 +4,13 @@ using System.Linq;
 // 강화나 물건 하나가 바꾸는 수치를 지금 값과 산 뒤 값으로 잰다.
 public class EffectMeter
 {
+    private const double BagBiteCount = 2d;
+
     private readonly HeistGame _game;
     private readonly HeistPriceTable _prices;
     private readonly ColonyAnt _worker = new(ColonyAntKind.Worker, 0d);
+    private readonly ColonyAnt _soldier = new(ColonyAntKind.Soldier, 0d);
+    private readonly ColonyAnt _winged = new(ColonyAntKind.Winged, 0d);
 
     // 시간을 재는 기준으로, 달을 뺀 가장 뒤쪽 장물이다.
     public LootKind Loot => (LootKind)Math.Min((int)_game.UnlockedLoot, (int)LootKind.Car);
@@ -48,9 +52,12 @@ public class EffectMeter
             HeistPurchase.Jaw => stats.CalculateBiteSeconds(_worker, Spec),
             HeistPurchase.Crit => stats.CritChance,
             HeistPurchase.Mouth => stats.CalculateBiteAmount(_worker),
-            HeistPurchase.HoleWidth or HeistPurchase.HoneyPot => stats.CalculateHoleRate(false),
+            HeistPurchase.HoneyPot or HeistPurchase.HoneyPotTraining => stats.CalculateHoleRate(false),
+            HeistPurchase.HoleWidth => _game.Levels.GetCappedCount(HeistPurchase.HoleWidth),
+            HeistPurchase.SoldierTraining => stats.CalculateBiteAmount(_soldier),
+            HeistPurchase.WingedTraining => stats.CalculateBiteAmount(_winged),
             HeistPurchase.Walk => MeasureTripSeconds(),
-            HeistPurchase.Collector => (double)stats.CalculateCollectRate(_game.ReferenceAmount),
+            HeistPurchase.Collector or HeistPurchase.CollectorTraining => (double)stats.CalculateCollectRate(_game.ReferenceAmount),
             HeistPurchase.Errand => MeasureErrandSeconds(),
             HeistPurchase.Boss => stats.CalculateLiftStrength(_worker),
             _ => throw new ArgumentOutOfRangeException(nameof(purchase))
@@ -77,11 +84,12 @@ public class EffectMeter
 
         return item switch
         {
-            ShopItem.LeatherBag or ShopItem.SteelTeeth => stats.CalculateBiteAmount(_worker),
+            ShopItem.LeatherBag => stats.HasBag ? BagBiteCount : 1d,
+            ShopItem.SteelTeeth => stats.CalculateTeethPace(Spec.BiteSpots),
             ShopItem.WheelShoes => stats.CalculateReturnSeconds(_worker, Stage),
-            ShopItem.HoneyRoad => MeasureTripSeconds(),
-            ShopItem.SecondHole => stats.CalculateHoleRate(false),
-            ShopItem.Slide => _game.Market.GetCount(ShopItem.Slide) > 0 ? _prices.Tuning.SlideWalkRatio : 1d,
+            ShopItem.HoneyRoad => stats.CalculateRoadPace(_game.Ants.Count),
+            ShopItem.SecondHole => stats.UsesSecondHole(LootKind.Watermelon) ? _prices.Tuning.SecondHoleWalkRatio : 1d,
+            ShopItem.Slide => stats.CalculateLiftSeconds(Stage, Spec),
             _ => _game.Market.GetCount(item)
         };
     }
