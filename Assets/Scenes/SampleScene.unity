@@ -41302,14 +41302,14 @@ MonoBehaviour:
   _zoneSongs:
   - Clip: {fileID: 8300000, guid: c4205cd3b7f0e8b4cb6f02c4b03d2db5, type: 3}
     OverlapSeconds: 2.515
-  - Clip: {fileID: 0}
-    OverlapSeconds: 0
-  - Clip: {fileID: 0}
-    OverlapSeconds: 0
-  - Clip: {fileID: 0}
-    OverlapSeconds: 0
-  - Clip: {fileID: 0}
-    OverlapSeconds: 0
+  - Clip: {fileID: 8300000, guid: 13a19b78e7107af4bb8b12a78c0c5ba7, type: 3}
+    OverlapSeconds: 2.417
+  - Clip: {fileID: 8300000, guid: 239ad913742118946bcf46aed781b79a, type: 3}
+    OverlapSeconds: 2.433
+  - Clip: {fileID: 8300000, guid: 347f74ba178901b45a19921358d2234a, type: 3}
+    OverlapSeconds: 2.071
+  - Clip: {fileID: 8300000, guid: 06412d202a46d8347a6b5a14f61ebc64, type: 3}
+    OverlapSeconds: 2.078
   _clearClip: {fileID: 0}
   _beatSource: {fileID: 1829671794}
   _beatVolume: 0.4
@@ -44645,7 +44645,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: b7dae84a5806a824dbab98562167fe66, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
