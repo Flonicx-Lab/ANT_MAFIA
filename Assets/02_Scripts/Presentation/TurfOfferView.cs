@@ -77,8 +77,8 @@ public class TurfOfferView : MonoBehaviour
         _tributeCaption.color = _palette.Find(canPay ? UiColor.PaperInk : UiColor.LightText);
         _tributeLine.color = _palette.Find(canPay ? UiColor.PaperMoney : UiColor.LightText);
         _tributeLine.text = canPay
-            ? $"{cost.ToCostText()} · 싸움 없음"
-            : $"{cost.Subtract(game.Balance).ToCostText()} 모자람";
+            ? $"{cost.ToCostText()} · 전투 없음"
+            : $"{cost.Subtract(game.Balance).ToCostText()} 부족";
     }
 
     private void ShowAttack(HeistGame game)
@@ -92,9 +92,9 @@ public class TurfOfferView : MonoBehaviour
         _attackLine.text = failure switch
         {
             HeistFailure.None => DescribeFight(game.War),
-            HeistFailure.Recovering => $"회복 {Math.Ceiling(game.War.RecoveryRemainingSeconds)}초 남음",
+            HeistFailure.Recovering => $"회복 중 · {Math.Ceiling(game.War.RecoveryRemainingSeconds)}초",
             HeistFailure.NotEnoughAnts => "싸울 개미 없음",
-            _ => "싸우는 중"
+            _ => "전투 중"
         };
     }
 
@@ -102,12 +102,12 @@ public class TurfOfferView : MonoBehaviour
     {
         string odds = war.Odds switch
         {
-            FightOdds.Winning => "이긴다",
+            FightOdds.Winning => "승리 예상",
             FightOdds.Close => "접전",
-            _ => "진다"
+            _ => "패배 예상"
         };
 
-        return $"힘 {war.CrewStrength} 대 {war.OwnerStrength} · {odds}";
+        return $"{war.CrewStrength} 대 {war.OwnerStrength}\n{odds}";
     }
 
     private static void ShowButton(Button button, Image[] arts, bool isUsable, Color usableColor)

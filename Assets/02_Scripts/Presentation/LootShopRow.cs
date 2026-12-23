@@ -3,7 +3,7 @@ using UnityEngine;
 // 장물 하나를 열고 놓는 상점 줄이다.
 public class LootShopRow : MonoBehaviour
 {
-    public const string PlacingClosedText = "달 해금 후 놓기 불가";
+    public const string PlacingClosedText = "달 해금 후 배치 불가";
 
     private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차", "달", "치즈", "포도주병", "벌집", "현금 가방" };
 
@@ -95,13 +95,13 @@ public class LootShopRow : MonoBehaviour
         ShopRowContent content = new()
         {
             Name = s_lootNames[(int)_kind],
-            Detail = IsSide ? SideLootGuide.DescribeUse(_kind, _tuning) : $"다 팔면 ${_spec.Pieces * _spec.PiecePrice:#,##0.##}",
+            Detail = IsSide ? SideLootGuide.DescribeUse(_kind, _tuning) : $"총 판매가 ${_spec.Pieces * _spec.PiecePrice:#,##0.##}",
             Tip = IsSide ? SideLootGuide.DescribeEffect(_kind, _spec, _tuning) : DescribeCarry()
         };
 
         if (IsUnlocked && _kind == LootKind.Moon)
         {
-            content.PriceText = "해금됨";
+            content.PriceText = "보유 중";
             return content;
         }
 
@@ -113,7 +113,7 @@ public class LootShopRow : MonoBehaviour
     // 달은 진화를 만들지 않아 무게만 알린다.
     private string DescribeCarry()
     {
-        string weight = _spec.PieceWeightRatio > 1d ? "무거워 느림" : null;
+        string weight = _spec.PieceWeightRatio > 1d ? "이동 속도 감소" : null;
 
         if (_kind == LootKind.Moon)
         {
@@ -122,7 +122,7 @@ public class LootShopRow : MonoBehaviour
 
         // 진화 순서는 장물 순서와 같고 앞에 None이 하나 있다.
         string evolution = AntGuide.FindName((AntEvolution)((int)_kind + 1));
-        string reward = $"{_tuning.CarriesToEvolve}번 운반하면\n{evolution}";
+        string reward = $"운반 {_tuning.CarriesToEvolve}번\n{evolution}로 진화";
 
         return weight == null ? reward : $"{reward}\n{weight}";
     }
@@ -138,11 +138,11 @@ public class LootShopRow : MonoBehaviour
         content.IsAffordable = _game.CanPay(new Money(cost));
         bool isOnCredit = IsUnlocked && _game.CanPlaceOnCredit(_kind);
         content.IsAvailable = (content.IsAffordable || isOnCredit) && hasRoom && !isPlaced;
-        content.CountText = isOnCredit ? "외상" : IsUnlocked ? "놓기" : "해금";
+        content.CountText = isOnCredit ? "외상" : IsUnlocked ? "배치" : "해금";
 
         if (isPlaced || !hasRoom)
         {
-            content.CountText = isPlaced ? "놓임" : "자리 없음";
+            content.CountText = isPlaced ? "배치됨" : "빈자리 없음";
         }
     }
 

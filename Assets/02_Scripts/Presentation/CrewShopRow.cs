@@ -69,7 +69,7 @@ public class CrewShopRow : MonoBehaviour
 
         if (offer == HeistFailure.MaxReached)
         {
-            content.PriceText = "최대";
+            content.PriceText = "MAX";
             return content;
         }
 

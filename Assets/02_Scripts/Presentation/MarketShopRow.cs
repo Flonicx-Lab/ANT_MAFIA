@@ -68,7 +68,7 @@ public class MarketShopRow : MonoBehaviour
     {
         int maxCount = _prices.ShopItems.First(spec => spec.Item == item).MaxCount;
 
-        return maxCount > 1 ? $"{_game.Market.GetCount(item)}/{maxCount}" : "1회";
+        return maxCount > 1 ? $"{_game.Market.GetCount(item)}/{maxCount}" : "1회 한정";
     }
 
     private ShopRowContent CreateEmptyContent()

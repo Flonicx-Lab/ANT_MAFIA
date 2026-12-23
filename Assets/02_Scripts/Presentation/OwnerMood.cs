@@ -9,5 +9,8 @@ public enum OwnerMood
     AttackReady,
     Won,
     Lost,
-    Leaving
+    Leaving,
+    Pointed,
+    Pressed,
+    Pestered
 }

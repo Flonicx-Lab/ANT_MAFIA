@@ -195,6 +195,9 @@ public class BeatLiftView : MonoBehaviour
         return (view.RemainingSize.x * 0.5f) + (RingMargin * _zone.ViewRatio);
     }
 
+    // 가장 크게 그려질 때의 박자 원까지 다다르는 거리다.
+    public float FindRingReach(LootBiteView view) => FindRingRadius(view) * RingStartScale;
+
     private void StartJudging(Loot loot)
     {
         _loot = loot;

@@ -6,13 +6,19 @@ public class TrophyShelfView : MonoBehaviour
     private const float PopSeconds = 0.35f;
     private const float PopRatio = 0.5f;
 
+    public const string Tip = "전리품이다. 손대지 마라.";
+
     [SerializeField] private PassageView _passage;
+    [SerializeField] private ClickArea _area; // 전시대 전체다
+    [SerializeField] private Transform _top; // 풍선이 뜨는 곳이다
     [SerializeField] private Transform[] _trophies; // LootKind 순서다. 원점이 칸 바닥에 닿는 곳이다
 
     private float[] _ages;
     private HeistGame _game;
 
     public bool HasTrophy { get; private set; }
+    public ClickArea Area => _area;
+    public Transform Top => _top;
 
     public void Begin(HeistGame game)
     {

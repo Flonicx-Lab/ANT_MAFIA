@@ -44,7 +44,7 @@ public class CapoShopRow : MonoBehaviour
         _row.Show(new ShopRowContent
         {
             Name = "간부로 승진",
-            Detail = $"일개미 {_tuning.CapoMergeCount}마리",
+            Detail = $"일개미 {_tuning.CapoMergeCount}마리 합치기",
             Tip = AntGuide.DescribeCapo(_tuning),
             CountText = "승진",
             IsAvailable = true
