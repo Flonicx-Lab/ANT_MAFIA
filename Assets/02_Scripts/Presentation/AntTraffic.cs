@@ -25,6 +25,8 @@ public class AntTraffic
     private readonly Dictionary<ColonyAnt, HeistAntView> _viewsByAnt = new();
     private readonly List<HeistAntView> _turns = new();
     private readonly Dictionary<HeistAntView, int> _filesByAnt = new(); // 구멍 앞에서 선 갈래다
+    // 줄 끝보다 구멍에 가까운 곳에서 짐을 문 개미가 줄이 당겨 올 때까지 비켜서 기다리는 자리다
+    private readonly Dictionary<HeistAntView, Vector2> _asidesByAnt = new();
 
     public IReadOnlyList<HeistAntView> Ants => _ants;
     public HoleView FirstHole => _hole;
@@ -66,6 +68,7 @@ public class AntTraffic
         _ants.Remove(lost);
         _viewsByAnt.Remove(lost.Ant);
         _filesByAnt.Remove(lost);
+        _asidesByAnt.Remove(lost);
 
         return lost;
     }
@@ -192,17 +195,39 @@ public class AntTraffic
         if (file == HeadFile || (view.Hole.IsHeadFree && IsNext(view)))
         {
             _filesByAnt[view] = HeadFile;
+            _asidesByAnt.Remove(view);
             return view.Hole.HeadPoint;
         }
 
         // 땅이나 장물이 바뀌어 갈래가 짧아졌으면 다시 고른다.
-        if (file == NoFile || file >= places.FileCount || CountAhead(view, file) >= places.CountIn(file))
+        bool isJoining = file == NoFile;
+
+        if (isJoining || file >= places.FileCount || CountAhead(view, file) >= places.CountIn(file))
         {
             file = PickFile(view);
             _filesByAnt[view] = file;
         }
 
-        return places.Find(file, CountAhead(view, file));
+        Vector2 place = places.Find(file, CountAhead(view, file));
+
+        if (isJoining && IsLoaded(view.Ant) && IsFartherOut(view.Hole, place, view.Foot))
+        {
+            _asidesByAnt[view] = places.FindAside(view.Foot, _asidesByAnt.Values);
+        }
+
+        if (_asidesByAnt.TryGetValue(view, out Vector2 aside) && IsFartherOut(view.Hole, place, aside))
+        {
+            return aside;
+        }
+
+        _asidesByAnt.Remove(view);
+
+        return place;
+    }
+
+    private static bool IsFartherOut(HoleView hole, Vector2 point, Vector2 other)
+    {
+        return Vector2.Distance(point, hole.Center) > Vector2.Distance(other, hole.Center);
     }
 
     // 이번 프레임에 구멍에 놓을 차례대로 세운다. 같으면 먼저 온 개미가 앞이고, 짐이 없는 개미는 맨 뒤다.
@@ -250,6 +275,8 @@ public class AntTraffic
     private void LeaveFile(HeistAntView view)
     {
         bool isIdle = view.Ant.State is AntState.Returning or AntState.Waiting && view.Spot == null && !view.IsDropping;
+
+        _asidesByAnt.Remove(view);
 
         if (!isIdle || _filesByAnt.GetValueOrDefault(view, NoFile) == HeadFile)
         {

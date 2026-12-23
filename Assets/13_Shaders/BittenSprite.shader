@@ -9,6 +9,7 @@ Shader "AntMafia/BittenSprite"
         [PerRendererData] _Shade ("Shade", Range(0, 1)) = 0
         [PerRendererData] _InnerTex ("Inner Sprite", 2D) = "white" {}
         [PerRendererData] _Gold ("Gold", Range(0, 1)) = 0
+        [PerRendererData] _Flash ("Flash", Range(0, 1)) = 0
         _InnerTint ("Inner Tint", Color) = (0.74, 0.57, 0.47, 1)
     }
 
@@ -38,6 +39,7 @@ Shader "AntMafia/BittenSprite"
             SAMPLER(sampler_InnerTex);
             float _Shade;
             float _Gold;
+            float _Flash;
             half4 _InnerTint;
 
             struct Attributes
@@ -84,7 +86,9 @@ Shader "AntMafia/BittenSprite"
                 half rim = isOuter ? mask.g : mask.a;
                 color.rgb = lerp(color.rgb, color.rgb * _InnerTint.rgb, smoothstep(0.35, 0.65, rim));
                 color.rgb *= lerp(1.0, half3(0.35, 0.25, 0.2), _Shade);
-                return ApplySceneLight(color, input.lightUV);
+                color = ApplySceneLight(color, input.lightUV);
+                color.rgb = lerp(color.rgb, half3(1.0, 0.96, 0.8), _Flash * 0.65);
+                return color;
             }
             ENDHLSL
         }

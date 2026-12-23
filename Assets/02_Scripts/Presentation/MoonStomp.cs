@@ -1,8 +1,11 @@
 using UnityEngine;
 
-// 구멍에 걸린 달을 개미들이 뛰며 밟을 때, 그 순간 뛴 높이와 달이 잠긴 깊이를 셈한다.
+// 구멍에 걸린 달을 개미들이 뛰며 밟을 때, 그 순간 뛰는 자리와 달이 잠긴 깊이를 셈한다.
 public readonly struct MoonStomp
 {
+    public const int AntCount = 7; // 달 위에 올라 뛰는 개미의 수다
+    private const float JumpHeight = 0.9f;
+    private const float Spread = 0.7f; // 달 폭의 이만큼에 늘어선다
     private const float StompShare = 0.75f; // 밟는 동안이고, 나머지는 빠져 내려가는 동안이다
     private const float SinkRatio = 0.35f;
     // 밟을 때마다 달이 잠기는 깊이다. 마지막 값부터 저절로 빠진다.
@@ -45,4 +48,13 @@ public readonly struct MoonStomp
 
     // ratio는 밟아 넣기 전체에서 지난 비율이다.
     public MoonStomp(float ratio) => _ratio = ratio;
+
+    // 달의 윗면에 어깨를 맞대고 올라 함께 뛴다. half는 달의 폭과 높이의 절반이다.
+    public Vector2 FindPoint(int index, Vector2 center, Vector2 half)
+    {
+        float side = Mathf.Lerp(-Spread, Spread, index / (AntCount - 1f));
+        float top = half.y * Mathf.Sqrt(1f - (side * side));
+
+        return center + new Vector2(side * half.x, top + (JumpHeight * Hop));
+    }
 }

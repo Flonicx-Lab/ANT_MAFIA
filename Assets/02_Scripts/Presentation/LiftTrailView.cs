@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 통째로 들고 가는 장물의 발밑에서 이는 흙먼지와, 흔들려 떨어지는 부스러기를 보여 준다.
+// 통째로 들고 가거나 내려놓은 장물의 발밑에서 이는 흙먼지와, 흔들려 떨어지는 부스러기를 보여 준다.
 public class LiftTrailView : MonoBehaviour
 {
     private const float StepSeconds = 0.16f;
@@ -17,6 +17,14 @@ public class LiftTrailView : MonoBehaviour
     // 장물이 이번 프레임의 자리에 놓인 뒤에 부른다.
     public void Follow(IReadOnlyList<LootBiteView> loots, float deltaSeconds)
     {
+        foreach (LootBiteView loot in loots)
+        {
+            if (loot.Lift.HasSettled && !loot.IsInSky)
+            {
+                _dust.Show(loot.transform.position, loot.RemainingSize.x);
+            }
+        }
+
         _stepAge += deltaSeconds;
 
         if (_stepAge < StepSeconds)

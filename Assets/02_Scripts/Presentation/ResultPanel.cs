@@ -60,7 +60,8 @@ public class ResultPanel : MonoBehaviour
         _session = session;
     }
 
-    public void Show(IReadOnlyList<ColonyAnt> ants)
+    // 표적은 결산이 다 드러난 뒤부터 찍는다.
+    public void Show(IReadOnlyList<ColonyAnt> ants, float stampDelaySeconds)
     {
         // 두 번 열면 군단이 겹쳐 그려진다.
         if (_panel.activeSelf)
@@ -74,11 +75,11 @@ public class ResultPanel : MonoBehaviour
 
         _army.Show(ants);
         RefreshRecord();
-        StartCoroutine(StampTargetsRoutine());
+        StartCoroutine(StampTargetsRoutine(stampDelaySeconds));
     }
 
     // 게임 시간이 멈춰 있어도 찍히도록 실제 시간으로 기다린다.
-    private IEnumerator StampTargetsRoutine()
+    private IEnumerator StampTargetsRoutine(float delaySeconds)
     {
         var interval = new WaitForSecondsRealtime(StampIntervalSeconds);
 
@@ -86,6 +87,8 @@ public class ResultPanel : MonoBehaviour
         {
             stamp.SetActive(false);
         }
+
+        yield return new WaitForSecondsRealtime(delaySeconds);
 
         foreach (GameObject stamp in _targetStamps)
         {

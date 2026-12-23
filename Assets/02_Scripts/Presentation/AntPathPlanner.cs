@@ -111,7 +111,8 @@ public class AntPathPlanner
 
         LeaveBridge(from, null);
 
-        if (isRightSlot && !spot.IsInSky)
+        // 갈 곳도 장물 오른쪽이면 왼쪽으로 돌아 나올 까닭이 없다.
+        if (isRightSlot && !spot.IsInSky && (ant.Ant.IsBoundForSlide || goal.x < spot.transform.position.x))
         {
             _route.AddFrontDetour(spot.transform.position, spot.WholeHalfWidth, false);
         }

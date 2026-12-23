@@ -37,7 +37,7 @@ public class Loot
     private double _grantedSeconds;
     private int _capoCount;
 
-    // 플레이어가 훔치라고 눌렀다. 드는 도중에 저장해도 명령이 남게 들기 시작해도 지우지 않는다.
+    // 플레이어가 훔치라고 눌렀다. 드는 도중에 저장해도 명령이 남게 들기 시작해도 지우지 않고, 내려놓을 때만 지운다.
     public bool IsMarked { get; private set; }
 
     // 땅에 놓인 자리다. 화면이 정해 주기 전에는 자리 번호만큼 늘어선 것으로 본다.
@@ -122,6 +122,17 @@ public class Loot
         StartLift(seconds);
         IsBeatLift = true;
         _grantedSeconds = leadSeconds;
+    }
+
+    // 남은 조각은 그대로다. 눌러 둔 것도 풀려, 다시 들려면 다시 눌러야 한다.
+    public void PutDown()
+    {
+        IsBeingLifted = false;
+        IsBeatLift = false;
+        IsMarked = false;
+        LiftableSeconds = 0d;
+        StepSeconds = 0d;
+        _grantedSeconds = 0d;
     }
 
     public void Grant(double seconds) => _grantedSeconds += seconds;

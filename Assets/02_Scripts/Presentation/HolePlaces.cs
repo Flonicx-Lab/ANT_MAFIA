@@ -7,6 +7,8 @@ public class HolePlaces
     private const int Capacity = 48; // 일개미, 장수개미, 날개개미를 모두 산 수다
     private const int ArcStartDegrees = -8;
     private const int ArcEndDegrees = 188;
+    private const int AsideDegrees = 90;
+    private const int AsideStepDegrees = 5;
     private const float FarthestRing = 16f;
     private const float RingStep = 0.1f;
     // 아래는 모두 개미 발 사이의 거리다. 몸통이 겹치지 않는 값이다.
@@ -52,6 +54,30 @@ public class HolePlaces
 
     // 0번이 구멍에 가장 가깝다. 같은 갈래에서는 번호가 줄면 늘 구멍 쪽으로 나아간다.
     public Vector2 Find(int file, int row) => _files[file][Mathf.Min(row, _files[file].Count - 1)];
+
+    // 구멍까지의 거리를 지키며 옆으로 비켜설 가장 가까운 빈 땅이다. 없으면 선 자리다.
+    public Vector2 FindAside(Vector2 from, IReadOnlyCollection<Vector2> takenPoints)
+    {
+        Vector2 offset = from - _hole.Center;
+
+        for (int degrees = 0; degrees <= AsideDegrees; degrees += AsideStepDegrees)
+        {
+            Vector2 left = _hole.Center + (Vector2)(Quaternion.Euler(0f, 0f, degrees) * offset);
+            Vector2 right = _hole.Center + (Vector2)(Quaternion.Euler(0f, 0f, -degrees) * offset);
+
+            if (IsAsideOpen(left, takenPoints))
+            {
+                return left;
+            }
+
+            if (IsAsideOpen(right, takenPoints))
+            {
+                return right;
+            }
+        }
+
+        return from;
+    }
 
     // 무리는 장물 자리를 덮지 않는다.
     public void Avoid(IReadOnlyList<LootBiteView> loots)
@@ -176,7 +202,26 @@ public class HolePlaces
         return Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < height;
     }
 
+    private bool IsAsideOpen(Vector2 point, IReadOnlyCollection<Vector2> takenPoints)
+    {
+        foreach (Vector2 taken in takenPoints)
+        {
+            if (IsWithin(taken - point, SlotWidth, SlotHeight))
+            {
+                return false;
+            }
+        }
+
+        return IsGroundOpen(point);
+    }
+
     private bool IsOpen(Vector2 point)
+    {
+        return !_files.Exists(places => places.Exists(place => IsWithin(place - point, SlotWidth, SlotHeight)))
+            && IsGroundOpen(point);
+    }
+
+    private bool IsGroundOpen(Vector2 point)
     {
         if (point.x < _standArea.xMin + EdgeMargin || point.x > _standArea.xMax || point.y > _standArea.yMax)
         {
@@ -190,11 +235,6 @@ public class HolePlaces
 
         // 놓는 자리는 비워 둔다.
         if (IsWithin(_hole.HeadPoint - point, SlotWidth, SlotHeight))
-        {
-            return false;
-        }
-
-        if (_files.Exists(places => places.Exists(place => IsWithin(place - point, SlotWidth, SlotHeight))))
         {
             return false;
         }

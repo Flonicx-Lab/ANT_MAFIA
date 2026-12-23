@@ -4762,6 +4762,7 @@ GameObject:
   m_Component:
   - component: {fileID: 220801679}
   - component: {fileID: 220801680}
+  - component: {fileID: 220801681}
   m_Layer: 0
   m_Name: Passage
   m_TagString: Untagged
@@ -4808,6 +4809,23 @@ MonoBehaviour:
   _receiverHalfHeight: 0.42
   _merchant: {fileID: 997990002}
   _dust: {fileID: 1937860441}
+--- !u!114 &220801681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 220801678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cc4ba8c8f4e45345a9cfcaf64d21566, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HoleGulpView
+  _passage: {fileID: 220801680}
+  _hole: {fileID: 478185088}
+  _crumbs: {fileID: 1003136305}
+  _zone: {fileID: 1645605407}
+  _soilColor: {r: 0.45, g: 0.27, b: 0.17, a: 1}
 --- !u!1 &228034641
 GameObject:
   m_ObjectHideFlags: 0
@@ -19013,6 +19031,119 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1535777877}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &828127229
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 828127233}
+  - component: {fileID: 828127232}
+  - component: {fileID: 828127231}
+  - component: {fileID: 828127230}
+  m_Layer: 5
+  m_Name: MoneyCurtain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &828127230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828127229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 091cbcf8ce13e3543aea100f0e521570, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MoneyCurtainView
+  _camera: {fileID: 519420031}
+  _hole: {fileID: 478185089}
+  _area: {fileID: 828127233}
+  _shade: {fileID: 1330500191}
+  _coverArts:
+  - {fileID: 21300000, guid: 07fdde892b7be147c9d1bf6693865ae4, type: 3}
+  - {fileID: 21300000, guid: fe3196ebdb70be45a78a87df3f350012, type: 3}
+  - {fileID: 21300000, guid: 07fdde892b7be147c9d1bf6693865ae4, type: 3}
+  - {fileID: 21300000, guid: fe3196ebdb70be45a78a87df3f350012, type: 3}
+  - {fileID: 21300000, guid: 5c4a57b5f987d582c9fc971b5777755b, type: 3}
+  _sparkArts:
+  - {fileID: 21300000, guid: 4aefa58988f946543aa663f4b89c26f4, type: 3}
+  - {fileID: 21300000, guid: 07fdde892b7be147c9d1bf6693865ae4, type: 3}
+  - {fileID: 21300000, guid: 0eea3dc7ec84bdd4192830c379b36c68, type: 3}
+  - {fileID: 21300000, guid: fe3196ebdb70be45a78a87df3f350012, type: 3}
+  - {fileID: 21300000, guid: 5c4a57b5f987d582c9fc971b5777755b, type: 3}
+--- !u!114 &828127231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828127229}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
+  m_UiScaleMode: 1
+  m_ReferencePixelsPerUnit: 100
+  m_ScaleFactor: 1
+  m_ReferenceResolution: {x: 1920, y: 1080}
+  m_ScreenMatchMode: 0
+  m_MatchWidthOrHeight: 0.5
+  m_PhysicalUnit: 3
+  m_FallbackScreenDPI: 96
+  m_DefaultSpriteDPI: 96
+  m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 0
+--- !u!223 &828127232
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828127229}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 11
+  m_TargetDisplay: 0
+--- !u!224 &828127233
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 828127229}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1330500193}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
 --- !u!1 &833714721
 GameObject:
   m_ObjectHideFlags: 0
@@ -24367,6 +24498,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SkillEffectView
   _coins: {fileID: 109165599}
+  _income: {fileID: 1886620182}
   _parachuteAnt: {fileID: 21300000, guid: c4eb817082d56da41b05268813f6d3a8, type: 3}
   _piece: {fileID: 21300000, guid: 08fb990082f7b9a42a5aa121238cd86a, type: 3}
   _shockRing: {fileID: 21300000, guid: 40ef23cacbd3d4d4d8c4f17ca1c545c0, type: 3}
@@ -26771,6 +26903,7 @@ MonoBehaviour:
   _honeyPotPrefab: {fileID: 6259566348377307679, guid: 57f9fc40aa73c5f4ea4c4239e06329f7, type: 3}
   _hole: {fileID: 478185088}
   _coins: {fileID: 109165599}
+  _income: {fileID: 1886620182}
 --- !u!4 &1120607506
 Transform:
   m_ObjectHideFlags: 0
@@ -30850,6 +30983,81 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1535777877}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1330500190
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1330500193}
+  - component: {fileID: 1330500192}
+  - component: {fileID: 1330500191}
+  m_Layer: 5
+  m_Name: Shade
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1330500191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1330500190}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.13, g: 0.07, b: 0.05, a: 0}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1330500192
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1330500190}
+  m_CullTransparentMesh: 1
+--- !u!224 &1330500193
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1330500190}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 828127233}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1346981732
 GameObject:
   m_ObjectHideFlags: 0
@@ -41416,6 +41624,7 @@ MonoBehaviour:
   _ownerCry: {fileID: 87410057}
   _aura: {fileID: 1129031709}
   _liftTrail: {fileID: 386998477}
+  _curtain: {fileID: 828127230}
 --- !u!4 &1829671790
 Transform:
   m_ObjectHideFlags: 0
@@ -43555,6 +43764,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1898176116317292253, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
   m_PrefabInstance: {fileID: 1886620179}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1886620182 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7639925519947150830, guid: 4cee1f29e45c5c140a807f2fd9b6a204, type: 3}
+  m_PrefabInstance: {fileID: 1886620179}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26a49866ced187544a68bef4d34eba61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IncomeLineView
 --- !u!1 &1888853923
 GameObject:
   m_ObjectHideFlags: 0
@@ -50019,3 +50239,4 @@ SceneRoots:
   - {fileID: 853048126}
   - {fileID: 623508086}
   - {fileID: 1829671790}
+  - {fileID: 828127233}

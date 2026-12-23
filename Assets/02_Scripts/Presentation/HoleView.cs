@@ -91,9 +91,6 @@ public class HoleView : MonoBehaviour
     // 통로에서 받침으로 떨어지는 중인 돈이다.
     public decimal FallingAmount => _passage.FallingAmount;
 
-    // 장물의 처진 끝이 들어서는 곳이다.
-    public Vector2 EntryPoint => Center + (new Vector2(0.15f, -0.1f) * _sizeRatio);
-
     // 땅에서 차지하는 자리다.
     public Rect Area => new(Center - (s_rimRadius * _sizeRatio), s_rimRadius * (_sizeRatio * 2f));
 
@@ -101,6 +98,9 @@ public class HoleView : MonoBehaviour
 
     public Vector2 Center => transform.position;
     public float SizeRatio => _sizeRatio;
+
+    // 가장자리가 눌려 납작해진 정도다. 음수면 위로 솟는다.
+    public float Squash { private get; set; }
 
     private void Awake()
     {
@@ -249,8 +249,11 @@ public class HoleView : MonoBehaviour
     // 들고 온 장물을 기울이는 자리다. 넓은 장물일수록 구멍에서 떨어져 선다.
     public Vector2 FindTipPoint(float lootWidth) => Center + new Vector2((RimGap * _sizeRatio) + (lootWidth * 0.3f), -0.12f);
 
-    // 그 두께의 장물이 앞 테두리 아래로 완전히 사라지는 자리다.
-    public Vector2 FindSunkPoint(float lootHeight) => EntryPoint + (Vector2.down * ((FrontRimDepth * _sizeRatio) + lootHeight));
+    // 높이의 절반이 그만큼인 장물이 앞 테두리 아래로 완전히 사라지는 가운데 자리다.
+    public Vector2 FindSunkPoint(float halfHeight)
+    {
+        return Center + (Vector2.down * (((FrontRimDepth + WidenRatio) * _sizeRatio) + halfHeight));
+    }
 
     // 부르는 동안 벌어지고, 부르지 않으면 돌아온다.
     public void Widen() => _isWidening = true;
@@ -294,7 +297,9 @@ public class HoleView : MonoBehaviour
 
         for (int i = 0; i < _openingParts.Length; i++)
         {
-            _openingParts[i].localScale = _openingScales[i] * (1f + (WidenRatio * Mathf.SmoothStep(0f, 1f, _widenRatio)));
+            float widened = 1f + (WidenRatio * Mathf.SmoothStep(0f, 1f, _widenRatio));
+            Vector3 pressed = new(widened * (1f + (Squash * 0.4f)), widened * (1f - Squash), 1f);
+            _openingParts[i].localScale = Vector3.Scale(_openingScales[i], pressed);
         }
     }
 

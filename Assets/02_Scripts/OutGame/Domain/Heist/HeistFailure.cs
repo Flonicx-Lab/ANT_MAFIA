@@ -14,6 +14,5 @@ public enum HeistFailure
     NotEnoughAnts,
     AlreadyPlaced,
     Fighting,
-    Recovering,
-    KeepingBeat
+    Recovering
 }

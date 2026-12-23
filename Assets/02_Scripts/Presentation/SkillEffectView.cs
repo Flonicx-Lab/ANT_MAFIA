@@ -16,6 +16,7 @@ public class SkillEffectView : MonoBehaviour
     private const float HoleWidth = 1.3f;
 
     [SerializeField] private CoinFieldView _coins;
+    [SerializeField] private IncomeLineView _income;
     [SerializeField] private Sprite _parachuteAnt;
     [SerializeField] private Sprite _piece;
     [SerializeField] private Sprite _shockRing;
@@ -101,7 +102,7 @@ public class SkillEffectView : MonoBehaviour
     {
         _coins.RequestSweep();
         CardKind kind = _game.Cards.Loadout.Has(CardKind.MoneyWhirl) ? CardKind.MoneyWhirl : CardKind.Broom;
-        _coins.Amounts.ShowSource(PickupAmountView.CardSource, CardGuide.FindName(kind), _hole.position.x, received);
+        _income.Add(CardGuide.FindName(kind), received);
     }
 
     private void OnSkillsSynergyActivated(SynergyKind kind)
