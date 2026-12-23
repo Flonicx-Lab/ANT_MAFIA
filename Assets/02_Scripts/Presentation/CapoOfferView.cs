@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -9,7 +8,6 @@ public class CapoOfferView : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private Button _button;
     [SerializeField] private OfferButtonView _offer; // 스스로 다시 켜야 하므로 이 아래만 끄고 켠다
-    [SerializeField] private TMP_Text _titleLabel;
     [SerializeField] private TurfOfferView _turfOffer;
     [SerializeField] private HideoutTipView _tip;
 
@@ -41,8 +39,8 @@ public class CapoOfferView : MonoBehaviour
     public void Begin(HeistGame game, HeistTuning tuning)
     {
         _game = game;
-        _titleLabel.text = $"일개미 {tuning.CapoMergeCount}마리 합치기";
-        _tipText = HideoutTipView.Compose(AntGuide.CapoName, AntGuide.DescribeCapo(tuning));
+        string cost = $"일개미 {tuning.CapoMergeCount}마리가 간부 1마리로";
+        _tipText = HideoutTipView.Compose(AntGuide.CapoName, $"{cost}\n{AntGuide.DescribeCapo(tuning)}");
         _offer.Hide();
         Refresh();
     }

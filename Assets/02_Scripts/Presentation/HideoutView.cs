@@ -212,11 +212,11 @@ public class HideoutView : MonoBehaviour
     {
         if (_game.StageIndex == 0)
         {
-            return "구역을 차지하면 상납금이 들어온다";
+            return "구역을 차지하면 상납금 시작";
         }
 
-        return $"차지한 구역이 {_prices.Tuning.TributePeriodSeconds:0}초마다 상납금을 바친다\n"
-            + $"넣어 둔 상납금에는 그때마다 이자가 {_prices.Tuning.SafeInterestRatio * PercentScale:0.#}% 붙는다\n누르면 모두 꺼낸다";
+        return $"{_prices.Tuning.TributePeriodSeconds:0}초마다 차지한 구역의 상납금\n"
+            + $"금고에 남긴 상납금의 이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%\n클릭: 모두 꺼내기";
     }
 
     private string DescribeStaff(HeistPurchase staff)
@@ -233,7 +233,7 @@ public class HideoutView : MonoBehaviour
             string order = _game.ErrandLoot.HasValue ? LootShopRow.FindName(_game.ErrandLoot.Value) : RestingText;
             job += _game.IsPlacingClosed
                 ? $"\n{LootShopRow.PlacingClosedText}"
-                : $"\n지금은 {order}. 누르면 바뀐다";
+                : $"\n현재: {order}\n클릭: 다른 장물로";
         }
 
         return HideoutTipView.Compose(AntGuide.FindName(staff), job);
