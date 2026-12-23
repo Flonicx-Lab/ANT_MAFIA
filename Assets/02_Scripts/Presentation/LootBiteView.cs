@@ -278,7 +278,7 @@ public class LootBiteView : MonoBehaviour
         _pushSpeed += ((gap * PushStiffness) - (_pushSpeed * PushDamping)) * deltaSeconds;
         _pushed = Mathf.Clamp(_pushed + (_pushSpeed * deltaSeconds), -LongestPush, LongestPush);
 
-        if (IsLanded && !Loot.IsBeingLifted)
+        if (IsLanded && !Loot.IsBeingLifted && !_lift.IsCarried)
         {
             _art.transform.parent.SetLocalPositionAndRotation(
                 new Vector3(_pushed, _mark.RestlessHeight, 0f), Quaternion.Euler(0f, 0f, _mark.RestlessTilt));

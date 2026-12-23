@@ -38,6 +38,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private OwnerCryView _ownerCry;
     [SerializeField] private LootAuraView _aura;
     [SerializeField] private LiftTrailView _liftTrail;
+    [SerializeField] private MoneyCurtainView _curtain;
 
     private readonly List<LootBiteView> _lootViews = new();
     private AntTraffic _traffic;
@@ -58,7 +59,7 @@ public class HeistScreen : MonoBehaviour
     {
         _saver.StatusChanged += OnSaverStatusChanged;
         _saver.FinishedRunSaved += OnSaverFinishedRunSaved;
-        _coins.FinalBundlePicked += OnCoinsFinalBundlePicked;
+        _coins.MoonPaid += OnCoinsMoonPaid;
     }
 
     private void Update()
@@ -106,8 +107,8 @@ public class HeistScreen : MonoBehaviour
         RemoveGoneLoots();
         _aura.Follow(_lootViews, Time.deltaTime);
         _liftTrail.Follow(_lootViews, Time.deltaTime);
-        _stealCall.Follow(_lootViews);
         LootBiteView beatLoot = _game.BeatLoot == null ? null : FindView(_game.BeatLoot);
+        _stealCall.Follow(_lootViews, _beat.IsCueing ? beatLoot : null);
         LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
         _zone.KeepPressable(pressable);
         _upgradeCall.Follow(pressable != null, Time.deltaTime);
@@ -122,7 +123,7 @@ public class HeistScreen : MonoBehaviour
     {
         _saver.StatusChanged -= OnSaverStatusChanged;
         _saver.FinishedRunSaved -= OnSaverFinishedRunSaved;
-        _coins.FinalBundlePicked -= OnCoinsFinalBundlePicked;
+        _coins.MoonPaid -= OnCoinsMoonPaid;
     }
 
     // 저장하지 않는 새 판이다. 로그인 없는 플레이 확인이 부른다.
@@ -152,7 +153,7 @@ public class HeistScreen : MonoBehaviour
         if (game.IsFinished)
         {
             _finisher.Finish();
-            ShowResult();
+            ShowResult(0f);
         }
     }
 
@@ -170,7 +171,7 @@ public class HeistScreen : MonoBehaviour
         gameObject.SetActive(true);
         _zone.Begin(_game, prices);
         _ownerCry.Begin(game);
-        _stealCall.Begin(game);
+        _stealCall.Begin(game, _beat);
         _aura.Begin(game, prices.Tuning);
         _upgradeCall.Begin(game);
         _helpers.Begin(game);
@@ -206,17 +207,22 @@ public class HeistScreen : MonoBehaviour
 
     private void OnSaverFinishedRunSaved() => _finisher.Finish();
 
-    private void OnCoinsFinalBundlePicked() => ShowResult();
+    // 돈이 터지기 시작하면 멈춤 창이 그 위에 열리지 않게 먼저 치운다.
+    private void OnCoinsMoonPaid()
+    {
+        _pause.gameObject.SetActive(false);
+        _curtain.Burst(() => ShowResult(MoneyCurtainView.SweepSeconds));
+    }
 
     // 상점, 가격표, 카드 칸, 멈춤 단추, 개미 설명은 결산보다 앞에 그려지므로 함께 치운다. 저장 실패 알림은 남긴다.
-    private void ShowResult()
+    private void ShowResult(float stampDelaySeconds)
     {
         _shopPanel.gameObject.SetActive(false);
         _priceTags.SetActive(false);
         _cards.HideSlots();
         _pause.gameObject.SetActive(false);
         _antTip.enabled = false;
-        _result.Show(_game.Ants);
+        _result.Show(_game.Ants, stampDelaySeconds);
     }
 
     // 박자를 맞추는 장물은 누르는 것이 박자다. 달은 깃발 없이 바로 든다.

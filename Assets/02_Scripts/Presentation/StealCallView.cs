@@ -6,23 +6,27 @@ public class StealCallView : MonoBehaviour
 {
     private const string FirstText = "눌러서 통째로";
     private const string CallText = "통째로 훔쳐라!";
-    private const string BeatText = "원이 겹칠 때 눌러라";
-    private const double LastBeatSeconds = 0.74d; // 마지막 박자를 맞추면 드는 시간이 이보다 적게 남는다
+    private const string BeatText = "클릭!";
     private const float CloseUpSeconds = 2.6f;
     private const float ZoomSeconds = 0.45f;
+    private const float MoonZoomSeconds = 0.8f; // 멀리 있는 달까지는 천천히 다가간다
     private const float SlowPace = 0.35f;
     private const float RadiusRatio = 0.6f;
+    private const float RingGap = 0.2f; // 글이 박자 원에 닿지 않게 한다
 
     [SerializeField] private ZoneView _zone;
     [SerializeField] private CallView _call;
     [SerializeField] private GroundDustView _dust;
 
     private HeistGame _game;
+    private BeatLiftView _beat;
     private LootBiteView _target;
+    private LootBiteView _focused;
     private Vector2 _focus;
     private float _age;
     private float _closeUpRatio;
     private bool _isSlow;
+    private bool _isMoon; // 지금 다가간 것이 달이다. 돌아올 때까지 바뀌지 않는다
 
     // 지금 부르는 장물이다. 없으면 null이다.
     public LootBiteView Target => _target;
@@ -47,15 +51,17 @@ public class StealCallView : MonoBehaviour
     private void OnDisable() => ApplySlow(false);
 
     // 느린 화면에서 멈춤 창으로 나갔다 오면 멈춤 창이 느린 빠르기를 되돌려 놓을 수 있어, 새 판은 늘 제 빠르기로 연다.
-    public void Begin(HeistGame game)
+    public void Begin(HeistGame game, BeatLiftView beat)
     {
         _game = game;
+        _beat = beat;
         _isSlow = false;
         Time.timeScale = 1f;
     }
 
     // 멈춤 창이나 카드가 게임을 멈춘 동안에는 부르지 않는다. 멈춤을 이 느린 화면이 풀지 않게 한다.
-    public void Follow(IReadOnlyList<LootBiteView> loots)
+    // cued는 지금 박자를 누를 때가 된 장물이고, 없으면 null이다.
+    public void Follow(IReadOnlyList<LootBiteView> loots, LootBiteView cued)
     {
         LootBiteView target = FindTarget(loots);
 
@@ -70,58 +76,50 @@ public class StealCallView : MonoBehaviour
         bool isCloseUp = _target != null && _age < CloseUpSeconds;
         ApplySlow(isCloseUp && IsFirst);
 
-        ShowCall(_target == null ? FindFirstBeat(loots) : _target);
+        ShowCall(cued);
 
         MoveCamera(isCloseUp);
     }
 
-    // 처음 드는 동안에는 언제 누르는지까지 손으로 가리킨다.
-    private void ShowCall(LootBiteView loot)
+    // 처음 드는 동안 두 원이 겹치면 누르라는 한 단어만 띄운다.
+    private void ShowCall(LootBiteView cued)
     {
-        if (loot == null)
+        if (_target != null)
+        {
+            string text = IsFirst ? FirstText : CallText;
+            _call.Show(_target.RemainingCenter, _target.RemainingSize * RadiusRatio, text, IsFirst);
+        }
+        else if (cued != null && IsFirst)
+        {
+            _call.Show(cued.RemainingCenter, Vector2.one * (_beat.FindRingRadius(cued) + RingGap), BeatText, false);
+        }
+        else
         {
             _call.Hide();
-            return;
         }
-
-        string firstText = _target == null ? BeatText : FirstText;
-        _focus = loot.RemainingCenter;
-        _call.Show(_focus, loot.RemainingSize * RadiusRatio, IsFirst ? firstText : CallText, IsFirst);
     }
 
-    private LootBiteView FindFirstBeat(IReadOnlyList<LootBiteView> loots)
+    // 판이 끝나거나 주인과 볼일을 보는 동안은 눌러도 들리지 않고, 달을 드는 동안은 화면이 달을 따라가므로 부르지 않는다.
+    private bool IsWaiting(LootBiteView view)
     {
-        if (_game.BeatLoot == null || !IsFirst || _game.BeatLoot.LiftRemainingSeconds < LastBeatSeconds)
-        {
-            return null;
-        }
+        Loot loot = view.Loot;
+        bool isOnGround = !loot.IsBeingLifted && !view.Lift.IsCarried; // 내려놓은 장물은 제자리에 닿은 뒤에 부른다
 
-        foreach (LootBiteView loot in loots)
-        {
-            if (loot.Loot == _game.BeatLoot)
-            {
-                return loot;
-            }
-        }
-
-        return null;
+        return !_zone.IsOwnerBusy && _game.BeatLoot?.Kind != LootKind.Moon
+            && (loot.IsTreasure || loot.Kind == LootKind.Moon) && loot.IsKept && isOnGround && !loot.IsMarked;
     }
-
-    // 판이 끝나면 눌러도 들리지 않고, 달을 드는 동안은 화면이 달을 따라가므로 부르지 않는다.
-    private bool IsWaiting(Loot loot) => !_game.IsFinished && _game.BeatLoot?.Kind != LootKind.Moon
-        && (loot.IsTreasure || loot.Kind == LootKind.Moon) && loot.IsKept && !loot.IsBeingLifted && !loot.IsMarked;
 
     // 둘이 함께 기다리면 먼저 부르던 것을 끝까지 부른다.
     private LootBiteView FindTarget(IReadOnlyList<LootBiteView> loots)
     {
-        if (_target != null && IsWaiting(_target.Loot))
+        if (_target != null && IsWaiting(_target))
         {
             return _target;
         }
 
         foreach (LootBiteView loot in loots)
         {
-            if (IsWaiting(loot.Loot))
+            if (IsWaiting(loot))
             {
                 return loot;
             }
@@ -141,15 +139,24 @@ public class StealCallView : MonoBehaviour
 
     private void MoveCamera(bool isCloseUp)
     {
-        float goal = isCloseUp ? 1f : 0f;
+        // 다가간 채로 볼 곳이 바뀌면 먼저 물러난 뒤 다시 다가가, 화면이 건너뛰지 않는다.
+        if (_closeUpRatio == 0f && _target != null)
+        {
+            _focused = _target;
+            _focus = _target.RemainingCenter;
+            _isMoon = _target.Loot.Kind == LootKind.Moon;
+        }
+
+        float goal = isCloseUp && _focused == _target ? 1f : 0f;
 
         if (Mathf.Approximately(_closeUpRatio, goal))
         {
             return;
         }
 
-        _closeUpRatio = Mathf.MoveTowards(_closeUpRatio, goal, Time.unscaledDeltaTime / ZoomSeconds);
-        _zone.CloseUp(_focus, Mathf.SmoothStep(0f, 1f, _closeUpRatio));
+        float seconds = _isMoon ? MoonZoomSeconds : ZoomSeconds;
+        _closeUpRatio = Mathf.MoveTowards(_closeUpRatio, goal, Time.unscaledDeltaTime / seconds);
+        _zone.CloseUp(_focus, Mathf.SmoothStep(0f, 1f, _closeUpRatio), _isMoon);
     }
 
     private void ApplySlow(bool isSlow)

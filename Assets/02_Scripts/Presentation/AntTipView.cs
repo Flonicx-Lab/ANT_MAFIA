@@ -68,6 +68,12 @@ public class AntTipView : MonoBehaviour
         Vector2 screenPoint = pointer.position.ReadValue();
         FollowRest(screenPoint);
 
+        // 장물을 누른 손은 읽으려는 것이 아니다. 마우스를 옮긴 뒤부터 다시 센다.
+        if (pointer.press.isPressed)
+        {
+            _restSeconds = float.NegativeInfinity;
+        }
+
         // 가리키던 개미를 잃으면 풍선만 남지 않게 거둔다.
         if (_shown == null)
         {
