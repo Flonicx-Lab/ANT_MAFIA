@@ -40,5 +40,12 @@ public enum SoundCue
     LandWine,
     LandHive,
     LandCashBag,
-    Promote
+    Promote,
+
+    // 여기부터는 Henchman 순서다.
+    MoonFly,
+    MoonMantis,
+    MoonRoach,
+    MoonStag,
+    CrewBow
 }

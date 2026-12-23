@@ -14811,6 +14811,41 @@ MonoBehaviour:
     IsVaried: 0
     DuckRatio: 0
     OwnSource: {fileID: 0}
+  - Name: SFX_MoonFly
+    Clip: {fileID: 8300000, guid: 86242cbafdc5c3f4689f43cfc8508173, type: 3}
+    Volume: 0.35
+    GapSeconds: 0.1
+    IsVaried: 0
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
+  - Name: SFX_MoonMantis
+    Clip: {fileID: 8300000, guid: 845cdfce14a3eff488a7098c4e09d17b, type: 3}
+    Volume: 0.6
+    GapSeconds: 0.1
+    IsVaried: 0
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
+  - Name: SFX_MoonRoach
+    Clip: {fileID: 8300000, guid: 7ba6fbc4a8af93340a0d2d28af8eee64, type: 3}
+    Volume: 0.4
+    GapSeconds: 0.1
+    IsVaried: 0
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
+  - Name: SFX_MoonStag
+    Clip: {fileID: 8300000, guid: ce52ddc767223a648a54f435a38d0a77, type: 3}
+    Volume: 0.6
+    GapSeconds: 0.1
+    IsVaried: 0
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
+  - Name: SFX_CrewBow
+    Clip: {fileID: 8300000, guid: 8606f9d04203f31419cd45ac428f2e73, type: 3}
+    Volume: 0.7
+    GapSeconds: 0.1
+    IsVaried: 0
+    DuckRatio: 0
+    OwnSource: {fileID: 0}
 --- !u!4 &574612113
 Transform:
   m_ObjectHideFlags: 0
@@ -16094,6 +16129,7 @@ GameObject:
   - component: {fileID: 623508082}
   - component: {fileID: 623508087}
   - component: {fileID: 623508088}
+  - component: {fileID: 623508089}
   m_Layer: 0
   m_Name: ResultPanel
   m_TagString: Untagged
@@ -16116,6 +16152,7 @@ MonoBehaviour:
   _finisher: {fileID: 623508087}
   _panel: {fileID: 1297295816}
   _army: {fileID: 623508088}
+  _henchmen: {fileID: 623508089}
   _targetStamps:
   - {fileID: 1382509872}
   - {fileID: 2042996022}
@@ -16245,6 +16282,24 @@ MonoBehaviour:
   - {fileID: 7530809565442610140, guid: 2ba8443e6e41a4b4fbe1410c1ff169d6, type: 3}
   _firstSlot: {fileID: 773396684}
   _armySlot: {fileID: 1826993440}
+  _henchmen: {fileID: 623508089}
+--- !u!114 &623508089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 623508081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f33f5aa16e9fdf04881a68f91e011d43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArmyBowView
+  _views:
+  - {fileID: 2047801271}
+  - {fileID: 643988165}
+  - {fileID: 181927153}
+  - {fileID: 1982365355}
 --- !u!1 &624492105
 GameObject:
   m_ObjectHideFlags: 0

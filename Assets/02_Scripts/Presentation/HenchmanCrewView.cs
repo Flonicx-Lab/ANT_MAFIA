@@ -20,6 +20,7 @@ public class HenchmanCrewView : MonoBehaviour
     private HenchmanMover[] _movers;
     private HenchmanWork _work;
     private HenchmanHold _hold;
+    private HenchmanSounds _sounds;
     private HeistGame _game;
     private LootBiteView _moon; // 구멍을 지나 없어질 때까지 잡고 있는다
 
@@ -36,6 +37,7 @@ public class HenchmanCrewView : MonoBehaviour
         _moon = null;
         _work = new HenchmanWork(_bridge, _hole, _coins);
         _hold = new HenchmanHold(_bridge, _hole);
+        _sounds = new HenchmanSounds();
         _movers = new HenchmanMover[_views.Length];
 
         for (int i = 0; i < _views.Length; i++)
@@ -81,6 +83,7 @@ public class HenchmanCrewView : MonoBehaviour
         HenchmanStage stage = FindStage(henchman, job);
         mover.View.gameObject.SetActive(true);
         mover.Follow(stage, FindPose(stage, henchman, job), _bridge.Curve);
+        _sounds.Follow(henchman, job);
 
         if (henchman == Henchman.Roach && stage == HenchmanStage.Working && job.HasStruck)
         {

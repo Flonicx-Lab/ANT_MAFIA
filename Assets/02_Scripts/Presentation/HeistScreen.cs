@@ -226,7 +226,7 @@ public class HeistScreen : MonoBehaviour
         _cards.HideSlots();
         _pause.gameObject.SetActive(false);
         _antTip.enabled = false;
-        _result.Show(_game.Ants, stampDelaySeconds);
+        _result.Show(_game.Ants, _game.Henchmen.Hired, stampDelaySeconds);
     }
 
     // 박자를 맞추는 장물은 누르는 것이 박자다. 달은 깃발 없이 바로 든다.
