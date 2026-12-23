@@ -95,7 +95,7 @@ public class LootShopRow : MonoBehaviour
         ShopRowContent content = new()
         {
             Name = s_lootNames[(int)_kind],
-            Detail = IsSide ? SideLootGuide.DescribeUse(_kind, _tuning) : $"모두 ${_spec.Pieces * _spec.PiecePrice:#,##0.##}",
+            Detail = IsSide ? SideLootGuide.DescribeUse(_kind, _tuning) : $"다 팔면 ${_spec.Pieces * _spec.PiecePrice:#,##0.##}",
             Tip = IsSide ? SideLootGuide.DescribeEffect(_kind, _spec, _tuning) : DescribeCarry()
         };
 

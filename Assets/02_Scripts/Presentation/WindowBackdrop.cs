@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 카드와 멈춤 창이 떠 있는 동안 뒤의 글과 단추를 끈다.
+// 카드와 멈춤 창이 떠 있는 동안 뒤의 글, 단추, 안내 손가락을 끈다.
 [DefaultExecutionOrder(100)] // 창을 여닫는 화면이 이번 프레임을 마친 뒤에 봐야 한 프레임도 비치지 않는다
 public class WindowBackdrop : MonoBehaviour
 {
@@ -8,7 +8,7 @@ public class WindowBackdrop : MonoBehaviour
     [SerializeField] private CardPanel _cardPanel;
     [SerializeField] private CanvasGroup[] _huds; // 창이 아닌 화면 UI와 멈춤 단추다
     [SerializeField] private CanvasGroup _cardGroup; // 카드를 고르다 멈추면 카드도 뒤의 글이다
-    [SerializeField] private Renderer[] _worldTexts;
+    [SerializeField] private Renderer[] _worldHints; // 놀이판에 바로 그린 글과 안내 손가락이다
 
     private void LateUpdate()
     {
@@ -21,9 +21,9 @@ public class WindowBackdrop : MonoBehaviour
             hud.blocksRaycasts = !isCovered;
         }
 
-        foreach (Renderer worldText in _worldTexts)
+        foreach (Renderer worldHint in _worldHints)
         {
-            worldText.enabled = !isCovered;
+            worldHint.enabled = !isCovered;
         }
     }
 }

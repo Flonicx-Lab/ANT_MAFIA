@@ -102,12 +102,12 @@ public class TurfOfferView : MonoBehaviour
     {
         string odds = war.Odds switch
         {
-            FightOdds.Winning => "승리 확실",
+            FightOdds.Winning => "이긴다",
             FightOdds.Close => "접전",
-            _ => "패배 확실"
+            _ => "진다"
         };
 
-        return $"{war.CrewStrength} 대 {war.OwnerStrength} · {odds}";
+        return $"힘 {war.CrewStrength} 대 {war.OwnerStrength} · {odds}";
     }
 
     private static void ShowButton(Button button, Image[] arts, bool isUsable, Color usableColor)

@@ -17,6 +17,7 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Slider _volumeSlider;
     [SerializeField] private TMP_Text _volumeLabel;
     [SerializeField] private Toggle _fullScreenToggle;
+    [SerializeField] private ClickArea _fullScreenArea;
     [SerializeField] private Image _fullScreenPlate;
     [SerializeField] private TMP_Text _fullScreenLabel;
     [SerializeField] private Sprite _onPlate;
@@ -46,6 +47,7 @@ public class PauseMenu : MonoBehaviour
         _resumeButton.onClick.AddListener(Close);
         _volumeSlider.onValueChanged.AddListener(OnVolumeSliderChanged);
         _fullScreenToggle.onValueChanged.AddListener(OnFullScreenToggleChanged);
+        _fullScreenArea.Pressed += OnFullScreenAreaPressed;
         _signOutButton.onClick.AddListener(OnSignOutClicked);
     }
 
@@ -76,6 +78,7 @@ public class PauseMenu : MonoBehaviour
         _resumeButton.onClick.RemoveListener(Close);
         _volumeSlider.onValueChanged.RemoveListener(OnVolumeSliderChanged);
         _fullScreenToggle.onValueChanged.RemoveListener(OnFullScreenToggleChanged);
+        _fullScreenArea.Pressed -= OnFullScreenAreaPressed;
         _signOutButton.onClick.RemoveListener(OnSignOutClicked);
         Close();
     }
@@ -152,7 +155,19 @@ public class PauseMenu : MonoBehaviour
         _fullScreenLabel.text = isOn ? "켜짐" : "꺼짐";
     }
 
-    private void OnFullScreenToggleChanged(bool isOn) => Screen.fullScreen = isOn;
+    // 웹은 요청을 다음 입력까지 미루므로, 누를 때 요청해야 뗄 때 바로 켜진다.
+    private void OnFullScreenAreaPressed() => Screen.fullScreen = !Screen.fullScreen;
+
+    // 마우스는 누를 때 이미 바꿨으므로 뗄 때 오는 알림은 버린다. 키보드로 켤 때만 여기서 바꾼다.
+    private void OnFullScreenToggleChanged(bool isOn)
+    {
+        Pointer pointer = Pointer.current;
+
+        if (pointer == null || !pointer.press.wasReleasedThisFrame)
+        {
+            Screen.fullScreen = isOn;
+        }
+    }
 
     // 로그인 정보를 지우면 더 저장할 수 없으므로 마지막 저장이 끝난 뒤에 나간다.
     private void OnSignOutClicked()
