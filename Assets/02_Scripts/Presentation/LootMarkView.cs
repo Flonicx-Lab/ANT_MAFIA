@@ -1,12 +1,16 @@
 using UnityEngine;
 
-// 장물 하나가 들 수 있게 됐는지를 금빛 붓 테두리로, 지정됐는지를 깃발로 보여 준다.
+// 장물 하나가 들 수 있게 됐는지를 붓 테두리와 들썩임으로, 지정됐는지를 깃발로 보여 준다.
 public class LootMarkView : MonoBehaviour
 {
     private const float HoldSeconds = 0.5f; // 깨무는 개미가 드나들 때마다 깜빡이지 않게 한다
     private const float FadeSpeed = 6f;
     private const float GlowWidth = 0.44f; // 테두리와 그 밖으로 번지는 빛을 합친 폭이다
     private const float GlowPerSize = 0.06f; // 멀리서 보는 큰 장물도 화면에서 비슷한 굵기다
+    private const float RestlessSeconds = 1.3f; // 두 번 들썩이고 쉬는 데 걸리는 시간이다
+    private const float RestlessShare = 0.45f;
+    private const float RestlessHeightRatio = 0.06f; // 장물 폭에 곱한다
+    private const float RestlessDegrees = 3.5f;
     private const float PlantSeconds = 0.18f;
     private const float PlantDrop = 0.35f;
     private const float WaveSpeed = 5f;
@@ -25,6 +29,10 @@ public class LootMarkView : MonoBehaviour
     private float _holdSeconds;
     private float _strength;
     private float _plantAge;
+
+    // 누르기를 기다리며 스스로 들썩인 높이와 기울기다.
+    public float RestlessHeight { get; private set; }
+    public float RestlessTilt { get; private set; }
 
     private void Awake()
     {
@@ -45,8 +53,18 @@ public class LootMarkView : MonoBehaviour
 
     public void Follow(float deltaSeconds, bool isLiftable)
     {
+        FollowRestless(isLiftable && !_loot.Loot.IsMarked);
         FollowGlow(deltaSeconds, isLiftable);
         FollowFlag(deltaSeconds);
+    }
+
+    // 안에서 빠져나오려는 것처럼 두 번 빠르게 들썩이고 쉰다.
+    private void FollowRestless(bool isWaiting)
+    {
+        float beat = Mathf.Repeat(Time.time, RestlessSeconds) / (RestlessSeconds * RestlessShare);
+        float swing = isWaiting && beat < 1f ? Mathf.Sin(beat * Mathf.PI * 2f) : 0f;
+        RestlessHeight = Mathf.Abs(swing) * RestlessHeightRatio * _loot.RemainingSize.x;
+        RestlessTilt = swing * RestlessDegrees;
     }
 
     private void FollowGlow(float deltaSeconds, bool isLiftable)

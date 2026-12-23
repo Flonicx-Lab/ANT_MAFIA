@@ -346,7 +346,11 @@ public class AntCrew
             case AntState.Waiting:
                 StartBite(ant);
                 break;
-            case AntState.Biting when ant.Elapse(seconds * _stats.CalculateBitePace(ant)):
+            case AntState.Biting when ant.Kind == ColonyAntKind.Winged && !ant.Target.IsReachable:
+                ant.Wait();
+                break;
+            case AntState.Biting when ant.Target.IsReachable && !ant.IsOutOfReach
+                && ant.Elapse(seconds * _stats.CalculateBitePace(ant)):
                 FinishBite(ant, stage);
                 break;
             case AntState.Carrying when ant.IsBoundForSlide && ant.Elapse(seconds * CalculateWalkPace(ant)):
@@ -411,7 +415,9 @@ public class AntCrew
     {
         Loot rush = _stats.Cards.RushLoot;
 
-        return rush != null && !rush.IsBeingLifted && rush.RemainingPieces > 0 && _hasBiteSpot(rush) ? rush : null;
+        return rush != null && rush.IsReachable && !rush.IsBeingLifted && rush.RemainingPieces > 0 && _hasBiteSpot(rush)
+            ? rush
+            : null;
     }
 
     // 다른 장물을 깨물던 개미가 자리를 비운다.

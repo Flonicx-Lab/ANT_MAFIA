@@ -14,6 +14,7 @@ public class AntTipView : MonoBehaviour
     private const float ReachPerSize = 0.55f;
     private const float ReachPerViewHeight = 0.075f; // 화면이 멀어져도 잡는 넓이가 화면에서 줄지 않는다
     private const float BodyHeight = 0.3f;
+    private const float LootClearance = 0.12f; // 화면 높이에 곱한다. 장물을 받치거나 둘러싼 개미까지다
     private const int OrderPerUnit = 100;
 
     [SerializeField] private Camera _camera;
@@ -53,7 +54,8 @@ public class AntTipView : MonoBehaviour
     }
 
     // 개미를 모두 옮긴 뒤에 부른다. 꺼져 있으면 결산이 떠 있어 보이지 않는다.
-    public void Follow(IReadOnlyList<HeistAntView> ants, HelperCrew helpers)
+    // 눌러야 하는 장물 곁에서는 풍선이 누를 자리를 가리지 않게 띄우지 않는다.
+    public void Follow(IReadOnlyList<HeistAntView> ants, HelperCrew helpers, IReadOnlyList<LootBiteView> loots)
     {
         Pointer pointer = Pointer.current;
 
@@ -72,13 +74,14 @@ public class AntTipView : MonoBehaviour
             Hide();
         }
 
-        if (IsOverScreenUi(screenPoint))
+        Vector2 point = _camera.ScreenToWorldPoint(screenPoint);
+
+        if (IsOverScreenUi(screenPoint) || IsNearPressable(loots, point))
         {
             Hide();
             return;
         }
 
-        Vector2 point = _camera.ScreenToWorldPoint(screenPoint);
         bool isResting = _restSeconds >= RestSeconds;
 
         // 멈춰 있으면 개미가 걸어가도 따라가고, 마우스를 옮겨 벗어나면 거둔다.
@@ -101,6 +104,23 @@ public class AntTipView : MonoBehaviour
         {
             Place(Read(_shown));
         }
+    }
+
+    private bool IsNearPressable(IReadOnlyList<LootBiteView> loots, Vector2 point)
+    {
+        foreach (LootBiteView loot in loots)
+        {
+            Vector2 gap = point - loot.RemainingCenter;
+            Vector2 reach = (loot.RemainingSize * 0.5f) + (Vector2.one * (LootClearance * _camera.orthographicSize));
+            bool isPressable = loot.Loot.IsKept || loot.Loot.IsBeatLift;
+
+            if (isPressable && Mathf.Abs(gap.x) <= reach.x && Mathf.Abs(gap.y) <= reach.y)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void FollowRest(Vector2 screenPoint)

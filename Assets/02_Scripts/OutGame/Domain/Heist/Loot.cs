@@ -28,6 +28,9 @@ public class Loot
     // 플레이어가 눌러 주기를 기다리느라 개미가 더 뜯지 않는다. 달과 드러난 진짜 장물이다.
     public bool IsKept { get; private set; }
 
+    // 달은 다리가 닿기 전에 아무도 뜯지 못한다. 다리를 놓는 화면이 정한다.
+    public bool IsReachable { get; set; } = true;
+
     // 통째로 든 값에 웃돈까지 붙은 값이다. 구멍에 들어가기 전에는 0이다.
     public decimal PaidAmount { get; private set; }
 

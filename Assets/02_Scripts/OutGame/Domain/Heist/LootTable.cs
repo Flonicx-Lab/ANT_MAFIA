@@ -59,7 +59,7 @@ public class LootTable
 
     public Loot Find(LootKind kind) => _loots.Find(loot => loot.Kind == kind);
 
-    // 그 유형의 개미가 고를 장물이다. 붙을 자리가 남았는지는 부르는 쪽이 답한다. 없으면 null이다.
+    // 그 유형의 개미가 고를 장물이다. 다리가 닿기 전의 달에는 다리를 놓을 걷는 개미만 간다. 붙을 자리가 남았는지는 부르는 쪽이 답한다. 없으면 null이다.
     public Loot FindBiteTarget(ColonyAntKind antKind, Predicate<Loot> hasRoom)
     {
         Loot target = null;
@@ -67,7 +67,8 @@ public class LootTable
         foreach (Loot loot in _loots)
         {
             bool isCandidate = !loot.IsBeingLifted && !loot.IsKept && loot.RemainingPieces > 0
-                && !SideLoot.IsWholeOnly(loot.Kind) && hasRoom(loot);
+                && !SideLoot.IsWholeOnly(loot.Kind) && (loot.IsReachable || antKind != ColonyAntKind.Winged)
+                && hasRoom(loot);
 
             if (isCandidate && (target == null || IsPreferred(antKind, loot, target)))
             {

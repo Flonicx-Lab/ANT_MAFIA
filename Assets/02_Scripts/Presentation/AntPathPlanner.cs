@@ -4,6 +4,7 @@ using UnityEngine;
 public class AntPathPlanner
 {
     private const float ArriveDistance = 0.02f;
+    private const float ReturnDistance = 0.3f;
 
     private readonly AntRoute _route;
     private readonly AntTraffic _traffic;
@@ -87,7 +88,15 @@ public class AntPathPlanner
         AddOverBridge(from, hold);
     }
 
-    public Vector2 FindWaitPoint() => _traffic.Bridge.FindWaitPoint(_lane, _hasFilledBridge);
+    // 한 마리를 이어 붙인 개미는 밑동까지 내려왔다가 다시 오른다. 오는 개미가 적어도 다리가 끝까지 이어진다.
+    public Vector2 FindWaitPoint(Vector2 from)
+    {
+        MoonBridgeView bridge = _traffic.Bridge;
+        Vector2 back = bridge.FindReturnPoint(_lane);
+        _hasFilledBridge &= Vector2.Distance(from, back) > ReturnDistance;
+
+        return _hasFilledBridge ? back : bridge.FindQueuePoint(this, from);
+    }
 
     // 짐을 문 장물이 이미 없어졌으면 spot은 null이다.
     public void PlanExit(Vector2 from, LootBiteView spot, bool isRightSlot)

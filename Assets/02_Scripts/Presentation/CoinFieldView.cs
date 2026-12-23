@@ -19,6 +19,9 @@ public class CoinFieldView : MonoBehaviour
         new(2f, -1.35f), new(2.85f, -1.35f), new(1.6f, -0.85f), new(2.45f, -0.85f), new(-1.65f, -1.2f)
     };
 
+    // 구역마다 나올 수 있는 가장 좋은 돈이다. 동전, 지폐, 돈다발, 금괴가 0부터 3까지다.
+    private static readonly int[] s_richestLooks = { 0, 1, 2, 2, 3 };
+
     [SerializeField] private Camera _camera;
     [SerializeField] private CoinView _coinPrefab;
     [SerializeField] private CoinView _bundlePrefab;
@@ -389,6 +392,7 @@ public class CoinFieldView : MonoBehaviour
         }
 
         coin.ViewRatio = ViewRatio;
+        coin.RichestLook = s_richestLooks[_game.StageIndex];
         coin.IsLucky = false;
         _coins.Add(coin);
 

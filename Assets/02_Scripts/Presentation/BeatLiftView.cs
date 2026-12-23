@@ -125,7 +125,7 @@ public class BeatLiftView : MonoBehaviour
 
             if (!view.Lift.IsAloft)
             {
-                _dust.Show(view.transform.position, view.RemainingSize.x);
+                _dust.Show(view.Lift.FootPoint, view.RemainingSize.x);
                 _crumbs.Burst(view.RemainingCenter, view.transform.position.y, JoltCrumbCount, view.CrumbColor);
             }
         }
@@ -169,7 +169,7 @@ public class BeatLiftView : MonoBehaviour
             return;
         }
 
-        _judge = new BeatJudge((decimal)LiftYard.BeatLeadSeconds, (decimal)IntervalSeconds,
+        _judge = new BeatJudge((decimal)LiftYard.GetLeadSeconds(loot.Kind), (decimal)IntervalSeconds,
             (decimal)_toleranceSeconds[(int)loot.Kind], LiftYard.GetBeatCount(loot.Kind));
         PlayMusic();
     }
@@ -184,7 +184,7 @@ public class BeatLiftView : MonoBehaviour
             return;
         }
 
-        float startSeconds = _firstBeatSeconds - ((float)LiftYard.BeatLeadSeconds + IntervalSeconds);
+        float startSeconds = _firstBeatSeconds - ((float)LiftYard.GetLeadSeconds(_loot.Kind) + IntervalSeconds);
         _music.time = Mathf.Max(0f, startSeconds);
         _music.PlayDelayed(Mathf.Max(0f, -startSeconds));
     }
