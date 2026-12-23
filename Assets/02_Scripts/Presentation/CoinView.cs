@@ -3,6 +3,10 @@ using UnityEngine;
 // 동전이나 돈다발 하나가 받침에서 솟아 바닥에 눕고 주워져 사라지는 모습을 그 값과 함께 맡는다.
 public class CoinView : MonoBehaviour
 {
+    // 비질 두 번에 구멍까지 쓸려 가는 시간이다. 빗자루 소리의 동전이 나기 시작하는 때다.
+    public const float StrokeSeconds = 0.55f;
+
+    private const float FirstStrokeRatio = 0.51f; // 소리의 둘째 비질은 0.28초에 난다
     private const float RiseSeconds = 0.22f;
     private const float AirSeconds = 0.38f;
     private const float BounceSeconds = 0.18f;
@@ -51,6 +55,8 @@ public class CoinView : MonoBehaviour
     private decimal _wholeAmount;
     private int _look; // 0이면 동전이고, 1부터 _richArts의 순서다
     private Vector3 _shadowScale;
+    private float _leaveSeconds;
+    private bool _isStroked; // 비질에 끌려 바닥을 미끄러진다
     private bool _isSpilled; // 구멍이 아니라 땅에서 솟는다
 
     public bool IsBundle => _isBundle;
@@ -126,7 +132,27 @@ public class CoinView : MonoBehaviour
         State = CoinState.Leaving;
         _age = 0f;
         _leaveTarget = target;
+        _leaveSeconds = LeaveSeconds;
+        _isStroked = false;
+        _art.enabled = true;
         _art.sortingOrder = LeavingOrder;
+    }
+
+    public void LeaveByStroke(Vector2 target)
+    {
+        Leave(target);
+        _leaveSeconds = StrokeSeconds;
+        _isStroked = true;
+    }
+
+    // 한 번 쓸 때마다 빠르게 나갔다 느려진다. 시간과 움직인 거리 모두 0에서 1까지다.
+    public static float CalculateStroke(float progress)
+    {
+        bool isFirst = progress < FirstStrokeRatio;
+        float stroke = isFirst ? progress / FirstStrokeRatio : (progress - FirstStrokeRatio) / (1f - FirstStrokeRatio);
+        float eased = 1f - ((1f - stroke) * (1f - stroke));
+
+        return (isFirst ? eased : 1f + eased) * 0.5f;
     }
 
     public void Hide()
@@ -165,7 +191,7 @@ public class CoinView : MonoBehaviour
                 ShowBounce();
                 break;
             case CoinState.Leaving:
-                ShowLeaving(Mathf.Clamp01(_age / LeaveSeconds));
+                ShowLeaving(Mathf.Clamp01(_age / _leaveSeconds));
                 break;
         }
     }
@@ -274,13 +300,15 @@ public class CoinView : MonoBehaviour
 
     private void ShowLeaving(float progress)
     {
-        var position = Vector2.Lerp(Landing, _leaveTarget, progress);
-        position.y += LeaveHop * ViewRatio * Mathf.Sin(progress * Mathf.PI);
+        var position = Vector2.Lerp(Landing, _leaveTarget, _isStroked ? CalculateStroke(progress) : progress);
+        position.y += _isStroked ? 0f : LeaveHop * ViewRatio * Mathf.Sin(progress * Mathf.PI);
+        // 비질에 끌린 돈은 구멍에 닿을 때까지 보인다.
+        float fading = _isStroked ? Mathf.Clamp01((progress - 0.9f) / 0.1f) : progress;
 
         // 한꺼번에 주운 동전은 박자가 같아 돌리면 모두 함께 얇아진다.
         ShowFace(position, Vector2.one * Mathf.Lerp(1f, LeaveSize, progress));
-        _art.color = new Color(1f, 1f, 1f, 1f - (progress * progress));
-        ShowShadow(1f - progress);
+        _art.color = new Color(1f, 1f, 1f, 1f - (fading * fading));
+        ShowShadow(1f - fading);
         State = progress < 1f ? CoinState.Leaving : CoinState.Idle;
     }
 

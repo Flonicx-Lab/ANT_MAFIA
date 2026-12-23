@@ -160,7 +160,12 @@ public class HoneyPotAntView : MonoBehaviour
 
         _heldSeconds += deltaSeconds;
         bool isFull = _loads.Count == _caughtPieces.Length;
-        _isPouring |= (isFull || _heldSeconds >= HoldSeconds) && !isCatching && _reservedCount == 0;
+
+        if (!_isPouring && (isFull || _heldSeconds >= HoldSeconds) && !isCatching && _reservedCount == 0)
+        {
+            _isPouring = true;
+            SoundPlayer.Instance.Play(SoundCue.HoneyPour);
+        }
 
         if (!_isPouring)
         {

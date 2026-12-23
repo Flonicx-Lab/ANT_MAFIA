@@ -8,8 +8,6 @@ using UnityEngine.UI;
 // 판을 멈추는 창을 여닫고, 그 안의 소리 크기, 전체 화면, 로그아웃을 처리한다.
 public class PauseMenu : MonoBehaviour
 {
-    private const string VolumeKey = "SoundVolume";
-    private const string MutedKey = "SoundMuted";
     private const float PercentPerRatio = 100f;
 
     [SerializeField] private Button _openButton;
@@ -31,7 +29,6 @@ public class PauseMenu : MonoBehaviour
 
     private AuthSession _session;
     private float _timeScaleBeforeOpen;
-    private bool _isMuted;
     private bool _isSigningOut;
     private bool _canLeaveUnsaved;
     private string _defaultMessage;
@@ -41,9 +38,8 @@ public class PauseMenu : MonoBehaviour
     private void Awake()
     {
         _defaultMessage = _messageLabel.text;
-        _volumeSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(VolumeKey, 1f));
-        _isMuted = PlayerPrefs.GetInt(MutedKey, 0) == 1;
-        ApplyVolume();
+        _volumeSlider.SetValueWithoutNotify(SoundVolume.Ratio);
+        ShowVolume();
     }
 
     private void OnEnable()
@@ -151,25 +147,24 @@ public class PauseMenu : MonoBehaviour
 
     private void OnVolumeSliderChanged(float ratio)
     {
-        PlayerPrefs.SetFloat(VolumeKey, ratio);
-        ApplyVolume();
+        SoundVolume.ChangeRatio(ratio);
+        ShowVolume();
     }
 
     private void OnMuteClicked()
     {
-        _isMuted = !_isMuted;
-        PlayerPrefs.SetInt(MutedKey, _isMuted ? 1 : 0);
-        ApplyVolume();
+        SoundVolume.ToggleMuted();
+        ShowVolume();
         SoundPlayer.Instance.PlayClick();
     }
 
     // 무음이어도 막대는 고른 크기를 그대로 보여 준다.
-    private void ApplyVolume()
+    private void ShowVolume()
     {
-        AudioListener.volume = _isMuted ? 0f : _volumeSlider.value;
+        bool isMuted = SoundVolume.IsMuted;
         _volumeLabel.text = $"{Mathf.RoundToInt(_volumeSlider.value * PercentPerRatio)}%";
-        _muteButton.image.sprite = _isMuted ? _offPlate : _onPlate;
-        _muteLabel.text = _isMuted ? "무음" : "소리";
+        _muteButton.image.sprite = isMuted ? _offPlate : _onPlate;
+        _muteLabel.text = isMuted ? "무음" : "소리";
     }
 
     // 색을 구별하기 어려워도 알아보게 글로도 적는다.

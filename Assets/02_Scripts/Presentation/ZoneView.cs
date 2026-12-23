@@ -226,6 +226,7 @@ public class ZoneView : MonoBehaviour
 
         if (_game.StageIndex == stageIndex)
         {
+            SoundPlayer.Instance.Play(SoundCue.FightLost);
             OwnerSpoke?.Invoke(OwnerMood.Won);
             yield return owner.GloatRoutine();
             Release();

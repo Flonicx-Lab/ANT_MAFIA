@@ -14,6 +14,7 @@ public class SkillEffectView : MonoBehaviour
     private const float SweepHalfWidth = 2.5f;
     private const float SynergySeconds = 2f;
     private const float HoleWidth = 1.3f;
+    private const float RaidFallSeconds = 0.42f; // 습격 소리의 쿵과 같은 때에 땅에 닿는다
 
     [SerializeField] private CoinFieldView _coins;
     [SerializeField] private IncomeLineView _income;
@@ -39,6 +40,7 @@ public class SkillEffectView : MonoBehaviour
     private Func<Loot, LootBiteView> _findLoot;
     private Transform _hole;
     private float _synergyLeftSeconds;
+    private bool _isRestoring;
 
     private struct Motion
     {
@@ -49,6 +51,7 @@ public class SkillEffectView : MonoBehaviour
         public float Seconds;
         public float Age;
         public bool IsFading;
+        public bool IsStroke; // 비질의 움직임을 따른다
     }
 
     private void OnDestroy()
@@ -69,6 +72,7 @@ public class SkillEffectView : MonoBehaviour
         _game = game;
         _findLoot = findLoot;
         _hole = hole;
+        _isRestoring = true;
         game.Cards.Skills.Fired += OnSkillsFired;
         game.Cards.Skills.Arrived += OnSkillsArrived;
         game.Cards.Swept += OnCardsSwept;
@@ -100,8 +104,8 @@ public class SkillEffectView : MonoBehaviour
 
     private void OnCardsSwept(decimal received)
     {
-        _coins.RequestSweep();
         CardKind kind = _game.Cards.Loadout.Has(CardKind.MoneyWhirl) ? CardKind.MoneyWhirl : CardKind.Broom;
+        _coins.RequestSweep(kind == CardKind.Broom);
         _income.Add(CardGuide.FindName(kind), received);
     }
 
@@ -133,19 +137,26 @@ public class SkillEffectView : MonoBehaviour
         switch (kind)
         {
             case CardKind.Raid:
-                Play(_parachuteAnt, foot + new Vector2(0f, DropHeight), foot, 0.45f, 1.2f);
+                Play(_parachuteAnt, foot + new Vector2(0f, DropHeight), foot, RaidFallSeconds, 1.2f);
                 Play(_dust, foot, foot, 0.7f, 2f, true);
+                Delay(RaidFallSeconds);
+                SoundPlayer.Instance.Play(SoundCue.CardRaid);
                 break;
             case CardKind.Domino:
                 Play(_shockRing, foot, foot, 0.5f, 3f, true);
                 Play(_burst, view.Center, view.Center, 0.4f, 1.6f, true);
+                SoundPlayer.Instance.Play(SoundCue.CardDomino);
                 break;
             case CardKind.TunnelNet:
                 Play(_piece, view.Center, FindHolePoint(view), 0.3f, 0.35f);
                 return;
             case CardKind.Tunnel:
                 Play(_dust, FindHolePoint(view), FindHolePoint(view), 0.6f, 1.4f, true);
+                SoundPlayer.Instance.Play(SoundCue.CardTunnel);
                 return;
+            case CardKind.Slingshot:
+                SoundPlayer.Instance.Play(SoundCue.CardShot);
+                break;
         }
 
         Play(_piece, view.Center, _hole.position, flight, 0.45f, false, ArcHeight);
@@ -156,8 +167,26 @@ public class SkillEffectView : MonoBehaviour
     {
         Vector2 center = (Vector2)_hole.position + new Vector2(SweepHalfWidth, -1f);
         Vector2 half = new(SweepHalfWidth, 0f);
-        Play(_shadow, center + half, center - half, 0.6f, 1.6f);
-        Play(_broom, center + half + Vector2.up, center - half + Vector2.up, 0.6f, 1.8f);
+        Play(_shadow, center + half, center - half, CoinView.StrokeSeconds, 1.6f);
+        FollowStroke();
+        Play(_broom, center + half + Vector2.up, center - half + Vector2.up, CoinView.StrokeSeconds, 1.8f);
+        FollowStroke();
+    }
+
+    // 방금 넣은 움직임을 늦게 시작한다. 그동안은 보이지 않는다.
+    private void Delay(float seconds)
+    {
+        Motion motion = _motions[^1];
+        motion.Age = -seconds;
+        motion.Renderer.enabled = false;
+        _motions[^1] = motion;
+    }
+
+    private void FollowStroke()
+    {
+        Motion motion = _motions[^1];
+        motion.IsStroke = true;
+        _motions[^1] = motion;
     }
 
     private static Vector2 FindHolePoint(LootBiteView view)
@@ -188,9 +217,11 @@ public class SkillEffectView : MonoBehaviour
         {
             Motion motion = _motions[i];
             motion.Age += deltaSeconds;
+            motion.Renderer.enabled = motion.Age >= 0f;
             float progress = Mathf.Clamp01(motion.Age / motion.Seconds);
+            float moved = motion.IsStroke ? CoinView.CalculateStroke(progress) : progress;
             Vector2 lift = new(0f, motion.Arc * 4f * progress * (1f - progress));
-            motion.Renderer.transform.position = Vector2.Lerp(motion.From, motion.To, progress) + lift;
+            motion.Renderer.transform.position = Vector2.Lerp(motion.From, motion.To, moved) + lift;
             motion.Renderer.color = new Color(1f, 1f, 1f, motion.IsFading ? 1f - (progress * progress) : 1f);
             _motions[i] = motion;
 
@@ -212,6 +243,14 @@ public class SkillEffectView : MonoBehaviour
             Return(_holes[_holes.Count - 1]);
             _holes.RemoveAt(_holes.Count - 1);
         }
+
+        // 땅굴망은 장물이 놓일 때마다 말없이 열린다. 이어 연 판에 이미 열린 것에는 소리가 없다.
+        if (_holes.Count < loots.Count * 2 && !_isRestoring && _game.Cards.Loadout.Has(CardKind.TunnelNet))
+        {
+            SoundPlayer.Instance.Play(SoundCue.CardTunnel);
+        }
+
+        _isRestoring = false;
 
         while (_holes.Count < loots.Count * 2)
         {

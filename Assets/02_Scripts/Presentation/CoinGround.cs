@@ -5,6 +5,11 @@ public class CoinGround
 {
     private const float PlayRight = 0.68f; // 상점 기둥이 시작하는 곳이다
     private const float EdgeMargin = 0.1f; // 살짝 걸치되 절반 넘게 보이는 거리다
+    // 주울 돈이 없는 수금개미가 서는 자리다. 구멍에서 잰 처음 화면의 거리다.
+    private static readonly Vector2[] s_restOffsets =
+    {
+        new(2f, -1.35f), new(2.85f, -1.35f), new(1.6f, -0.85f), new(2.45f, -0.85f), new(-1.65f, -1.2f)
+    };
 
     private readonly Camera _camera;
     private readonly Transform _hole;
@@ -69,5 +74,19 @@ public class CoinGround
         Vector2 hole = _hole.position;
 
         return hole + ((point - hole) * factor);
+    }
+
+    public Vector2 FindRestPoint(int index, float viewRatio)
+    {
+        return (Vector2)_hole.position + (s_restOffsets[index] * viewRatio);
+    }
+
+    // 선분에서 점까지의 가장 짧은 거리다.
+    public static float CalculateDistance(Vector2 point, Vector2 from, Vector2 to)
+    {
+        Vector2 path = to - from;
+        float ratio = path.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(point - from, path) / path.sqrMagnitude) : 0f;
+
+        return Vector2.Distance(point, from + (path * ratio));
     }
 }

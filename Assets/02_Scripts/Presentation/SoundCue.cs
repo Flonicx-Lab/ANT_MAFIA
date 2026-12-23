@@ -40,5 +40,16 @@ public enum SoundCue
     LandWine,
     LandHive,
     LandCashBag,
-    Promote
+    Promote,
+    Tribute,
+    CardRaid,
+    CardShot,
+    CardDomino,
+    CardTunnel,
+    CardBroom,
+    FightLost,
+    Golden,
+    HoneyPour,
+    BridgeStep,
+    BridgeDone
 }
