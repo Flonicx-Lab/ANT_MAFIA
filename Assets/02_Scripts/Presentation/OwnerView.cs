@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// 구역의 주인 벌레 한 마리다. 길목을 지키며 가리키면 고개를 들고, 돈을 받고 떠나거나 싸운다.
+// 구역의 주인 벌레 한 마리다. 길목을 지키며 가리키거나 볼일이 생기면 밝아지고, 돈을 받고 떠나거나 싸운다.
 public class OwnerView : MonoBehaviour
 {
     private const float BreathSeconds = 2.6f;
@@ -16,7 +16,9 @@ public class OwnerView : MonoBehaviour
     private const float NodDegrees = 7f;
     private const float LeapHeightRatio = 0.42f; // 먼지 위로 상체가 드러나는 높이다
     private const float LeapDegrees = 16f;
+    private const float FarewellSeconds = 0.6f; // 떠나는 말을 읽을 틈이다
     private const float LeaveSeconds = 1.1f;
+    private const float BegSeconds = 1.4f;
     private const float FleeSeconds = 0.6f;
     private const float HopHeight = 0.22f;
     private const int HopCount = 5;
@@ -25,6 +27,9 @@ public class OwnerView : MonoBehaviour
     private const float PointSeconds = 0.08f; // 가리키면 0.1초 안에 답한다
     private const float RaiseDegrees = 6f;
     private const float RaiseRatio = 0.06f;
+    private const float BeckonSeconds = 2.4f; // 깜빡이지 않고 숨 쉬듯 밝아졌다 가라앉는 시간이다
+    private const float BeckonMinStrength = 0.25f;
+    private const float BeckonMaxStrength = 0.8f;
     private const float GlowRatio = 0.16f; // 키에 곱한, 테두리와 번지는 빛을 합친 폭이다. 멀리서 보는 큰 주인도 화면에서 같은 굵기다
     private const float FlinchSeconds = 0.5f;
     private const float FlinchHeight = 0.14f;
@@ -52,6 +57,7 @@ public class OwnerView : MonoBehaviour
     private Vector3 _artScale;
     private Vector3 _paymentHome;
     private MaterialPropertyBlock _properties;
+    private Vector2 _cryPoint;
     private float _pointedRatio;
     private float _flinchAge = FlinchSeconds;
     private bool _isBusy;
@@ -65,7 +71,14 @@ public class OwnerView : MonoBehaviour
     // 마우스가 올라와 있다.
     public bool IsPointed { private get; set; }
 
-    public Vector2 CryPoint => (Vector2)_art.bounds.min + Vector2.Scale(_art.bounds.size, _cryRatio);
+    // 아직 만나지 않았거나 지금 구역을 넘겨받을 수 있어, 눌러 보라고 스스로 밝아진다.
+    public bool IsBeckoning { private get; set; }
+
+    // 서 있을 때의 자리다. 숨 쉬고 비틀거려도 말풍선은 흔들리지 않는다.
+    public Vector2 CryPoint => _cryPoint;
+
+    // 등을 돌린 뒤에는 빈자리에 말풍선이 남지 않게 한다.
+    public bool HasLeft { get; private set; }
 
     private void Awake()
     {
@@ -106,7 +119,7 @@ public class OwnerView : MonoBehaviour
         return new Rect((Vector2)bounds.center - (size * 0.5f), size).Overlaps(area);
     }
 
-    // 넓힐 수 있게 된 순간 한 번 움찔한다.
+    // 상납금이 모이거나 이길 힘이 된 순간 한 번 움찔한다.
     public void Flinch() => _flinchAge = 0f;
 
     public void Show(bool isShown)
@@ -119,8 +132,11 @@ public class OwnerView : MonoBehaviour
         }
 
         transform.position = _home;
+        HasLeft = false;
         Rest();
         _art.flipX = _isArtFacingRight;
+        _art.transform.localScale = _artScale;
+        _cryPoint = (Vector2)_art.bounds.min + Vector2.Scale(_art.bounds.size, _cryRatio);
         _payment.enabled = false;
         SetOrder(-Mathf.RoundToInt(_home.y * OrderPerUnit));
     }
@@ -164,7 +180,7 @@ public class OwnerView : MonoBehaviour
         }
 
         Lean(0f);
-
+        yield return new WaitForSeconds(FarewellSeconds);
         yield return LeaveRoutine(exitX, LeaveSeconds);
     }
 
@@ -197,12 +213,20 @@ public class OwnerView : MonoBehaviour
         Rest();
     }
 
+    // 진 주인은 한마디 할 동안 떨다가 달아난다.
     public IEnumerator FleeRoutine(float exitX)
     {
         _isBusy = true;
         SetOrder(FrontOrder);
-        _art.transform.localPosition = _artHome;
         Lean(0f);
+
+        for (float elapsed = 0f; elapsed < BegSeconds; elapsed += Time.deltaTime)
+        {
+            Shake(0f);
+            yield return null;
+        }
+
+        _art.transform.localPosition = _artHome;
 
         yield return LeaveRoutine(exitX, FleeSeconds);
     }
@@ -210,6 +234,7 @@ public class OwnerView : MonoBehaviour
     // 서 있던 쪽과 반대인 오른쪽으로 뛴다.
     private IEnumerator LeaveRoutine(float exitX, float seconds)
     {
+        HasLeft = true;
         _art.flipX = !_isArtFacingRight;
         Vector3 start = transform.position;
 
@@ -247,7 +272,8 @@ public class OwnerView : MonoBehaviour
 
     private void ShowGlow()
     {
-        _glow.enabled = _pointedRatio > 0f;
+        float strength = Mathf.Max(_pointedRatio, FindBeckonStrength());
+        _glow.enabled = strength > 0f;
 
         if (!_glow.enabled)
         {
@@ -257,9 +283,21 @@ public class OwnerView : MonoBehaviour
         Vector2 size = _glow.sprite.bounds.size;
         float width = Height * GlowRatio / _glow.transform.lossyScale.y;
         _glow.GetPropertyBlock(_properties);
-        _properties.SetFloat(s_strengthId, _pointedRatio);
+        _properties.SetFloat(s_strengthId, strength);
         _properties.SetVector(s_reachId, new Vector4(width / size.x, width / size.y, size.x, size.y));
         _glow.SetPropertyBlock(_properties);
+    }
+
+    private float FindBeckonStrength()
+    {
+        if (!IsBeckoning || _isBusy)
+        {
+            return 0f;
+        }
+
+        float breath = (Mathf.Sin(Time.time * Mathf.PI * 2f / BeckonSeconds) + 1f) * 0.5f;
+
+        return Mathf.Lerp(BeckonMinStrength, BeckonMaxStrength, breath);
     }
 
     private void SetOrder(int order)

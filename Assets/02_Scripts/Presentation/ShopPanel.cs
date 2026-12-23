@@ -28,6 +28,7 @@ public class ShopPanel : MonoBehaviour
     [Header("줄")]
     [SerializeField] private LootShopRow[] _lootRows;
     [SerializeField] private CrewShopRow[] _crewRows;
+    [SerializeField] private CapoShopRow _capoRow;
     [SerializeField] private MarketShopRow[] _marketRows;
 
     private HeistGame _game;
@@ -63,6 +64,8 @@ public class ShopPanel : MonoBehaviour
         float swell = Mathf.Sin(_swellSeconds / SwellSeconds * Mathf.PI * 0.5f);
         _balanceLabel.transform.localScale = Vector3.one * (1f + (SwellRatio * swell));
 
+        _capoRow.Refresh();
+
         if (IsOutdated)
         {
             Refresh();
@@ -81,6 +84,7 @@ public class ShopPanel : MonoBehaviour
         _game = game;
         Array.ForEach(_lootRows, row => row.Begin(game, prices));
         Array.ForEach(_crewRows, row => row.Begin(game, prices));
+        _capoRow.Begin(game, prices);
         Array.ForEach(_marketRows, row => row.Begin(game, prices));
         Array.ForEach(_groups, group => group.anchoredPosition = Vector2.zero);
         SelectTab(_lootTab);

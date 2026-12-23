@@ -3,36 +3,27 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 다음 구역을 차지할 두 길을 한 창에 견준다. 왼쪽은 상납금, 오른쪽은 총공격과 두 힘이다.
+// 다음 구역을 차지할 두 길을 같은 크기의 두 단추로 나란히 보인다. 왼쪽은 상납금, 오른쪽은 총공격이다.
 public class TurfOfferView : MonoBehaviour
 {
-    private const int CapoIndex = 3; // 개미 칸은 ColonyAntKind 순서이고 간부가 마지막이다
-    private const float AbsentAlpha = 0.35f;
     private const float TailInset = 150f; // 주인의 그림자가 탁자 밖으로 나가지 않게 남기는 폭이다
     // 고를 수 없는 길은 판까지 어두워져 고를 수 있는 길만 눈에 띈다.
-    private static readonly Color s_dimmed = new(0.42f, 0.36f, 0.36f);
+    private static readonly Color s_dimmed = new(0.34f, 0.3f, 0.32f);
 
     [SerializeField] private UiPalette _palette;
     [SerializeField] private RectTransform _shadow; // 창의 자리는 그대로이고 주인의 그림자만 주인 쪽에서 드리운다
 
     [Header("상납금")]
     [SerializeField] private Button _tributeButton;
+    [SerializeField] private Image[] _tributeArts;
     [SerializeField] private TMP_Text _tributeCaption;
-    [SerializeField] private TMP_Text _priceLabel;
-    [SerializeField] private TMP_Text _shortageLabel;
+    [SerializeField] private TMP_Text _tributeLine;
 
     [Header("총공격")]
     [SerializeField] private Button _attackButton;
+    [SerializeField] private Image[] _attackArts;
     [SerializeField] private TMP_Text _attackCaption;
-    [SerializeField] private TMP_Text _oddsLabel;
-    [SerializeField] private RectTransform _crewBar;
-    [SerializeField] private RectTransform _ownerBar;
-    [SerializeField] private TMP_Text _crewLabel;
-    [SerializeField] private TMP_Text _ownerLabel;
-    [SerializeField] private CanvasGroup[] _antCells;
-    [SerializeField] private TMP_Text[] _antLabels;
-
-    private readonly int[] _antCounts = new int[CapoIndex + 1];
+    [SerializeField] private TMP_Text _attackLine;
 
     public event Action TributePressed;
     public event Action AttackPressed;
@@ -59,8 +50,6 @@ public class TurfOfferView : MonoBehaviour
     {
         ShowShadow(ownerScreenX);
         ShowTribute(game, cost);
-        ShowStrength(game.War);
-        ShowAnts(game);
         ShowAttack(game);
     }
 
@@ -78,76 +67,53 @@ public class TurfOfferView : MonoBehaviour
         _shadow.anchoredPosition = new Vector2(Mathf.Clamp(x, -reach, reach), _shadow.anchoredPosition.y);
     }
 
+    // 낼 수 있으면 밝은 종이 위에 먹으로, 없으면 그늘진 종이 위에 밝은 글로 적는다.
     private void ShowTribute(HeistGame game, Money cost)
     {
         bool canPay = game.CanPay(cost);
-        ShowButton(_tributeButton, canPay);
-        _tributeCaption.color = _palette.Find(UiColor.LightText);
-        _priceLabel.color = _palette.Find(canPay ? UiColor.Affordable : UiColor.Expensive);
-        _priceLabel.text = cost.ToCostText();
-
-        _shortageLabel.text = canPay ? string.Empty : $"{cost.Subtract(game.Balance).ToCostText()} 모자람";
-    }
-
-    private void ShowStrength(TurfWar war)
-    {
-        float longest = Mathf.Max(1f, war.CrewStrength, war.OwnerStrength);
-        _crewBar.anchorMax = new Vector2(war.CrewStrength / longest, 1f);
-        _ownerBar.anchorMax = new Vector2(war.OwnerStrength / longest, 1f);
-        _crewLabel.text = $"{war.CrewStrength}";
-        _ownerLabel.text = $"{war.OwnerStrength}";
-    }
-
-    // 힘에 세는 개미만 적는다. 없는 종류도 흐리게 남겨 무엇을 더 사면 되는지 보이게 한다.
-    private void ShowAnts(HeistGame game)
-    {
-        Array.Clear(_antCounts, 0, _antCounts.Length);
-
-        foreach (ColonyAnt ant in game.Ants)
-        {
-            if (AntCrew.CanFight(ant))
-            {
-                _antCounts[ant.IsCapo ? CapoIndex : (int)ant.Kind]++;
-            }
-        }
-
-        for (int i = 0; i < _antCounts.Length; i++)
-        {
-            _antCells[i].alpha = _antCounts[i] > 0 ? 1f : AbsentAlpha;
-            _antLabels[i].text = $"{_antCounts[i]}";
-        }
+        ShowButton(_tributeButton, _tributeArts, canPay);
+        _tributeCaption.color = _palette.Find(canPay ? UiColor.PaperInk : UiColor.LightText);
+        _tributeLine.color = _palette.Find(canPay ? UiColor.PaperMoney : UiColor.LightText);
+        _tributeLine.text = canPay
+            ? $"{cost.ToCostText()} · 싸움 없이 차지"
+            : $"{cost.Subtract(game.Balance).ToCostText()} 모자람";
     }
 
     private void ShowAttack(HeistGame game)
     {
         HeistFailure failure = game.CheckAttack();
         bool canAttack = failure == HeistFailure.None;
-        ShowButton(_attackButton, canAttack);
+        ShowButton(_attackButton, _attackArts, canAttack);
         _attackCaption.color = _palette.Find(UiColor.LightText);
-        _oddsLabel.text = failure switch
+        _attackLine.color = _palette.Find(UiColor.LightText);
+        _attackLine.text = failure switch
         {
-            HeistFailure.None => DescribeOdds(game.War.Odds),
-            HeistFailure.Recovering => $"회복 {Math.Ceiling(game.War.RecoveryRemainingSeconds)}초",
-            HeistFailure.NotEnoughAnts => "개미 없음",
+            HeistFailure.None => DescribeFight(game.War),
+            HeistFailure.Recovering => $"회복 {Math.Ceiling(game.War.RecoveryRemainingSeconds)}초 남음",
+            HeistFailure.NotEnoughAnts => "싸울 개미 없음",
             _ => "장물 드는 중"
         };
-        bool isWinning = canAttack && game.War.Odds == FightOdds.Winning;
-        _oddsLabel.color = _palette.Find(isWinning ? UiColor.Affordable : UiColor.LightText);
     }
 
-    private static string DescribeOdds(FightOdds odds)
+    private static string DescribeFight(TurfWar war)
     {
-        return odds switch
+        string odds = war.Odds switch
         {
             FightOdds.Winning => "승리 확실",
             FightOdds.Close => "접전",
             _ => "패배 확실"
         };
+
+        return $"힘 {war.CrewStrength} 대 {war.OwnerStrength} · {odds}";
     }
 
-    private static void ShowButton(Button button, bool isUsable)
+    private static void ShowButton(Button button, Image[] arts, bool isUsable)
     {
         button.interactable = isUsable;
-        button.image.color = isUsable ? Color.white : s_dimmed;
+
+        foreach (Image art in arts)
+        {
+            art.color = isUsable ? Color.white : s_dimmed;
+        }
     }
 }
