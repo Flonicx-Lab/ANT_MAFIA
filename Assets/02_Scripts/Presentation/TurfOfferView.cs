@@ -94,7 +94,7 @@ public class TurfOfferView : MonoBehaviour
             HeistFailure.None => DescribeFight(game.War),
             HeistFailure.Recovering => $"회복 {Math.Ceiling(game.War.RecoveryRemainingSeconds)}초 남음",
             HeistFailure.NotEnoughAnts => "싸울 개미 없음",
-            _ => "장물 드는 중"
+            _ => "싸우는 중"
         };
     }
 

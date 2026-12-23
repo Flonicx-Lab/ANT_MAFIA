@@ -64,6 +64,9 @@ public class PassageView : MonoBehaviour
         public float Age; // 달은 밟아 넣는 동안 0보다 작다
     }
 
+    // 통째로 든 장물이 구멍 속으로 다 들어갔다. 값은 장물의 무게다.
+    public event System.Action<float> LootSwallowed;
+
     public decimal FallingAmount
     {
         get
@@ -143,8 +146,16 @@ public class PassageView : MonoBehaviour
     {
         float age = view.Kind == LootKind.Moon ? -LootLiftView.TrampleSeconds : 0f;
         _loots.Add(new FallingLoot { View = view, Amount = amount, Age = age });
+
+        if (age == 0f)
+        {
+            LootSwallowed?.Invoke(FindWeightRatio(view));
+        }
+
         AdvanceLoot(_loots.Count - 1, 0f);
     }
+
+    private static float FindWeightRatio(LootLiftView view) => s_weightRatios[(int)SideLoot.GetHome(view.Kind)];
 
     private int FindIdle()
     {
@@ -210,6 +221,7 @@ public class PassageView : MonoBehaviour
     private void AdvanceLoot(int index, float deltaSeconds)
     {
         FallingLoot loot = _loots[index];
+        bool isTrampled = loot.Age < 0f;
         loot.Age += deltaSeconds;
 
         if (loot.Age < 0f)
@@ -217,6 +229,11 @@ public class PassageView : MonoBehaviour
             loot.View.Trample(1f + (loot.Age / LootLiftView.TrampleSeconds));
             _loots[index] = loot;
             return;
+        }
+
+        if (isTrampled)
+        {
+            LootSwallowed?.Invoke(FindWeightRatio(loot.View));
         }
 
         float progress = Mathf.Clamp01(loot.Age / FallSeconds);
@@ -233,7 +250,7 @@ public class PassageView : MonoBehaviour
 
         _loots.RemoveAt(index);
         Destroy(loot.View.gameObject);
-        float weightRatio = s_weightRatios[(int)SideLoot.GetHome(loot.View.Kind)];
+        float weightRatio = FindWeightRatio(loot.View);
         _coins.LaunchBundle(loot.Amount, landing, weightRatio);
         Press(ThumpStrength * weightRatio);
         _dustRatio = weightRatio;

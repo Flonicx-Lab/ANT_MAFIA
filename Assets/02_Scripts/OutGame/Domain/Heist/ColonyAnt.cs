@@ -198,6 +198,7 @@ public class ColonyAnt
     public decimal Fight()
     {
         ReleaseTarget();
+        LiftedLoot = null;
         decimal dropped = CargoAmount;
         CargoAmount = 0m;
         CargoPieces = 0;

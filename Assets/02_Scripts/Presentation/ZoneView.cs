@@ -12,7 +12,6 @@ public class ZoneView : MonoBehaviour
     private const float TagGapPixels = -6f; // 끈의 고리가 구멍 테두리에 걸치게 위로 올린다
     private const float ExitMargin = 3f;
     private const float BorderClearance = 1.7f; // 경계선부터 개미 발까지 비우는 폭이다
-    private const float CloseUpZoom = 0.18f; // 장물로 다가갈 때 더하는 배율이다
     private const float HeadRoom = 0.7f; // 화면 위 끝부터 개미 발까지 비우는 높이다
     private static readonly Vector2 s_talkRatio = new(0.45f, 0.09f); // 화면 높이로 나눈 말풍선의 크기다
     // 구역 순서대로의 화면 배율이다. 거리는 자동차가 주차 칸에 통째로 보이는 만큼 물러난다.
@@ -37,21 +36,19 @@ public class ZoneView : MonoBehaviour
 
     private HeistGame _game;
     private HeistPriceTable _prices;
-    private Vector2 _cameraHome;
-    private float _cameraSize;
-    private float _zoom;
+    private ZoneCamera _view;
     private bool _isOpening;
     private OwnerView _speaker; // 말풍선의 주인이다. 떠나는 동안에도 다음 주인이 설 때까지 남는다
-    private Vector2 _viewCenter; // 장물로 다가가지 않은 화면의 가운데다
-    private Vector2 _closeUpPoint;
-    private float _closeUpRatio;
 
     public bool CanWidenHole => _holeTag.isActiveAndEnabled && _holeTag.IsAffordable;
 
     // 다 열었으면 화면 오른쪽 밖에서 소리친다.
     public Vector2 OwnerCryPoint => _speaker != null
         ? _speaker.CryPoint
-        : _viewCenter + new Vector2(_cameraSize / _zoom * _camera.aspect, 0f);
+        : _view.ViewCenter + new Vector2(_view.HalfWidth, 0f);
+
+    // 처음 화면보다 몇 배 넓게 보고 있는지다. 다가간 만큼은 넣지 않는다.
+    public float ViewRatio => 1f / _view.Zoom;
 
     // 다 열었으면 마지막 주인이 밖에서 소리친다.
     public int OwnerIndex { get; private set; }
@@ -76,8 +73,7 @@ public class ZoneView : MonoBehaviour
 
     private void Awake()
     {
-        _cameraHome = _camera.transform.position;
-        _cameraSize = _camera.orthographicSize;
+        _view = new ZoneCamera(_camera, _underground);
     }
 
     private void OnEnable()
@@ -106,6 +102,7 @@ public class ZoneView : MonoBehaviour
 
     private void LateUpdate()
     {
+        _view.Follow(Time.deltaTime);
         ShowHole();
         _tribute.Follow();
     }
@@ -160,30 +157,17 @@ public class ZoneView : MonoBehaviour
         _lamps.Begin(game.StageIndex);
 
         _fog.Cover(FindRow(game.StageIndex));
-        ApplyZoom(s_zooms[game.StageIndex]);
+        _view.Apply(s_zooms[game.StageIndex]);
         ShowHole();
     }
 
     // 그 자리를 화면의 같은 곳에 두고 살짝 다가간다. ratio가 0이면 구역의 화면으로 돌아온다.
-    public void CloseUp(Vector2 point, float ratio)
-    {
-        _closeUpPoint = point;
-        _closeUpRatio = ratio;
-        ApplyZoom(_zoom);
-    }
+    // isCentered이면 놀이판 가운데로 데려오며 크게 다가간다.
+    public void CloseUp(Vector2 point, float ratio, bool isCentered) => _view.CloseUp(point, ratio, isCentered);
 
-    // 구멍에서 시작해 원 하나가 다 보이는 만큼만 다가간다. 아래 끝을 잡아 지하의 상자도 화면에 남긴다.
-    public void CloseUpOnHole(Vector2 center, float radius, float ratio)
-    {
-        float halfHeight = _cameraSize / _zoom;
-        float halfWidth = halfHeight * _camera.aspect;
-        Vector2 focus = new(_hole.transform.position.x, _viewCenter.y - halfHeight);
-        float right = (_viewCenter.x + halfWidth - focus.x) / Mathf.Max(0.01f, center.x + radius - focus.x);
-        float left = (focus.x - _viewCenter.x + halfWidth) / Mathf.Max(0.01f, focus.x - center.x + radius);
-        float top = halfHeight * 2f / Mathf.Max(0.01f, center.y + radius - focus.y);
-        float room = Mathf.Clamp01((Mathf.Min(right, left, top) - 1f) / CloseUpZoom);
-        CloseUp(focus, ratio * room);
-    }
+    public void CloseUpOnHole(Vector2 center, float radius, float ratio) => _view.CloseUpOnHole(center, radius, ratio);
+
+    public void Shake(float pixels) => _view.Shake(pixels);
 
     // 지금 눌러 훔칠 장물이 주인과 겹치면 장물이 먼저 눌리게 한다. 없으면 null이다.
     public void KeepPressable(LootBiteView loot) => _meet.PressableLoot = loot;
@@ -284,16 +268,16 @@ public class ZoneView : MonoBehaviour
         }
 
         _fog.Reveal(1f);
-        float startZoom = _zoom;
+        float startZoom = _view.Zoom;
         float zoomSeconds = s_zoomSeconds[stageIndex];
 
         for (float elapsed = 0f; elapsed < zoomSeconds; elapsed += Time.deltaTime)
         {
-            ApplyZoom(Mathf.Lerp(startZoom, s_zooms[stageIndex], Mathf.SmoothStep(0f, 1f, elapsed / zoomSeconds)));
+            _view.Apply(Mathf.Lerp(startZoom, s_zooms[stageIndex], Mathf.SmoothStep(0f, 1f, elapsed / zoomSeconds)));
             yield return null;
         }
 
-        ApplyZoom(s_zooms[stageIndex]);
+        _view.Apply(s_zooms[stageIndex]);
         Release();
     }
 
@@ -306,7 +290,7 @@ public class ZoneView : MonoBehaviour
     // 가장 긴 말이 주인 왼쪽 위에 뜰 때 덮는 땅이다. 풍선은 화면에서 늘 같은 크기라 멀어질수록 넓은 땅을 덮는다.
     private Rect FindTalkArea()
     {
-        float viewHeight = _cameraSize * 2f / s_zooms[_game.StageIndex];
+        float viewHeight = _view.FindHalfHeight(s_zooms[_game.StageIndex]) * 2f;
         Vector2 size = s_talkRatio * viewHeight;
         Vector2 tip = _owners[_game.StageIndex].CryPoint;
 
@@ -315,28 +299,15 @@ public class ZoneView : MonoBehaviour
 
     private BorderView FindRow(int stageIndex) => stageIndex < _rows.Length ? _rows[stageIndex] : null;
 
-    // 구멍을 화면의 같은 자리에 두고 카메라를 물린다. 지하는 거꾸로 키워 화면에서 그대로 둔다.
-    private void ApplyZoom(float zoom)
-    {
-        _zoom = zoom;
-        Vector2 hole = _hole.transform.position;
-        _viewCenter = hole + ((_cameraHome - hole) / zoom);
-        float closeUp = 1f + (CloseUpZoom * _closeUpRatio);
-        Vector2 center = _closeUpPoint + ((_viewCenter - _closeUpPoint) / closeUp);
-        _camera.orthographicSize = _cameraSize / zoom / closeUp;
-        _camera.transform.position = new Vector3(center.x, center.y, _camera.transform.position.z);
-        _underground.localScale = new Vector3(1f / zoom, 1f / zoom, 1f);
-    }
-
     // 개미가 모일 수 있는 범위다. 화면 밖과 막힌 길목은 쓰지 않는다. 아래 끝은 구멍 쪽에서 정한다.
     private Rect FindAntArea()
     {
-        Vector2 center = _viewCenter;
-        float halfHeight = _cameraSize / _zoom;
-        float left = center.x - (halfHeight * _camera.aspect);
+        Vector2 center = _view.ViewCenter;
+        float halfHeight = _view.HalfHeight;
+        float left = center.x - _view.HalfWidth;
         BorderView row = FindRow(_game.StageIndex);
         float right = row == null
-            ? center.x + (halfHeight * _camera.aspect)
+            ? center.x + _view.HalfWidth
             : row.FindEdgeX(_hole.transform.position.y) - BorderClearance;
 
         return Rect.MinMaxRect(left, center.y - halfHeight, right, center.y + halfHeight - HeadRoom);
@@ -347,10 +318,10 @@ public class ZoneView : MonoBehaviour
     {
         int count = _game.Levels.GetCappedCount(HeistPurchase.HoleWidth);
         float growth = 1f + (HoleGrowthRatio * count / HoleMaxCount);
-        float ratio = growth * Mathf.Max(_zoom, HoleMinRatio) / _zoom;
+        float ratio = growth * Mathf.Max(_view.Zoom, HoleMinRatio) / _view.Zoom;
         Rect antArea = FindAntArea();
         _hole.Resize(ratio, antArea);
-        _goods.Place(_zoom, ratio, antArea);
+        _goods.Place(_view.Zoom, ratio, antArea);
 
         if (_game.IsFinished || _game.Levels.CheckOffer(HeistPurchase.HoleWidth, _game.StageIndex) != HeistFailure.None)
         {

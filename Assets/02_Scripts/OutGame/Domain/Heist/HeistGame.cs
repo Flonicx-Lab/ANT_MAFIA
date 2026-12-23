@@ -32,7 +32,7 @@ public class HeistGame
     public int AutoLiftCount => _lifts.AutoLiftCount;
     public bool IsFinished { get; private set; }
 
-    // 달이 들어가며 바닥에 생긴 마지막 돈다발의 값이다. 이어 연 판에서는 0이다.
+    // 달이 들어가며 바닥에 생긴 돈의 값이다. 이어 연 판에서는 0이다.
     public decimal FinalAmount { get; private set; }
 
     // 지금 박자를 맞추는 장물이다. 없으면 null이다.
@@ -187,21 +187,17 @@ public class HeistGame
 
     public HeistFailure CheckAttack()
     {
-        if (IsFinished)
-        {
-            return HeistFailure.RunFinished;
-        }
-
-        return BeatLoot != null ? HeistFailure.KeepingBeat : War.CheckStart();
+        return IsFinished ? HeistFailure.RunFinished : War.CheckStart();
     }
 
-    // 돈을 내지 않고 싸워서 넓힌다. 개미가 물고 있던 짐의 값은 바닥 돈이 된다.
+    // 돈을 내지 않고 싸워서 넓힌다. 들던 장물은 모두 내려놓는다. 개미가 물고 있던 짐의 값은 바닥 돈이 된다.
     public HeistFailure AttackOwner()
     {
         HeistFailure failure = CheckAttack();
 
         if (failure == HeistFailure.None)
         {
+            _lifts.PutDownAll();
             _purse.DropToGround(new Money(War.Start()));
         }
 
@@ -344,7 +340,7 @@ public class HeistGame
     // 수금개미가 동전에 닿았을 때 부른다. 쌓인 몫과 바닥 돈을 넘지 않는다.
     public decimal CollectByCollector(decimal amount)
     {
-        // 마지막 돈다발은 플레이어가 직접 줍는다.
+        // 달의 돈은 화면이 터뜨리며 한 번에 줍는다.
         if (IsFinished)
         {
             return 0m;

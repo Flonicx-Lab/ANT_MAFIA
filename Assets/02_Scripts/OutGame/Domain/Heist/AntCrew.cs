@@ -31,6 +31,8 @@ public class AntCrew
     // 달을 드는 개미만 움직인다. 나머지는 멈춰 달을 본다.
     public bool IsWatching { get; set; }
 
+    public bool IsFighting => _ants.Exists(ant => ant.State == AntState.Fighting);
+
     public bool IsHoleBlocked => _holeBlockedSeconds > 0d;
 
     public LootAura Aura { get; }
@@ -151,10 +153,10 @@ public class AntCrew
         return lost.Sum(ant => ant.CargoAmount);
     }
 
-    // 장물을 통째로 드는 개미만 싸움에 빠진다.
-    public static bool CanFight(ColonyAnt ant) => ant.State is not (AntState.Lifting or AntState.Fighting);
+    // 장물을 들던 개미도 내려놓고 나선다.
+    public static bool CanFight(ColonyAnt ant) => ant.State != AntState.Fighting;
 
-    // 물고 있던 짐의 값을 돌려준다.
+    // 물고 있던 짐의 값을 돌려준다. 들던 장물은 부른 쪽이 먼저 내려놓는다.
     public decimal SendToFight()
     {
         decimal dropped = 0m;
@@ -267,7 +269,8 @@ public class AntCrew
 
     private static bool IsExpendable(ColonyAnt ant)
     {
-        return ant.Kind == ColonyAntKind.Worker && !ant.IsCapo && CanFight(ant);
+        return ant.Kind == ColonyAntKind.Worker && !ant.IsCapo
+            && ant.State is not (AntState.Lifting or AntState.Fighting);
     }
 
     // 미끄럼틀의 짐이 줄에서 빠진 개미를 기다리지 않게 한다.

@@ -82,7 +82,8 @@ public class LiftYard
 
     public bool CanLift(Loot loot)
     {
-        if (loot.IsBeingLifted || loot.RemainingPieces == 0)
+        // 싸우는 동안 산 개미가 장물을 들고 나서지 않게 한다.
+        if (loot.IsBeingLifted || loot.RemainingPieces == 0 || _crew.IsFighting)
         {
             return false;
         }
@@ -152,6 +153,18 @@ public class LiftYard
 
         loot.StartBeatLift(loot.LiftSeconds, GetLeadSeconds(loot.Kind));
         _crew.RestartLift(loot, loot.LiftSeconds);
+    }
+
+    // 총공격이 들기보다 먼저다. 들던 개미는 부른 쪽이 싸움에 보낸다.
+    public void PutDownAll()
+    {
+        foreach (Loot loot in _table.Loots)
+        {
+            if (loot.IsBeingLifted)
+            {
+                loot.PutDown();
+            }
+        }
     }
 
     // 개미보다 먼저 부른다. 장물과 드는 개미가 같은 만큼 흘러야 한다.

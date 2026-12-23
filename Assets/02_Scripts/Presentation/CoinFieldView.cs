@@ -7,6 +7,8 @@ public class CoinFieldView : MonoBehaviour
 {
     private const int MaxCoins = 60;
     private const float SpilledBundleSize = 0.6f;
+    private const decimal SplashShare = 0.4m; // 통째로 든 값에서 동전으로 흩뿌려지는 몫이다
+    private const float SplashCount = 5f;
     private const int LandingTries = 8;
     private const float JoinDistance = 0.02f;
     private const float BundleMargin = 0.35f; // 돈다발이 값표를 가리지 않게 한다
@@ -40,13 +42,13 @@ public class CoinFieldView : MonoBehaviour
     private Vector2 _lastPointer;
     private bool _hasLastPointer;
     private bool _isHintPending;
-    private CoinView _finalBundle;
     private float _keptRatio = 1f;
     private bool _isSweepRequested;
     // 엔진이 이미 쓸어 갔지만 아직 동전이 되지 않은 돈이다. 뒤늦게 온 동전에서 뺀다.
     private decimal _sweptAmount;
 
-    public event System.Action FinalBundlePicked;
+    // 달의 돈이 상자에 닿았다. 화면 가득 터지는 돈이라 바닥에 놓지 않고 모두 주운 것으로 한다.
+    public event System.Action MoonPaid;
 
     // 처음 화면보다 몇 배 넓게 보고 있는지다. 화면에서의 크기와 거리를 지킬 때 곱한다.
     // 장물로 살짝 다가가는 화면은 넣지 않아, 누운 동전이 움직이지 않는다.
@@ -88,25 +90,31 @@ public class CoinFieldView : MonoBehaviour
     // 다음 Follow에서 보이는 동전을 모두 구멍으로 쓸어 보낸다. 돈은 엔진이 이미 옮겼다.
     public void RequestSweep() => _isSweepRequested = true;
 
-    // 통째로 든 장물의 값이다. 다른 동전과 합치지 않고 하나로 둔다.
+    // 통째로 든 장물의 값이다. 일부는 동전으로 튀고, 나머지는 다른 동전과 합치지 않는 돈다발 하나다.
     public void LaunchBundle(decimal amount, Vector2 from, float sizeRatio)
     {
-        // 마지막 돈다발은 달이 들어가며 생겨 쓸린 적이 없다. 깎으면 결산이 열리지 않는다.
-        bool isFinal = _game.IsFinished && amount == _game.FinalAmount;
-        amount = isFinal ? amount : DropSwept(amount);
+        // 달이 들어가기 전에 떨어지던 장물의 돈은 달의 돈이 아니다.
+        if (_game.IsFinished && amount == _game.FinalAmount)
+        {
+            _game.Collect(amount);
+            MoonPaid?.Invoke();
+            return;
+        }
+
+        amount = DropSwept(amount);
 
         if (amount <= 0m)
         {
             return;
         }
 
-        CoinView bundle = CreateBundle(sizeRatio);
-        bundle.Launch(amount, from, PickEmptiest(BundleMargin * sizeRatio));
+        int count = Mathf.RoundToInt(SplashCount * sizeRatio);
+        decimal piece = decimal.Floor(amount * SplashShare / count * 100m) / 100m;
+        CreateBundle(sizeRatio).Launch(amount - (piece * count), from, PickEmptiest(BundleMargin * sizeRatio));
 
-        // 달이 들어가기 전에 떨어지던 장물의 돈다발은 마지막 돈다발이 아니다.
-        if (isFinal)
+        for (int i = 0; i < count && piece > 0m; i++)
         {
-            _finalBundle = bundle;
+            Rent().Launch(piece, from, PickLanding());
         }
     }
 
@@ -338,12 +346,6 @@ public class CoinFieldView : MonoBehaviour
             _amounts.Show(coin.Landing, received, coin.LabelSize);
             coin.Leave(Vector2.MoveTowards(coin.Landing, to, PullDistance * ViewRatio));
             _hint.Hide();
-
-            if (coin == _finalBundle)
-            {
-                _finalBundle = null;
-                FinalBundlePicked?.Invoke();
-            }
         }
     }
 
