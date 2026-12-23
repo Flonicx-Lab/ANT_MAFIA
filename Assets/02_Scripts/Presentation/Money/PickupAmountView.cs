@@ -15,15 +15,14 @@ public class PickupAmountView : MonoBehaviour
     private const float LabelWidth = 2f; // 다섯 자리 금액의 폭이다
     private const float LabelHeight = 0.42f;
     private const float PlateGap = 0.08f;
+    private const float LeftEdgeRatio = 0.008f; // 화면 폭에 곱한, 왼쪽 끝에서 비우는 폭이다
     private const decimal SmallestAmount = 0.01m;
 
     [SerializeField] private TMP_Text[] _labels; // 돌아가며 쓴다
     [SerializeField] private Camera _camera;
     [SerializeField] private RectTransform[] _plates; // 글자보다 앞에 그려지는 개미굴 값표와 합치기 단추다
-    [SerializeField] private float _leftEdge = -8.75f; // 긴 금액이 화면 밖으로 나가지 않게 한다
 
     private readonly Vector3[] _corners = new Vector3[4];
-    private Vector3 _leftEdgeLocal; // 화면이 멀어지며 함께 커지는 자리로 기억한다
     private float[] _ages;
     private Vector2[] _origins;
     private float[] _sizes;
@@ -34,7 +33,6 @@ public class PickupAmountView : MonoBehaviour
 
     private void Awake()
     {
-        _leftEdgeLocal = transform.InverseTransformPoint(new Vector3(_leftEdge, 0f, 0f));
         _ages = new float[_labels.Length];
         _origins = new Vector2[_labels.Length];
         _sizes = new float[_labels.Length];
@@ -75,7 +73,9 @@ public class PickupAmountView : MonoBehaviour
         _sizes[_latest] = Mathf.Max(_sizes[_latest], size);
         _labels[_latest].text = $"+{new Money(_latestAmount).ToOwnedText()}";
         float halfWidth = _labels[_latest].preferredWidth * 0.5f * _sizes[_latest];
-        float leftmost = transform.TransformPoint(_leftEdgeLocal).x + (halfWidth * transform.lossyScale.x);
+        // 긴 금액이 막 커졌을 때도 화면 밖으로 나가지 않게 한다.
+        float leftmost = _camera.ViewportToWorldPoint(new Vector2(LeftEdgeRatio, 0f)).x
+            + (halfWidth * (1f + PopRatio) * transform.lossyScale.x);
         _origins[_latest].x = Mathf.Max(_origins[_latest].x, leftmost);
         _origins[_latest].y = Mathf.Max(_origins[_latest].y, FindClearY(_origins[_latest].x, halfWidth));
         LiftOlder();

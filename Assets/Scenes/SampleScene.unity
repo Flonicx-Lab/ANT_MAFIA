@@ -16025,7 +16025,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -117.333336}
-  m_SizeDelta: {x: 260, y: 80}
+  m_SizeDelta: {x: 232, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &588134505
 MonoBehaviour:
@@ -16077,9 +16077,9 @@ MonoBehaviour:
   m_fontSize: 37.333336
   m_fontSizeBase: 37.333336
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 0
-  m_fontSizeMax: 0
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 30
+  m_fontSizeMax: 37.333336
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 4096
@@ -17447,7 +17447,6 @@ MonoBehaviour:
   _camera: {fileID: 519420031}
   _plates:
   - {fileID: 1283741765}
-  _leftEdge: -8.75
 --- !u!1 &625607389
 GameObject:
   m_ObjectHideFlags: 0
@@ -40215,7 +40214,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -117.333336}
-  m_SizeDelta: {x: 260, y: 80}
+  m_SizeDelta: {x: 232, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1485184242
 MonoBehaviour:
@@ -40267,9 +40266,9 @@ MonoBehaviour:
   m_fontSize: 37.333336
   m_fontSizeBase: 37.333336
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 0
-  m_fontSizeMax: 0
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 30
+  m_fontSizeMax: 37.333336
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 4096
@@ -43715,7 +43714,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -117.333336}
-  m_SizeDelta: {x: 260, y: 80}
+  m_SizeDelta: {x: 232, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1617501624
 MonoBehaviour:
@@ -43767,9 +43766,9 @@ MonoBehaviour:
   m_fontSize: 37.333336
   m_fontSizeBase: 37.333336
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 0
-  m_fontSizeMax: 0
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 30
+  m_fontSizeMax: 37.333336
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 4096

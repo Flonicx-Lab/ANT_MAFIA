@@ -9,6 +9,7 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 {
     private const float PulseSpeed = 6f; // 1초에 한 번쯤 커졌다 작아진다
     private const float PulseRatio = 0.14f;
+    private const int NoticeLineHeight = 14; // 두 줄로 적어도 종이의 아래 테두리에 닿지 않는다
 
     [SerializeField] private Button _button;
     [SerializeField] private TMP_Text _priceLabel;
@@ -100,10 +101,22 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         string priceColor = ColorUtility.ToHtmlStringRGB(
             _palette.Find(IsAffordable ? UiColor.PaperMoney : UiColor.Expensive));
 
+        // 이름이 긴 구역은 종이 밖으로 나가 줄을 바꾼다. 값은 바꾸지 않는다.
+        _priceLabel.textWrappingMode = _shownNotice != null ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
         string price = _shownNotice != null
-            ? $"<size=60%>{_shownNotice}</size>"
+            ? $"<size=60%>{KeepLastWordsTogether(_shownNotice)}</size>"
             : $"<color=#{priceColor}>{new Money(_shownCost).ToCostText()}</color>";
-        _priceLabel.text = _caption.Length == 0 ? price : $"<size=75%>{_caption}</size>\n{price}";
+        string lineHeight = _shownNotice != null ? $"<line-height={NoticeLineHeight}>" : string.Empty;
+        _priceLabel.text = _caption.Length == 0 ? price : $"{lineHeight}<size=75%>{_caption}</size>\n{price}";
+    }
+
+    // 「해금」만 아랫줄에 홀로 떨어지지 않게 앞 낱말과 붙여 둔다.
+    private static string KeepLastWordsTogether(string notice)
+    {
+        string[] words = notice.Split(' ');
+        string last = string.Join(" ", words[^2..]);
+
+        return $"{notice[..^last.Length]}<nobr>{last}</nobr>";
     }
 
     private void OnButtonClicked()
