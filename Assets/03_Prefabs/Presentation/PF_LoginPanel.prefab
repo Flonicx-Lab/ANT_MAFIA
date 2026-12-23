@@ -333,6 +333,7 @@ GameObject:
   - component: {fileID: 5007969520725558177}
   - component: {fileID: 4797517029756044486}
   - component: {fileID: 4663328043974144538}
+  - component: {fileID: 3356229406767370770}
   m_Layer: 5
   m_Name: SignUpButton
   m_TagString: Untagged
@@ -419,10 +420,10 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_NormalColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -442,6 +443,22 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3356229406767370770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 550934141007334620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bee8ae63389d934d96aee54a720264c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonReactionView
+  _button: {fileID: 4663328043974144538}
+  _label: {fileID: 5472257709359625834}
+  _palette: {fileID: 11400000, guid: 478505768e3339248a44d5ba3c025c72, type: 2}
+  _hoverColor: 6
 --- !u!1 &776101597547062715
 GameObject:
   m_ObjectHideFlags: 0
@@ -995,6 +1012,7 @@ GameObject:
   - component: {fileID: 1696936130344058564}
   - component: {fileID: 527784293787903657}
   - component: {fileID: 2841632313815012223}
+  - component: {fileID: 6374365801125879732}
   m_Layer: 5
   m_Name: EmailInput
   m_TagString: Untagged
@@ -1161,6 +1179,19 @@ MonoBehaviour:
   isAlert: 0
   m_InputValidator: {fileID: 0}
   m_ShouldActivateOnSelect: 1
+--- !u!114 &6374365801125879732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2948669159814255706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7d49fd65eab4104aa116fa81c811fde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TypingSound
+  _input: {fileID: 2841632313815012223}
 --- !u!1 &3360137195018070788
 GameObject:
   m_ObjectHideFlags: 0
@@ -1450,6 +1481,7 @@ GameObject:
   - component: {fileID: 647273311031181892}
   - component: {fileID: 7044798449799909485}
   - component: {fileID: 3330695748106288451}
+  - component: {fileID: 5976600095131267018}
   m_Layer: 5
   m_Name: SignInButton
   m_TagString: Untagged
@@ -1536,10 +1568,10 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_NormalColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -1559,6 +1591,22 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &5976600095131267018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4239191466603356519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bee8ae63389d934d96aee54a720264c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonReactionView
+  _button: {fileID: 3330695748106288451}
+  _label: {fileID: 2051501262539518499}
+  _palette: {fileID: 11400000, guid: 478505768e3339248a44d5ba3c025c72, type: 2}
+  _hoverColor: 22
 --- !u!1 &4476657792850601093
 GameObject:
   m_ObjectHideFlags: 0
@@ -1875,6 +1923,7 @@ GameObject:
   - component: {fileID: 715345400079094342}
   - component: {fileID: 2260035168174043290}
   - component: {fileID: 53609702529640782}
+  - component: {fileID: 6632901962440788549}
   m_Layer: 5
   m_Name: RetryButton
   m_TagString: Untagged
@@ -1961,10 +2010,10 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
-    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_NormalColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_DisabledColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -1984,6 +2033,22 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6632901962440788549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4824930470188969644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bee8ae63389d934d96aee54a720264c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonReactionView
+  _button: {fileID: 53609702529640782}
+  _label: {fileID: 1590928983655159938}
+  _palette: {fileID: 11400000, guid: 478505768e3339248a44d5ba3c025c72, type: 2}
+  _hoverColor: 6
 --- !u!1 &5351414930078089552
 GameObject:
   m_ObjectHideFlags: 0
@@ -1996,6 +2061,7 @@ GameObject:
   - component: {fileID: 11648675406294908}
   - component: {fileID: 5772051712295955282}
   - component: {fileID: 3162933257493544133}
+  - component: {fileID: 5155915659899712478}
   m_Layer: 5
   m_Name: PasswordInput
   m_TagString: Untagged
@@ -2162,6 +2228,19 @@ MonoBehaviour:
   isAlert: 0
   m_InputValidator: {fileID: 0}
   m_ShouldActivateOnSelect: 1
+--- !u!114 &5155915659899712478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5351414930078089552}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7d49fd65eab4104aa116fa81c811fde, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TypingSound
+  _input: {fileID: 3162933257493544133}
 --- !u!1 &6742934545584684210
 GameObject:
   m_ObjectHideFlags: 0

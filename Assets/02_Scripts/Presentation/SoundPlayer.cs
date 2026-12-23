@@ -57,7 +57,7 @@ public class SoundPlayer : MonoBehaviour
         _playedTimes = new float[_sounds.Length];
         Array.Fill(_playedTimes, float.NegativeInfinity);
         _button.ignoreListenerPause = true;
-        SoundVolume.Apply();
+        SoundVolume.Load();
     }
 
     // 로그인 창이 떴다.
@@ -95,6 +95,9 @@ public class SoundPlayer : MonoBehaviour
             _music.LeaveBeat();
         }
     }
+
+    // 멈춤 창에서 배경음의 크기를 고르는 동안 지금 곡을 들려준다.
+    public void PreviewMusic() => _music.Preview();
 
     // 주인이 말하는 동안 배경음이 조금 물러난다.
     public void SetSpeaking(bool isSpeaking) => _music.SetSpeaking(isSpeaking);
@@ -167,6 +170,9 @@ public class SoundPlayer : MonoBehaviour
 
     // 다리가 달까지 자라는 동안 음이 한 옥타브 오른다.
     public void PlayBridgeStep(float builtRatio) => PlayEffect(SoundCue.BridgeStep, 1f, Mathf.Pow(2f, builtRatio));
+
+    // 두 자판을 섞어 같은 소리가 이어지지 않게 한다.
+    public void PlayTyping() => Play(UnityEngine.Random.value < 0.5f ? SoundCue.TypeKey : SoundCue.TypeKeyDeep);
 
     public void PlayClick() => PlayButton(1f);
 
