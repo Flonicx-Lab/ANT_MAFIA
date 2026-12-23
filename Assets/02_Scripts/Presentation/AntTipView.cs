@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -15,13 +14,10 @@ public class AntTipView : MonoBehaviour
     private const float ReachPerSize = 0.55f;
     private const float ReachPerViewHeight = 0.075f; // 화면이 멀어져도 잡는 넓이가 화면에서 줄지 않는다
     private const float BodyHeight = 0.3f;
-    private const float GapPixels = 6f;
     private const int OrderPerUnit = 100;
 
     [SerializeField] private Camera _camera;
-    [SerializeField] private Canvas _canvas;
-    [SerializeField] private RectTransform _bubble;
-    [SerializeField] private TMP_Text _label;
+    [SerializeField] private TipBubbleView _tip;
     [SerializeField] private SortingGroup _footMark;
 
     private readonly List<RaycastResult> _hits = new();
@@ -212,8 +208,6 @@ public class AntTipView : MonoBehaviour
     {
         _shown = view;
         _shownSorting = view.GetComponentInChildren<SortingGroup>();
-        // 켜진 뒤에 써야 풍선의 크기를 바로 잴 수 있다.
-        _bubble.gameObject.SetActive(true);
         Write(Read(view));
         _footMark.gameObject.SetActive(true);
     }
@@ -227,7 +221,7 @@ public class AntTipView : MonoBehaviour
         string job = ant.IsCapo
             ? $"{AntGuide.DescribeCapo(_tuning)}\n현재 간부 {_capos.Count}/{_capos.Limit}마리"
             : AntGuide.DescribeJob(ant.Type, _tuning);
-        string text = HideoutTipView.Compose(name, job);
+        string text = TipBubbleView.Compose(name, job);
 
         if (ant.Evolution != AntEvolution.None)
         {
@@ -235,14 +229,13 @@ public class AntTipView : MonoBehaviour
             text += $"\n{skill}\n{LootShopRow.FindName((LootKind)((int)ant.Evolution - 1))} 운반으로 진화";
         }
 
-        _label.text = text;
-        LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
+        _tip.Show(text, _shown);
     }
 
     private void Hide()
     {
         _shown = null;
-        _bubble.gameObject.SetActive(false);
+        _tip.Hide();
 
         if (_footMark != null)
         {
@@ -265,20 +258,5 @@ public class AntTipView : MonoBehaviour
         _footMark.sortingOrder = ant.Lift > 0f
             ? -Mathf.RoundToInt(foot.y * OrderPerUnit) - 1
             : _shownSorting.sortingOrder - 1;
-        PlaceBubble(ant);
-    }
-
-    // 개미 위에 두고, 위가 모자라면 발 아래로 내린다.
-    private void PlaceBubble(Ant ant)
-    {
-        float reach = CalculateReach(ant);
-        Vector2 above = _camera.WorldToScreenPoint(FindCenter(ant) + (Vector2.up * reach));
-        Vector2 below = _camera.WorldToScreenPoint((Vector2)ant.Body.position + (Vector2.down * (reach * 0.5f)));
-        Vector2 size = _bubble.rect.size * _canvas.scaleFactor;
-        float gap = GapPixels * _canvas.scaleFactor;
-        float bottom = above.y + gap + size.y <= Screen.height ? above.y + gap : below.y - gap - size.y;
-        float left = Mathf.Clamp(above.x - (size.x * 0.5f), gap, Screen.width - size.x - gap);
-        bottom = Mathf.Clamp(bottom, gap, Screen.height - size.y - gap);
-        _bubble.position = new Vector2(left, bottom) + Vector2.Scale(size, _bubble.pivot);
     }
 }

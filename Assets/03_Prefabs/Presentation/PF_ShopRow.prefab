@@ -287,6 +287,7 @@ GameObject:
   - component: {fileID: 1291461030602700751}
   - component: {fileID: 1839809751670698678}
   - component: {fileID: 6789814283711064858}
+  - component: {fileID: 9820167242002013}
   m_Layer: 5
   m_Name: TipBubble
   m_TagString: Untagged
@@ -313,7 +314,7 @@ RectTransform:
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: -20, y: 0}
   m_SizeDelta: {x: 200, y: 44}
-  m_Pivot: {x: 1, y: 0.5}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!222 &2233935899357111889
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -392,6 +393,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
   m_HorizontalFit: 2
   m_VerticalFit: 2
+--- !u!223 &9820167242002013
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2320546337687644790}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 5
+  m_TargetDisplay: 0
 --- !u!1 &3216174163365795452
 GameObject:
   m_ObjectHideFlags: 0
@@ -1147,6 +1171,7 @@ GameObject:
   - component: {fileID: 7494327105339955048}
   - component: {fileID: 3514144987775058453}
   - component: {fileID: 323048633431392565}
+  - component: {fileID: 3294857558881114461}
   m_Layer: 5
   m_Name: PF_ShopRow
   m_TagString: Untagged
@@ -1301,5 +1326,18 @@ MonoBehaviour:
   _priceLabel: {fileID: 1323286242147989031}
   _countLabel: {fileID: 232924739444000937}
   _palette: {fileID: 11400000, guid: 478505768e3339248a44d5ba3c025c72, type: 2}
-  _tipBubble: {fileID: 2320546337687644790}
-  _tipLabel: {fileID: 3859890740508224187}
+  _tip: {fileID: 3294857558881114461}
+--- !u!114 &3294857558881114461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8960638863709303963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dacd1ee8b238b241aa437caa348601a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TipBubbleView
+  _bubble: {fileID: 3552928313629585274}
+  _label: {fileID: 3859890740508224187}

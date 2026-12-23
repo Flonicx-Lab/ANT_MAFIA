@@ -26,9 +26,9 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private UiPalette _palette;
 
     [Header("설명 풍선")]
-    [SerializeField] private GameObject _tipBubble;
-    [SerializeField] private TMP_Text _tipLabel;
+    [SerializeField] private TipBubbleView _tip;
 
+    private string _tipText;
     private bool _isPointerOver;
 
     private void OnDisable()
@@ -69,7 +69,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         ShowText(_countLabel, content.CountText, textColor);
         ShowPrice(content, textColor);
 
-        _tipLabel.text = content.Tip;
+        _tipText = content.Tip;
         ApplyTip();
         _button.SetAvailable(content.IsAvailable);
     }
@@ -88,7 +88,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     private void ApplyTip()
     {
-        _tipBubble.SetActive(_isPointerOver && !string.IsNullOrEmpty(_tipLabel.text));
+        _tip.Show(_isPointerOver && !string.IsNullOrEmpty(_tipText) ? _tipText : null, this);
     }
 
     private static void ShowText(TMP_Text label, string text, Color color)

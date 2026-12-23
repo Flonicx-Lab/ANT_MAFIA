@@ -54,13 +54,13 @@ public class FogCover : MonoBehaviour
     }
 
     // null이면 덮을 것이 없다.
-    public void Cover(CrateRowView row)
+    public void Cover(BorderView row)
     {
         FindEdges(row, _fromEdges);
         Paint(_fromEdges, 0f);
     }
 
-    public void PrepareReveal(CrateRowView from, CrateRowView to)
+    public void PrepareReveal(BorderView from, BorderView to)
     {
         FindEdges(from, _fromEdges);
         FindEdges(to, _toEdges);
@@ -77,7 +77,7 @@ public class FogCover : MonoBehaviour
         Paint(_revealEdges, Mathf.Sin(progress * Mathf.PI) * GlowAlpha);
     }
 
-    private void FindEdges(CrateRowView row, float[] edges)
+    private void FindEdges(BorderView row, float[] edges)
     {
         for (int y = 0; y < Height; y++)
         {

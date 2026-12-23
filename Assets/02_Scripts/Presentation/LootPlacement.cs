@@ -7,7 +7,7 @@ public class LootPlacement : MonoBehaviour
 {
     private const float WidthShare = 0.9f;
     private const float DepthShare = 0.8f; // 비스듬히 본 땅이라 앞뒤는 조금 겹쳐 보여도 된다
-    private const float CrateGap = 0.6f;
+    private const float BorderGap = 0.6f;
     private const float EdgeHeightRatio = 0.3f;
 
     // 앞에서부터 채운다. 앞쪽 자리는 그 장물이 처음 열리는 구역 안에 있어야 한다.
@@ -30,17 +30,16 @@ public class LootPlacement : MonoBehaviour
     [SerializeField]
     private Vector2[] _carHomes =
     {
-        new(11.8f, -0.75f), new(11.8f, 2.1f), new(11.8f, -3.4f),
-        new(17.4f, -0.75f), new(17.4f, 2.1f), new(17.4f, -3.4f),
-        new(23f, -0.75f), new(23f, 2.1f), new(23f, -3.4f),
-        new(4.6f, -2.6f), new(4.8f, 0f), new(11.2f, 5.2f)
+        new(12f, -0.75f), new(12f, 2.1f), new(12f, -3.6f),
+        new(20.6f, -3.6f), new(20.6f, -0.75f),
+        new(3.2f, -3.4f), new(3.2f, -0.4f), new(9f, 5.2f)
     }; // 주차 칸의 가로줄. 뒤 셋은 거리를 다 열기 전에 칸이 모자랄 때의 풀밭과 길가다
 
     // 특수한 물건은 원래 장물 사이에 섞이되 줄을 맞추지 않는다. 냄새와 꿀이 곁의 장물에 닿는 자리다.
     [SerializeField] private Vector2[] _cheeseHomes = { new(-4.6f, 1.2f) };
     [SerializeField] private Vector2[] _wineHomes = { new(0.9f, 2.9f), new(-5.6f, 2.6f) };
     [SerializeField] private Vector2[] _hiveHomes = { new(3.6f, 2.6f), new(-0.2f, 7.2f) };
-    [SerializeField] private Vector2[] _bagHomes = { new(8.5f, 2.9f), new(14.6f, 4.6f) };
+    [SerializeField] private Vector2[] _bagHomes = { new(6.2f, 4.2f), new(7f, 6.6f) };
 
     [SerializeField] private Vector2[] _moonHomes = { new(23.4f, 11.8f) }; // 밤 언덕 위의 하늘
     [SerializeField] private MapGoodsView _goods;
@@ -78,7 +77,7 @@ public class LootPlacement : MonoBehaviour
 
     private bool IsFree(Vector2 point, Vector2 size, IReadOnlyList<LootBiteView> others, ZoneView zone)
     {
-        if (point.x + (size.x * 0.5f) > zone.FindOpenRight(point.y + (size.y * EdgeHeightRatio)) - CrateGap
+        if (point.x + (size.x * 0.5f) > zone.FindOpenRight(point.y + (size.y * EdgeHeightRatio)) - BorderGap
             || _goods.Covers(point, size))
         {
             return false;

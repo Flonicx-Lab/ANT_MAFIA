@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// 엔진에 없는 연출용 개미 한 마리를 걷게 한다. 상자를 치우거나, 간부에게 모이거나, 봉투를 나른다.
+// 엔진에 없는 연출용 개미 한 마리를 걷게 한다. 길을 치우거나, 간부에게 모이거나, 봉투를 나른다.
 public class ExtraAnt
 {
     private readonly AntBodyView _body;

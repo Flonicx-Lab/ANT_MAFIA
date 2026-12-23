@@ -21,8 +21,7 @@ public class CardSlotsView : MonoBehaviour
     [SerializeField] private Outline[] _slotGlows;
     [SerializeField] private CardMarkView[] _actives;
     [SerializeField] private TMP_Text[] _activeLabels;
-    [SerializeField] private Camera _camera;
-    [SerializeField] private HideoutTipView _tip;
+    [SerializeField] private TipBubbleView _tip;
     [SerializeField] private UiPalette _palette;
 
     private readonly List<CardKind> _shownCards = new();
@@ -39,7 +38,7 @@ public class CardSlotsView : MonoBehaviour
 
     private void OnDisable()
     {
-        _tip.Show(null, Vector2.zero);
+        _tip.Hide();
     }
 
     public void Show(HeistCards cards)
@@ -98,7 +97,7 @@ public class CardSlotsView : MonoBehaviour
 
         if (index < 0)
         {
-            _tip.Show(null, Vector2.zero);
+            _tip.Hide();
             return;
         }
 
@@ -111,9 +110,7 @@ public class CardSlotsView : MonoBehaviour
             _tipText = $"<size=125%>{CardGuide.FindName(kind)}</size>\n{effect}";
         }
 
-        var area = (RectTransform)_slots[index].transform;
-        Vector2 top = area.TransformPoint(new Vector2(area.rect.center.x, area.rect.yMax));
-        _tip.Show(_tipText, _camera.ScreenToWorldPoint(top));
+        _tip.Show(_tipText, _slots[index]);
     }
 
     // 마우스가 가진 카드 위에 없으면 -1이다.

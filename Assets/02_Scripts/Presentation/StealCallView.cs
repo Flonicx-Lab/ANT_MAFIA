@@ -12,6 +12,7 @@ public class StealCallView : MonoBehaviour
 
     [SerializeField] private ZoneView _zone;
     [SerializeField] private CallView _call;
+    [SerializeField] private GroundDustView _dust;
 
     private HeistGame _game;
     private LootBiteView _target;
@@ -59,6 +60,7 @@ public class StealCallView : MonoBehaviour
         {
             _target = target;
             _age = 0f;
+            RaiseDust();
         }
 
         _age += Time.unscaledDeltaTime;
@@ -99,6 +101,15 @@ public class StealCallView : MonoBehaviour
         }
 
         return null;
+    }
+
+    // 드러나는 순간 발밑에 한 번 먼지가 인다.
+    private void RaiseDust()
+    {
+        if (_target != null)
+        {
+            _dust.Show(_target.transform.position, _target.RemainingSize.x);
+        }
     }
 
     private void MoveCamera(bool isCloseUp)
