@@ -5,21 +5,22 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-// 다음 구역의 주인을 가리키고 누르는 것을 받아 창을 여닫고, 넓힐 수 있게 된 순간 주인을 움찔하게 한다.
+// 다음 구역의 주인을 가리키고 누르는 것을 받아 창을 여닫고, 볼일이 생긴 순간 주인이 유저를 부르게 한다.
 public class OwnerMeetView : MonoBehaviour
 {
     [SerializeField] private Camera _camera;
     [SerializeField] private InputSystemUIInputModule _input;
     [SerializeField] private TurfOfferView _offer;
-    [SerializeField] private PriceTagView _tag; // 다음 구역을 막은 물건에 붙는다
 
     private HeistGame _game;
     private HeistPriceTable _prices;
     private OwnerView _pointed;
     private bool _isBorderPressed;
     private int _seenStageIndex;
+    private bool _hasBeenPointed;
     private bool _hasSeenMoney;
     private bool _hasSeenStrength;
+    private bool _hasNews; // 돈이나 힘이 모인 뒤 아직 창을 열지 않았다
 
     // 지금 눌러 훔칠 장물이다. 주인과 겹치면 장물이 먼저 눌린다. 없으면 null이다.
     public LootBiteView PressableLoot { private get; set; }
@@ -28,21 +29,27 @@ public class OwnerMeetView : MonoBehaviour
 
     public bool IsOpen => _offer.isActiveAndEnabled;
 
+    // 이 구역에서 창을 한 번이라도 열었다.
+    public bool HasMet { get; private set; }
+
+    public bool CanPay { get; private set; }
+
+    public bool CanWin { get; private set; }
+
     public event Action TributeChosen;
     public event Action AttackChosen;
+    public event Action<OwnerMood> OwnerCalled;
 
     private void OnEnable()
     {
         _offer.TributePressed += OnOfferTributePressed;
         _offer.AttackPressed += OnOfferAttackPressed;
-        _tag.Pressed += OnTagPressed;
     }
 
     private void OnDisable()
     {
         _offer.TributePressed -= OnOfferTributePressed;
         _offer.AttackPressed -= OnOfferAttackPressed;
-        _tag.Pressed -= OnTagPressed;
         Point(null);
     }
 
@@ -62,17 +69,17 @@ public class OwnerMeetView : MonoBehaviour
     {
         _isBorderPressed = false;
         _offer.Hide();
-        _tag.Hide();
         Point(null);
     }
 
     // 장물을 누르는 화면과 같은 Update에서 불러야 한 번 누른 것이 둘 다에 닿지 않는다.
-    public void Follow(OwnerView owner, Vector2 borderPoint)
+    public void Follow(OwnerView owner)
     {
         Money cost = new(_prices.Stages[_game.StageIndex + 1].ExpandCost);
-        _tag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(borderPoint));
+        CanPay = _game.CanPay(cost);
+        CanWin = _game.War.Odds == FightOdds.Winning && _game.CheckAttack() == HeistFailure.None;
         Point(IsPointing(owner) ? owner : null);
-        CallOnce(owner, _game.CanPay(cost));
+        CallOnce(owner);
 
         // 멈춤 창이나 카드를 누른 것으로 여닫지 않는다.
         if (Time.timeScale > 0f)
@@ -84,8 +91,12 @@ public class OwnerMeetView : MonoBehaviour
 
         if (IsOpen)
         {
+            HasMet = true;
+            _hasNews = false;
             _offer.Show(_game, cost, _camera.WorldToScreenPoint(owner.Position).x);
         }
+
+        owner.IsBeckoning = !IsOpen && (!HasMet || (_hasNews && (CanPay || CanWin)));
     }
 
     private static bool IsPressed(Pointer pointer) => pointer != null && pointer.press.wasPressedThisFrame;
@@ -93,9 +104,6 @@ public class OwnerMeetView : MonoBehaviour
     private void OnOfferTributePressed() => TributeChosen?.Invoke();
 
     private void OnOfferAttackPressed() => AttackChosen?.Invoke();
-
-    // 값표는 손을 뗄 때 눌려, 누를 때 닫힌 창을 다시 연다.
-    private void OnTagPressed() => _isBorderPressed = true;
 
     private void ToggleOffer()
     {
@@ -149,24 +157,43 @@ public class OwnerMeetView : MonoBehaviour
         }
     }
 
-    // 돈이 모인 때와 힘이 주인을 넘은 때에 한 번씩만 부른다.
-    private void CallOnce(OwnerView owner, bool canPay)
+    // 처음 만난 때, 처음 가리킨 때, 돈이 모인 때, 힘이 주인을 넘은 때에 한 번씩만 부른다.
+    private void CallOnce(OwnerView owner)
     {
         if (_seenStageIndex != _game.StageIndex)
         {
             _seenStageIndex = _game.StageIndex;
+            _hasBeenPointed = false;
             _hasSeenMoney = false;
             _hasSeenStrength = false;
+            _hasNews = false;
+            HasMet = false;
+            OwnerCalled?.Invoke(OwnerMood.Invite);
         }
 
-        bool canWin = _game.War.Odds == FightOdds.Winning;
-
-        if ((canPay && !_hasSeenMoney) || (canWin && !_hasSeenStrength))
+        if (_pointed != null && !_hasBeenPointed)
         {
-            owner.Flinch();
+            _hasBeenPointed = true;
+            OwnerCalled?.Invoke(OwnerMood.Invite);
         }
 
-        _hasSeenMoney |= canPay;
-        _hasSeenStrength |= canWin;
+        if (CanPay && !_hasSeenMoney)
+        {
+            _hasSeenMoney = true;
+            CallNews(owner, OwnerMood.MoneyReady);
+        }
+
+        if (CanWin && !_hasSeenStrength)
+        {
+            _hasSeenStrength = true;
+            CallNews(owner, OwnerMood.AttackReady);
+        }
+    }
+
+    private void CallNews(OwnerView owner, OwnerMood mood)
+    {
+        _hasNews = true;
+        owner.Flinch();
+        OwnerCalled?.Invoke(mood);
     }
 }

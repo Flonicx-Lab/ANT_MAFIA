@@ -32,7 +32,6 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private CardFlow _cards;
     [SerializeField] private PauseMenu _pause;
     [SerializeField] private MoonBridgeView _moonBridge;
-    [SerializeField] private CapoOfferView _capoOffer;
     [SerializeField] private CapoMergeView _capoMerge;
     [SerializeField] private StealCallView _stealCall;
     [SerializeField] private UpgradeCallView _upgradeCall;
@@ -170,6 +169,7 @@ public class HeistScreen : MonoBehaviour
         AvoidLoots();
         gameObject.SetActive(true);
         _zone.Begin(_game, prices);
+        _ownerCry.Begin(game);
         _stealCall.Begin(game);
         _aura.Begin(game, prices.Tuning);
         _upgradeCall.Begin(game);
@@ -178,7 +178,6 @@ public class HeistScreen : MonoBehaviour
         _hideout.Begin(game, prices);
         _effects.Begin(game, FindView, _hole.transform);
         _cards.Begin(game);
-        _capoOffer.Begin(game, prices.Tuning);
         _capoMerge.Clear();
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.

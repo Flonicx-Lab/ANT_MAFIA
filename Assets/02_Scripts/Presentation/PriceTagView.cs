@@ -15,7 +15,6 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     [SerializeField] private Sprite _litSurface; // 지금 살 수 있는 값표다
     [SerializeField] private Sprite _dimSurface; // 돈이 모자란 값표다. 결은 그대로이고 빛만 없는 종이다
     [SerializeField] private string _caption; // 값 위에 작게 적는 하는 일이다. 없으면 값만 적는다
-    [SerializeField] private bool _isOwned; // 사는 값이 아니라 꺼낼 돈이면 센트 아래를 버린다
 
     private decimal _shownCost = -1m;
     private string _effect;
@@ -94,9 +93,7 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         string priceColor = ColorUtility.ToHtmlStringRGB(
             _palette.Find(IsAffordable ? UiColor.PaperMoney : UiColor.Expensive));
 
-        Money money = new(_shownCost);
-        string price = _isOwned ? money.ToOwnedText() : money.ToCostText();
-        price = $"<color=#{priceColor}>{price}</color>";
+        string price = $"<color=#{priceColor}>{new Money(_shownCost).ToCostText()}</color>";
         string note = $"{_caption} {_effect}".Trim();
         _priceLabel.text = note.Length == 0 ? price : $"<size=67%>{note}</size>\n{price}";
 
