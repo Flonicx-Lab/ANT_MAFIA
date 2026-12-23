@@ -6,14 +6,19 @@ using UnityEngine.UI;
 // 상점 줄 하나의 그림, 글, 가격 색, 설명 풍선을 보여 준다.
 public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
+    private const float ShadeRatio = 0.6f;
+    private const float SilhouetteAlpha = 0.55f;
+    private const float GlowAlpha = 0.2f;
+
     [SerializeField] private HoldButton _button;
 
     [Header("바탕과 그림")]
     [SerializeField] private Image _surface;
-    [SerializeField] private Sprite _openSurface;
+    [SerializeField] private Sprite _litSurface; // 지금 살 수 있는 줄이다
+    [SerializeField] private Sprite _dimSurface; // 지금은 사지 못하는 줄이다
     [SerializeField] private Sprite _lockedSurface;
     [SerializeField] private Image _icon;
-    [SerializeField] private Image _iconPlate; // 어두운 줄에서도 검보라 개미가 보이게 받치는 밝은 바탕이다
+    [SerializeField] private Image _iconGlow; // 검은 종이 위에서 검보라 개미가 보이게 뒤에 번지는 빛이다
 
     [Header("글")]
     [SerializeField] private TMP_Text _nameLabel;
@@ -58,11 +63,10 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void Show(ShopRowContent content)
     {
-        Color textColor = _palette.Find(content.IsLocked ? UiColor.LockedText : UiColor.PaperText);
+        Color textColor = _palette.Find(FindTextColor(content));
 
-        _surface.sprite = content.IsLocked ? _lockedSurface : _openSurface;
-        _icon.color = content.IsLocked ? Color.black : Color.white;
-        _iconPlate.enabled = _icon.enabled && !content.IsLocked;
+        _surface.sprite = FindSurface(content);
+        ApplyIconLight(content);
         ShowText(_nameLabel, content.Name, textColor);
         ShowText(_detailLabel, content.Detail, textColor);
         ShowText(_noticeLabel, content.Notice, textColor);
@@ -82,13 +86,56 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             return;
         }
 
-        UiColor priceColor = content.IsAffordable ? UiColor.Affordable : UiColor.Expensive;
-        ShowText(_priceLabel, new Money(content.Cost.Value).ToCostText(), _palette.Find(priceColor));
+        ShowText(_priceLabel, new Money(content.Cost.Value).ToCostText(), _palette.Find(FindPriceColor(content)));
+    }
+
+    // 그림도 줄의 종이와 같은 빛을 받는다. 잠긴 줄은 그림자만 남긴다.
+    private void ApplyIconLight(ShopRowContent content)
+    {
+        _iconGlow.enabled = _icon.enabled && !content.IsLocked;
+
+        if (content.IsLocked)
+        {
+            _icon.color = new Color(0f, 0f, 0f, SilhouetteAlpha);
+            return;
+        }
+
+        float lightRatio = content.IsAvailable ? 1f : ShadeRatio;
+        _icon.color = Color.Lerp(Color.black, Color.white, lightRatio);
+        Color glow = _palette.Find(UiColor.Affordable);
+        glow.a = GlowAlpha * lightRatio;
+        _iconGlow.color = glow;
+    }
+
+    private Sprite FindSurface(ShopRowContent content)
+    {
+        if (content.IsLocked)
+        {
+            return _lockedSurface;
+        }
+
+        return content.IsAvailable ? _litSurface : _dimSurface;
     }
 
     private void ApplyTip()
     {
         _tip.Show(_isPointerOver && !string.IsNullOrEmpty(_tipText) ? _tipText : null, this);
+    }
+
+    private static UiColor FindTextColor(ShopRowContent content)
+    {
+        if (content.IsLocked)
+        {
+            return UiColor.LockedText;
+        }
+
+        return content.IsAvailable ? UiColor.LightText : UiColor.DimText;
+    }
+
+    // 외상으로 놓는 줄은 돈이 모자라도 살 수 있는 색이다.
+    private static UiColor FindPriceColor(ShopRowContent content)
+    {
+        return content.IsAvailable || content.IsAffordable ? UiColor.Affordable : UiColor.Expensive;
     }
 
     private static void ShowText(TMP_Text label, string text, Color color)

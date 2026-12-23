@@ -17,7 +17,8 @@ public class ShopPanel : MonoBehaviour
     [SerializeField] private Button _crewTab;
     [SerializeField] private Button _marketTab;
     [SerializeField] private TMP_Text[] _tabLabels;
-    [SerializeField] private GameObject[] _groups;
+    [SerializeField] private RectTransform[] _groups;
+    [SerializeField] private ScrollRect _scroll;
 
     [Header("묶음 단추 모습")]
     [SerializeField] private Sprite _selectedSurface;
@@ -81,6 +82,7 @@ public class ShopPanel : MonoBehaviour
         Array.ForEach(_lootRows, row => row.Begin(game, prices));
         Array.ForEach(_crewRows, row => row.Begin(game, prices));
         Array.ForEach(_marketRows, row => row.Begin(game, prices));
+        Array.ForEach(_groups, group => group.anchoredPosition = Vector2.zero);
         SelectTab(_lootTab);
     }
 
@@ -107,8 +109,15 @@ public class ShopPanel : MonoBehaviour
         {
             bool isSelected = tabs[i] == selectedTab;
             tabs[i].image.sprite = isSelected ? _selectedSurface : _unselectedSurface;
-            _tabLabels[i].color = _palette.Find(isSelected ? UiColor.LightText : UiColor.LockedText);
-            _groups[i].SetActive(isSelected);
+            _tabLabels[i].color = _palette.Find(isSelected ? UiColor.Affordable : UiColor.DimText);
+            _groups[i].gameObject.SetActive(isSelected);
+
+            // 묶음마다 제 자리를 지니고 있어 돌아오면 보던 곳이 나온다.
+            if (isSelected)
+            {
+                _scroll.StopMovement();
+                _scroll.content = _groups[i];
+            }
         }
 
         Refresh();

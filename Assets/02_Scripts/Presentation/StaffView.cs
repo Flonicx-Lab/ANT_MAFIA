@@ -10,7 +10,7 @@ public class StaffView : MonoBehaviour
     private const float PropGrowRatio = 0.12f; // 책상에 그려진 전화기를 늘 덮어야 해서 커지기만 한다
 
     [SerializeField] private Transform _body;
-    [SerializeField] private Transform _head; // 머리를 따로 움직이지 않는 직원은 비운다
+    [SerializeField] private Transform _head; // 일할 때 따로 움직이는 머리나 팔이다. 없으면 비운다
     [SerializeField] private Transform _prop; // 일할 때 들썩이는 물건이다. 없으면 비운다
     [SerializeField] private SpriteRenderer _sound; // 일할 때만 보이는 소리 그림이다. 없으면 비운다
     [SerializeField] private float _workSeconds = 0.5f;

@@ -38,7 +38,7 @@ public class CapoOfferView : MonoBehaviour
     public void Begin(HeistGame game, HeistTuning tuning)
     {
         _game = game;
-        string cost = $"일개미 {tuning.CapoMergeCount}마리가 간부 1마리로";
+        string cost = $"일개미 {tuning.CapoMergeCount}마리로 승진";
         _tipText = TipBubbleView.Compose(AntGuide.CapoName, $"{cost}\n{AntGuide.DescribeCapo(tuning)}");
         _offer.Hide();
         Refresh();

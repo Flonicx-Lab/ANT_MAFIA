@@ -22,5 +22,8 @@ public enum UiColor
     CardBarBack,
     CardBarFill,
     SelectedText,
-    ScreenTint
+    ScreenTint,
+    PaperInk,
+    PaperMoney,
+    DimText
 }

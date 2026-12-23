@@ -217,16 +217,17 @@ public class AntTipView : MonoBehaviour
         _writtenEvolution = ant.Evolution;
         _isWrittenCapo = ant.IsCapo;
         // 무슨 개미인지가 먼저 보이게 이름만 키우고 금빛으로 적는다.
-        string name = ant.IsCapo ? AntGuide.CapoName : AntGuide.FindName(ant.Type);
+        string name = ant.IsCapo
+            ? $"{AntGuide.CapoName} {_capos.Count}/{_capos.Limit}"
+            : AntGuide.FindName(ant.Type);
         string job = ant.IsCapo
-            ? $"{AntGuide.DescribeCapo(_tuning)}\n현재 간부 {_capos.Count}/{_capos.Limit}마리"
+            ? AntGuide.DescribeCapo(_tuning)
             : AntGuide.DescribeJob(ant.Type, _tuning);
         string text = TipBubbleView.Compose(name, job);
 
         if (ant.Evolution != AntEvolution.None)
         {
-            string skill = AntGuide.DescribeSkill(ant.Evolution, _tuning);
-            text += $"\n{skill}\n{LootShopRow.FindName((LootKind)((int)ant.Evolution - 1))} 운반으로 진화";
+            text += $"\n{AntGuide.FindName(ant.Evolution)} {AntGuide.DescribeSkill(ant.Evolution, _tuning)}";
         }
 
         _tip.Show(text, _shown);

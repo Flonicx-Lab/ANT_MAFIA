@@ -43,6 +43,7 @@ public class OwnerView : MonoBehaviour
     [SerializeField] private SpriteRenderer _art; // 원점은 발바닥이다
     [SerializeField] private SpriteRenderer _glow; // 그림의 자식이고 같은 그림을 쓴다
     [SerializeField] private bool _isArtFacingRight; // 그림이 오른쪽을 보면 켠다. 서 있을 때는 늘 왼쪽을 본다
+    [SerializeField] private Vector2 _cryRatio; // 서 있는 그림의 왼쪽 아래에서 잰, 말풍선의 꼬리 끝이 올 자리다
     [SerializeField] private SpriteRenderer _shadow;
     [SerializeField] private SpriteRenderer _payment; // 받은 돈다발이다. 받기 전에는 숨긴다
 
@@ -64,7 +65,7 @@ public class OwnerView : MonoBehaviour
     // 마우스가 올라와 있다.
     public bool IsPointed { private get; set; }
 
-    public Vector2 HeadPoint => new(_art.bounds.center.x, _art.bounds.max.y);
+    public Vector2 CryPoint => (Vector2)_art.bounds.min + Vector2.Scale(_art.bounds.size, _cryRatio);
 
     private void Awake()
     {
@@ -94,6 +95,15 @@ public class OwnerView : MonoBehaviour
         Vector2 gap = point - (Vector2)bounds.center;
 
         return Mathf.Abs(gap.x) <= bounds.extents.x * ReachRatio && Mathf.Abs(gap.y) <= bounds.extents.y * ReachRatio;
+    }
+
+    // area는 땅에 놓일 것이 차지하는 자리다.
+    public bool Overlaps(Rect area)
+    {
+        Bounds bounds = _art.bounds;
+        Vector2 size = bounds.size * ReachRatio;
+
+        return new Rect((Vector2)bounds.center - (size * 0.5f), size).Overlaps(area);
     }
 
     // 넓힐 수 있게 된 순간 한 번 움찔한다.

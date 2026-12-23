@@ -5,10 +5,10 @@ public class FogCover : MonoBehaviour
 {
     private const int Width = 256;
     private const int Height = 128;
-    private const float Feather = 1.1f;
+    private const float Feather = 3.2f;
     private const float GlowWidth = 1.2f;
     private const float GlowAlpha = 0.45f;
-    private static readonly Color s_dark = new(0.04f, 0.02f, 0.07f, 0.86f);
+    private static readonly Color s_dark = new(0.04f, 0.02f, 0.07f, 0.74f);
     private static readonly Color s_glow = new(1f, 0.86f, 0.55f);
     private static readonly int s_fogColorId = Shader.PropertyToID("_FogColor");
     private static readonly int s_fogAreaId = Shader.PropertyToID("_FogArea");

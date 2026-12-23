@@ -14,7 +14,7 @@ public static class EffectGuide
             HeistPurchase.Jaw => Format($"{LootShopRow.FindName(meter.Loot)} 뜯기", now, after, "초"),
             HeistPurchase.Crit => Format("급소", now * PercentScale, after * PercentScale, "%"),
             HeistPurchase.Mouth => Format("한 입", now, after, "조각"),
-            HeistPurchase.HoleWidth or HeistPurchase.HoneyPot => Format("구멍 1초에", now, after, "마리"),
+            HeistPurchase.HoleWidth or HeistPurchase.HoneyPot => Format("굴 1초에", now, after, "마리"),
             HeistPurchase.Walk => Format("왕복", now, after, "초"),
             HeistPurchase.Collector => Format("1초에 줍기", now, after, "달러"),
             HeistPurchase.Errand when now <= 0d => Format("하나 놓고 쉬기", next, null, "초"),
@@ -33,9 +33,9 @@ public static class EffectGuide
         return item switch
         {
             ShopItem.LeatherBag or ShopItem.SteelTeeth => Format("한 입", now, next, "조각"),
-            ShopItem.WheelShoes => Format("빈 입 이동", now, next, "초"),
+            ShopItem.WheelShoes => Format("빈손 이동", now, next, "초"),
             ShopItem.HoneyRoad => Format("왕복", now, next, "초"),
-            ShopItem.SecondHole => Format("구멍 1초에", now, next, "마리"),
+            ShopItem.SecondHole => Format("굴 1초에", now, next, "마리"),
             ShopItem.Slide => Format("먼 장물 이동", now * PercentScale, next * PercentScale, "%"),
             ShopItem.Bargain => Format("조각 값 웃돈", now * bargainPercent, next * bargainPercent, "%"),
             _ => null

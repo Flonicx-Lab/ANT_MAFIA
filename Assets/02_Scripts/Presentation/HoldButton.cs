@@ -3,53 +3,94 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// 단추를 누르는 순간을 알리고, 누른 채 단추 위에 있는 동안을 알려 준다.
-public class HoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+// 끌지 않고 눌렀다 뗀 것과 가만히 누르고 있는 동안을 알려 준다.
+public class HoldButton : MonoBehaviour,
+    IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler
 {
-    private const float UnavailableContentAlpha = 0.6f;
+    private const float HoldSeconds = 0.25f;
 
     [SerializeField] private Button _button;
-    [SerializeField] private CanvasGroup _contentGroup;
 
+    private bool _isPointerDown;
+    private bool _wasHeld;
+    private float _downSeconds;
+
+    // 진열대를 끌어 움직이는 손이 물건을 사지 않게, 누르는 순간에는 알리지 않는다.
     public event Action Pressed;
 
     public bool IsHeld { get; private set; }
 
+    private void Update()
+    {
+        if (!_isPointerDown || IsHeld)
+        {
+            return;
+        }
+
+        _downSeconds += Time.deltaTime;
+
+        if (_downSeconds >= HoldSeconds && _button.interactable)
+        {
+            IsHeld = true;
+            _wasHeld = true;
+            Pressed?.Invoke();
+        }
+    }
+
     private void OnDisable()
     {
-        IsHeld = false;
+        Release();
     }
 
     // 누른 채 창을 벗어나면 떼는 알림이 오지 않을 수 있다.
     private void OnApplicationFocus(bool hasFocus)
     {
-        IsHeld &= hasFocus;
+        if (!hasFocus)
+        {
+            Release();
+        }
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (eventData.button != PointerEventData.InputButton.Left || !_button.interactable)
+        if (eventData.button != PointerEventData.InputButton.Left)
         {
             return;
         }
 
-        IsHeld = true;
-        Pressed?.Invoke();
+        _isPointerDown = _button.interactable;
+        _wasHeld = false;
+        _downSeconds = 0f;
     }
 
+    // 끌기 시작하면 이벤트 시스템이 손을 떼기 전에도 부르고, 그 누름은 클릭으로 치지 않는다.
     public void OnPointerUp(PointerEventData eventData)
     {
-        IsHeld = false;
+        Release();
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        IsHeld = false;
+        Release();
+    }
+
+    // 누르고 있는 동안 이미 알린 것은 뗄 때 다시 알리지 않는다.
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (eventData.button == PointerEventData.InputButton.Left && _button.interactable && !_wasHeld)
+        {
+            Pressed?.Invoke();
+        }
     }
 
     public void SetAvailable(bool isAvailable)
     {
         _button.interactable = isAvailable;
-        _contentGroup.alpha = isAvailable ? 1f : UnavailableContentAlpha;
+    }
+
+    private void Release()
+    {
+        _isPointerDown = false;
+        IsHeld = false;
     }
 }

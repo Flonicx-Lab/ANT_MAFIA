@@ -201,7 +201,9 @@ public class ResultPanel : MonoBehaviour
         foreach (RankingEntry entry in entries)
         {
             string mark = entry.IsMine ? "▶ " : string.Empty;
-            text.AppendLine($"{mark}{entry.Rank}. {entry.Nickname}  {FormatSeconds(entry.ClearSeconds)}");
+            // 이름은 왼쪽, 시간은 오른쪽 끝에 맞추려고 같은 줄에 두 번 적는다.
+            text.Append($"<align=left>{mark}{entry.Rank}. {entry.Nickname}<line-height=0>\n");
+            text.AppendLine($"<align=right>{FormatSeconds(entry.ClearSeconds)}<line-height=90%>");
         }
 
         return text.ToString();

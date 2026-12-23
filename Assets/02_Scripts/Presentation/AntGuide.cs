@@ -24,13 +24,13 @@ public static class AntGuide
     {
         return type switch
         {
-            HeistPurchase.Worker => "장물을 뜯어 구멍으로 운반",
-            HeistPurchase.Collector => "바닥에 떨어진 돈 줍기",
-            HeistPurchase.Soldier => $"한 번에 {tuning.SoldierBiteAmount}배씩 뜯어 운반",
-            HeistPurchase.HoneyPot => "구멍 옆에서 조각을 모아 한꺼번에 넣기",
-            HeistPurchase.Winged => "날아서 구멍까지 운반",
-            HeistPurchase.Errand => "빈자리에 고른 장물 놓기",
-            HeistPurchase.Boss => $"통째로 들 때 모두의 힘 {CrewStats.BossLiftRatio:0.##}배",
+            HeistPurchase.Worker => "장물 뜯어 운반",
+            HeistPurchase.Collector => "떨어진 돈 회수",
+            HeistPurchase.Soldier => $"한 번에 {tuning.SoldierBiteAmount}배 뜯기",
+            HeistPurchase.HoneyPot => "조각 모아 한 번에 넣기",
+            HeistPurchase.Winged => "날아서 빠르게 운반",
+            HeistPurchase.Errand => "빈자리에 장물 배치",
+            HeistPurchase.Boss => $"통째로 드는 힘 {CrewStats.BossLiftRatio:0.##}배",
             _ => null
         };
     }
@@ -49,20 +49,30 @@ public static class AntGuide
 
     public static string DescribeCapo(HeistTuning tuning)
     {
-        return $"일개미 {tuning.CapoWorkRatio}마리 몫 운반\n"
-            + $"함께 뜯는 개미의 뜯는 속도 {FormatRise(tuning.CapoNearBiteRatio)}";
+        return $"일개미 {tuning.CapoWorkRatio}마리 몫\n"
+            + $"옆 개미 뜯기 {FormatRise(tuning.CapoNearBiteRatio)}";
     }
 
-    // 사면 무엇이 좋아지는지다.
+    // 하는 일만으로는 사는 까닭이 안 보이는 것만 적는다. 나머지는 null이다.
     public static string DescribeBenefit(HeistPurchase type)
     {
         return type switch
         {
             HeistPurchase.Worker => "버는 속도 증가",
-            HeistPurchase.Collector => "돈 줍는 속도 증가",
-            HeistPurchase.Soldier => "뜯는 속도 증가",
-            HeistPurchase.HoneyPot => "구멍 앞 줄 감소",
-            HeistPurchase.Winged => "이동 속도 증가",
+            HeistPurchase.HoneyPot => "개미굴 앞 줄 감소",
+            _ => null
+        };
+    }
+
+    // 진화하지 않았으면 null이다.
+    public static string FindName(AntEvolution evolution)
+    {
+        return evolution switch
+        {
+            AntEvolution.Sugar => "설탕 개미",
+            AntEvolution.Sticky => "끈끈이 개미",
+            AntEvolution.Merchant => "장사 개미",
+            AntEvolution.IronJaw => "강철턱 개미",
             _ => null
         };
     }
@@ -72,11 +82,10 @@ public static class AntGuide
     {
         return evolution switch
         {
-            AntEvolution.Sugar => $"설탕 개미: 이동 속도 {FormatRise(tuning.SugarWalkSpeedRatio)}",
-            AntEvolution.Sticky => $"끈끈이 개미: 운반량 +{tuning.StickyBiteAmount}조각",
-            AntEvolution.Merchant => $"장사 개미: 통째로 들 때 {tuning.MerchantLiftRatio:0.##}마리 몫",
-            AntEvolution.IronJaw =>
-                $"강철턱 개미: 뜯는 시간 -{(1d - tuning.IronJawBiteTimeRatio) * PercentScale:0}%",
+            AntEvolution.Sugar => $"이동 {FormatRise(tuning.SugarWalkSpeedRatio)}",
+            AntEvolution.Sticky => $"짐 +{tuning.StickyBiteAmount}조각",
+            AntEvolution.Merchant => $"드는 힘 {tuning.MerchantLiftRatio:0.##}배",
+            AntEvolution.IronJaw => $"뜯기 {1d / tuning.IronJawBiteTimeRatio:0.##}배",
             _ => null
         };
     }

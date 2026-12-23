@@ -8,7 +8,7 @@ public class ZoneView : MonoBehaviour
     private const float HoleMinRatio = 0.7f;
     private const float HoleGrowthRatio = 0.5f;
     private const float HoleHalfHeight = 0.53f;
-    private const float TagGapPixels = 26f;
+    private const float TagGapPixels = -6f; // 끈의 고리가 구멍 테두리에 걸치게 위로 올린다
     private const float ExitMargin = 3f;
     private const float BorderClearance = 1.7f; // 경계선부터 개미 발까지 비우는 폭이다
     private const float CloseUpZoom = 0.18f; // 장물로 다가갈 때 더하는 배율이다
@@ -46,9 +46,9 @@ public class ZoneView : MonoBehaviour
 
     public bool CanWidenHole => _holeTag.isActiveAndEnabled && _holeTag.IsAffordable;
 
-    // 다음 구역 주인의 머리 위다. 다 열었으면 화면 오른쪽 밖에서 소리친다.
-    public Vector2 OwnerPoint => HasNextStage
-        ? _owners[_game.StageIndex].HeadPoint
+    // 다음 구역 주인의 말풍선이 붙는 자리다. 다 열었으면 화면 오른쪽 밖에서 소리친다.
+    public Vector2 OwnerCryPoint => HasNextStage
+        ? _owners[_game.StageIndex].CryPoint
         : _viewCenter + new Vector2(_cameraSize / _zoom * _camera.aspect, 0f);
 
     private int HoleMaxCount => _prices.Purchases[HeistPurchase.HoleWidth].MaxCount;
@@ -113,6 +113,13 @@ public class ZoneView : MonoBehaviour
         BorderView row = FindRow(_game.StageIndex);
 
         return row == null ? float.PositiveInfinity : row.FindEdgeX(y);
+    }
+
+    // 다음 구역의 주인이나 그 앞의 상납금 쪽지를 가리는 자리다.
+    public bool HidesOwner(Rect area)
+    {
+        return HasNextStage
+            && (_owners[_game.StageIndex].Overlaps(area) || FindRow(_game.StageIndex).TagArea.Overlaps(area));
     }
 
     // 저장에서 이어 온 판은 연출 없이 그 구역의 모습으로 시작한다.

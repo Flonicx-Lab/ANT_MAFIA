@@ -13,8 +13,9 @@ public class OwnerCryView : MonoBehaviour
     private const float ShakeSpeed = 55f;
     private const float ShakeSeconds = 0.6f;
     private const float MarginPixels = 14f;
-    private const float TailInset = 34f; // 꼬리가 풍선의 둥근 모서리까지 가지 않게 남기는 폭이다
-    private const float PlayAreaRatio = 0.7375f; // 상점이 덮지 않는 왼쪽 화면이다
+    private const float TipRight = 36.5f; // 종이 그림의 오른쪽과 아래에서 잰 꼬리 끝의 자리다
+    private const float TipBottom = 17.4f;
+    private const float PlayAreaRatio = 0.68f; // 상점 기둥이 덮지 않는 왼쪽 화면이다
 
     // LootKind 순서다. 달에는 주인이 없다.
     private static readonly string[] s_cries =
@@ -26,7 +27,9 @@ public class OwnerCryView : MonoBehaviour
     [SerializeField] private Canvas _canvas;
     [SerializeField] private ZoneView _zone;
     [SerializeField] private RectTransform _bubble;
-    [SerializeField] private RectTransform _tail;
+    [SerializeField] private Image _paper;
+    [SerializeField] private Sprite _tailedPaper; // 꼬리까지 종이 한 장이다
+    [SerializeField] private Sprite _plainPaper; // 화면 끝에 밀려 꼬리가 주인을 가리킬 수 없을 때 쓴다
     [SerializeField] private CanvasGroup _group;
     [SerializeField] private TMP_Text _label;
 
@@ -67,18 +70,20 @@ public class OwnerCryView : MonoBehaviour
         LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
     }
 
+    // 꼬리는 그대로 두고 풍선을 주인 곁에 놓는다. 꼬리 끝을 축으로 커져야 몸에 닿지 않는다.
     private void ShowBubble()
     {
         float scale = _canvas.scaleFactor;
-        Vector2 half = _bubble.rect.size * (0.5f * scale);
         float margin = MarginPixels * scale;
-        Vector2 mouth = _camera.WorldToScreenPoint(_zone.OwnerPoint);
+        Vector2 size = _bubble.rect.size * scale;
+        Vector2 tip = new Vector2(_bubble.rect.width - TipRight, TipBottom) * scale;
+        Vector2 point = _camera.WorldToScreenPoint(_zone.OwnerCryPoint);
+        float x = Mathf.Clamp(point.x, tip.x + margin, (Screen.width * PlayAreaRatio) - margin - size.x + tip.x);
+        float y = Mathf.Clamp(point.y, tip.y + margin, Screen.height - margin - size.y + tip.y);
+        bool isBeside = Mathf.Approximately(x, point.x) && Mathf.Approximately(y, point.y);
         float shake = Mathf.Sin(_age * ShakeSpeed) * ShakePixels * scale * Mathf.Clamp01(1f - (_age / ShakeSeconds));
-        float x = Mathf.Clamp(mouth.x, half.x + margin, (Screen.width * PlayAreaRatio) - half.x - margin);
-        float y = Mathf.Clamp(mouth.y + half.y, half.y + margin, Screen.height - half.y - margin);
-        float tailReach = (_bubble.rect.width * 0.5f) - TailInset;
-        float tailX = Mathf.Clamp((mouth.x - x) / scale, -tailReach, tailReach);
-        _tail.anchoredPosition = new Vector2(tailX, _tail.anchoredPosition.y);
+        _paper.sprite = isBeside ? _tailedPaper : _plainPaper;
+        _bubble.pivot = tip / size;
         _bubble.position = new Vector2(x + shake, y);
         _bubble.localScale = Vector3.one * Mathf.SmoothStep(0.4f, 1f, _age / PopSeconds);
         _group.alpha = Mathf.Clamp01((ShowSeconds - _age) / FadeSeconds);

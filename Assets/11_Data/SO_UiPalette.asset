@@ -15,7 +15,8 @@ MonoBehaviour:
   _panelBack: {r: 0.0784, g: 0.0314, b: 0.051, a: 1}
   _paperText: {r: 0.949, g: 0.8784, b: 0.7373, a: 1}
   _lightText: {r: 0.9686, g: 0.8824, b: 0.7294, a: 1}
-  _lockedText: {r: 0.7098, g: 0.6275, b: 0.5412, a: 1}
+  _dimText: {r: 0.7216, g: 0.6196, b: 0.5137, a: 1}
+  _lockedText: {r: 0.5804, g: 0.4941, b: 0.4157, a: 1}
   _hintText: {r: 0.949, g: 0.8784, b: 0.7373, a: 0.5}
   _debtText: {r: 0.9804, g: 0.6, b: 0.451, a: 1}
   _affordable: {r: 1, g: 0.7961, b: 0.3412, a: 1}
@@ -23,6 +24,8 @@ MonoBehaviour:
   _inputBack: {r: 0.1804, g: 0.0706, b: 0.098, a: 1}
   _selectedText: {r: 0.1647, g: 0.0588, b: 0.0784, a: 1}
   _screenTint: {r: 0.2902, g: 0.1333, b: 0.1569, a: 1}
+  _paperInk: {r: 0.11764706, g: 0.05490196, b: 0.03137255, a: 1}
+  _paperMoney: {r: 0.25882354, g: 0.078431375, b: 0.039215688, a: 1}
   _cardDim: {r: 0.0392, g: 0.0157, b: 0.0275, a: 0.78}
   _cardTitle: {r: 0.9686, g: 0.8824, b: 0.7294, a: 1}
   _cardText: {r: 0.949, g: 0.8784, b: 0.7373, a: 1}
