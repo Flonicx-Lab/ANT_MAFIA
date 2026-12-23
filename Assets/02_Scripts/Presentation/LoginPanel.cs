@@ -78,11 +78,13 @@ public class LoginPanel : MonoBehaviour
     {
         ApplyBusy(true);
         _retryButton.gameObject.SetActive(false);
+        bool isAuthenticated = false;
 
         try
         {
             _messageLabel.text = "로그인 중…";
             await authenticate();
+            isAuthenticated = true;
             if (_session.IsSignedIn)
             {
                 await OpenRunAsync();
@@ -98,9 +100,9 @@ public class LoginPanel : MonoBehaviour
         }
         catch (ServerException exception)
         {
-            // 로그인한 뒤의 실패는 진행을 읽거나 새 판을 여는 데서 났으므로 다시 시도할 수 있어야 한다.
-            bool isAfterSignIn = _session.IsSignedIn && !exception.IsConnectionFailure;
-            _messageLabel.text = isAfterSignIn
+            // 앞선 로그인이 남아 있어도 이번 가입이나 로그인이 거절될 수 있다.
+            bool isRunFailure = isAuthenticated && !exception.IsConnectionFailure;
+            _messageLabel.text = isRunFailure
                 ? "게임을 불러오지 못했습니다. 다시 시도해 주세요."
                 : GetFailureMessage(exception);
             _retryButton.gameObject.SetActive(_session.IsSignedIn || exception.IsConnectionFailure);
