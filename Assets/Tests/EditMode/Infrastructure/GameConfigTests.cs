@@ -47,8 +47,8 @@ public class GameConfigTests
             ""Mouth"": {""firstCost"": 400, ""costGrowth"": 2.8, ""maxCount"": 5, ""stageIndex"": 2, ""countPerStage"": 2},
             ""Crit"": {""firstCost"": 6, ""costGrowth"": 7.4, ""maxCount"": 5, ""stageIndex"": 0, ""countPerStage"": 1},
             ""HoleWidth"": {""firstCost"": 90, ""costGrowth"": 8, ""maxCount"": 4, ""stageIndex"": 1, ""countPerStage"": 1},
-            ""Errand"": {""firstCost"": 400, ""costGrowth"": 6, ""maxCount"": 4, ""stageIndex"": 3, ""countPerStage"": 4},
-            ""Boss"": {""firstCost"": 45000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 4, ""countPerStage"": 1}
+            ""Errand"": {""firstCost"": 400, ""costGrowth"": 6, ""maxCount"": 4, ""stageIndex"": 0, ""countPerStage"": 4},
+            ""Boss"": {""firstCost"": 45000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 0,""countPerStage"": 1}
           },
           ""trainings"": {
             ""SoldierTraining"": {""firstCost"": 500, ""costGrowth"": 4.5, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
