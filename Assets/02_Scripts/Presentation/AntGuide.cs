@@ -24,12 +24,12 @@ public static class AntGuide
     {
         return type switch
         {
-            HeistPurchase.Worker => "장물 뜯어 운반",
-            HeistPurchase.Collector => "떨어진 돈 회수",
-            HeistPurchase.Soldier => "한 번에 크게 뜯기",
+            HeistPurchase.Worker => "장물을 깨물어 운반",
+            HeistPurchase.Collector => "떨어진 돈 줍기",
+            HeistPurchase.Soldier => "한 번에 크게 깨물기",
             HeistPurchase.HoneyPot => "조각 모아 한 번에 넣기",
             HeistPurchase.Winged => "날아서 빠르게 운반",
-            HeistPurchase.Errand => "빈자리에 장물 배치",
+            HeistPurchase.Errand => "빈자리에 장물 자동 배치",
             HeistPurchase.Boss => $"통째로 드는 힘 {CrewStats.BossLiftRatio:0.##}배",
             _ => null
         };
@@ -49,7 +49,7 @@ public static class AntGuide
 
     public static string DescribeCapo(HeistTuning tuning)
     {
-        return $"일개미 {tuning.CapoWorkRatio}마리 몫\n옆 개미도 빨리 뜯기";
+        return $"일개미 {tuning.CapoWorkRatio}마리 몫\n주변 깨무는 속도 증가";
     }
 
     // 하는 일만으로는 사는 까닭이 안 보이는 것만 적는다. 나머지는 null이다.
@@ -57,9 +57,9 @@ public static class AntGuide
     {
         return type switch
         {
-            HeistPurchase.Worker => "버는 속도 증가",
-            HeistPurchase.HoneyPot => "개미굴 앞 줄 감소",
-            HeistPurchase.Soldier => $"일개미보다 {tuning.SoldierBiteAmount}배 뜯기",
+            HeistPurchase.Worker => "수익 증가",
+            HeistPurchase.HoneyPot => "대기 줄 감소",
+            HeistPurchase.Soldier => $"깨무는 양 {tuning.SoldierBiteAmount}배",
             _ => null
         };
     }
@@ -82,10 +82,10 @@ public static class AntGuide
     {
         return evolution switch
         {
-            AntEvolution.Sugar => $"이동 {FormatRise(tuning.SugarWalkSpeedRatio)}",
-            AntEvolution.Sticky => $"짐 +{tuning.StickyBiteAmount}조각",
-            AntEvolution.Merchant => $"드는 힘 {tuning.MerchantLiftRatio:0.##}배",
-            AntEvolution.IronJaw => $"뜯기 {1d / tuning.IronJawBiteTimeRatio:0.##}배",
+            AntEvolution.Sugar => $"이동 속도 {FormatRise(tuning.SugarWalkSpeedRatio)}",
+            AntEvolution.Sticky => $"운반량 +{tuning.StickyBiteAmount}",
+            AntEvolution.Merchant => $"통째로 드는 힘 {tuning.MerchantLiftRatio:0.##}배",
+            AntEvolution.IronJaw => $"깨무는 속도 {1d / tuning.IronJawBiteTimeRatio:0.##}배",
             _ => null
         };
     }

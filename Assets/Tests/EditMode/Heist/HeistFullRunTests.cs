@@ -16,9 +16,8 @@ public class HeistFullRunTests
     [OneTimeSetUp]
     public void PlayBottleneckRuns()
     {
-        (double? End, double Dull)[] runs = PlayAll(32, seed => PlayDull(HeistPlayStyle.Bottleneck, seed));
-        _bottleneckSeconds = runs.Select(run => run.End).ToArray();
-        _bottleneckDullSeconds = runs.Select(run => run.Dull).ToArray();
+        _bottleneckSeconds = HeistRuns.Payers.Select(run => run.End).ToArray();
+        _bottleneckDullSeconds = HeistRuns.Payers.Select(run => run.Player.LongestDullSeconds).ToArray();
     }
 
     // 판마다 따로 돌아 서로 건드리지 않으므로 함께 돌린다.
@@ -36,14 +35,6 @@ public class HeistFullRunTests
         return new HeistAutoPlayer(prices, game, style).Play(limitSeconds);
     }
 
-    private static (double? End, double Dull) PlayDull(HeistPlayStyle style, int seed)
-    {
-        HeistPriceTable prices = HeistTestPrices.Create();
-        HeistAutoPlayer player = new(prices, new HeistGame(prices, new Random(seed)), style);
-
-        return (player.Play(LimitSeconds), player.LongestDullSeconds);
-    }
-
     // 막힌 곳을 푸는 것만 빼고 사도 달을 판다.
     [Test]
     public void PlayerWhoBuysOnlyMisfitsStillSellsMoon()
@@ -58,20 +49,12 @@ public class HeistFullRunTests
     [Test]
     public void NeverPayingOwnerStaysCloseToPaying()
     {
-        double?[] seconds = PlayAll(24, PlayWithoutPaying);
+        double?[] seconds = HeistRuns.Fighters.Select(run => run.End).ToArray();
         double? paying = _bottleneckSeconds.Take(24).Average();
         TestContext.WriteLine($"상납금만 {paying}, 총공격만 {seconds.Average()}");
 
         Assert.That(seconds, Has.None.Null);
         Assert.That(seconds.Average() - paying, Is.InRange(-90d, 90d));
-    }
-
-    private static double? PlayWithoutPaying(int seed)
-    {
-        HeistPriceTable prices = HeistTestPrices.Create();
-        HeistGame game = new(prices, new Random(seed));
-
-        return new HeistAutoPlayer(prices, game, HeistPlayStyle.Bottleneck) { NeverPaysOwner = true }.Play(LimitSeconds);
     }
 
     [Test]
@@ -87,11 +70,12 @@ public class HeistFullRunTests
     [Test]
     public void CheapestPlayerIsNeverBored()
     {
-        (double? End, double Dull)[] runs = PlayAll(24, seed => PlayDull(HeistPlayStyle.Cheapest, seed));
-        TestContext.WriteLine($"싼 것 {runs.Average(run => run.End)}, 가장 긴 지루한 틈 {runs.Max(run => run.Dull)}");
+        var runs = HeistRuns.Cheapest;
+        double[] dullSeconds = runs.Select(run => run.Player.LongestDullSeconds).ToArray();
+        TestContext.WriteLine($"싼 것 {runs.Average(run => run.End)}, 가장 긴 지루한 틈 {dullSeconds.Max()}");
 
         Assert.That(runs.Select(run => run.End), Has.None.Null);
-        AssertNeverBored(runs.Select(run => run.Dull).ToArray());
+        AssertNeverBored(dullSeconds);
     }
 
     // 카드 운이 나쁜 판이 64판에 하나쯤 몇 초 넘으므로 한 판은 봐준다.
@@ -104,14 +88,8 @@ public class HeistFullRunTests
     [Test]
     public void CheapestPlayerFinishesLaterOnAverage()
     {
-        double bottleneck = 0d;
-        double cheapest = 0d;
-
-        for (int seed = 1; seed <= 8; seed++)
-        {
-            bottleneck += Play(HeistPlayStyle.Bottleneck, seed) ?? LimitSeconds;
-            cheapest += Play(HeistPlayStyle.Cheapest, seed) ?? LimitSeconds;
-        }
+        double bottleneck = HeistRuns.Payers.Take(8).Sum(run => run.End ?? LimitSeconds);
+        double cheapest = HeistRuns.Cheapest.Take(8).Sum(run => run.End ?? LimitSeconds);
 
         TestContext.WriteLine($"막힌 곳 {bottleneck / 8d}, 싼 것 {cheapest / 8d}");
 

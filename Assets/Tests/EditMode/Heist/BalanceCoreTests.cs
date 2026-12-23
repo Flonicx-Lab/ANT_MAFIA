@@ -6,9 +6,7 @@ using NUnit.Framework;
 // 밸런스_핵심의 줄마다 하나씩 두어, 값이 바뀌어도 바뀌지 않아야 할 관계를 지킨다.
 public class BalanceCoreTests
 {
-    private const int LaneCount = 4; // Unity에서는 더 나누면 메모리 정리에 서로 막혀 오히려 느리다
     private const int RunCount = 24;
-    private const double LimitSeconds = 1800d;
     private const double IncomeWindowSeconds = 15d;
     private const double FeltChange = 0.1; // 숫자가 이만큼은 달라져야 산 티가 난다
     private const double FeltShare = 0.1; // 구역 시간의 이만큼은 막혀야 막힘으로 친다
@@ -43,31 +41,14 @@ public class BalanceCoreTests
     [OneTimeSetUp]
     public void PlayRuns()
     {
-        _payers = PlayAll(false);
-        _fighters = PlayAll(true);
+        _payers = HeistRuns.Payers.Take(RunCount).Select(run => run.Player).ToArray();
+        _fighters = HeistRuns.Fighters.Take(RunCount).Select(run => run.Player).ToArray();
     }
 
     [SetUp]
     public void SetUp()
     {
         _prices = HeistTestPrices.Create();
-    }
-
-    private static HeistAutoPlayer[] PlayAll(bool neverPaysOwner)
-    {
-        return Enumerable.Range(1, RunCount).AsParallel().AsOrdered().WithDegreeOfParallelism(LaneCount)
-            .Select(seed =>
-            {
-                HeistPriceTable prices = HeistTestPrices.Create();
-                HeistGame game = new(prices, new Random(seed));
-                HeistAutoPlayer player = new(prices, game, HeistPlayStyle.Bottleneck)
-                {
-                    NeverPaysOwner = neverPaysOwner
-                };
-                player.Play(LimitSeconds);
-
-                return player;
-            }).ToArray();
     }
 
     // 관계의 관계: 뚫은 덕에 다음 곳이 막힌다. 한 곳만 막히는 구역은 없다.

@@ -105,8 +105,8 @@ public class ResultPanel : MonoBehaviour
         _clearTimeLabel.text = _finisher.Status switch
         {
             FinishStatus.Finished => FormatRecord(_finisher.Record),
-            FinishStatus.Failed => "기록을 남기지 못했습니다. 다시 보내세요.",
-            _ => "서버에 기록을 남기는 중…",
+            FinishStatus.Failed => "저장에 실패했습니다. 다시 시도해 주세요.",
+            _ => "기록 저장 중…",
         };
 
         if (_finisher.Status == FinishStatus.Finished)
@@ -145,12 +145,12 @@ public class ResultPanel : MonoBehaviour
         }
         catch (ServerException exception) when (exception.Code == InvalidNicknameCode)
         {
-            _nicknameMessageLabel.text = "닉네임은 1~12자로 적으세요.";
+            _nicknameMessageLabel.text = "닉네임은 1~12자로 입력해 주세요.";
         }
         catch (Exception exception)
         {
             Debug.LogWarning($"닉네임을 남기지 못했습니다. 다시 누르세요. {exception.Message}", this);
-            _nicknameMessageLabel.text = "닉네임을 남기지 못했습니다. 다시 누르세요.";
+            _nicknameMessageLabel.text = "등록에 실패했습니다. 다시 시도해 주세요.";
         }
 
         _nicknameButton.interactable = true;
@@ -185,7 +185,7 @@ public class ResultPanel : MonoBehaviour
     {
         if (!record.IsRecorded)
         {
-            return "이 판은 시작 시각이 없어 기록하지 않았습니다.";
+            return "시작 시간을 확인할 수 없어 기록되지 않았습니다.";
         }
 
         string best = record.IsNewBest ? "최고 기록!" : $"최고 기록 {FormatSeconds(record.BestSeconds.Value)}";
@@ -196,7 +196,7 @@ public class ResultPanel : MonoBehaviour
     {
         if (entries.Count == 0)
         {
-            return "아직 랭킹에 오른 기록이 없습니다.";
+            return "아직 등록된 기록이 없습니다.";
         }
 
         var text = new StringBuilder();

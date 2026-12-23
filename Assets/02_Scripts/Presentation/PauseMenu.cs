@@ -180,7 +180,7 @@ public class PauseMenu : MonoBehaviour
 
         _isSigningOut = true;
         _signOutButton.interactable = false;
-        _messageLabel.text = "저장하는 중…";
+        _messageLabel.text = "저장 중…";
     }
 
     private void FollowSignOut()
@@ -199,7 +199,7 @@ public class PauseMenu : MonoBehaviour
         _isSigningOut = false;
         _canLeaveUnsaved = true;
         _signOutButton.interactable = true;
-        _messageLabel.text = "마지막 진행을 저장하지 못했습니다.\n한 번 더 누르면 저장하지 않고 나갑니다.";
+        _messageLabel.text = "저장에 실패했습니다.\n한 번 더 누르면 저장하지 않고 로그아웃합니다.";
     }
 
     // 장면을 다시 열면 출입증 화면부터 시작한다.

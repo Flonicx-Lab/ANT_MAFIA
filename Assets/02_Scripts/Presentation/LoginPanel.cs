@@ -78,18 +78,20 @@ public class LoginPanel : MonoBehaviour
     {
         ApplyBusy(true);
         _retryButton.gameObject.SetActive(false);
+        bool isAuthenticated = false;
 
         try
         {
-            _messageLabel.text = "출입증을 확인하는 중…";
+            _messageLabel.text = "로그인 중…";
             await authenticate();
+            isAuthenticated = true;
             if (_session.IsSignedIn)
             {
                 await OpenRunAsync();
                 return;
             }
 
-            _messageLabel.text = "이메일과 비밀번호를 입력하세요.";
+            _messageLabel.text = "이메일과 비밀번호를 입력해 주세요.";
         }
         catch (OperationCanceledException)
         {
@@ -98,23 +100,23 @@ public class LoginPanel : MonoBehaviour
         }
         catch (ServerException exception)
         {
-            // 로그인한 뒤의 실패는 진행을 읽거나 새 판을 여는 데서 났으므로 다시 시도할 수 있어야 한다.
-            bool isAfterSignIn = _session.IsSignedIn && !exception.IsConnectionFailure;
-            _messageLabel.text = isAfterSignIn
-                ? "판을 열지 못했습니다. 다시 시도하세요."
+            // 앞선 로그인이 남아 있어도 이번 가입이나 로그인이 거절될 수 있다.
+            bool isRunFailure = isAuthenticated && !exception.IsConnectionFailure;
+            _messageLabel.text = isRunFailure
+                ? "게임을 불러오지 못했습니다. 다시 시도해 주세요."
                 : GetFailureMessage(exception);
             _retryButton.gameObject.SetActive(_session.IsSignedIn || exception.IsConnectionFailure);
         }
         catch (InvalidDataException exception)
         {
             Debug.LogError($"서버 자료를 쓸 수 없습니다. 기획표를 확인하세요. {exception.Message}", this);
-            _messageLabel.text = "서버 자료에 문제가 있어 입장할 수 없습니다.";
+            _messageLabel.text = "서버 데이터 오류로 접속할 수 없습니다.";
             _retryButton.gameObject.SetActive(true);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             Debug.LogError($"입장 중 예상하지 못한 오류가 났습니다. {exception}", this);
-            _messageLabel.text = "예상하지 못한 오류가 났습니다. 다시 시도하세요.";
+            _messageLabel.text = "알 수 없는 오류가 발생했습니다. 다시 시도해 주세요.";
             _retryButton.gameObject.SetActive(true);
         }
 
@@ -138,10 +140,10 @@ public class LoginPanel : MonoBehaviour
     // 새 판의 시계는 가격표까지 받은 뒤, 판을 열기 바로 앞에 시작한다.
     private async Awaitable OpenRunAsync()
     {
-        _messageLabel.text = "진행을 불러오는 중…";
+        _messageLabel.text = "저장 데이터를 불러오는 중…";
         (HeistSnapshot snapshot, int version) = await _progressRepository.LoadAsync(destroyCancellationToken);
 
-        _messageLabel.text = "가격표를 불러오는 중…";
+        _messageLabel.text = "게임 데이터를 불러오는 중…";
         GameConfig config = snapshot == null
             ? await _configRepository.LoadLatestAsync(destroyCancellationToken)
             : await _configRepository.LoadAsync(version, destroyCancellationToken);
@@ -170,20 +172,20 @@ public class LoginPanel : MonoBehaviour
     {
         if (exception.IsConnectionFailure)
         {
-            return "서버에 연결하지 못했습니다. 인터넷을 확인하고 다시 시도하세요.";
+            return "서버에 연결할 수 없습니다. 인터넷 연결을 확인해 주세요.";
         }
 
         return exception.Code switch
         {
-            "invalid_credentials" => "이메일 또는 비밀번호가 맞지 않습니다.",
-            "user_already_exists" => "이미 가입한 이메일입니다. 로그인하세요.",
+            "invalid_credentials" => "이메일 또는 비밀번호가 올바르지 않습니다.",
+            "user_already_exists" => "이미 가입된 이메일입니다. 로그인해 주세요.",
             "weak_password" => "비밀번호가 너무 짧거나 쉽습니다.",
-            "email_address_invalid" => "쓸 수 없는 이메일 주소입니다.",
-            "validation_failed" => "이메일과 비밀번호를 올바르게 입력하세요.",
-            "email_not_confirmed" => "메일로 받은 확인 링크를 누른 뒤 로그인하세요.",
-            "over_request_rate_limit" => "요청이 많습니다. 잠시 뒤 다시 시도하세요.",
-            "over_email_send_rate_limit" => "확인 메일을 더 보낼 수 없습니다. 잠시 뒤 다시 시도하세요.",
-            _ => "요청이 거절됐습니다. 다시 로그인하세요."
+            "email_address_invalid" => "사용할 수 없는 이메일입니다.",
+            "validation_failed" => "이메일과 비밀번호를 다시 확인해 주세요.",
+            "email_not_confirmed" => "이메일 인증을 완료한 후 로그인해 주세요.",
+            "over_request_rate_limit" => "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+            "over_email_send_rate_limit" => "인증 메일을 보낼 수 없습니다. 잠시 후 다시 시도해 주세요.",
+            _ => "요청을 처리할 수 없습니다. 다시 로그인해 주세요."
         };
     }
 }

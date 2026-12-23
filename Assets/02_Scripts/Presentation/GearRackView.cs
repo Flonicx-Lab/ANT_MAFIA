@@ -58,7 +58,7 @@ public class GearRackView : MonoBehaviour
 
             target = _areas[i].transform;
 
-            return TipBubbleView.Compose(s_names[i], "모든 개미 착용");
+            return TipBubbleView.Compose(s_names[i], "모든 개미 착용 중");
         }
 
         return null;
