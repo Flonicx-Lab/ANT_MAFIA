@@ -9,6 +9,8 @@ public class TurfOfferView : MonoBehaviour
     private const float TailInset = 150f; // 주인의 그림자가 탁자 밖으로 나가지 않게 남기는 폭이다
     // 고를 수 없는 길은 판까지 어두워져 고를 수 있는 길만 눈에 띈다.
     private static readonly Color s_dimmed = new(0.34f, 0.3f, 0.32f);
+    // 질 싸움은 고를 수 있어도 눌러야 할 것처럼 보이지 않게 한 단계 가라앉힌다.
+    private static readonly Color s_risky = new(0.62f, 0.55f, 0.58f);
 
     [SerializeField] private UiPalette _palette;
     [SerializeField] private RectTransform _shadow; // 창의 자리는 그대로이고 주인의 그림자만 주인 쪽에서 드리운다
@@ -71,11 +73,11 @@ public class TurfOfferView : MonoBehaviour
     private void ShowTribute(HeistGame game, Money cost)
     {
         bool canPay = game.CanPay(cost);
-        ShowButton(_tributeButton, _tributeArts, canPay);
+        ShowButton(_tributeButton, _tributeArts, canPay, Color.white);
         _tributeCaption.color = _palette.Find(canPay ? UiColor.PaperInk : UiColor.LightText);
         _tributeLine.color = _palette.Find(canPay ? UiColor.PaperMoney : UiColor.LightText);
         _tributeLine.text = canPay
-            ? $"{cost.ToCostText()} · 싸움 없이 차지"
+            ? $"{cost.ToCostText()} · 싸움 없음"
             : $"{cost.Subtract(game.Balance).ToCostText()} 모자람";
     }
 
@@ -83,7 +85,8 @@ public class TurfOfferView : MonoBehaviour
     {
         HeistFailure failure = game.CheckAttack();
         bool canAttack = failure == HeistFailure.None;
-        ShowButton(_attackButton, _attackArts, canAttack);
+        bool isLosing = game.War.Odds == FightOdds.Losing;
+        ShowButton(_attackButton, _attackArts, canAttack, isLosing ? s_risky : Color.white);
         _attackCaption.color = _palette.Find(UiColor.LightText);
         _attackLine.color = _palette.Find(UiColor.LightText);
         _attackLine.text = failure switch
@@ -99,21 +102,21 @@ public class TurfOfferView : MonoBehaviour
     {
         string odds = war.Odds switch
         {
-            FightOdds.Winning => "승리 확실",
+            FightOdds.Winning => "이긴다",
             FightOdds.Close => "접전",
-            _ => "패배 확실"
+            _ => "진다"
         };
 
         return $"힘 {war.CrewStrength} 대 {war.OwnerStrength} · {odds}";
     }
 
-    private static void ShowButton(Button button, Image[] arts, bool isUsable)
+    private static void ShowButton(Button button, Image[] arts, bool isUsable, Color usableColor)
     {
         button.interactable = isUsable;
 
         foreach (Image art in arts)
         {
-            art.color = isUsable ? Color.white : s_dimmed;
+            art.color = isUsable ? usableColor : s_dimmed;
         }
     }
 }

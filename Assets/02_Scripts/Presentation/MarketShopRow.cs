@@ -45,14 +45,13 @@ public class MarketShopRow : MonoBehaviour
         MarketOffer offer = Array.Find(_offers, candidate => candidate.Item == item);
         Money cost = _game.Market.GetCost(_category);
         bool isAffordable = _game.CanPay(cost);
-        string effect = EffectGuide.Describe(offer.Item, _meter, _prices.Tuning);
 
         _row.SetIcon(offer.Icon);
         _row.Show(new ShopRowContent
         {
             Name = offer.Name,
-            Detail = effect ?? offer.Description,
-            Tip = effect == null ? null : offer.Description, // 줄에 이미 적은 말은 되풀이하지 않는다
+            Detail = offer.Description,
+            Tip = EffectGuide.Describe(offer.Item, _meter, _prices.Tuning),
             Cost = cost.Amount,
             CountText = DescribeCount(offer.Item),
             IsAffordable = isAffordable,

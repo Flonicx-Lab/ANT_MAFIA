@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// 지하 바닥에 막대, 가진 카드와 그 설명, 터져 있는 액티브 카드의 남은 시간을 보인다. 빈 칸은 보이지 않는다.
+// 지하 바닥에 카드 더미와 장수, 다음 카드 막대, 터져 있는 카드의 남은 시간을 보인다. 더미를 가리키면 가진 카드가 펼쳐진다.
 public class CardSlotsView : MonoBehaviour
 {
     private const int CardsPerGroup = 6;
@@ -17,6 +17,9 @@ public class CardSlotsView : MonoBehaviour
     };
 
     [SerializeField] private RectTransform _barFill;
+    [SerializeField] private RectTransform _deck;
+    [SerializeField] private TMP_Text _countLabel;
+    [SerializeField] private RectTransform _fan; // 더미 바로 위에 붙어, 마우스가 옮겨 가는 동안 닫히지 않는다
     [SerializeField] private CardMarkView[] _slots;
     [SerializeField] private Outline[] _slotGlows;
     [SerializeField] private CardMarkView[] _actives;
@@ -32,6 +35,7 @@ public class CardSlotsView : MonoBehaviour
 
     private void Awake()
     {
+        _fan.gameObject.SetActive(false);
         System.Array.ForEach(_slots, slot => slot.Hide());
         System.Array.ForEach(_actives, active => active.Hide());
     }
@@ -47,6 +51,7 @@ public class CardSlotsView : MonoBehaviour
         _barFill.anchorMax = new Vector2(ratio, 1f);
         ShowSlots(cards.Loadout);
         ShowActives(cards.Actives);
+        ShowFan();
         ShowTip();
     }
 
@@ -70,6 +75,8 @@ public class CardSlotsView : MonoBehaviour
                 ShowSlot(_slotKinds.Count, kind, loadout);
             }
         }
+
+        _countLabel.SetText("{0}장", _slotKinds.Count);
     }
 
     // 진화한 스킬은 제 칸에서 진화 카드로 바뀌어 보인다.
@@ -91,6 +98,13 @@ public class CardSlotsView : MonoBehaviour
         }
     }
 
+    private void ShowFan()
+    {
+        bool isOpen = _slotKinds.Count > 0
+            && (IsPointed(_deck) || (_fan.gameObject.activeSelf && IsPointed(_fan)));
+        _fan.gameObject.SetActive(isOpen);
+    }
+
     private void ShowTip()
     {
         int index = FindPointedSlot();
@@ -107,33 +121,37 @@ public class CardSlotsView : MonoBehaviour
         {
             _describedKind = kind;
             string effect = CardGuide.Describe(kind, _palette.Find(UiColor.CardNumber));
-            _tipText = $"<size=125%>{CardGuide.FindName(kind)}</size>\n{effect}";
+            _tipText = TipBubbleView.Compose(CardGuide.FindName(kind), effect);
         }
 
-        _tip.Show(_tipText, _slots[index]);
+        _tip.Show(_tipText, _slots[index], TipBubbleView.FindArea((RectTransform)_slots[^1].transform));
     }
 
-    // 마우스가 가진 카드 위에 없으면 -1이다.
+    // 마우스가 펼친 카드 위에 없으면 -1이다.
     private int FindPointedSlot()
     {
-        Pointer pointer = Pointer.current;
-
-        if (pointer == null)
+        if (!_fan.gameObject.activeSelf)
         {
             return -1;
         }
 
-        Vector2 point = pointer.position.ReadValue();
-
         for (int i = 0; i < _slotKinds.Count; i++)
         {
-            if (RectTransformUtility.RectangleContainsScreenPoint((RectTransform)_slots[i].transform, point))
+            if (IsPointed((RectTransform)_slots[i].transform))
             {
                 return i;
             }
         }
 
         return -1;
+    }
+
+    private static bool IsPointed(RectTransform area)
+    {
+        Pointer pointer = Pointer.current;
+
+        return pointer != null
+            && RectTransformUtility.RectangleContainsScreenPoint(area, pointer.position.ReadValue());
     }
 
     // 먼저 터진 것과 상관없이 CardKind 순서로 왼쪽부터 채운다.

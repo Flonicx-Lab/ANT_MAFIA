@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 // 개미나 강화 하나를 사는 상점 줄이다.
 public class CrewShopRow : MonoBehaviour
@@ -7,7 +8,8 @@ public class CrewShopRow : MonoBehaviour
     [SerializeField] private HoldButton _button;
     [SerializeField] private HeistPurchase _purchase;
     [SerializeField] private string _name; // 개미 줄의 이름과 설명은 AntGuide가 정하므로 비워 둔다
-    [SerializeField] private string _tip;
+    [FormerlySerializedAs("_tip")]
+    [SerializeField] private string _detail;
 
     private HeistGame _game;
     private PurchaseSpec _spec;
@@ -59,8 +61,9 @@ public class CrewShopRow : MonoBehaviour
         ShopRowContent content = new()
         {
             Name = AntGuide.FindName(_purchase) ?? _name,
-            Detail = EffectGuide.Describe(_purchase, _meter, offer == HeistFailure.MaxReached),
-            Tip = DescribeTip(),
+            Detail = AntGuide.DescribeJob(_purchase, _tuning) ?? _detail,
+            Tip = AntGuide.DescribeBenefit(_purchase, _tuning)
+                ?? EffectGuide.Describe(_purchase, _meter, offer == HeistFailure.MaxReached),
             CountText = $"{count}/{_spec.MaxCount}"
         };
 
@@ -76,19 +79,5 @@ public class CrewShopRow : MonoBehaviour
         content.IsAvailable = content.IsAffordable;
 
         return content;
-    }
-
-    private string DescribeTip()
-    {
-        string job = AntGuide.DescribeJob(_purchase, _tuning);
-
-        if (job == null)
-        {
-            return _tip;
-        }
-
-        string benefit = AntGuide.DescribeBenefit(_purchase);
-
-        return benefit == null ? job : $"{job}\n{benefit}";
     }
 }

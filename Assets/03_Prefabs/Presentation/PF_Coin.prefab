@@ -56,9 +56,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: fe3196ebdb70be45a78a87df3f350012, type: 3}
   - {fileID: 21300000, guid: 5c4a57b5f987d582c9fc971b5777755b, type: 3}
   _richAmounts:
-  - 12
-  - 80
-  - 250
+  - 8
+  - 40
+  - 180
   _richWidths:
   - 0.46
   - 0.56

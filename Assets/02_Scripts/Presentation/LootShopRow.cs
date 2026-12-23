@@ -4,7 +4,6 @@ using UnityEngine;
 public class LootShopRow : MonoBehaviour
 {
     public const string PlacingClosedText = "달 해금 후 놓기 불가";
-    private const double ToldBlockSeconds = 0.5d; // 이보다 짧게 막히면 눈에 띄지 않아 알리지 않는다
 
     private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차", "달", "치즈", "포도주병", "벌집", "현금 가방" };
 
@@ -96,8 +95,8 @@ public class LootShopRow : MonoBehaviour
         ShopRowContent content = new()
         {
             Name = s_lootNames[(int)_kind],
-            Detail = IsSide ? SideLootGuide.DescribeUse(_kind, _tuning) : $"조각 {_spec.Pieces:#,##0}개",
-            Tip = IsSide ? DescribeSide() : $"{DescribeSize()}{DescribeBlock()}{DescribeEvolution()}"
+            Detail = IsSide ? SideLootGuide.DescribeUse(_kind, _tuning) : $"다 팔면 ${_spec.Pieces * _spec.PiecePrice:#,##0.##}",
+            Tip = IsSide ? SideLootGuide.DescribeEffect(_kind, _spec, _tuning) : DescribeCarry()
         };
 
         if (IsUnlocked && _kind == LootKind.Moon)
@@ -111,43 +110,21 @@ public class LootShopRow : MonoBehaviour
         return content;
     }
 
-    private string DescribeSize()
+    // 달은 진화를 만들지 않아 무게만 알린다.
+    private string DescribeCarry()
     {
-        string cells = $"자리 {_spec.Cells}칸";
+        string weight = _spec.PieceWeightRatio > 1d ? "무거워 느림" : null;
 
-        return SideLoot.IsSealed(_kind) ? cells : $"{cells}, 조각 ${_spec.PiecePrice:#,##0.##}";
-    }
-
-    private string DescribeSide()
-    {
-        return $"{SideLootGuide.DescribeEffect(_kind, _spec, _tuning)}\n{DescribeSize()}\n한 번에 하나만";
-    }
-
-    // 무겁지 않은 장물은 구멍을 막는 시간도 짧아 알리지 않는다.
-    private string DescribeBlock()
-    {
-        if (_spec.PieceWeightRatio <= 1d)
-        {
-            return string.Empty;
-        }
-
-        return _spec.HoleBlockSeconds >= ToldBlockSeconds
-            ? $"\n무거움, 들면 굴 {_spec.HoleBlockSeconds:0.##}초 막힘"
-            : "\n무거워서 느린 운반";
-    }
-
-    // 달은 진화를 만들지 않는다.
-    private string DescribeEvolution()
-    {
         if (_kind == LootKind.Moon)
         {
-            return string.Empty;
+            return weight;
         }
 
         // 진화 순서는 장물 순서와 같고 앞에 None이 하나 있다.
-        string skill = AntGuide.DescribeSkill((AntEvolution)((int)_kind + 1), _tuning);
+        string evolution = AntGuide.FindName((AntEvolution)((int)_kind + 1));
+        string reward = $"{_tuning.CarriesToEvolve}번 운반하면\n{evolution}";
 
-        return $"\n{_tuning.CarriesToEvolve}번 운반: {skill}";
+        return weight == null ? reward : $"{reward}\n{weight}";
     }
 
     private void ApplyOffer(ShopRowContent content)

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// 월드의 그림을 누르는 순간을 알린다. 자식의 충돌 영역을 눌러도 여기로 올라온다.
+// 월드의 그림이나 화면의 단추를 누르는 순간을 알린다. 자식의 충돌 영역을 눌러도 여기로 올라온다.
 public class ClickArea : MonoBehaviour, IPointerDownHandler
 {
     private Collider2D _collider;
