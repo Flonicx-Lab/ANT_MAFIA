@@ -144,7 +144,7 @@ public class OwnerView : MonoBehaviour
     }
 
     // 구멍에서 던진 돈다발을 받아 들고 걸어 나간다.
-    public IEnumerator TakeMoneyRoutine(Vector2 from, float exitX)
+    public IEnumerator TakeMoneyRoutine(Vector2 from, float exitX, float speechSeconds)
     {
         _isBusy = true;
         SetOrder(FrontOrder);
@@ -183,7 +183,7 @@ public class OwnerView : MonoBehaviour
         }
 
         Lean(0f);
-        yield return new WaitForSeconds(FarewellSeconds);
+        yield return new WaitForSeconds(FarewellSeconds + speechSeconds);
         yield return LeaveRoutine(exitX, LeaveSeconds);
     }
 
@@ -217,13 +217,13 @@ public class OwnerView : MonoBehaviour
     }
 
     // 진 주인은 한마디 할 동안 떨다가 달아난다.
-    public IEnumerator FleeRoutine(float exitX)
+    public IEnumerator FleeRoutine(float exitX, float speechSeconds)
     {
         _isBusy = true;
         SetOrder(FrontOrder);
         Lean(0f);
 
-        for (float elapsed = 0f; elapsed < BegSeconds; elapsed += Time.deltaTime)
+        for (float elapsed = 0f; elapsed < BegSeconds + speechSeconds; elapsed += Time.deltaTime)
         {
             Shake(0f);
             yield return null;

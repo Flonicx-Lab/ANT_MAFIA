@@ -26,7 +26,6 @@ public class SoundPlayer : MonoBehaviour
 
     private float[] _playedTimes;
     private int _nextEffect;
-    private bool _isSilent;
     private float _musicLevel = 1f; // 정적이 끝나면 돌아갈 크기다
 
     [Serializable]
@@ -41,6 +40,9 @@ public class SoundPlayer : MonoBehaviour
     }
 
     public static SoundPlayer Instance { get; private set; }
+
+    // 정적을 깨지 않게 새 소리를 내지 않는 동안이다.
+    public bool IsSilent { get; private set; }
 
     private void Awake()
     {
@@ -59,7 +61,7 @@ public class SoundPlayer : MonoBehaviour
     // 놀이 화면이 열렸다.
     public void BeginRun(int stageIndex)
     {
-        _isSilent = false;
+        IsSilent = false;
         _musicLevel = 1f;
         _music.Begin(stageIndex);
         Play(SoundCue.Transition);
@@ -84,14 +86,14 @@ public class SoundPlayer : MonoBehaviour
     // 배경음과 나고 있던 효과음까지 끈다. EndSilence를 부를 때까지 새 효과음도 나지 않는다.
     public void BeginSilence()
     {
-        _isSilent = true;
+        IsSilent = true;
         _music.Cut();
         Array.ForEach(_effects, effect => effect.Stop());
     }
 
     public void EndSilence()
     {
-        _isSilent = false;
+        IsSilent = false;
         _music.SetLevel(_musicLevel);
     }
 
@@ -169,7 +171,7 @@ public class SoundPlayer : MonoBehaviour
     {
         _musicLevel = ratio;
 
-        if (!_isSilent)
+        if (!IsSilent)
         {
             _music.SetLevel(ratio);
         }
@@ -199,7 +201,7 @@ public class SoundPlayer : MonoBehaviour
     private void PlayEffect(SoundCue cue, float volumeRatio, float pitch)
     {
         // 정적에 막힌 소리는 낸 것으로 치지 않는다.
-        if (_isSilent || !TryMark(cue))
+        if (IsSilent || !TryMark(cue))
         {
             return;
         }
