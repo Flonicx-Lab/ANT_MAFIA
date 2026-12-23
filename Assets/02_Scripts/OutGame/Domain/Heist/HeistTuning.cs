@@ -19,7 +19,9 @@ public class HeistTuning
     public double HoneyPotRate { get; set; }
     public double SecondHoleRate { get; set; }
     public int HoleBacklogLimit { get; set; }
-    public decimal CollectorPiecesPerSecond { get; set; }
+
+    // 수금개미들이 함께 1초에 줍는 조각 수다. 마릿수 순서다. 뒤 구역일수록 돈이 빨리 쌓여 고르게 늘리지 않는다.
+    public double[] CollectorPiecesPerSecondByCount { get; set; }
     public decimal BargainRatePerCount { get; set; }
     public int BagBiteAmount { get; set; }
     public int SteelTeethBiteAmount { get; set; }

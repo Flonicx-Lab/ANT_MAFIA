@@ -23,9 +23,9 @@ public class HeistChoiceTests
     private static readonly string[][] s_cures =
     {
         new[] { "Jaw", "Worker", "Crit" },
-        new[] { "HoleWidth", "HoneyPot", "Mouth", "LeatherBag" },
+        new[] { "HoleWidth", "HoneyPot", "LeatherBag" },
         new[] { "Soldier", "SteelTeeth" },
-        new[] { "Winged", "Walk", "HoneyRoad", "WheelShoes" },
+        new[] { "Winged", "Walk", "HoneyRoad" },
         new[] { "Collector" }
     };
 
@@ -179,6 +179,32 @@ public class HeistChoiceTests
         Assert.That(best, Is.GreaterThan(0.2));
         Assert.That(bestOther, Is.LessThan(best * 0.6));
         Assert.That(gains.Values.Min(), Is.GreaterThan(-0.05), "손해가 나는 선택이 있다");
+    }
+
+    // 산 것을 써 볼 시간이 남아야 산 까닭이 있다.
+    [Test]
+    public void FirstPurchaseLeavesTimeToUse()
+    {
+        var secondsLeft = _players.SelectMany(player => player.Purchases.GroupBy(purchase => purchase.Choice)
+                .Select(group => (group.Key, Left: (player.Moments.Count - group.First().Moment) * 0.1)))
+            .GroupBy(first => first.Key, first => first.Left)
+            .ToDictionary(group => group.Key, group => group.Average());
+        TestContext.WriteLine(string.Join(", ", secondsLeft.OrderBy(pair => pair.Value).Take(5)));
+
+        Assert.That(secondsLeft.Values.Min(), Is.GreaterThan(40d));
+    }
+
+    // 불만이 가장 큰 10초의 앞뒤 20초 안에 그것을 푸는 개미를 산다.
+    [TestCase("HoneyPot", "구멍")]
+    [TestCase("Collector", "줍기")]
+    public void HelperArrivesWhenComplaintPeaks(string helper, string bottleneck)
+    {
+        double boughtAt = _players.Average(player => player.Purchases.First(buy => buy.Choice == helper).Moment) * 0.1;
+        double peak = Enumerable.Range(0, (int)(boughtAt / 10d) + 3).OrderByDescending(window => _players
+            .Sum(player => MeasureShare(player, window * 100, (window + 1) * 100, bottleneck))).First() * 10d + 5d;
+        TestContext.WriteLine($"{helper} {boughtAt:0}초, {bottleneck} 정점 {peak:0}초");
+
+        Assert.That(boughtAt, Is.EqualTo(peak).Within(20d));
     }
 
     [Test]

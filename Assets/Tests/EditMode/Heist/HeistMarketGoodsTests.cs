@@ -46,6 +46,16 @@ public class HeistMarketGoodsTests
         Assert.That(isDone(), Is.True);
     }
 
+    // 흥정을 다섯 번까지 팔던 때의 판이다.
+    [Test]
+    public void OldSaveCountsBargainOnlyUpToMax()
+    {
+        BlackMarket market = HeistTestPrices.CreateMarket(_prices, new Random(1));
+        market.Restore(new HeistSnapshot { CountsByItem = new Dictionary<ShopItem, int> { [ShopItem.Bargain] = 5 } });
+
+        Assert.That(market.GetCappedCount(ShopItem.Bargain), Is.EqualTo(2));
+    }
+
     [Test]
     public void EveryAntWearsEachBoughtEquipment()
     {
@@ -203,7 +213,7 @@ public class HeistMarketGoodsTests
     }
 
     [Test]
-    public void ThirdTheftMakesNextLootGoldenOnce()
+    public void SecondTheftMakesNextLootGoldenOnce()
     {
         HeistGame game = Open(
             snapshot =>
@@ -221,7 +231,7 @@ public class HeistMarketGoodsTests
             RunUntil(game, () => game.Loots.Count == 0);
         }
 
-        Assert.That(golden, Is.EqualTo(new[] { false, false, false, true, false, false, true, false }));
+        Assert.That(golden, Is.EqualTo(new[] { false, false, true, false, true, false, true, false }));
     }
 
     [Test]

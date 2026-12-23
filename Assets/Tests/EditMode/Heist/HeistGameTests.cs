@@ -206,14 +206,15 @@ public class HeistGameTests
     {
         HeistGame game = CreateGameWithCollector();
         decimal balance = game.Balance.Amount;
+        decimal pieces = (decimal)_prices.Tuning.CollectorPiecesPerSecondByCount[0];
 
         Run(game, 1.0);
         Assert.That(game.Balance.Amount, Is.EqualTo(balance));
-        Assert.That(game.CollectorAllowance, Is.EqualTo(70m * game.ReferenceAmount));
+        Assert.That(game.CollectorAllowance, Is.EqualTo(pieces * game.ReferenceAmount));
 
         Run(game, 10.0);
         Assert.That(game.Balance.Amount, Is.EqualTo(balance));
-        Assert.That(game.CollectorAllowance, Is.EqualTo(3m * 70m * game.ReferenceAmount));
+        Assert.That(game.CollectorAllowance, Is.EqualTo(3m * pieces * game.ReferenceAmount));
     }
 
     [Test]
@@ -412,7 +413,7 @@ public class HeistGameTests
         game.Loots[0].TakePieces(int.MaxValue);
         game.Advance(0.1);
         game.Advance(0.1);
-        Assert.That(game.Loots.Single().RemainingPieces, Is.EqualTo(8000));
+        Assert.That(game.Loots.Single().RemainingPieces, Is.EqualTo(_prices.Loots[(int)LootKind.Moon].Pieces));
     }
 
     [Test]
@@ -555,7 +556,7 @@ public class HeistGameTests
             market.Take(ShopCategory.Rule);
         }
 
-        Assert.That(bargainCount, Is.EqualTo(5));
+        Assert.That(bargainCount, Is.EqualTo(_prices.ShopItems.First(spec => spec.Item == ShopItem.Bargain).MaxCount));
         Assert.That(Enumerable.Range(0, 40).Select(seed => HeistTestPrices.CreateMarket(_prices, new Random(seed))
             .FindOffer(ShopCategory.Rule)).Distinct().Count(), Is.GreaterThan(1), $"첫 진열 {first}");
     }
