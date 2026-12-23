@@ -990,7 +990,6 @@ GameObject:
   - component: {fileID: 9423616003702946}
   - component: {fileID: 708057154522805543}
   - component: {fileID: 287713844648597882}
-  - component: {fileID: 3912063987438686939}
   m_Layer: 5
   m_Name: Icon
   m_TagString: Untagged
@@ -1055,18 +1054,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!225 &3912063987438686939
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6235642882156075271}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 0
-  m_BlocksRaycasts: 0
-  m_IgnoreParentGroups: 0
 --- !u!1 &6443879446731732211
 GameObject:
   m_ObjectHideFlags: 0
@@ -1078,7 +1065,6 @@ GameObject:
   - component: {fileID: 1057060126417284202}
   - component: {fileID: 3322382249248032017}
   - component: {fileID: 6625935854801624357}
-  - component: {fileID: 1467965700528638481}
   m_Layer: 5
   m_Name: IconPlate
   m_TagString: Untagged
@@ -1143,20 +1129,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &1467965700528638481
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6443879446731732211}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18e901aba5c6551418af48b697c53497, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PaletteTint
-  _palette: {fileID: 11400000, guid: 478505768e3339248a44d5ba3c025c72, type: 2}
-  _color: 12
 --- !u!1 &8960638863709303963
 GameObject:
   m_ObjectHideFlags: 0
@@ -1234,7 +1206,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 8d7cecaf11644f78a9b7c551e792df6c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b0695dee820b11d4b9359054156f3aa7, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1301,7 +1273,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HoldButton
   _button: {fileID: 7494327105339955048}
-  _contentGroup: {fileID: 3912063987438686939}
 --- !u!114 &323048633431392565
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1316,8 +1287,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopRow
   _button: {fileID: 3514144987775058453}
   _surface: {fileID: 4001135488921360442}
-  _openSurface: {fileID: 21300000, guid: 8d7cecaf11644f78a9b7c551e792df6c, type: 3}
-  _lockedSurface: {fileID: 21300000, guid: 27f38616a311b7445af23f8cd8967b12, type: 3}
+  _litSurface: {fileID: 21300000, guid: b0695dee820b11d4b9359054156f3aa7, type: 3}
+  _dimSurface: {fileID: 21300000, guid: 336ab00f0f936f448aef3ec614038c21, type: 3}
+  _lockedSurface: {fileID: 21300000, guid: 5e4f147efcda4c5428fe12150082dff1, type: 3}
   _icon: {fileID: 287713844648597882}
   _iconPlate: {fileID: 6625935854801624357}
   _nameLabel: {fileID: 3662492697131552795}

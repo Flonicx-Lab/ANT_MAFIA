@@ -23,6 +23,8 @@ MonoBehaviour:
   _inputBack: {r: 0.1804, g: 0.0706, b: 0.098, a: 1}
   _selectedText: {r: 0.1647, g: 0.0588, b: 0.0784, a: 1}
   _screenTint: {r: 0.2902, g: 0.1333, b: 0.1569, a: 1}
+  _paperInk: {r: 0.3294, g: 0.2078, b: 0.1569, a: 1}
+  _paperMoney: {r: 0.5255, g: 0.3451, b: 0.1804, a: 1}
   _cardDim: {r: 0.0392, g: 0.0157, b: 0.0275, a: 0.78}
   _cardTitle: {r: 0.9686, g: 0.8824, b: 0.7294, a: 1}
   _cardText: {r: 0.949, g: 0.8784, b: 0.7373, a: 1}

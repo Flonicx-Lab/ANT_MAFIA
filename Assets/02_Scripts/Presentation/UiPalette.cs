@@ -17,6 +17,10 @@ public class UiPalette : ScriptableObject
     [SerializeField] private Color _selectedText; // 금색으로 칠한 고른 묶음 위의 글이다
     [SerializeField] private Color _screenTint; // 로그인과 결산의 바탕 그림에 곱한다
 
+    [Header("불이 비친 종이 위의 글")]
+    [SerializeField] private Color _paperInk;
+    [SerializeField] private Color _paperMoney;
+
     [Header("카드")]
     [SerializeField] private Color _cardDim;
     [SerializeField] private Color _cardTitle;
@@ -56,6 +60,8 @@ public class UiPalette : ScriptableObject
             UiColor.CardBarFill => _cardBarFill,
             UiColor.SelectedText => _selectedText,
             UiColor.ScreenTint => _screenTint,
+            UiColor.PaperInk => _paperInk,
+            UiColor.PaperMoney => _paperMoney,
             _ => throw new System.ArgumentOutOfRangeException(nameof(color), color, null)
         };
     }
