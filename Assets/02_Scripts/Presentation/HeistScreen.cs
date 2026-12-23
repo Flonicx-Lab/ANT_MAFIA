@@ -34,7 +34,6 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private CardFlow _cards;
     [SerializeField] private PauseMenu _pause;
     [SerializeField] private MoonBridgeView _moonBridge;
-    [SerializeField] private CapoMergeView _capoMerge;
     [SerializeField] private StealCallView _stealCall;
     [SerializeField] private UpgradeCallView _upgradeCall;
     [SerializeField] private OwnerCryView _ownerCry;
@@ -99,7 +98,6 @@ public class HeistScreen : MonoBehaviour
         SpawnNewLoots(true);
         _lootViews.ForEach(view => view.Lift.Follow(_game.Stats.FitsHole(view.Loot.Kind)));
         SyncAnts();
-        _capoMerge.Follow(Time.deltaTime);
         _moonBridge.Follow(Time.deltaTime);
         FollowMapGoods();
         _helpers.Follow(Time.deltaTime);
@@ -183,7 +181,6 @@ public class HeistScreen : MonoBehaviour
         _hideout.Begin(game, prices);
         _effects.Begin(game, FindView, _hole.transform);
         _cards.Begin(game);
-        _capoMerge.Clear();
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
         SpawnNewLoots(false);
@@ -399,11 +396,6 @@ public class HeistScreen : MonoBehaviour
             _traffic.Add(view);
         }
 
-        for (HeistAntView lost = _traffic.TakeLost(); lost != null; lost = _traffic.TakeLost())
-        {
-            _capoMerge.Join(lost, _traffic.FindView(lost.Ant.Leader));
-        }
-
         _traffic.Shape(_lootViews);
 
         foreach (HeistAntView view in Ants)
@@ -474,7 +466,7 @@ public class HeistScreen : MonoBehaviour
 
     private void ClaimExpectedSpot(HeistAntView view)
     {
-        Loot loot = _game.FindBiteTarget(view.Ant.Kind, _hasFreeSlot);
+        Loot loot = _game.FindBiteTarget(view.Ant, _hasFreeSlot);
 
         if (loot != null)
         {

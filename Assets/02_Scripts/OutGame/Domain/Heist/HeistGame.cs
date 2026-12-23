@@ -10,6 +10,7 @@ public class HeistGame
     private readonly LootTable _table;
     private readonly AntCrew _crew;
     private readonly CollectorAllowance _allowance = new();
+    private readonly IncomeMeter _income = new();
     private readonly HeistPurse _purse = new();
     private readonly ErrandDesk _errand = new();
     private readonly PlacingDesk _placing;
@@ -47,7 +48,6 @@ public class HeistGame
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
-    public double HoneyPotShare => _stats.CalculateHoneyPotShare(IsHoleBlocked);
 
     // 통째로 든 장물이 첫 구멍을 지나는 중이다.
     public bool IsHoleBlocked => _crew.IsHoleBlocked;
@@ -62,6 +62,11 @@ public class HeistGame
     public LootAura Aura => _crew.Aura;
     public decimal CollectorAllowance => _allowance.Amount;
 
+    // 수금개미가 모두 1초에 줍는 값이다.
+    public decimal CollectRate => _stats.CalculateCollectRate(ReferenceAmount, _income.PerSecond);
+
+    // 이 판을 연 뒤 바닥에 떨어진 돈을 모두 더한 값이다.
+    public decimal DroppedAmount => _purse.DroppedAmount;
     public int FreeCells => _placing.FreeCells;
 
     // 줍는 속도의 기준으로, 달을 뺀 가장 뒤쪽 장물의 한 입 값이다.
@@ -170,7 +175,8 @@ public class HeistGame
             Cards.Deck.Refresh();
         }
 
-        _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
+        _income.Advance(_purse.DroppedAmount, seconds);
+        _allowance.Accrue(CollectRate, seconds);
     }
 
     // 싸우는 동안에는 받지 않는다. 돈을 내고 싸움도 이기면 두 구역을 넘어간다.
@@ -203,7 +209,7 @@ public class HeistGame
         return failure;
     }
 
-    public HeistFailure MergeCapo() => IsFinished ? HeistFailure.RunFinished : Capos.Merge();
+    public HeistFailure PromoteCapo() => IsFinished ? HeistFailure.RunFinished : Capos.Promote();
 
     public HeistFailure UnlockNextLoot() => IsFinished ? HeistFailure.RunFinished : _placing.OpenNext();
 
@@ -214,7 +220,7 @@ public class HeistGame
     public bool IsAlreadyPlaced(LootKind kind) => _placing.IsAlreadyPlaced(kind);
 
     // 화면이 오는 개미를 미리 보낼 때도 엔진과 같은 순서로 고른다.
-    public Loot FindBiteTarget(ColonyAntKind antKind, Predicate<Loot> hasRoom) => _table.FindBiteTarget(antKind, hasRoom);
+    public Loot FindBiteTarget(ColonyAnt ant, Predicate<Loot> hasRoom) => _crew.FindBiteTarget(ant, hasRoom);
 
     public bool UsesSecondHole(Loot loot) => _stats.UsesSecondHole(loot.Kind);
 
@@ -379,6 +385,7 @@ public class HeistGame
         Market.Restore(snapshot);
         _table.Restore(snapshot);
         _crew.Restore(snapshot.Ants, _turf.Current);
+        Capos.Restore(snapshot.Ants);
         Cards.Deck.Restore(snapshot.Cards ?? new CardSnapshot());
     }
 

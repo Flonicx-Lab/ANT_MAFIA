@@ -55,25 +55,6 @@ public class AntTraffic
 
     public bool HasView(ColonyAnt ant) => _viewsByAnt.ContainsKey(ant);
 
-    // 엔진에서 빠진 개미 하나를 떼어 돌려준다. 없으면 null이다. 새 개미를 모두 더한 뒤에 불러야 마릿수로 가릴 수 있다.
-    public HeistAntView TakeLost()
-    {
-        if (_ants.Count <= _game.Ants.Count)
-        {
-            return null;
-        }
-
-        HeistAntView lost = _ants.Find(view => !_game.Ants.Contains(view.Ant));
-        _ants.Remove(lost);
-        _viewsByAnt.Remove(lost.Ant);
-        _filesByAnt.Remove(lost);
-        _asidesByAnt.Remove(lost);
-
-        return lost;
-    }
-
-    public HeistAntView FindView(ColonyAnt ant) => _viewsByAnt[ant];
-
     public void OpenBridge(MoonBridgeView bridge) => Bridge = bridge;
 
     public bool IsOnBridge(Vector2 point) => Bridge != null && Bridge.Curve.IsOn(point);

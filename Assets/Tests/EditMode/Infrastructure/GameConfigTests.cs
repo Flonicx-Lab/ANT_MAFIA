@@ -47,8 +47,8 @@ public class GameConfigTests
             ""Mouth"": {""firstCost"": 400, ""costGrowth"": 2.8, ""maxCount"": 5, ""stageIndex"": 2, ""countPerStage"": 2},
             ""Crit"": {""firstCost"": 6, ""costGrowth"": 7.4, ""maxCount"": 5, ""stageIndex"": 0, ""countPerStage"": 1},
             ""HoleWidth"": {""firstCost"": 90, ""costGrowth"": 8, ""maxCount"": 4, ""stageIndex"": 1, ""countPerStage"": 1},
-            ""Errand"": {""firstCost"": 400, ""costGrowth"": 6, ""maxCount"": 4, ""stageIndex"": 3, ""countPerStage"": 4},
-            ""Boss"": {""firstCost"": 45000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 4, ""countPerStage"": 1}
+            ""Errand"": {""firstCost"": 400, ""costGrowth"": 6, ""maxCount"": 4, ""stageIndex"": 0, ""countPerStage"": 4},
+            ""Boss"": {""firstCost"": 45000, ""costGrowth"": 1, ""maxCount"": 1, ""stageIndex"": 0,""countPerStage"": 1}
           },
           ""trainings"": {
             ""SoldierTraining"": {""firstCost"": 500, ""costGrowth"": 4.5, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
@@ -120,7 +120,11 @@ public class GameConfigTests
             ""capoMergeCount"": 5,
             ""capoLimit"": 5,
             ""capoWorkRatio"": 6,
-            ""capoNearBiteRatio"": 1.25,
+            ""capoFirstCost"": 30,
+            ""capoCostGrowth"": 5,
+            ""capoCrewPaceRatio"": 1.5,
+            ""collectorKeepUpRatio"": 1.2,
+            ""collectorKeepUpPerLevel"": 0.1,
             ""cardFirstPieces"": 44,
             ""cardPieceGrowth"": 2.05,
             ""cardSlotCount"": 6,
@@ -233,6 +237,24 @@ public class GameConfigTests
 
         Assert.That(json, Is.Not.EqualTo(ValidJson));
         Assert.Throws<InvalidDataException>(() => GameConfig.Parse(json));
+    }
+
+    // 게임이 서버 값보다 먼저 올라가도 열려야 한다.
+    [Test]
+    public void Parse_WithoutNewValues_UsesValuesInGame()
+    {
+        string json = ValidJson.Replace(@"""capoFirstCost"": 30,", "").Replace(@"""capoCostGrowth"": 5,", "")
+            .Replace(@"""capoCrewPaceRatio"": 1.5,", "").Replace(@"""collectorKeepUpRatio"": 1.2,", "")
+            .Replace(@"""collectorKeepUpPerLevel"": 0.1,", "");
+        HeistTuning tuning = GameConfig.Parse(json).HeistPrices.Tuning;
+
+        Assert.That(json, Does.Not.Contain("capoFirstCost").And.Not.Contain("capoCostGrowth"));
+        Assert.That(json, Does.Not.Contain("capoCrewPaceRatio").And.Not.Contain("collectorKeepUp"));
+        Assert.That(tuning.CapoFirstCost, Is.EqualTo(30m));
+        Assert.That(tuning.CapoCostGrowth, Is.EqualTo(5m));
+        Assert.That(tuning.CapoCrewPaceRatio, Is.EqualTo(1.5));
+        Assert.That(tuning.CollectorKeepUpRatio, Is.EqualTo(1.2m));
+        Assert.That(tuning.CollectorKeepUpPerLevel, Is.EqualTo(0.1m));
     }
 
     [TestCase(@"""version"":2,", "", TestName = "Parse_MissingValue_Throws")]

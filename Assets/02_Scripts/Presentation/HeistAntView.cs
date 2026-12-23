@@ -16,6 +16,7 @@ public class HeistAntView : MonoBehaviour
     [SerializeField] private AntEvolutionView _evolution;
     [SerializeField] private AntGearView _gear;
     [SerializeField] private AntCapoView _capo;
+    [SerializeField] private AntSquadView _squad;
     [SerializeField] private AntBruiseView _bruise;
     [SerializeField] private float _size = 1f; // 일개미가 1이다
     [SerializeField] private Vector2 _mouthOffset = new(0.37f, 0.275f); // 발 가운데 바닥에서 벌린 턱 사이까지다
@@ -45,6 +46,7 @@ public class HeistAntView : MonoBehaviour
     public bool IsAttached => Spot != null && _route.Points.Count == 0 && !_planner.IsCutOff(Spot);
     public AntEvolution ShownEvolution => _evolution.Shown;
     public bool IsCapo => _capo.IsShown;
+    public bool IsSquadMember => !Ant.IsCapo && _squad.IsShown;
     public float BodyLift => _wings != null ? _wings.Height * transform.localScale.y : 0f;
 
     // 다른 개미가 비워 주는 몸의 크기다. 막 간부가 된 개미만 크다.
@@ -73,6 +75,9 @@ public class HeistAntView : MonoBehaviour
     public Vector2 MouthPosition => transform.TransformPoint(_mouthOffset);
 
     private Vector2 Position { get; set; }
+
+    // 들린 장물에 붙어 함께 옮겨진다.
+    private bool IsCarrying => _lift != null && _lift.IsCarried;
     private float SizeRatio => _evolution.SizeRatio * _capo.SizeRatio * TrainedRatio;
 
     private float Facing => Spot != null && Spot.IsRightSide(_slot) ? -1f : 1f;
@@ -90,7 +95,7 @@ public class HeistAntView : MonoBehaviour
         _pace.Restart(ant.RemainingSeconds);
         _shownState = ant.State;
         _evolution.Restore(ant.Evolution);
-        _capo.Restore(ant.IsCapo);
+        _squad.Restore(ant);
         Position = Hole.PickEmergePoint();
         _cargo = new AntCargo(_body, _gear);
         _glide = new AntGlide(_body, _size);
@@ -98,8 +103,6 @@ public class HeistAntView : MonoBehaviour
         _glide.PlaceAt(Position);
         _glide.EmergeFrom(Hole.transform.position);
     }
-
-    public void PutOnHat() => _capo.PutOnHat();
 
     public void Startle() => _body.Startle();
 
@@ -146,20 +149,6 @@ public class HeistAntView : MonoBehaviour
         _route.Clear();
     }
 
-    // 놀이판에서 빠질 때 맡아 둔 자리를 모두 비운다.
-    // 놓던 조각은 마저 놓는다. 꿀단지개미가 받기로 한 짐이 오지 않으면 배를 쏟지 못하고 멈춘다.
-    public void LeaveCrew()
-    {
-        LeaveSpot();
-
-        if (IsDropping)
-        {
-            _drop.Finish(this);
-        }
-
-        _cargo.Abandon();
-    }
-
     // 설 장물이 없을 때 기다릴 곳으로 간다.
     public void WaitByHole()
     {
@@ -186,6 +175,13 @@ public class HeistAntView : MonoBehaviour
         _pace.Observe(Ant.RemainingSeconds, deltaSeconds);
         _body.Rhythm = Ant.State == AntState.Lifting ? 1f : _pace.Rhythm; // 함께 들 때는 발을 맞춘다
         _body.Stand();
+        _squad.Follow(Ant);
+
+        // 도는 동안에도 엔진은 흐른다. 늦은 만큼은 다 돈 뒤에 남은 시간으로 나눠 걷는다.
+        if (_capo.IsTurning && !IsCarrying)
+        {
+            return;
+        }
 
         switch (Ant.State)
         {
@@ -231,7 +227,6 @@ public class HeistAntView : MonoBehaviour
             return;
         }
 
-        _capo.Follow(deltaSeconds);
         _bruise.Follow(deltaSeconds, Ant.IsBruised, IsWalking);
         transform.rotation = _traffic.FindTilt(this, TiltSpeed * deltaSeconds);
         Glide(deltaSeconds);
@@ -257,7 +252,7 @@ public class HeistAntView : MonoBehaviour
     {
         _glide.MoveTo(Position, deltaSeconds);
 
-        if ((IsOnBridge && !IsFlying) || (_lift != null && _lift.IsCarried))
+        if ((IsOnBridge && !IsFlying) || IsCarrying)
         {
             _glide.Ride(Dodge, deltaSeconds, SizeRatio);
             return;
@@ -330,7 +325,7 @@ public class HeistAntView : MonoBehaviour
     private void StartDrop()
     {
         _cargo.Settle(Ant.PaidAmount);
-        HoneyPotAntView receiver = _traffic.FindReceiver(Hole);
+        HoneyPotAntView receiver = Ant.IsReceivedByHoneyPot ? _traffic.FindReceiver(Hole) : null;
         _drop.Start(Hole, receiver, Ant.RemainingSeconds);
         _route.Clear();
     }
@@ -480,7 +475,7 @@ public class HeistAntView : MonoBehaviour
     // 장물에 붙어 있으면 그 장물 앞에, 아니면 발 높이 순서로 그린다.
     private void ApplyOrder()
     {
-        if (_lift != null && _lift.IsCarried)
+        if (IsCarrying)
         {
             _sorting.sortingOrder = _lift.FindHolderOrder(this);
             return;

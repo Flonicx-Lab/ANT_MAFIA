@@ -81,9 +81,6 @@ public class AntBodyView : MonoBehaviour
     // 걸음의 길이와 숨 쉬는 빠르기다. 개미마다 조금씩 다르게 둔다.
     public float Rhythm { get; set; } = 1f;
 
-    // 입에 문 조각의 크기다. 일개미가 1이다.
-    public float LoadSize { get; set; } = 1f;
-
     // 급소를 물어 뜯은 덩어리의 크기다. 보통 조각이 1이다.
     public float LuckSize { get; set; } = 1f;
 
@@ -238,6 +235,13 @@ public class AntBodyView : MonoBehaviour
         }
     }
 
+    // 몸에 붙은 물건의 제 색을 바꾼다. 색을 직접 바꾸면 Shade가 처음 색으로 되돌린다.
+    public void Dye(SpriteRenderer part, Color color)
+    {
+        _colors[System.Array.IndexOf(_renderers, part)] = color;
+        part.color = color;
+    }
+
     public void ShowShadow(bool isShown) => _shadow.SetActive(isShown);
 
     // 가진 그림보다 많이 물었으면 가진 만큼만 보인다.
@@ -287,7 +291,7 @@ public class AntBodyView : MonoBehaviour
         _piece.transform.localRotation = Quaternion.Euler(0f, 0f, sway);
         _pieceRatio = Mathf.MoveTowards(_pieceRatio, 1f, deltaSeconds / PieceGrowSeconds);
         float growth = Mathf.Lerp(PieceStartSize, 1f, Mathf.SmoothStep(0f, 1f, _pieceRatio));
-        _piece.transform.localScale = _pieceScale * (LoadSize * LuckSize * growth);
+        _piece.transform.localScale = _pieceScale * (LuckSize * growth);
 
         for (int i = 0; i < _legs.Length; i++)
         {

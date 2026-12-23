@@ -29,7 +29,7 @@ public class AntTipView : MonoBehaviour
     private Rect _tipArea;
     private SortingGroup _shownSorting;
     private AntEvolution _writtenEvolution;
-    private bool _isWrittenCapo;
+    private string _writtenName;
     private Vector2 _restPoint;
     private float _restSeconds;
 
@@ -39,6 +39,7 @@ public class AntTipView : MonoBehaviour
         public HeistPurchase Type;
         public AntEvolution Evolution;
         public bool IsCapo;
+        public bool IsSquadMember;
         public float Lift; // 나는 개미의 몸이 발 자리에서 뜬 높이다
     }
 
@@ -210,6 +211,7 @@ public class AntTipView : MonoBehaviour
             ant.Type = AntGuide.FindType(worker.Ant.Kind);
             ant.Evolution = worker.ShownEvolution;
             ant.IsCapo = worker.IsCapo;
+            ant.IsSquadMember = worker.IsSquadMember;
             ant.Lift = worker.BodyLift;
         }
 
@@ -266,15 +268,9 @@ public class AntTipView : MonoBehaviour
     private void Write(Ant ant)
     {
         _writtenEvolution = ant.Evolution;
-        _isWrittenCapo = ant.IsCapo;
         // 무슨 개미인지가 먼저 보이게 이름만 키워 적는다.
-        string name = ant.IsCapo
-            ? AntGuide.CapoName
-            : AntGuide.FindName(ant.Type);
-        string job = ant.IsCapo
-            ? AntGuide.DescribeCapo(_tuning)
-            : AntGuide.DescribeJob(ant.Type, _tuning);
-        string text = TipBubbleView.Compose(name, job);
+        _writtenName = FindName(ant);
+        string text = TipBubbleView.Compose(_writtenName, DescribeJob(ant));
 
         if (ant.Evolution != AntEvolution.None)
         {
@@ -282,6 +278,28 @@ public class AntTipView : MonoBehaviour
         }
 
         _tip.Show(text, _shown, _tipArea);
+    }
+
+    private static string FindName(Ant ant)
+    {
+        if (ant.IsCapo)
+        {
+            return AntGuide.CapoName;
+        }
+
+        return ant.IsSquadMember ? AntGuide.MemberName : AntGuide.FindName(ant.Type);
+    }
+
+    private string DescribeJob(Ant ant)
+    {
+        if (ant.IsCapo)
+        {
+            return AntGuide.DescribeCapo(_tuning);
+        }
+
+        return ant.IsSquadMember
+            ? AntGuide.DescribeMember(_tuning)
+            : AntGuide.DescribeJob(ant.Type, _tuning);
     }
 
     private void Hide()
@@ -297,7 +315,7 @@ public class AntTipView : MonoBehaviour
 
     private void Place(Ant ant)
     {
-        if (ant.Evolution != _writtenEvolution || ant.IsCapo != _isWrittenCapo)
+        if (ant.Evolution != _writtenEvolution || FindName(ant) != _writtenName)
         {
             Write(ant);
         }

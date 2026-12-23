@@ -42,6 +42,7 @@ public class LoginPanel : MonoBehaviour
 
     private async void Start()
     {
+        SoundPlayer.Instance.BeginLogin();
         await EnterAsync(() => _session.RestoreAsync(destroyCancellationToken));
     }
 
@@ -56,12 +57,14 @@ public class LoginPanel : MonoBehaviour
 
     private async void OnSignUpClicked()
     {
+        SoundPlayer.Instance.PlayClick();
         await EnterAsync(() =>
             _session.SignUpAsync(_emailInput.text, _passwordInput.text, destroyCancellationToken));
     }
 
     private async void OnSignInClicked()
     {
+        SoundPlayer.Instance.PlayClick();
         await EnterAsync(() =>
             _session.SignInAsync(_emailInput.text, _passwordInput.text, destroyCancellationToken));
     }
@@ -71,6 +74,7 @@ public class LoginPanel : MonoBehaviour
 
     private async void OnRetryClicked()
     {
+        SoundPlayer.Instance.PlayClick();
         await EnterAsync(() => _session.RestoreAsync(destroyCancellationToken));
     }
 

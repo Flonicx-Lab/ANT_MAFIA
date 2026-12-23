@@ -57,7 +57,7 @@ public class EffectMeter
             HeistPurchase.SoldierTraining => stats.CalculateBiteAmount(_soldier),
             HeistPurchase.WingedTraining => stats.CalculateBiteAmount(_winged),
             HeistPurchase.Walk => MeasureTripSeconds(),
-            HeistPurchase.Collector or HeistPurchase.CollectorTraining => (double)stats.CalculateCollectRate(_game.ReferenceAmount),
+            HeistPurchase.Collector or HeistPurchase.CollectorTraining => (double)_game.CollectRate,
             HeistPurchase.Errand => MeasureErrandSeconds(),
             HeistPurchase.Boss => stats.CalculateLiftStrength(_worker),
             _ => throw new ArgumentOutOfRangeException(nameof(purchase))
@@ -75,8 +75,7 @@ public class EffectMeter
         };
     }
 
-    // 간부로 합친 개미는 산 횟수에 남아 있으므로 살아 있는 수를 센다.
-    private int CountAnts(ColonyAntKind kind) => _game.Ants.Count(ant => ant.Kind == kind && !ant.IsCapo);
+    private int CountAnts(ColonyAntKind kind) => _game.Ants.Count(ant => ant.Kind == kind);
 
     private double Measure(ShopItem item)
     {

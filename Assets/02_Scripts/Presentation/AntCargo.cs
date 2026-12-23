@@ -32,7 +32,12 @@ public class AntCargo
     {
         _luck = PickLuck(ant.Luck, loot, hole);
         Sprite art = loot == null ? null : loot.CargoArt;
-        art = _luck.HasFlag(BiteLuck.Golden) ? loot.GoldenCargoArt : art;
+
+        if (_luck.HasFlag(BiteLuck.Golden))
+        {
+            art = loot.GoldenCargoArt;
+            SoundPlayer.Instance.Play(SoundCue.Golden);
+        }
 
         if (art != null)
         {

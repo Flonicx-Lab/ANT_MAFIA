@@ -15,11 +15,6 @@ public class CoinFieldView : MonoBehaviour
     private const float PullDistance = 0.8f; // 빨리 쓸고 간 마우스까지 화면을 가로질러 날지 않게 한다
     private const float HandDistance = 0.5f; // 수금개미의 손이 닿는 거리로, 1280x720에서 36px이다
     private const decimal SmallestAmount = 0.01m;
-    // 주울 돈이 없는 수금개미가 서는 자리다. 구멍에서 잰 처음 화면의 거리다.
-    private static readonly Vector2[] s_restOffsets =
-    {
-        new(2f, -1.35f), new(2.85f, -1.35f), new(1.6f, -0.85f), new(2.45f, -0.85f), new(-1.65f, -1.2f)
-    };
 
     // 구역마다 나올 수 있는 가장 좋은 돈이다. 동전, 지폐, 돈다발, 금괴가 0부터 3까지다.
     private static readonly int[] s_richestLooks = { 0, 1, 2, 2, 3 };
@@ -41,8 +36,9 @@ public class CoinFieldView : MonoBehaviour
     private Vector2 _lastPointer;
     private bool _hasLastPointer;
     private bool _isHintPending;
-    private float _keptRatio = 1f;
+    private CoinGround _land;
     private bool _isSweepRequested;
+    private bool _isBroom;
     // 엔진이 이미 쓸어 갔지만 아직 동전이 되지 않은 돈이다. 뒤늦게 온 동전에서 뺀다.
     private decimal _sweptAmount;
 
@@ -54,7 +50,12 @@ public class CoinFieldView : MonoBehaviour
     public float ViewRatio => transform.lossyScale.x;
 
     // 동전이 눕는 땅의 왼쪽 끝이다.
-    public float LeftEdge => _hole.position.x + ((_ground.xMin - _hole.position.x) * ViewRatio);
+    public float LeftEdge => _land.LeftEdge;
+
+    private void Awake()
+    {
+        _land = new CoinGround(_camera, _hole, _ground);
+    }
 
     public void Begin(HeistGame game, bool isNewRun)
     {
@@ -82,12 +83,16 @@ public class CoinFieldView : MonoBehaviour
         if (amount > 0m)
         {
             CoinView coin = isBundle ? CreateBundle(SpilledBundleSize) : Rent();
-            coin.Spill(amount, from, landing, LootLockView.OpenDelaySeconds);
+            coin.Spill(amount, from, _land.Keep(landing), LootLockView.OpenDelaySeconds);
         }
     }
 
     // 다음 Follow에서 보이는 동전을 모두 구멍으로 쓸어 보낸다. 돈은 엔진이 이미 옮겼다.
-    public void RequestSweep() => _isSweepRequested = true;
+    public void RequestSweep(bool isBroom)
+    {
+        _isSweepRequested = true;
+        _isBroom = isBroom;
+    }
 
     // 통째로 든 장물의 값이다. 일부는 동전으로 튀고, 나머지는 다른 동전과 합치지 않는 돈다발 하나다.
     public void LaunchBundle(decimal amount, Vector2 from, float sizeRatio)
@@ -129,7 +134,7 @@ public class CoinFieldView : MonoBehaviour
         SweepPointer();
     }
 
-    public Vector2 FindRestPoint(int index) => (Vector2)_hole.position + (s_restOffsets[index] * ViewRatio);
+    public Vector2 FindRestPoint(int index) => _land.FindRestPoint(index, ViewRatio);
 
     public bool IsSamePile(Vector2 first, Vector2 second)
     {
@@ -186,17 +191,19 @@ public class CoinFieldView : MonoBehaviour
         return total * _game.Cards.Loadout.PickupMoneyRatio;
     }
 
-    // 화면이 멀어져도 누운 동전이 구멍 위로 몰리지 않게, 구멍에서 같은 비율로 벌린다.
+    // 화면이 멀어져도 누운 동전이 구멍 위로 몰리지 않게 벌리고, 창이 좁아지면 화면 안으로 당긴다.
     private void KeepScreenPlaces()
     {
-        if (Mathf.Approximately(ViewRatio, _keptRatio))
+        if (!_land.TryResize(ViewRatio, out float factor))
         {
             return;
         }
 
-        float factor = ViewRatio / _keptRatio;
-        _keptRatio = ViewRatio;
-        _coins.ForEach(coin => coin.Spread(_hole.position, factor));
+        foreach (CoinView coin in _coins)
+        {
+            coin.MoveTo(_land.Keep(_land.Spread(coin.Landing, factor)));
+        }
+
         _hint.Spread(_hole.position, factor);
     }
 
@@ -302,14 +309,34 @@ public class CoinFieldView : MonoBehaviour
         // 지금 바닥 돈은 엔진이 쓸고 난 뒤에 들어온 돈이라 쓸린 몫이 아니다.
         _sweptAmount = System.Math.Max(0m, arrivingAmount - _game.GroundMoney.Amount);
         _lying.Clear();
+        int sweptCount = 0;
 
         foreach (CoinView coin in _coins)
         {
-            if (coin.State is not (CoinState.Leaving or CoinState.Idle))
+            if (coin.State is CoinState.Leaving or CoinState.Idle)
             {
-                coin.Leave(_hole.position);
+                continue;
             }
+
+            SendToHole(coin);
+            sweptCount++;
         }
+
+        if (_isBroom && sweptCount > 0)
+        {
+            SoundPlayer.Instance.Play(SoundCue.CardBroom);
+        }
+    }
+
+    private void SendToHole(CoinView coin)
+    {
+        if (_isBroom)
+        {
+            coin.LeaveByStroke(_hole.position);
+            return;
+        }
+
+        coin.Leave(_hole.position);
     }
 
     // 창을 떠났다 돌아온 첫 프레임에는 지난 자리와 잇지 않는다.
@@ -335,7 +362,7 @@ public class CoinFieldView : MonoBehaviour
         {
             CoinView coin = _lying[i];
 
-            if (CalculateDistance(coin.Landing, from, to) > coin.PickDistance * ViewRatio)
+            if (CoinGround.CalculateDistance(coin.Landing, from, to) > coin.PickDistance * ViewRatio)
             {
                 continue;
             }
@@ -347,14 +374,6 @@ public class CoinFieldView : MonoBehaviour
             _hint.Hide();
             SoundPlayer.Instance.Play(SoundCue.PickUp);
         }
-    }
-
-    private static float CalculateDistance(Vector2 point, Vector2 from, Vector2 to)
-    {
-        Vector2 path = to - from;
-        float ratio = path.sqrMagnitude > 0f ? Mathf.Clamp01(Vector2.Dot(point - from, path) / path.sqrMagnitude) : 0f;
-
-        return Vector2.Distance(point, from + (path * ratio));
     }
 
     private bool IsInHand(CoinView coin, Vector2 point)
@@ -404,19 +423,19 @@ public class CoinFieldView : MonoBehaviour
     // 여러 자리 가운데 다른 동전과 가장 먼 곳을 골라 고르게 흩는다.
     private Vector2 PickLanding()
     {
-        CoinView lying = CountStaying() > MaxCoins ? FindNearestLying(PickGroundPoint(0f)) : null;
+        CoinView lying = CountStaying() > MaxCoins ? FindNearestLying(_land.Pick(0f)) : null;
 
         return lying != null ? lying.Landing : PickEmptiest(0f);
     }
 
     private Vector2 PickEmptiest(float margin)
     {
-        Vector2 best = PickGroundPoint(margin);
+        Vector2 best = _land.Pick(margin);
         float bestGap = MeasureGap(best);
 
         for (int i = 1; i < LandingTries; i++)
         {
-            Vector2 point = PickGroundPoint(margin);
+            Vector2 point = _land.Pick(margin);
             float gap = MeasureGap(point);
 
             if (gap > bestGap)
@@ -440,19 +459,6 @@ public class CoinFieldView : MonoBehaviour
         }
 
         return count;
-    }
-
-    // 여유만큼 땅 끝에서 떨어진 곳을 고른다.
-    private Vector2 PickGroundPoint(float margin)
-    {
-        float left = _ground.xMin + margin;
-        float right = _ground.xMax - margin;
-        Vector2 point = new(Random.Range(left, right), Random.Range(_ground.yMin, _ground.yMax));
-
-        // 설정값은 처음 화면의 자리다. 구멍에서 같은 비율로 벌려 화면에서 같은 곳에 눕힌다.
-        Vector2 hole = _hole.position;
-
-        return hole + ((point - hole) * ViewRatio);
     }
 
     private float MeasureGap(Vector2 point)

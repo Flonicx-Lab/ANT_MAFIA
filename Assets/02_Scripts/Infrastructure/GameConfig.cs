@@ -16,6 +16,13 @@ public class GameConfig
     private const int TrainingCount = 4;
     private const int ShopItemCount = 10;
 
+    // 게임이 서버 값보다 먼저 올라가도 열리게, 없으면 HeistTuning에 적힌 값을 쓰는 항목이다.
+    private static readonly HashSet<string> s_optionalNames = new()
+    {
+        nameof(HeistTuning.CapoFirstCost), nameof(HeistTuning.CapoCostGrowth), nameof(HeistTuning.CapoCrewPaceRatio),
+        nameof(HeistTuning.CollectorKeepUpRatio), nameof(HeistTuning.CollectorKeepUpPerLevel)
+    };
+
     private static readonly JsonSerializerSettings s_settings = new JsonSerializerSettings
     {
         ContractResolver = new RequiredDomainResolver()
@@ -213,7 +220,8 @@ public class GameConfig
         protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
         {
             JsonProperty property = base.CreateProperty(member, memberSerialization);
-            if (member.DeclaringType.Assembly == typeof(HeistPriceTable).Assembly)
+            if (member.DeclaringType.Assembly == typeof(HeistPriceTable).Assembly
+                && !s_optionalNames.Contains(member.Name))
             {
                 bool canBeNull = Nullable.GetUnderlyingType(property.PropertyType) != null;
                 property.Required = canBeNull ? Required.AllowNull : Required.Always;

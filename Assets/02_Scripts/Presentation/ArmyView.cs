@@ -47,7 +47,7 @@ public class ArmyView : MonoBehaviour
         ant.GetComponentInChildren<AntBodyView>().ShowPieces(0);
         ant.transform.position = position;
         AntCapoView capo = ant.GetComponentInChildren<AntCapoView>();
-        capo.Restore(member.IsCapo);
+        ant.GetComponentInChildren<AntSquadView>().Restore(member);
         ant.transform.localScale *= scale * capo.SizeRatio;
         SortingGroup group = ant.gameObject.AddComponent<SortingGroup>();
         group.sortingOrder = AntOrder;

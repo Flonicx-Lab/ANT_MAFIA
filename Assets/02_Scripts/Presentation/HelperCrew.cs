@@ -5,8 +5,6 @@ using UnityEngine;
 // 산 수만큼 수금개미와 꿀단지개미를 세우고, 맡을 돈과 받을 짐을 겹치지 않게 나눈다.
 public class HelperCrew : MonoBehaviour
 {
-    private const double MaxShare = 2d; // 꿀단지개미가 모두 찬 동안 밀린 몫을 여기까지만 기억한다
-
     [SerializeField] private CollectorAntView _collectorPrefab;
     [SerializeField] private HoneyPotAntView _honeyPotPrefab;
     [SerializeField] private HoleView _hole;
@@ -17,7 +15,6 @@ public class HelperCrew : MonoBehaviour
     private readonly List<HoneyPotAntView> _honeyPots = new();
     private Predicate<Vector2> _isTaken;
     private HeistGame _game;
-    private double _share;
     private int _receiverIndex;
 
     public IReadOnlyList<CollectorAntView> Collectors => _collectors;
@@ -66,15 +63,13 @@ public class HelperCrew : MonoBehaviour
         }
     }
 
-    // 구멍이 받은 짐마다 한 번 부른다. 꿀단지개미 몫이면 받을 개미의 자리를 맡아 돌려주고, 아니면 null이다.
+    // 꿀단지개미가 받은 짐마다 한 번 부른다. 받을 개미의 자리를 맡아 돌려주고, 모두 찼으면 null이다.
     public HoneyPotAntView FindReceiver()
     {
-        _share = Math.Min(MaxShare, _share + _game.HoneyPotShare);
-        HoneyPotAntView receiver = _share >= 1d ? FindWithRoom() : null;
+        HoneyPotAntView receiver = FindWithRoom();
 
         if (receiver != null)
         {
-            _share -= 1d;
             receiver.Reserve();
         }
 
