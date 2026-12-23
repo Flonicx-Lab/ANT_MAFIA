@@ -2,8 +2,9 @@
     "name": "Game.Infrastructure.Tests.EditMode",
     "rootNamespace": "",
     "references": [
-        "Game.Infrastructure",
+        "Game.Infra",
         "Game.Domain",
+        "Game.Manager",
         "Game.Tests.EditMode",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
