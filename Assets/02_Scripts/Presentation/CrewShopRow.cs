@@ -72,13 +72,11 @@ public class CrewShopRow : MonoBehaviour
         HeistFailure offer = _game.Levels.CheckOffer(_purchase, _game.StageIndex);
 
         int count = _game.Levels.GetCappedCount(_purchase);
-        string stageLock = ShopRowContent.DescribeStageLock(_game.Levels.FindOpenStageIndex(_purchase));
-
         bool isKnown = count > 0 || CrewLevels.FindTrainee(_purchase) != null;
 
         if (offer == HeistFailure.NotUnlocked && !isKnown)
         {
-            return new ShopRowContent { Notice = stageLock, IsLocked = true };
+            return new ShopRowContent { Notice = DescribeNextLock(), IsLocked = true };
         }
 
         ShopRowContent content = new()
@@ -99,7 +97,7 @@ public class CrewShopRow : MonoBehaviour
         // 이미 샀거나 그 개미가 있는 것은 이름을 남기고 다음 하나가 열릴 구역만 알린다.
         if (offer == HeistFailure.NotUnlocked)
         {
-            content.Detail = stageLock;
+            content.Detail = DescribeNextLock();
             return content;
         }
 
@@ -110,4 +108,7 @@ public class CrewShopRow : MonoBehaviour
 
         return content;
     }
+
+    // 최대까지 샀으면 다음에 열릴 구역이 없어 부르지 않는다.
+    private string DescribeNextLock() => ShopRowContent.DescribeStageLock(_game.Levels.FindOpenStageIndex(_purchase));
 }
