@@ -51,6 +51,9 @@ public class ZoneCamera
 
     public float FindHalfHeight(float zoom) => _homeSize / zoom;
 
+    // 장물로 다가가지 않은 화면에서 그 자리가 보이는 가로 픽셀이다.
+    public float FindHomeScreenX(float x) => (0.5f + ((x - ViewCenter.x) / (HalfWidth * 2f))) * _camera.pixelWidth;
+
     // 구멍을 화면의 같은 자리에 두고 카메라를 물린다. 지하는 거꾸로 키워 화면에서 그대로 둔다.
     public void Apply(float zoom)
     {

@@ -171,6 +171,12 @@ public class ZoneView : MonoBehaviour
 
     public void Shake(float pixels) => _view.Shake(pixels);
 
+    // 못에 걸린 값표가 보일 화면 자리다. 장물로 다가가는 동안에도 옆으로는 밀리지 않아 상점 기둥에 값이 잘리지 않는다.
+    public Vector2 FindTagPoint(Vector2 nail)
+    {
+        return new Vector2(_view.FindHomeScreenX(nail.x), _camera.WorldToScreenPoint(nail).y);
+    }
+
     // 지금 눌러 훔칠 장물이 주인과 겹치면 장물이 먼저 눌리게 한다. 없으면 null이다.
     public void KeepPressable(LootBiteView loot) => _meet.PressableLoot = loot;
 
@@ -323,6 +329,6 @@ public class ZoneView : MonoBehaviour
         Rect antArea = FindAntArea();
         _hole.Resize(ratio, antArea);
         _goods.Place(_view.Zoom, ratio, antArea);
-        _holeTag.Follow(_game, HeistPurchase.HoleWidth, _camera.WorldToScreenPoint(_holeNail.position));
+        _holeTag.Follow(_game, HeistPurchase.HoleWidth, FindTagPoint(_holeNail.position));
     }
 }

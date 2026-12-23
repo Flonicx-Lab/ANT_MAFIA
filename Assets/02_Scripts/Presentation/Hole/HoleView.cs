@@ -177,12 +177,16 @@ public class HoleView : MonoBehaviour
     // 큰 장물이 들어가며 벌어진 구멍 위에 서 있던 개미가 테두리 밖으로 물러설 자리다.
     public Vector2 StepOff(Vector2 point, float deltaSeconds)
     {
-        Vector2 radius = s_rimRadius * (_sizeRatio * (1f + (WidenRatio * _widenRatio)));
+        return Vector2.MoveTowards(point, FindOutside(point, 0f), StepOffSpeed * deltaSeconds);
+    }
+
+    // 지금 벌어진 구멍의 테두리에서 gap만큼 밖으로 밀어낸 자리다. 이미 밖이면 그대로다.
+    public Vector2 FindOutside(Vector2 point, float gap)
+    {
+        Vector2 radius = s_rimRadius * (_sizeRatio * (1f + (WidenRatio * _widenRatio))) + (Vector2.one * gap);
         Vector2 offset = (point - Center) / radius;
 
-        return offset.sqrMagnitude is 0f or >= 1f
-            ? point
-            : Vector2.MoveTowards(point, Center + (offset.normalized * radius), StepOffSpeed * deltaSeconds);
+        return offset.sqrMagnitude is 0f or >= 1f ? point : Center + (offset.normalized * radius);
     }
 
     public bool IsNear(Vector2 point) => Vector2.Distance(point, Center) < NearDistance * _sizeRatio;

@@ -10,6 +10,7 @@ public class HideoutView : MonoBehaviour
     private const float SafeAmountSize = 1.4f; // 바닥 돈을 줍는 글자보다 크게 띄운다
 
     [SerializeField] private Camera _camera;
+    [SerializeField] private ZoneView _zone;
     [SerializeField] private TipBubbleView _tip;
 
     [Header("자리")]
@@ -146,8 +147,8 @@ public class HideoutView : MonoBehaviour
 
     private void ShowOffers()
     {
-        _errandTag.Follow(_game, HeistPurchase.Errand, _camera.WorldToScreenPoint(_errandNail.position));
-        _bossTag.Follow(_game, HeistPurchase.Boss, _camera.WorldToScreenPoint(_bossNail.position));
+        _errandTag.Follow(_game, HeistPurchase.Errand, _zone.FindTagPoint(_errandNail.position));
+        _bossTag.Follow(_game, HeistPurchase.Boss, _zone.FindTagPoint(_bossNail.position));
 
         LootKind? order = _game.ErrandLoot;
         _orderNote.SetActive(_errandSpot.IsFilled);
