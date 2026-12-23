@@ -98,9 +98,10 @@ public class AntPathPlanner
         return _hasFilledBridge ? back : bridge.FindQueuePoint(this, from);
     }
 
-    // 짐을 문 장물이 이미 없어졌으면 spot은 null이다.
-    public void PlanExit(Vector2 from, LootBiteView spot, bool isRightSlot)
+    // goal은 이 개미가 설 자리다. 짐을 문 장물이 이미 없어졌으면 spot은 null이다.
+    public void PlanExit(HeistAntView ant, LootBiteView spot, bool isRightSlot, Vector2 goal)
     {
+        Vector2 from = ant.Foot;
         _route.Clear();
 
         if (_isWinged)
@@ -117,12 +118,16 @@ public class AntPathPlanner
 
         AntTrail trail = spot != null ? _traffic.FindTrail(spot.Loot) : _traffic.HoleTrail;
         bool isFromBridge = _route.Points.Count > 0 && _traffic.IsOnBridge(from);
-        trail.AddInbound(_route.Points, _route.FindEnd(from), _lane);
+        goal = ant.Ant.IsBoundForSlide ? trail.Start : goal;
+        trail.AddInbound(_route.Points, _route.FindEnd(from), goal, _lane);
 
         // 다리 위의 길은 다리 모양 그대로여야 한다.
         if (!isFromBridge)
         {
+            // 갈림목에서도 둥글게 꺾이게 갈 곳까지 이어 다듬고, 갈 곳은 매번 다시 잇는다.
+            _route.Points.Add(goal);
             _route.RoundCorners(from);
+            _route.Points.RemoveAt(_route.Points.Count - 1);
         }
 
         _route.KeepSoFar();
@@ -137,13 +142,13 @@ public class AntPathPlanner
     }
 
     // 모일 자리는 계속 바뀌므로 장물을 돌아 큰 길로 오는 데까지만 남기고 매번 다시 잇는다.
-    public void PlanQueue(Vector2 from, HoleView hole, int queueIndex)
+    public void PlanQueue(Vector2 from, Vector2 goal)
     {
         _route.TrimToKept();
 
         if (_isWinged)
         {
-            _route.Points.Add(hole.FindQueuePoint(queueIndex));
+            _route.Points.Add(goal);
             return;
         }
 
@@ -152,7 +157,6 @@ public class AntPathPlanner
             LeaveBridge(from, null);
         }
 
-        Vector2 goal = hole.FindQueuePoint(queueIndex);
         _traffic.AddAroundHoles(_route.Points, _route.FindEnd(from), goal);
         _route.Points.Add(goal);
     }

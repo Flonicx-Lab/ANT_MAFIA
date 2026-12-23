@@ -163,7 +163,7 @@ public class HeistAntView : MonoBehaviour
         _route.Clear();
         // 놓는 도중에 구멍을 바꾸면 맡아 둔 자리가 풀리지 않는다.
         Hole = IsDropping ? Hole : _traffic.PickIdleHole(_lane);
-        _planner.PlanQueue(Position, Hole, _traffic.TakeIdleIndex(Hole));
+        _planner.PlanQueue(Position, _traffic.FindQueuePoint(this));
     }
 
     // 자리를 고르기 전에 부른다. 상태가 바뀌며 지우는 경로가 새로 잡은 경로를 덮지 않게 한다.
@@ -204,13 +204,12 @@ public class HeistAntView : MonoBehaviour
                 FollowWalk(deltaSeconds);
                 break;
             case AntState.Carrying:
-                _planner.PlanQueue(Position, Hole, _traffic.FindQueueIndex(this));
+                _planner.PlanQueue(Position, _traffic.FindQueuePoint(this));
                 FollowWalk(deltaSeconds);
                 break;
             case AntState.Queuing:
-                int queueIndex = _traffic.FindQueueIndex(this);
-                _planner.PlanQueue(Position, Hole, queueIndex);
-                FollowSlot(deltaSeconds, Hole.FindQueueFacing(queueIndex));
+                _planner.PlanQueue(Position, _traffic.FindQueuePoint(this));
+                FollowSlot(deltaSeconds, Hole.FindQueueFacing(Position));
                 break;
             case AntState.Biting:
                 FollowBite(deltaSeconds);
@@ -323,9 +322,9 @@ public class HeistAntView : MonoBehaviour
         bool isRightSlot = Spot != null && Spot.IsRightSide(_slot);
 
         _chew.Tear(Spot, mouth, Position.y, _gear.HasTeeth ? Facing : 0f);
-        _planner.PlanExit(Position, Spot, isRightSlot);
-        ReleaseSpot();
         Hole = _traffic.PickHole();
+        _planner.PlanExit(this, Spot, isRightSlot, _traffic.FindQueuePoint(this));
+        ReleaseSpot();
     }
 
     private void StartDrop()

@@ -59,7 +59,7 @@ public class SkillEffectView : MonoBehaviour
 
         _game.Cards.Skills.Fired -= OnSkillsFired;
         _game.Cards.Skills.Arrived -= OnSkillsArrived;
-        _game.Cards.Skills.Swept -= OnSkillsSwept;
+        _game.Cards.Swept -= OnCardsSwept;
         _game.Cards.Skills.SynergyActivated -= OnSkillsSynergyActivated;
     }
 
@@ -70,7 +70,7 @@ public class SkillEffectView : MonoBehaviour
         _hole = hole;
         game.Cards.Skills.Fired += OnSkillsFired;
         game.Cards.Skills.Arrived += OnSkillsArrived;
-        game.Cards.Skills.Swept += OnSkillsSwept;
+        game.Cards.Swept += OnCardsSwept;
         game.Cards.Skills.SynergyActivated += OnSkillsSynergyActivated;
     }
 
@@ -97,7 +97,12 @@ public class SkillEffectView : MonoBehaviour
         _coins.Launch(amount * _game.Cards.Loadout.PriceRatio, _hole.position, false);
     }
 
-    private void OnSkillsSwept() => _coins.RequestSweep();
+    private void OnCardsSwept(decimal received)
+    {
+        _coins.RequestSweep();
+        CardKind kind = _game.Cards.Loadout.Has(CardKind.MoneyWhirl) ? CardKind.MoneyWhirl : CardKind.Broom;
+        _coins.Amounts.ShowSource(PickupAmountView.CardSource, CardGuide.FindName(kind), _hole.position.x, received);
+    }
 
     private void OnSkillsSynergyActivated(SynergyKind kind)
     {

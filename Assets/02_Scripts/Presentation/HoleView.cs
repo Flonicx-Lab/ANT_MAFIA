@@ -1,25 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 구멍 하나의 둘레에 모이는 자리, 구멍 속으로 떨어져 통로로 넘어가는 조각을 맡는다.
+// 구멍 하나의 크기와 둘레의 길, 놓는 자리, 구멍 속으로 떨어져 통로로 넘어가는 조각을 맡는다.
 public class HoleView : MonoBehaviour
 {
-    public const int QueueCapacity = 48; // 일개미, 장수개미, 날개개미를 모두 산 수다
     public const int SinkingOrder = 590; // 구멍 위쪽만 남기는 마스크가 자르는 순서다
 
-    private const int MaxRings = 16;
-    private const int ArcStartDegrees = -8;
-    private const int ArcEndDegrees = 188;
+    private const int AroundStepDegrees = 20;
     private const float NearDistance = 3f;
-    // 아래는 모두 개미 발 사이의 거리다. 몸통이 겹치지 않는 값이다.
-    private const float SlotWidth = 0.9f;
-    private const float SlotHeight = 0.5f;
-    private const float HoneyPotWidth = 1.2f; // 몸이 큰 장수개미가 서도 배를 덮지 않는 값이다
-    private const float HoneyPotHeight = 0.75f;
-    private const float EdgeMargin = 0.45f;
-    private const float LootSideGap = 0.25f;
-    private const float LootBelow = 0.25f;
-    private const float LootAbove = 0.55f;
+    private const float AroundGap = 0.25f; // 테두리를 도는 개미의 발과 테두리 사이다
+    private const float AroundHoneyPotGap = 1f; // 꿀단지개미가 서 있으면 그 바깥으로 돈다
     private const float EnterSeconds = 0.12f;
     private const float FarthestEnterSeconds = 0.32f;
     private const float ThrowSpeed = 8f;
@@ -37,7 +27,6 @@ public class HoleView : MonoBehaviour
     // 아래는 모두 구멍 가운데에서 잰 자리다.
     private static readonly Vector2 s_headOffset = new(1.25f, -0.125f);
     private static readonly Vector2 s_headBesideSlide = new(1.3f, 0.3f); // 미끄럼틀 끝이 오른쪽 아래에 닿는다
-    private static readonly Vector2 s_ringRadius = new(1.8f, 1f); // 처음 크기 구멍의 안쪽 겹이다
     private static readonly Vector2 s_rimRadius = new(1.15f, 0.55f);
     private static readonly Vector2 s_backDropOffset = new(0.85f, 0.5f);
     private static readonly Vector2 s_enterOffset = new(0.42f, -0.04f);
@@ -53,18 +42,14 @@ public class HoleView : MonoBehaviour
     [SerializeField] private Transform[] _openingParts; // 큰 장물이 들어갈 때 함께 벌어진다
 
     private readonly List<Piece> _pieces = new();
-    private readonly List<Vector2> _slots = new(QueueCapacity);
-    private IReadOnlyList<LootBiteView> _loots;
-    private Rect _standArea;
     private readonly HeistAntView[] _droppers = new HeistAntView[2]; // 줄 맨 앞, 구멍 뒤쪽 순서다
     private int _emergeCount;
     private Vector3[] _openingScales;
     private float _widenRatio;
     private bool _isWidening;
+    private HolePlaces _places;
     private float _sizeRatio = 1f;
     private int _honeyPotCount;
-    private HoleView _neighbor;
-    private Vector2 _neighborCenter;
     private SlideView _slide;
 
     private struct Piece
@@ -78,8 +63,14 @@ public class HoleView : MonoBehaviour
         public float EnterSeconds;
     }
 
-    // 맨 앞자리에서 놓는 개미가 비킬 때까지 줄은 한 칸 뒤에 선다.
-    public int QueueShift => _droppers[0] == null ? 0 : 1;
+    // 놓는 자리에서 놓는 개미가 비켰다.
+    public bool IsHeadFree => _droppers[0] == null;
+
+    // 모인 개미가 서는 자리다. 화면이 켜지기 전에도 장물 자리를 받는다.
+    public HolePlaces Places => _places ??= new HolePlaces(this);
+
+    // 놓는 자리다. 구멍이 커지면 그만큼 함께 밀린다.
+    public Vector2 HeadPoint => Center + ((_slide == null ? s_headOffset : s_headBesideSlide) * _sizeRatio);
 
     // 이 구멍 속으로 떨어지는 중인 돈이다. 통로는 두 구멍이 함께 써서 넣지 않는다.
     public decimal SinkingAmount
@@ -108,10 +99,8 @@ public class HoleView : MonoBehaviour
 
     public float OpeningWidth => BaseOpeningWidth * _sizeRatio;
 
-    private Vector2 Center => transform.position;
-
-    // 구멍이 커지면 줄의 첫자리와 줄이 그만큼 함께 밀린다.
-    private Vector2 QueueHead => Center + ((_slide == null ? s_headOffset : s_headBesideSlide) * _sizeRatio);
+    public Vector2 Center => transform.position;
+    public float SizeRatio => _sizeRatio;
 
     private void Awake()
     {
@@ -128,51 +117,25 @@ public class HoleView : MonoBehaviour
         }
     }
 
-    // 무리는 장물 자리를 덮지 않는다.
-    public void Avoid(IReadOnlyList<LootBiteView> loots)
-    {
-        _loots = loots;
-        _slots.Clear();
-    }
-
     // 처음 크기에 대한 비율과 개미가 설 수 있는 범위다. 달라지면 모이는 자리를 다시 잡는다.
     public void Resize(float ratio, Rect standArea)
     {
-        if (!Mathf.Approximately(ratio, _sizeRatio) || standArea != _standArea)
-        {
-            _slots.Clear();
-        }
-
         _sizeRatio = ratio;
-        _standArea = standArea;
+        Places.Fit(standArea);
         transform.localScale = new Vector3(ratio, ratio, 1f);
-    }
-
-    // 구멍이 둘이면 저마다 가까운 쪽 땅에만 무리를 세운다.
-    public void ShareWith(HoleView neighbor)
-    {
-        if (_neighbor != neighbor || _neighborCenter != neighbor.Center)
-        {
-            _neighbor = neighbor;
-            _neighborCenter = neighbor.Center;
-            _slots.Clear();
-        }
     }
 
     public void MakeRoomFor(SlideView slide)
     {
-        if (_slide != slide)
-        {
-            _slide = slide;
-            _slots.Clear();
-        }
+        _slide = slide;
+        Places.MakeRoomFor(slide);
     }
 
     // 기다리는 무리는 꿀단지개미의 바깥에 선다.
     public void ReserveHoneyPots(int count)
     {
         _honeyPotCount = count;
-        _slots.Clear();
+        Places.ReserveHoneyPots(count);
     }
 
     // 구멍 테두리에 가장 가까이 붙은 자리다.
@@ -192,36 +155,22 @@ public class HoleView : MonoBehaviour
         return Center + (new Vector2(s_emergeOffset.x * side, s_emergeOffset.y) * _sizeRatio);
     }
 
-    // 0번은 놓는 자리다. 뒤 번호는 안쪽 겹부터 반원으로 차고 넘치면 바깥 겹이 생긴다.
-    public Vector2 FindQueuePoint(int index)
-    {
-        if (_slots.Count == 0)
-        {
-            BuildSlots();
-        }
-
-        return _slots[Mathf.Min(index, _slots.Count - 1)];
-    }
-
     // 모인 개미는 구멍을 바라본다.
-    public float FindQueueFacing(int index) => FindQueuePoint(index).x > Center.x ? -1f : 1f;
+    public float FindQueueFacing(Vector2 point) => point.x > Center.x ? -1f : 1f;
 
-    // 곧장 가면 구멍 위를 지나는 길은 구멍 뒤쪽으로 돌아간다.
+    // 곧장 가면 구멍 위를 지나는 길은 테두리를 따라 구멍 뒤쪽으로 돌아간다. 도는 도중에 다시 불러도 되돌아가지 않는다.
     public void AddAround(List<Vector2> path, Vector2 from, Vector2 goal)
     {
-        Vector2 radius = s_rimRadius * _sizeRatio;
+        float gap = _honeyPotCount > 0 ? AroundHoneyPotGap : AroundGap;
+        Vector2 radius = (s_rimRadius * _sizeRatio) + new Vector2(gap, gap);
+        float degrees = FindDegrees(from, radius);
+        float goalDegrees = FindDegrees(goal, radius);
 
-        for (float ratio = 0.1f; ratio < 1f; ratio += 0.1f)
+        while (IsOverHole(from, goal) && !Mathf.Approximately(degrees, goalDegrees))
         {
-            Vector2 offset = Vector2.Lerp(from, goal, ratio) - Center;
-
-            if ((offset / radius).sqrMagnitude < 1f)
-            {
-                // 꿀단지개미가 서 있으면 그 바깥으로 돈다.
-                float gap = _honeyPotCount > 0 ? s_honeyPotGap.y + HoneyPotHeight : SlotHeight * 0.5f;
-                path.Add(Center + new Vector2(0f, radius.y + gap));
-                return;
-            }
+            degrees = Mathf.MoveTowards(degrees, goalDegrees, AroundStepDegrees);
+            from = FindEllipsePoint(degrees, radius);
+            path.Add(from);
         }
     }
 
@@ -253,7 +202,7 @@ public class HoleView : MonoBehaviour
             place = -1;
         }
 
-        point = place == 1 ? Center + (s_backDropOffset * _sizeRatio) : FindQueuePoint(0);
+        point = place == 1 ? Center + (s_backDropOffset * _sizeRatio) : HeadPoint;
 
         if (place < 0)
         {
@@ -308,88 +257,34 @@ public class HoleView : MonoBehaviour
 
     public void DropLoot(LootLiftView loot, decimal amount) => _passage.DropLoot(loot, amount);
 
-    private void BuildSlots()
+    private Vector2 FindEllipsePoint(float degrees, Vector2 radius)
     {
-        _slots.Add(QueueHead);
+        float angle = degrees * Mathf.Deg2Rad;
 
-        for (int ring = 0; ring < MaxRings && _slots.Count < QueueCapacity; ring++)
-        {
-            Vector2 radius = (s_ringRadius * _sizeRatio) + (new Vector2(SlotWidth, SlotHeight) * ring);
-
-            for (int swept = 0; swept <= ArcEndDegrees - ArcStartDegrees && _slots.Count < QueueCapacity; swept += 2)
-            {
-                // 겹마다 도는 쪽을 바꾼다. 늘 한쪽에서 시작하면 한 칸 당길 때 구멍 반대편까지 걸어야 한다.
-                int degrees = ring % 2 == 0 ? ArcStartDegrees + swept : ArcEndDegrees - swept;
-                float angle = degrees * Mathf.Deg2Rad;
-                Vector2 point = Center + (new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
-
-                if (IsOpen(point))
-                {
-                    _slots.Add(point);
-                }
-            }
-        }
+        return Center + (new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
     }
 
-    private static bool IsWithin(Vector2 gap, float width, float height)
+    // 구멍 앞쪽 한가운데에서 끊어, 두 각도 사이가 늘 구멍 뒤쪽을 지나게 한다.
+    private float FindDegrees(Vector2 point, Vector2 radius)
     {
-        return Mathf.Abs(gap.x) < width && Mathf.Abs(gap.y) < height;
+        Vector2 offset = (point - Center) / radius;
+
+        return Mathf.Repeat((Mathf.Atan2(offset.y, offset.x) * Mathf.Rad2Deg) + 90f, 360f) - 90f;
     }
 
-    private bool IsOpen(Vector2 point)
+    private bool IsOverHole(Vector2 from, Vector2 goal)
     {
-        if (point.x < _standArea.xMin + EdgeMargin || point.x > _standArea.xMax || point.y > _standArea.yMax)
+        for (float ratio = 0.1f; ratio < 1f; ratio += 0.1f)
         {
-            return false;
-        }
+            Vector2 offset = (Vector2.Lerp(from, goal, ratio) - Center) / (s_rimRadius * _sizeRatio);
 
-        if ((_slide != null && _slide.Area.Contains(point)) || IsNeighborCloser(point))
-        {
-            return false;
-        }
-
-        foreach (Vector2 slot in _slots)
-        {
-            if (IsWithin(slot - point, SlotWidth, SlotHeight))
+            if (offset.sqrMagnitude < 1f)
             {
-                return false;
+                return true;
             }
         }
 
-        for (int i = 0; i < _honeyPotCount; i++)
-        {
-            if (IsWithin(FindHoneyPotPoint(i) - point, HoneyPotWidth, HoneyPotHeight))
-            {
-                return false;
-            }
-        }
-
-        foreach (LootBiteView loot in _loots)
-        {
-            Vector2 offset = point - (Vector2)loot.transform.position;
-            float above = Mathf.Max(LootAbove, loot.WholeSize.y * 0.5f);
-
-            if (Mathf.Abs(offset.x) < loot.WholeHalfWidth + LootSideGap && offset.y > -LootBelow && offset.y < above)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    // 두 무리의 경계에서 몸이 겹치지 않게 몸 하나만큼 비운다.
-    private bool IsNeighborCloser(Vector2 point)
-    {
-        if (_neighbor == null)
-        {
-            return false;
-        }
-
-        float own = ((point - Center) / (s_ringRadius * _sizeRatio)).magnitude;
-        float other = ((point - _neighbor.Center) / (s_ringRadius * _neighbor._sizeRatio)).magnitude;
-
-        return own + (SlotWidth * 0.5f / s_ringRadius.x) > other;
+        return false;
     }
 
     private void AdvanceWidening(float deltaSeconds)

@@ -96,8 +96,16 @@ public class CollectorAntView : MonoBehaviour
         _body.Bow();
         _bowSeconds += deltaSeconds;
 
-        if (_bowSeconds >= PickSeconds && _coins.CollectNear(Target.Value, _bag.position) > 0m)
+        if (_bowSeconds < PickSeconds)
         {
+            return;
+        }
+
+        decimal received = _coins.CollectNear(Target.Value, _bag.position);
+
+        if (received > 0m)
+        {
+            _coins.Amounts.ShowSource(_index, AntGuide.FindName(HeistPurchase.Collector), _walker.Position.x, received);
             Target = null;
         }
     }

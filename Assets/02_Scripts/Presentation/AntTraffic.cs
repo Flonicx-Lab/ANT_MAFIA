@@ -7,6 +7,10 @@ public class AntTraffic
 {
     private const int OrderPerUnit = 100;
     private const float StartleDistance = 1.2f;
+    private const float InnerPlaceWeight = 1.5f; // 1이면 줄 끝이 아무리 멀어도 한 갈래로만 선다
+    private const float PushingPenalty = 100f; // 다른 갈래가 하나라도 비었으면 그리로 간다
+    private const int NoFile = -1;
+    private const int HeadFile = -2; // 갈래를 떠나 놓는 자리로 가고 있다
     private const int FlyingOrderBoost = 1500; // 걷는 개미와 장물보다 앞에 그린다
 
     private readonly HeistGame _game;
@@ -19,9 +23,8 @@ public class AntTraffic
     private readonly List<LootBiteView> _slideLoots = new();
     private readonly List<HeistAntView> _ants = new();
     private readonly Dictionary<ColonyAnt, HeistAntView> _viewsByAnt = new();
-    // 설 장물이 없는 개미에게 이번 프레임에 구멍마다 나눠 준 자리 수다
-    private int _firstIdleCount;
-    private int _secondIdleCount;
+    private readonly List<HeistAntView> _turns = new();
+    private readonly Dictionary<HeistAntView, int> _filesByAnt = new(); // 구멍 앞에서 선 갈래다
 
     public IReadOnlyList<HeistAntView> Ants => _ants;
     public HoleView FirstHole => _hole;
@@ -62,6 +65,7 @@ public class AntTraffic
         HeistAntView lost = _ants.Find(view => !_game.Ants.Contains(view.Ant));
         _ants.Remove(lost);
         _viewsByAnt.Remove(lost.Ant);
+        _filesByAnt.Remove(lost);
 
         return lost;
     }
@@ -126,15 +130,14 @@ public class AntTraffic
             (_game.IsSlideLoot(loot.Loot) ? _slideLoots : _holeLoots).Add(loot);
         }
 
-        _holeTrail.Shape(_hole.FindQueuePoint(0), _holeLoots, _ants);
+        _holeTrail.Shape(_hole.HeadPoint, _holeLoots, _ants);
 
         if (Slide != null)
         {
             _slideTrail.Shape(Slide.FootPoint, _slideLoots, _ants);
         }
 
-        _firstIdleCount = 0;
-        _secondIdleCount = 0;
+        SortTurns();
     }
 
     // 곁에 떨어진 것에 가까운 개미만 움찔한다.
@@ -179,46 +182,167 @@ public class AntTraffic
     // 기다리는 개미도 두 구멍에 반씩 나눈다. 개미마다 늘 같은 구멍이라 오락가락하지 않는다.
     public HoleView PickIdleHole(int lane) => SecondHole != null && lane % 2 == 1 ? SecondHole : _hole;
 
-    // 기다리는 개미는 짐을 문 무리 바로 뒤에 선다.
-    public int TakeIdleIndex(HoleView hole)
+    // 갈래를 한 번 정하면 놓을 때까지 바꾸지 않아, 앞이 빠질 때마다 구멍 쪽으로만 당겨진다.
+    // 짐을 문 첫 개미는 갈래를 떠나 놓는 자리로 간다.
+    public Vector2 FindQueuePoint(HeistAntView view)
     {
-        int idleIndex = hole == _hole ? _firstIdleCount++ : _secondIdleCount++;
+        HolePlaces places = view.Hole.Places;
+        int file = _filesByAnt.GetValueOrDefault(view, NoFile);
 
-        return CountLoaded(hole) + hole.QueueShift + idleIndex;
+        if (file == HeadFile || (view.Hole.IsHeadFree && IsNext(view)))
+        {
+            _filesByAnt[view] = HeadFile;
+            return view.Hole.HeadPoint;
+        }
+
+        // 땅이나 장물이 바뀌어 갈래가 짧아졌으면 다시 고른다.
+        if (file == NoFile || file >= places.FileCount || CountAhead(view, file) >= places.CountIn(file))
+        {
+            file = PickFile(view);
+            _filesByAnt[view] = file;
+        }
+
+        return places.Find(file, CountAhead(view, file));
     }
 
-    // 나르는 개미는 줄 끝에 먼저 닿을 순서대로 선다.
-    public int FindQueueIndex(HeistAntView view)
+    // 이번 프레임에 구멍에 놓을 차례대로 세운다. 같으면 먼저 온 개미가 앞이고, 짐이 없는 개미는 맨 뒤다.
+    private void SortTurns()
     {
-        int index = view.Hole.QueueShift;
+        _turns.Clear();
 
         foreach (ColonyAnt queued in _game.HoleQueue)
         {
-            if (queued == view.Ant)
-            {
-                return index;
-            }
-
-            index += _viewsByAnt[queued].Hole == view.Hole ? 1 : 0;
+            _turns.Add(_viewsByAnt[queued]);
         }
 
-        bool isListedBefore = true;
+        int queuedCount = _turns.Count;
 
-        foreach (HeistAntView other in _ants)
+        foreach (HeistAntView view in _ants)
         {
-            isListedBefore &= other != view;
-
-            if (other == view || other.Hole != view.Hole || !IsWalkingToHole(other.Ant))
+            if (!IsWalkingToHole(view.Ant))
             {
                 continue;
             }
 
-            double gap = other.Ant.RemainingSeconds - view.Ant.RemainingSeconds;
-            index += gap < 0d || (gap == 0d && isListedBefore) ? 1 : 0;
+            int index = _turns.Count;
+
+            while (index > queuedCount && _turns[index - 1].Ant.RemainingSeconds > view.Ant.RemainingSeconds)
+            {
+                index--;
+            }
+
+            _turns.Insert(index, view);
         }
 
-        return index;
+        foreach (HeistAntView view in _ants)
+        {
+            if (IsLoaded(view.Ant))
+            {
+                continue;
+            }
+
+            _turns.Add(view);
+            LeaveFile(view);
+        }
     }
+
+    // 짐을 놓았거나 갈 장물이 생긴 개미는 줄에서 빠진다. 기다리는 개미는 선 자리를 지킨다.
+    private void LeaveFile(HeistAntView view)
+    {
+        bool isIdle = view.Ant.State is AntState.Returning or AntState.Waiting && view.Spot == null && !view.IsDropping;
+
+        if (!isIdle || _filesByAnt.GetValueOrDefault(view, NoFile) == HeadFile)
+        {
+            _filesByAnt.Remove(view);
+        }
+    }
+
+    // 들러 가도 가장 덜 돌아가는 갈래다. 놓는 자리를 지나쳤다 되돌아오는 구멍 반대편은 앞쪽이 길어진 뒤에만 쓴다.
+    private int PickFile(HeistAntView view)
+    {
+        HolePlaces places = view.Hole.Places;
+        int nearest = 0;
+        float nearestDistance = float.MaxValue;
+
+        for (int file = 0; file < places.FileCount; file++)
+        {
+            int row = CountOthers(view, file);
+
+            if (row >= places.CountIn(file))
+            {
+                continue;
+            }
+
+            Vector2 place = places.Find(file, row);
+            float distance = Vector2.Distance(view.Foot, place)
+                + (Vector2.Distance(place, view.Hole.HeadPoint) * InnerPlaceWeight);
+            // 먼저 놓을 개미가 끼어들면 서 있던 개미가 뒤로 물러서야 한다.
+            distance += CountAhead(view, file) < row ? PushingPenalty : 0f;
+
+            if (distance < nearestDistance)
+            {
+                nearest = file;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    private int CountOthers(HeistAntView view, int file)
+    {
+        int count = 0;
+
+        foreach (HeistAntView other in _turns)
+        {
+            count += other != view && IsInFile(other, view.Hole, file) ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    private int CountAhead(HeistAntView view, int file)
+    {
+        int count = 0;
+
+        foreach (HeistAntView other in _turns)
+        {
+            if (other == view)
+            {
+                break;
+            }
+
+            count += IsInFile(other, view.Hole, file) ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    private bool IsInFile(HeistAntView view, HoleView hole, int file)
+    {
+        return view.Hole == hole && _filesByAnt.GetValueOrDefault(view, NoFile) == file;
+    }
+
+    // 짐을 문 개미 가운데 맨 앞이고, 놓는 자리로 이미 가는 개미도 없다.
+    private bool IsNext(HeistAntView view)
+    {
+        if (!IsLoaded(view.Ant) || CountOthers(view, HeadFile) > 0)
+        {
+            return false;
+        }
+
+        foreach (HeistAntView other in _turns)
+        {
+            if (other.Hole == view.Hole)
+            {
+                return other == view;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsLoaded(ColonyAnt ant) => ant.State == AntState.Queuing || IsWalkingToHole(ant);
 
     private static bool IsWalkingToHole(ColonyAnt ant) => ant.State == AntState.Carrying && !ant.IsBoundForSlide;
 
@@ -228,8 +352,7 @@ public class AntTraffic
 
         foreach (HeistAntView view in _ants)
         {
-            bool isLoaded = view.Ant.State == AntState.Queuing || IsWalkingToHole(view.Ant);
-            count += isLoaded && view.Hole == hole ? 1 : 0;
+            count += IsLoaded(view.Ant) && view.Hole == hole ? 1 : 0;
         }
 
         return count;
