@@ -148,6 +148,7 @@ public class OwnerView : MonoBehaviour
         SetOrder(FrontOrder);
         Squash(0f);
         _payment.enabled = true;
+        SoundPlayer.Instance.PlayTribute();
         Vector2 hand = transform.TransformPoint(_paymentHome);
 
         for (float elapsed = 0f; elapsed < PaySeconds; elapsed += Time.deltaTime)

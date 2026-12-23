@@ -93,16 +93,19 @@ public class ShopPanel : MonoBehaviour
 
     private void OnLootTabClicked()
     {
+        SoundPlayer.Instance.PlayClick();
         SelectTab(_lootTab);
     }
 
     private void OnCrewTabClicked()
     {
+        SoundPlayer.Instance.PlayClick();
         SelectTab(_crewTab);
     }
 
     private void OnMarketTabClicked()
     {
+        SoundPlayer.Instance.PlayClick();
         SelectTab(_marketTab);
     }
 

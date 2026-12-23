@@ -39,18 +39,18 @@ public class ResultPanel : MonoBehaviour
     private void OnEnable()
     {
         _finisher.StatusChanged += RefreshRecord;
-        _retryButton.onClick.AddListener(_finisher.Retry);
+        _retryButton.onClick.AddListener(OnRetryClicked);
         _nicknameButton.onClick.AddListener(OnNicknameClicked);
-        _newRunButton.onClick.AddListener(Reenter);
+        _newRunButton.onClick.AddListener(OnNewRunClicked);
         _signOutButton.onClick.AddListener(OnSignOutClicked);
     }
 
     private void OnDisable()
     {
         _finisher.StatusChanged -= RefreshRecord;
-        _retryButton.onClick.RemoveListener(_finisher.Retry);
+        _retryButton.onClick.RemoveListener(OnRetryClicked);
         _nicknameButton.onClick.RemoveListener(OnNicknameClicked);
-        _newRunButton.onClick.RemoveListener(Reenter);
+        _newRunButton.onClick.RemoveListener(OnNewRunClicked);
         _signOutButton.onClick.RemoveListener(OnSignOutClicked);
     }
 
@@ -72,6 +72,7 @@ public class ResultPanel : MonoBehaviour
         _nicknameGroup.SetActive(false);
         _rankingLabel.text = string.Empty;
         _panel.SetActive(true);
+        SoundPlayer.Instance.EndMusic();
 
         _army.Show(ants);
         RefreshRecord();
@@ -94,6 +95,7 @@ public class ResultPanel : MonoBehaviour
         {
             yield return interval;
             stamp.SetActive(true);
+            SoundPlayer.Instance.Play(SoundCue.Stamp);
         }
     }
 
@@ -115,8 +117,21 @@ public class ResultPanel : MonoBehaviour
         }
     }
 
+    private void OnRetryClicked()
+    {
+        SoundPlayer.Instance.PlayClick();
+        _finisher.Retry();
+    }
+
+    private void OnNewRunClicked()
+    {
+        SoundPlayer.Instance.PlayClick();
+        Reenter();
+    }
+
     private void OnSignOutClicked()
     {
+        SoundPlayer.Instance.PlayClick();
         _session.SignOut();
         Reenter();
     }
@@ -131,6 +146,7 @@ public class ResultPanel : MonoBehaviour
 
     private async void OnNicknameClicked()
     {
+        SoundPlayer.Instance.PlayClick();
         _nicknameButton.interactable = false;
 
         try

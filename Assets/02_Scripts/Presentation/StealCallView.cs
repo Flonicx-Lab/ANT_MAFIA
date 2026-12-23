@@ -69,7 +69,7 @@ public class StealCallView : MonoBehaviour
         {
             _target = target;
             _age = 0f;
-            RaiseDust();
+            Announce();
         }
 
         _age += Time.unscaledDeltaTime;
@@ -128,12 +128,13 @@ public class StealCallView : MonoBehaviour
         return null;
     }
 
-    // 드러나는 순간 발밑에 한 번 먼지가 인다.
-    private void RaiseDust()
+    // 드러나는 순간 발밑에 한 번 먼지가 일고 심장 소리가 난다.
+    private void Announce()
     {
         if (_target != null)
         {
             _dust.Show(_target.transform.position, _target.RemainingSize.x);
+            SoundPlayer.Instance.Play(SoundCue.Signal);
         }
     }
 

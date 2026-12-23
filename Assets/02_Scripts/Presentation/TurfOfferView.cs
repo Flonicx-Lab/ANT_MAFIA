@@ -59,7 +59,11 @@ public class TurfOfferView : MonoBehaviour
 
     private void OnTributeButtonClicked() => TributePressed?.Invoke();
 
-    private void OnAttackButtonClicked() => AttackPressed?.Invoke();
+    private void OnAttackButtonClicked()
+    {
+        SoundPlayer.Instance.PlayClick();
+        AttackPressed?.Invoke();
+    }
 
     private void ShowShadow(float ownerScreenX)
     {

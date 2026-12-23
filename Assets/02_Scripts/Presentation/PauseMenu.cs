@@ -9,6 +9,7 @@ using UnityEngine.UI;
 public class PauseMenu : MonoBehaviour
 {
     private const string VolumeKey = "SoundVolume";
+    private const string MutedKey = "SoundMuted";
     private const float PercentPerRatio = 100f;
 
     [SerializeField] private Button _openButton;
@@ -16,6 +17,8 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Button _resumeButton;
     [SerializeField] private Slider _volumeSlider;
     [SerializeField] private TMP_Text _volumeLabel;
+    [SerializeField] private Button _muteButton;
+    [SerializeField] private TMP_Text _muteLabel;
     [SerializeField] private Toggle _fullScreenToggle;
     [SerializeField] private ClickArea _fullScreenArea;
     [SerializeField] private Image _fullScreenPlate;
@@ -28,6 +31,7 @@ public class PauseMenu : MonoBehaviour
 
     private AuthSession _session;
     private float _timeScaleBeforeOpen;
+    private bool _isMuted;
     private bool _isSigningOut;
     private bool _canLeaveUnsaved;
     private string _defaultMessage;
@@ -38,13 +42,15 @@ public class PauseMenu : MonoBehaviour
     {
         _defaultMessage = _messageLabel.text;
         _volumeSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat(VolumeKey, 1f));
-        ApplyVolume(_volumeSlider.value);
+        _isMuted = PlayerPrefs.GetInt(MutedKey, 0) == 1;
+        ApplyVolume();
     }
 
     private void OnEnable()
     {
         _openButton.onClick.AddListener(Open);
-        _resumeButton.onClick.AddListener(Close);
+        _resumeButton.onClick.AddListener(OnResumeClicked);
+        _muteButton.onClick.AddListener(OnMuteClicked);
         _volumeSlider.onValueChanged.AddListener(OnVolumeSliderChanged);
         _fullScreenToggle.onValueChanged.AddListener(OnFullScreenToggleChanged);
         _fullScreenArea.Pressed += OnFullScreenAreaPressed;
@@ -75,7 +81,8 @@ public class PauseMenu : MonoBehaviour
     private void OnDisable()
     {
         _openButton.onClick.RemoveListener(Open);
-        _resumeButton.onClick.RemoveListener(Close);
+        _resumeButton.onClick.RemoveListener(OnResumeClicked);
+        _muteButton.onClick.RemoveListener(OnMuteClicked);
         _volumeSlider.onValueChanged.RemoveListener(OnVolumeSliderChanged);
         _fullScreenToggle.onValueChanged.RemoveListener(OnFullScreenToggleChanged);
         _fullScreenArea.Pressed -= OnFullScreenAreaPressed;
@@ -106,6 +113,7 @@ public class PauseMenu : MonoBehaviour
         _timeScaleBeforeOpen = Time.timeScale;
         Time.timeScale = 0f;
         AudioListener.pause = true;
+        SoundPlayer.Instance.PlayClick();
         _canLeaveUnsaved = false;
         _messageLabel.text = _defaultMessage;
         ShowFullScreen(Screen.fullScreen);
@@ -135,16 +143,33 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
+    private void OnResumeClicked()
+    {
+        SoundPlayer.Instance.PlayClick();
+        Close();
+    }
+
     private void OnVolumeSliderChanged(float ratio)
     {
         PlayerPrefs.SetFloat(VolumeKey, ratio);
-        ApplyVolume(ratio);
+        ApplyVolume();
     }
 
-    private void ApplyVolume(float ratio)
+    private void OnMuteClicked()
     {
-        AudioListener.volume = ratio;
-        _volumeLabel.text = $"{Mathf.RoundToInt(ratio * PercentPerRatio)}%";
+        _isMuted = !_isMuted;
+        PlayerPrefs.SetInt(MutedKey, _isMuted ? 1 : 0);
+        ApplyVolume();
+        SoundPlayer.Instance.PlayClick();
+    }
+
+    // 무음이어도 막대는 고른 크기를 그대로 보여 준다.
+    private void ApplyVolume()
+    {
+        AudioListener.volume = _isMuted ? 0f : _volumeSlider.value;
+        _volumeLabel.text = $"{Mathf.RoundToInt(_volumeSlider.value * PercentPerRatio)}%";
+        _muteButton.image.sprite = _isMuted ? _offPlate : _onPlate;
+        _muteLabel.text = _isMuted ? "무음" : "소리";
     }
 
     // 색을 구별하기 어려워도 알아보게 글로도 적는다.
@@ -156,7 +181,11 @@ public class PauseMenu : MonoBehaviour
     }
 
     // 웹은 요청을 다음 입력까지 미루므로, 누를 때 요청해야 뗄 때 바로 켜진다.
-    private void OnFullScreenAreaPressed() => Screen.fullScreen = !Screen.fullScreen;
+    private void OnFullScreenAreaPressed()
+    {
+        SoundPlayer.Instance.PlayClick();
+        Screen.fullScreen = !Screen.fullScreen;
+    }
 
     // 마우스는 누를 때 이미 바꿨으므로 뗄 때 오는 알림은 버린다. 키보드로 켤 때만 여기서 바꾼다.
     private void OnFullScreenToggleChanged(bool isOn)
@@ -172,6 +201,8 @@ public class PauseMenu : MonoBehaviour
     // 로그인 정보를 지우면 더 저장할 수 없으므로 마지막 저장이 끝난 뒤에 나간다.
     private void OnSignOutClicked()
     {
+        SoundPlayer.Instance.PlayClick();
+
         if (_canLeaveUnsaved)
         {
             Leave();

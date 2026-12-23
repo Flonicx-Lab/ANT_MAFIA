@@ -35,6 +35,12 @@ public class TributeRunnerView : MonoBehaviour
         {
             if (progress <= 0f || _game.IsFinished || i >= _game.StageIndex)
             {
+                // 봉투를 문 개미가 구멍에 닿아 사라지는 때다.
+                if (_runners[i] != null && !_game.IsFinished)
+                {
+                    SoundPlayer.Instance.Play(SoundCue.Deliver);
+                }
+
                 Remove(i);
                 continue;
             }

@@ -454,7 +454,7 @@ public class HeistAntView : MonoBehaviour
         if (Spot.IsLanded && isTouching && !_planner.IsCutOff(Spot))
         {
             Ant.IsOutOfReach = false;
-            _chew.Advance(Ant.RemainingSeconds, MouthPosition, Position.y, Spot.CrumbColor);
+            _chew.Advance(Ant.RemainingSeconds, MouthPosition, Position.y, Spot);
             Spot.Push(_chew.Push * Facing);
         }
     }

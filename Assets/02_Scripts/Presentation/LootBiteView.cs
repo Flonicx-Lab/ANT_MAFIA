@@ -62,6 +62,7 @@ public class LootBiteView : MonoBehaviour
     public Loot Loot { get; private set; }
     public LootLiftView Lift => _lift;
     public LootMarkView Mark => _mark;
+    public LiftSound LiftSound { get; } = new();
     public LootLockView Lock => _lock;
     public Sprite CargoArt => Loot.IsGolden ? _goldenCargoArt : _cargoArt;
 
@@ -167,7 +168,14 @@ public class LootBiteView : MonoBehaviour
         FitToGround();
     }
 
-    public void Drop(System.Action<LootBiteView> onLanded) => _drop.Drop(() => onLanded(this));
+    public void Drop(System.Action<LootBiteView> onLanded)
+    {
+        _drop.Drop(() =>
+        {
+            SoundPlayer.Instance.PlayLanding(Loot.Kind);
+            onLanded(this);
+        });
+    }
 
     public void Rest() => _drop.Rest();
 
@@ -236,6 +244,7 @@ public class LootBiteView : MonoBehaviour
     public void ApplyBites()
     {
         FollowPush(Mathf.Min(Time.deltaTime, LongestPushStep));
+        LiftSound.Follow(Loot, _lift.IsCarried);
         Loot.IsReachable = !IsInSky || _bridge.IsComplete;
 
         if ((Loot.IsBeingLifted && Loot.RemainingPieces == 0) || _lock != null)

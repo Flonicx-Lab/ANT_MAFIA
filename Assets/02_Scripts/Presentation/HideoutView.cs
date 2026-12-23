@@ -116,17 +116,18 @@ public class HideoutView : MonoBehaviour
         if (_errandSpot.IsFilled && !_game.IsFinished)
         {
             _game.SelectNextErrandLoot();
+            SoundPlayer.Instance.PlayClick();
         }
     }
 
     private void OnErrandTagPressed()
     {
-        _game.Buy(HeistPurchase.Errand);
+        SoundPlayer.Instance.PlayPurchase(_game.Buy(HeistPurchase.Errand));
     }
 
     private void OnBossTagPressed()
     {
-        _game.Buy(HeistPurchase.Boss);
+        SoundPlayer.Instance.PlayPurchase(_game.Buy(HeistPurchase.Boss));
     }
 
     private void OnSafePressed()
@@ -136,6 +137,7 @@ public class HideoutView : MonoBehaviour
         if (amount.Amount > 0m)
         {
             _safeTipWait = SafeTipDelay;
+            SoundPlayer.Instance.Play(SoundCue.PickUp);
             _amounts.Show(_safe.Top.position, amount.Amount, SafeAmountSize);
         }
     }

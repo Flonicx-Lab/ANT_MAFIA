@@ -44,6 +44,12 @@ public class AntEvolutionView : MonoBehaviour
 
     public void PutOn(AntEvolution evolution, double remainingSeconds)
     {
+        // 매 프레임 불려도 새로 걸칠 때만 소리를 낸다.
+        if (evolution != _shown && evolution != AntEvolution.None)
+        {
+            SoundPlayer.Instance.PlayQuietly(SoundCue.Crew);
+        }
+
         Show(evolution, Mathf.Min(LongestSeconds, (float)remainingSeconds * LongestTimeRatio));
     }
 

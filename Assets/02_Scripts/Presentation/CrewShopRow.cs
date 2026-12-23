@@ -64,7 +64,7 @@ public class CrewShopRow : MonoBehaviour
 
     private void OnButtonPressed()
     {
-        _game.Buy(_purchase);
+        SoundPlayer.Instance.PlayPurchase(_game.Buy(_purchase));
     }
 
     private ShopRowContent CreateContent()

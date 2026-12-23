@@ -66,7 +66,7 @@ public class LootLiftView : MonoBehaviour
     private Quaternion _restRotation;
     private Vector3 _restScale;
 
-    public LootKind Kind => _loot.Loot.Kind;
+    public LootBiteView Bite => _loot;
 
     // 들려 가거나 구멍에 걸렸어도 되돌아올 자리다.
     public Vector2 HomePoint => _hasCarried ? _from : (Vector2)transform.position;
@@ -104,7 +104,7 @@ public class LootLiftView : MonoBehaviour
         : 0f;
 
     // 달이 다 들어가고도 구멍에 걸려 있다.
-    public bool IsTrampled => Kind == LootKind.Moon && _loot.Loot.RemainingPieces == 0;
+    public bool IsTrampled => _loot.Loot.Kind == LootKind.Moon && _loot.Loot.RemainingPieces == 0;
 
     private bool IsStomping => IsTrampled && _stomp.IsStomping;
 
@@ -120,7 +120,7 @@ public class LootLiftView : MonoBehaviour
         {
             float slide = HoleSlide.FindRatio(TipRatio);
 
-            if (Kind == LootKind.Moon)
+            if (_loot.Loot.Kind == LootKind.Moon)
             {
                 return IsTrampled ? Mathf.Lerp(HoleSlide.EnterRatio, 1f, _stomp.Depth) : slide * HoleSlide.EnterRatio;
             }
@@ -457,7 +457,7 @@ public class LootLiftView : MonoBehaviour
         float slope = _ride == null ? 0f : _ride.Degrees;
 
         float swayStrength = rise * (1f - Mathf.Clamp01(TipRatio / HoleSlide.StartRatio));
-        float sway = Mathf.Sin(_stepPhase * Mathf.PI) * swayStrength * _swayPixels[(int)SideLoot.GetHome(Kind)];
+        float sway = Mathf.Sin(_stepPhase * Mathf.PI) * swayStrength * _swayPixels[(int)SideLoot.GetHome(_loot.Loot.Kind)];
         float height = (CarryHeight * raised) + (CalculateHeave() * HeaveHeight)
             + (Mathf.Abs(sway) / PixelsPerUnit) + _joltHeight;
         Vector2 up = Quaternion.Euler(0f, 0f, slope) * Vector2.up;
@@ -479,7 +479,7 @@ public class LootLiftView : MonoBehaviour
         swayDegrees += _isStuck ? StuckDegrees * Mathf.Sin(Time.time * StuckSwaySpeed) : 0f;
         Vector2 middle = _loot.RemainingCenterInBody;
         Vector2 carriedCenter = carried + (Vector2)(Quaternion.Euler(0f, 0f, swayDegrees) * middle);
-        HoleSlide pose = new(_hole, _loot.RemainingSize, Kind == LootKind.Moon, tip, slide, carriedCenter);
+        HoleSlide pose = new(_hole, _loot.RemainingSize, _loot.Loot.Kind == LootKind.Moon, tip, slide, carriedCenter);
         var rotation = Quaternion.Euler(0f, 0f, swayDegrees + pose.Degrees);
         Vector2 offset = rotation * (middle * pose.Scale);
         _body.SetPositionAndRotation(pose.Center - offset, rotation);
@@ -491,7 +491,7 @@ public class LootLiftView : MonoBehaviour
             _art.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
         }
 
-        if (TipRatio > 0f && _fitsHole && SideLoot.GetHome(Kind) >= LootKind.Watermelon)
+        if (TipRatio > 0f && _fitsHole && SideLoot.GetHome(_loot.Loot.Kind) >= LootKind.Watermelon)
         {
             _hole.Widen();
         }

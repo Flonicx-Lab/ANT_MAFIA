@@ -41,13 +41,19 @@ public class AntChew
         }
     }
 
-    public void Advance(double remainingSeconds, Vector2 mouth, float footY, Color crumbColor)
+    public void Advance(double remainingSeconds, Vector2 mouth, float footY, LootBiteView loot)
     {
         if (_biteSeconds <= 0d)
         {
             _biteSeconds = System.Math.Max(remainingSeconds, 0.01d);
             _pullTurns = 0;
-            _crumbs.Burst(mouth, footY, RamCrumbs, crumbColor);
+            _crumbs.Burst(mouth, footY, RamCrumbs, loot.CrumbColor);
+
+            // 현금 가방은 자물쇠가 튀는 소리를 낸다.
+            if (loot.Lock == null)
+            {
+                SoundPlayer.Instance.Play(SoundCue.Bite);
+            }
         }
 
         float progress = Mathf.Clamp01(1f - (float)(remainingSeconds / _biteSeconds));
@@ -58,7 +64,7 @@ public class AntChew
         if (turns > _pullTurns)
         {
             _pullTurns = turns;
-            _crumbs.Burst(mouth, footY, PullCrumbs, crumbColor);
+            _crumbs.Burst(mouth, footY, PullCrumbs, loot.CrumbColor);
         }
     }
 }

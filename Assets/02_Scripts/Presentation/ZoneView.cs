@@ -191,7 +191,7 @@ public class ZoneView : MonoBehaviour
 
     private void OnHoleTagPressed()
     {
-        _game.Buy(HeistPurchase.HoleWidth);
+        SoundPlayer.Instance.PlayPurchase(_game.Buy(HeistPurchase.HoleWidth));
     }
 
     private void Hold()

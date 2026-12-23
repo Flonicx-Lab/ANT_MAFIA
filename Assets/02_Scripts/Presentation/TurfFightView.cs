@@ -58,6 +58,7 @@ public class TurfFightView : MonoBehaviour
     {
         _owner = owner;
         _age = 0f;
+        bool isStarted = false;
         transform.position = owner.Position;
         transform.localScale = Vector3.one * (owner.Height / DustHeight);
 
@@ -67,6 +68,12 @@ public class TurfFightView : MonoBehaviour
 
             if (fought > 0f)
             {
+                if (!isStarted)
+                {
+                    isStarted = true;
+                    SoundPlayer.Instance.Play(SoundCue.Fight);
+                }
+
                 float cycle = Mathf.Abs(Mathf.Cos(fought / DustCycleSeconds * Mathf.PI));
                 ShowDust(Mathf.Clamp01(fought / PuffSeconds) * Mathf.Lerp(ThinnestDust, 1f, cycle));
                 owner.Shake(Mathf.Sin(fought / LeapSeconds * Mathf.PI));

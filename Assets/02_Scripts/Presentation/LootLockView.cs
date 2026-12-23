@@ -72,6 +72,7 @@ public class LootLockView : MonoBehaviour
         Spill(coins);
         _dust = dust;
         _isOpened = true;
+        SoundPlayer.Instance.Play(SoundCue.LockOpen);
         _openedArt.sortingOrder = _closedArt.sortingOrder;
         _lock.transform.SetParent(transform.parent, true);
         _lock.transform.localRotation = Quaternion.identity;
@@ -104,6 +105,7 @@ public class LootLockView : MonoBehaviour
         {
             _shownPieces = remaining;
             _joltSeconds = JoltSeconds;
+            SoundPlayer.Instance.Play(SoundCue.Lock);
         }
 
         _joltSeconds = Mathf.Max(0f, _joltSeconds - deltaSeconds);
