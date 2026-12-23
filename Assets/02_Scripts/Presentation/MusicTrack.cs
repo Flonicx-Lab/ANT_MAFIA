@@ -12,6 +12,8 @@ public class MusicTrack
 
     public AudioClip Clip => _source.clip;
 
+    public float Seconds => _source.time;
+
     public bool IsWaiting { get; private set; }
 
     // 화면이 오래 멈춘 사이 끝까지 가 버린 곡은 자리가 처음으로 돌아가 있으므로 남은 것이 없다고 본다.

@@ -5,18 +5,12 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// 판을 멈추는 창을 여닫고, 그 안의 소리 크기, 전체 화면, 로그아웃을 처리한다.
+// 판을 멈추는 창을 여닫고, 그 안의 전체 화면과 로그아웃을 처리한다.
 public class PauseMenu : MonoBehaviour
 {
-    private const float PercentPerRatio = 100f;
-
     [SerializeField] private Button _openButton;
     [SerializeField] private GameObject _window;
     [SerializeField] private Button _resumeButton;
-    [SerializeField] private Slider _volumeSlider;
-    [SerializeField] private TMP_Text _volumeLabel;
-    [SerializeField] private Button _muteButton;
-    [SerializeField] private TMP_Text _muteLabel;
     [SerializeField] private Toggle _fullScreenToggle;
     [SerializeField] private ClickArea _fullScreenArea;
     [SerializeField] private Image _fullScreenPlate;
@@ -35,19 +29,12 @@ public class PauseMenu : MonoBehaviour
 
     public bool IsOpen => _window.activeSelf;
 
-    private void Awake()
-    {
-        _defaultMessage = _messageLabel.text;
-        _volumeSlider.SetValueWithoutNotify(SoundVolume.Ratio);
-        ShowVolume();
-    }
+    private void Awake() => _defaultMessage = _messageLabel.text;
 
     private void OnEnable()
     {
         _openButton.onClick.AddListener(Open);
         _resumeButton.onClick.AddListener(OnResumeClicked);
-        _muteButton.onClick.AddListener(OnMuteClicked);
-        _volumeSlider.onValueChanged.AddListener(OnVolumeSliderChanged);
         _fullScreenToggle.onValueChanged.AddListener(OnFullScreenToggleChanged);
         _fullScreenArea.Pressed += OnFullScreenAreaPressed;
         _signOutButton.onClick.AddListener(OnSignOutClicked);
@@ -78,8 +65,6 @@ public class PauseMenu : MonoBehaviour
     {
         _openButton.onClick.RemoveListener(Open);
         _resumeButton.onClick.RemoveListener(OnResumeClicked);
-        _muteButton.onClick.RemoveListener(OnMuteClicked);
-        _volumeSlider.onValueChanged.RemoveListener(OnVolumeSliderChanged);
         _fullScreenToggle.onValueChanged.RemoveListener(OnFullScreenToggleChanged);
         _fullScreenArea.Pressed -= OnFullScreenAreaPressed;
         _signOutButton.onClick.RemoveListener(OnSignOutClicked);
@@ -143,28 +128,6 @@ public class PauseMenu : MonoBehaviour
     {
         SoundPlayer.Instance.PlayClick();
         Close();
-    }
-
-    private void OnVolumeSliderChanged(float ratio)
-    {
-        SoundVolume.ChangeRatio(ratio);
-        ShowVolume();
-    }
-
-    private void OnMuteClicked()
-    {
-        SoundVolume.ToggleMuted();
-        ShowVolume();
-        SoundPlayer.Instance.PlayClick();
-    }
-
-    // 무음이어도 막대는 고른 크기를 그대로 보여 준다.
-    private void ShowVolume()
-    {
-        bool isMuted = SoundVolume.IsMuted;
-        _volumeLabel.text = $"{Mathf.RoundToInt(_volumeSlider.value * PercentPerRatio)}%";
-        _muteButton.image.sprite = isMuted ? _offPlate : _onPlate;
-        _muteLabel.text = isMuted ? "무음" : "소리";
     }
 
     // 색을 구별하기 어려워도 알아보게 글로도 적는다.
