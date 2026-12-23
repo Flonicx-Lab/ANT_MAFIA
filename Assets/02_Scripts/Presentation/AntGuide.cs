@@ -2,6 +2,7 @@
 public static class AntGuide
 {
     public const string CapoName = "간부";
+    public const string MemberName = "조원";
     private const double PercentScale = 100d;
 
     // 개미가 아닌 상점 항목은 null이다.
@@ -49,8 +50,10 @@ public static class AntGuide
 
     public static string DescribeCapo(HeistTuning tuning)
     {
-        return $"일개미 {tuning.CapoWorkRatio}마리 몫\n주변 깨무는 속도 증가";
+        return $"조원 {tuning.CapoMergeCount - 1}마리 속도 {FormatRise(tuning.CapoCrewPaceRatio)}";
     }
+
+    public static string DescribeMember(HeistTuning tuning) => $"속도 {FormatRise(tuning.CapoCrewPaceRatio)}";
 
     // 하는 일만으로는 사는 까닭이 안 보이는 것만 적는다. 나머지는 null이다.
     public static string DescribeBenefit(HeistPurchase type, HeistTuning tuning)

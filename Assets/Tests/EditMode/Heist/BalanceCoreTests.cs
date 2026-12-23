@@ -305,17 +305,17 @@ public class BalanceCoreTests
         return levels;
     }
 
-    // 간부는 다섯을 여섯 몫으로 만드니, 합칠 수 있는 만큼 모두 합친 힘이 가장 세다.
+    // 한 조는 다섯이 여섯 몫을 내니, 짤 수 있는 조를 모두 짠 힘이 가장 세다.
     private int MeasureStrongestCrew(int stage)
     {
         CrewLevels levels = BuyEverything(stage, out CrewStats stats);
         ColonyAnt capo = new(ColonyAntKind.Worker, 0d);
-        capo.Promote();
+        CapoSquad squad = new(1, capo);
         int workers = levels.GetCount(HeistPurchase.Worker);
         int capos = Math.Min(_prices.Tuning.CapoLimit, workers / _prices.Tuning.CapoMergeCount);
         int rest = _prices.Tuning.StartingWorkerCount + workers - (capos * _prices.Tuning.CapoMergeCount);
 
-        return rest + (capos * stats.CalculateFightStrength(capo))
+        return rest + (capos * stats.CalculateFightStrength(squad.Capo))
             + (levels.GetCount(HeistPurchase.Soldier)
                 * stats.CalculateFightStrength(new ColonyAnt(ColonyAntKind.Soldier, 0d)))
             + (levels.GetCount(HeistPurchase.Winged)

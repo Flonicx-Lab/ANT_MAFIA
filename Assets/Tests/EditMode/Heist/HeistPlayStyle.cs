@@ -10,8 +10,8 @@ public enum HeistPlayStyle
     Attacks,
     // 막힌 곳을 뚫되, 구역마다 더 있는 물건도 열고 없을 때마다 놓는다.
     UsesSideLoots,
-    // 막힌 곳을 뚫으며, 구멍이 막히면 일개미를 간부로 합친다.
-    Merges,
+    // 막힌 곳을 뚫으며, 뜯거나 걷는 일이 막히면 간부 승진도 함께 견주어 싼 것부터 산다.
+    Promotes,
     // 지금 막힌 곳을 푸는 것만 빼고 싼 것부터 산다.
     Misfits
 }

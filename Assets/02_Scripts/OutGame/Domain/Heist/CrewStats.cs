@@ -65,14 +65,16 @@ public class CrewStats
         return ant.Evolution == AntEvolution.IronJaw ? seconds * _tuning.IronJawBiteTimeRatio : seconds;
     }
 
-    // 깨무는 시간이 평소의 몇 배로 흐르는지다. 간부가 곁에서 뜯으면 빨라지고, 여럿이어도 겹치지 않는다.
+    // 깨무는 시간이 평소의 몇 배로 흐르는지다.
     public double CalculateBitePace(ColonyAnt ant)
     {
-        bool isUrged = !ant.IsCapo && ant.Target.HasCapo;
+        return Cards.BitePace * ant.WorkPace * CalculateTeethPace(ant.Target.BiterCount) * CalculateSquadPace(ant);
+    }
 
-        double pace = Cards.BitePace * ant.WorkPace * CalculateTeethPace(ant.Target.BiterCount);
-
-        return isUrged ? pace * _tuning.CapoNearBiteRatio : pace;
+    // 조원은 간부의 지휘를 받아 뜯고 걷는 일이 모두 빠르다.
+    public double CalculateSquadPace(ColonyAnt ant)
+    {
+        return ant.Squad != null && !ant.IsCapo ? _tuning.CapoCrewPaceRatio : 1d;
     }
 
     // 강철 이빨은 여럿이 한 장물에 붙을수록 빨라진다.
@@ -115,7 +117,7 @@ public class CrewStats
             amount += _tuning.StickyBiteAmount;
         }
 
-        return ant.IsCapo ? amount * _tuning.CapoWorkRatio : amount;
+        return amount;
     }
 
     // 급소 물기를 추첨하므로 깨물기가 끝날 때 한 번만 부른다.
@@ -136,10 +138,10 @@ public class CrewStats
         return SideLoot.GetHome(kind) >= LootKind.Watermelon && _market.GetCount(ShopItem.SecondHole) > 0;
     }
 
-    // 총공격에 보태는 힘이다. 간부는 유형을 가리지 않고 같다.
+    // 총공격에 보태는 힘이다.
     public int CalculateFightStrength(ColonyAnt ant)
     {
-        bool isTrained = ant.Kind == ColonyAntKind.Soldier && !ant.IsCapo;
+        bool isTrained = ant.Kind == ColonyAntKind.Soldier;
         int training = isTrained ? _levels.GetCappedCount(HeistPurchase.SoldierTraining) : 0;
 
         return ant.FightStrength + (_tuning.SoldierFightPerTraining * training);
@@ -186,7 +188,7 @@ public class CrewStats
         double strength = ant.Kind == ColonyAntKind.Soldier ? _tuning.SoldierLiftStrength : 1d;
         strength *= 1d + (_tuning.LiftStrengthPerMouth * _levels.GetCappedCount(HeistPurchase.Mouth));
         strength *= _tuning.LiftStrength * Cards.LiftStrengthRatio;
-        strength *= ant.IsCapo ? _tuning.CapoWorkRatio : 1d;
+        strength *= ant.IsCapo ? ant.Squad.CalculateCapoShare(_tuning.CapoWorkRatio) : 1d;
         strength *= _levels.GetCount(HeistPurchase.Boss) > 0 ? BossLiftRatio : 1d;
 
         return ant.Evolution == AntEvolution.Merchant ? strength * _tuning.MerchantLiftRatio : strength;

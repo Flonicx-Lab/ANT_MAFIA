@@ -47,7 +47,6 @@ public class HeistGame
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
-    public double HoneyPotShare => _stats.CalculateHoneyPotShare(IsHoleBlocked);
 
     // 통째로 든 장물이 첫 구멍을 지나는 중이다.
     public bool IsHoleBlocked => _crew.IsHoleBlocked;
@@ -203,7 +202,7 @@ public class HeistGame
         return failure;
     }
 
-    public HeistFailure MergeCapo() => IsFinished ? HeistFailure.RunFinished : Capos.Merge();
+    public HeistFailure PromoteCapo() => IsFinished ? HeistFailure.RunFinished : Capos.Promote();
 
     public HeistFailure UnlockNextLoot() => IsFinished ? HeistFailure.RunFinished : _placing.OpenNext();
 
@@ -214,7 +213,7 @@ public class HeistGame
     public bool IsAlreadyPlaced(LootKind kind) => _placing.IsAlreadyPlaced(kind);
 
     // 화면이 오는 개미를 미리 보낼 때도 엔진과 같은 순서로 고른다.
-    public Loot FindBiteTarget(ColonyAntKind antKind, Predicate<Loot> hasRoom) => _table.FindBiteTarget(antKind, hasRoom);
+    public Loot FindBiteTarget(ColonyAnt ant, Predicate<Loot> hasRoom) => _crew.FindBiteTarget(ant, hasRoom);
 
     public bool UsesSecondHole(Loot loot) => _stats.UsesSecondHole(loot.Kind);
 
@@ -379,6 +378,7 @@ public class HeistGame
         Market.Restore(snapshot);
         _table.Restore(snapshot);
         _crew.Restore(snapshot.Ants, _turf.Current);
+        Capos.Restore(snapshot.Ants);
         Cards.Deck.Restore(snapshot.Cards ?? new CardSnapshot());
     }
 

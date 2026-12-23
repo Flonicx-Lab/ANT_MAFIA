@@ -37,10 +37,11 @@ public class TurfWarTests
         }
     }
 
+    // 간부와 조원 넷은 합쳐서 여섯이다.
     [Test]
     public void StrengthAddsUpByAntKind()
     {
-        HeistGame game = CreateGame(2, 1, CreateAnt(ColonyAntKind.Winged), CreateAnt(ColonyAntKind.Soldier),
+        HeistGame game = CreateGame(6, 1, CreateAnt(ColonyAntKind.Winged), CreateAnt(ColonyAntKind.Soldier),
             CreateAnt(ColonyAntKind.Worker, true));
 
         Assert.That(game.War.CrewStrength, Is.EqualTo(2 + 3 + 4 + 6));

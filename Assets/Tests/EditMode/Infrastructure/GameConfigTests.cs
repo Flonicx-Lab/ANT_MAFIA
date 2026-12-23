@@ -120,7 +120,9 @@ public class GameConfigTests
             ""capoMergeCount"": 5,
             ""capoLimit"": 5,
             ""capoWorkRatio"": 6,
-            ""capoNearBiteRatio"": 1.25,
+            ""capoFirstCost"": 30,
+            ""capoCostGrowth"": 5,
+            ""capoCrewPaceRatio"": 1.5,
             ""cardFirstPieces"": 44,
             ""cardPieceGrowth"": 2.05,
             ""cardSlotCount"": 6,
@@ -233,6 +235,21 @@ public class GameConfigTests
 
         Assert.That(json, Is.Not.EqualTo(ValidJson));
         Assert.Throws<InvalidDataException>(() => GameConfig.Parse(json));
+    }
+
+    // 게임이 서버 값보다 먼저 올라가도 열려야 한다.
+    [Test]
+    public void Parse_WithoutPromotionValues_UsesValuesInGame()
+    {
+        string json = ValidJson.Replace(@"""capoFirstCost"": 30,", "").Replace(@"""capoCostGrowth"": 5,", "")
+            .Replace(@"""capoCrewPaceRatio"": 1.5,", "");
+        HeistTuning tuning = GameConfig.Parse(json).HeistPrices.Tuning;
+
+        Assert.That(json, Does.Not.Contain("capoFirstCost").And.Not.Contain("capoCostGrowth"));
+        Assert.That(json, Does.Not.Contain("capoCrewPaceRatio"));
+        Assert.That(tuning.CapoFirstCost, Is.EqualTo(30m));
+        Assert.That(tuning.CapoCostGrowth, Is.EqualTo(5m));
+        Assert.That(tuning.CapoCrewPaceRatio, Is.EqualTo(1.5));
     }
 
     [TestCase(@"""version"":2,", "", TestName = "Parse_MissingValue_Throws")]

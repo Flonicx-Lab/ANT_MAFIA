@@ -5,7 +5,7 @@ using System.Linq;
 public class ColonyAnt
 {
     public const double BruisedPace = 0.5d;
-    private const int CapoFightStrength = 6;
+    private const int SquadFightStrength = 6;
     private const int SoldierFightStrength = 4;
     private const int WingedFightStrength = 3;
 
@@ -16,11 +16,9 @@ public class ColonyAnt
     public AntState State { get; private set; }
     public AntEvolution Evolution { get; private set; }
 
-    // 일개미 여러 마리가 합쳐진 간부다.
-    public bool IsCapo { get; private set; }
-
-    // 이 개미가 합쳐져 사라진 간부다. 그렇게 사라진 개미만 있고 나머지는 null이다.
-    public ColonyAnt Leader { get; private set; }
+    // 간부이거나 조원이면 들어 있는 조다. 조가 없으면 null이다.
+    public CapoSquad Squad { get; private set; }
+    public bool IsCapo => Squad != null && Squad.Capo == this;
 
     // 지금까지 나른 횟수다. 진화한 뒤에는 세지 않는다.
     public int CarryCount => _carryCountsByLoot.Sum();
@@ -38,6 +36,9 @@ public class ColonyAnt
 
     // 문 짐을 가까운 두 번째 구멍에 넣으러 간다.
     public bool IsBoundForSecondHole { get; private set; }
+
+    // 내려놓은 짐을 구멍 대신 꿀단지개미가 받았다.
+    public bool IsReceivedByHoneyPot { get; set; }
 
     // 배낭에 먼저 실어 둔 한 입이다. 한 입을 더 물면 문 짐에 합친다.
     public int BagPieces { get; private set; }
@@ -68,7 +69,7 @@ public class ColonyAnt
         {
             if (IsCapo)
             {
-                return CapoFightStrength;
+                return Squad.CalculateCapoShare(SquadFightStrength);
             }
 
             return Kind switch
@@ -93,6 +94,7 @@ public class ColonyAnt
             Kind = Kind,
             Evolution = Evolution,
             IsCapo = IsCapo,
+            SquadNumber = Squad?.Number ?? 0,
             CarryCounts = (int[])_carryCountsByLoot.Clone()
         };
     }
@@ -100,7 +102,6 @@ public class ColonyAnt
     public void Restore(HeistAntSnapshot snapshot)
     {
         Evolution = snapshot.Evolution;
-        IsCapo = snapshot.IsCapo;
 
         for (int i = 0; i < Math.Min(_carryCountsByLoot.Length, snapshot.CarryCounts.Count); i++)
         {
@@ -108,14 +109,7 @@ public class ColonyAnt
         }
     }
 
-    // 뜯던 장물이 있으면 그 자리에서 바로 곁의 개미를 재촉한다.
-    public void Promote()
-    {
-        IsCapo = true;
-        Target?.AddCapo();
-    }
-
-    public void Follow(ColonyAnt leader) => Leader = leader;
+    public void Join(CapoSquad squad) => Squad = squad;
 
     // 이번에 남은 시간이 다 됐으면 참이다.
     public bool Elapse(double seconds)
@@ -140,12 +134,6 @@ public class ColonyAnt
         Target = loot;
         LastSpotIndex = loot.SpotIndex;
         loot.AddBiter();
-
-        if (IsCapo)
-        {
-            loot.AddCapo();
-        }
-
         State = AntState.Biting;
         RemainingSeconds = seconds;
     }
@@ -241,12 +229,6 @@ public class ColonyAnt
     private void ReleaseTarget()
     {
         Target?.RemoveBiter();
-
-        if (IsCapo)
-        {
-            Target?.RemoveCapo();
-        }
-
         Target = null;
     }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 일개미를 간부로 합치는 상점 줄이다. 합칠 수 있을 때만 비워 둔 제자리에 나타나 다른 줄을 밀지 않는다.
+// 일개미를 간부로 올리는 상점 줄이다. 조를 짤 일개미가 있을 때만 비워 둔 제자리에 나타나 다른 줄을 밀지 않는다.
 public class CapoShopRow : MonoBehaviour
 {
     [SerializeField] private ShopRow _row;
@@ -8,7 +8,7 @@ public class CapoShopRow : MonoBehaviour
 
     private HeistGame _game;
     private HeistTuning _tuning;
-    private int _shownCount;
+    private (int Count, bool IsAffordable) _shown;
 
     private void OnEnable()
     {
@@ -24,32 +24,43 @@ public class CapoShopRow : MonoBehaviour
     {
         _game = game;
         _tuning = prices.Tuning;
-        _shownCount = -1;
+        _shown = (-1, false);
         Refresh();
     }
 
-    // 다치거나 싸우는 일개미는 수가 그대로여도 합칠 수 없어 매 프레임 확인한다.
+    // 다치거나 싸우는 일개미는 수가 그대로여도 조에 넣을 수 없어 매 프레임 확인한다.
     public void Refresh()
     {
-        bool canMerge = !_game.IsFinished && _game.Capos.Count < _game.Capos.Limit && _game.Capos.MissingCount == 0;
-        gameObject.SetActive(canMerge);
+        bool isOffered = !_game.IsFinished && _game.Capos.CheckOffer() == HeistFailure.None;
+        gameObject.SetActive(isOffered);
+        Money cost = _game.Capos.Cost;
+        (int Count, bool IsAffordable) state = (_game.Capos.Count, _game.CanPay(cost));
 
-        if (!canMerge || _shownCount == _game.Capos.Count)
+        if (!isOffered || _shown == state)
         {
             return;
         }
 
-        _shownCount = _game.Capos.Count;
+        _shown = state;
 
         _row.Show(new ShopRowContent
         {
-            Name = "간부로 승진",
-            Detail = $"일개미 {_tuning.CapoMergeCount}마리 합치기",
+            Name = "간부 승진",
+            Detail = $"일개미 {_tuning.CapoMergeCount}마리 한 조",
             Tip = AntGuide.DescribeCapo(_tuning),
-            CountText = "승진",
-            IsAvailable = true
+            CountText = $"{state.Count}/{_game.Capos.Limit}",
+            Cost = cost.Amount,
+            IsAffordable = state.IsAffordable,
+            IsAvailable = state.IsAffordable
         });
     }
 
-    private void OnButtonPressed() => _game.MergeCapo();
+    // 승진하는 소리는 도는 개미가 낸다.
+    private void OnButtonPressed()
+    {
+        if (_game.PromoteCapo() != HeistFailure.None)
+        {
+            SoundPlayer.Instance.PlayRefusal();
+        }
+    }
 }

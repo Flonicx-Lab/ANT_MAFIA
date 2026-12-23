@@ -75,13 +75,19 @@ public class HeistTuning
     // 상납이 들어올 때마다 금고에 남아 있던 상납금에 붙는다.
     public decimal SafeInterestRatio { get; set; }
 
-    // 간부 한 마리가 되는 일개미 수다.
+    // 간부까지 더한 한 조의 일개미 수다. 서버의 칸 이름은 합치던 때 그대로다.
     public int CapoMergeCount { get; set; }
     public int CapoLimit { get; set; }
 
-    // 간부 한 마리가 물고 드는 몫이다. 일개미가 1이다.
+    // 한 조가 함께 드는 힘이다. 일개미 한 마리가 1이다.
     public int CapoWorkRatio { get; set; }
-    public double CapoNearBiteRatio { get; set; }
+
+    // 아래 셋은 서버에 아직 없으면 여기 적힌 값을 쓴다.
+    public decimal CapoFirstCost { get; set; } = 30m;
+    public decimal CapoCostGrowth { get; set; } = 5m;
+
+    // 조원이 뜯고 걷는 빠르기에 곱한다.
+    public double CapoCrewPaceRatio { get; set; } = 1.5d;
 
     // 아래는 카드의 값이다.
     public int CardFirstPieces { get; set; }
