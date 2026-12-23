@@ -60,6 +60,7 @@ public class MoneyCurtainView : MonoBehaviour
             _area, _camera.WorldToScreenPoint(_hole.position), null, out Vector2 start);
         CreateCover(area);
         CreateSparks();
+        SoundPlayer.Instance.PlayWithin(SoundCue.MoneyPour, FillSeconds + FlySeconds);
 
         for (float age = 0f; age < FillSeconds + FlySeconds + HoldSeconds; age += Time.deltaTime)
         {
@@ -70,6 +71,7 @@ public class MoneyCurtainView : MonoBehaviour
         Fly(start, FillSeconds + FlySeconds);
         onCovered();
         yield return null;
+        SoundPlayer.Instance.PlayWithin(SoundCue.Transition, SweepSeconds);
 
         for (float age = 0f; age < SweepSeconds; age += Time.deltaTime)
         {

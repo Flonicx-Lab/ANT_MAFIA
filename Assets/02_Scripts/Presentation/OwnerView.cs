@@ -20,6 +20,7 @@ public class OwnerView : MonoBehaviour
     private const float LeaveSeconds = 1.1f;
     private const float BegSeconds = 1.4f;
     private const float FleeSeconds = 0.6f;
+    private const float FleeSoundSeconds = 1f; // 사라진 뒤에도 멀어지다가, 길목의 물건이 움직이기 전에 멎는다
     private const float HopHeight = 0.22f;
     private const int HopCount = 5;
     private const float ShakeDistance = 0.09f;
@@ -50,6 +51,7 @@ public class OwnerView : MonoBehaviour
     [SerializeField] private bool _isArtFacingRight; // 그림이 오른쪽을 보면 켠다. 서 있을 때는 늘 왼쪽을 본다
     [SerializeField] private Vector2 _cryRatio; // 서 있는 그림의 왼쪽 아래에서 잰, 말풍선의 꼬리 끝이 올 자리다
     [SerializeField] private SpriteRenderer _shadow;
+    [SerializeField] private SoundCue _fleeCue;
     [SerializeField] private SpriteRenderer _payment; // 받은 돈다발이다. 받기 전에는 숨긴다
 
     private Vector3 _home;
@@ -228,6 +230,7 @@ public class OwnerView : MonoBehaviour
         }
 
         _art.transform.localPosition = _artHome;
+        SoundPlayer.Instance.PlayWithin(_fleeCue, FleeSoundSeconds);
 
         yield return LeaveRoutine(exitX, FleeSeconds);
     }

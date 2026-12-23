@@ -16,5 +16,28 @@ public enum SoundCue
     Fight,
     Crew,
     Card,
-    Stamp
+    Stamp,
+    CardHover,
+    CardPick,
+    Charge,
+    Border,
+    RingHit,
+    Cheer,
+    MoneyPour,
+    Transition,
+    FleeFly,
+    FleeMantis,
+    FleeRoach,
+    FleeStag,
+
+    // 여기부터는 LootKind 순서다.
+    LandSugar,
+    LandDonut,
+    LandWatermelon,
+    LandCar,
+    LandMoon,
+    LandCheese,
+    LandWine,
+    LandHive,
+    LandCashBag
 }

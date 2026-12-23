@@ -251,6 +251,7 @@ public class ZoneView : MonoBehaviour
 
         _lamps.Light(stageIndex);
         _fog.PrepareReveal(opened, next);
+        SoundPlayer.Instance.EnterZone(stageIndex);
 
         for (float elapsed = 0f; elapsed < RevealSeconds; elapsed += Time.deltaTime)
         {
@@ -261,6 +262,7 @@ public class ZoneView : MonoBehaviour
         _fog.Reveal(1f);
         float startZoom = _view.Zoom;
         float zoomSeconds = s_zoomSeconds[stageIndex];
+        SoundPlayer.Instance.PlayWithin(SoundCue.Transition, zoomSeconds);
 
         for (float elapsed = 0f; elapsed < zoomSeconds; elapsed += Time.deltaTime)
         {

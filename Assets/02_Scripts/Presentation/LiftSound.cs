@@ -5,6 +5,7 @@ public class LiftSound
     private bool _wasJammed;
     private bool _isFirstSteal; // 박자를 맞춰 처음 훔친 종류다
     private bool _isPressed; // 저절로 들린 것이 아니다
+    private bool _isMoon;
 
     // 장물이 이번 프레임의 모습을 정한 뒤에 부른다.
     public void Follow(Loot loot, bool isCarried)
@@ -42,20 +43,28 @@ public class LiftSound
         if (_isPressed)
         {
             SoundPlayer.Instance.Play(SoundCue.Thump);
-            return;
+        }
+        else
+        {
+            SoundPlayer.Instance.PlayQuietly(SoundCue.Thump);
         }
 
-        SoundPlayer.Instance.PlayQuietly(SoundCue.Thump);
+        // 달이 상자에 닿으면 판이 끝난다.
+        if (_isMoon)
+        {
+            SoundPlayer.Instance.Play(SoundCue.Cheer);
+        }
     }
 
     // 구멍에 걸리면 엔진이 이 표시를 지우므로 들어 올릴 때 기억한다.
     private void StartCarry(Loot loot)
     {
+        _isMoon = loot.Kind == LootKind.Moon;
         _isFirstSteal = loot.IsBeatLift;
         _isPressed = loot.IsBeatLift || loot.IsMarked;
 
-        // 처음 훔칠 때의 북은 박자가 친다.
-        if (!_isFirstSteal)
+        // 처음 훔칠 때의 북은 박자가 친다. 저절로 드는 것은 잦아서 상자에 닿는 소리만 낸다.
+        if (_isPressed && !_isFirstSteal)
         {
             SoundPlayer.Instance.Play(SoundCue.BeatHit);
         }

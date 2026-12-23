@@ -39,6 +39,7 @@ public class TurfFightView : MonoBehaviour
     public void Clear()
     {
         StopAllCoroutines();
+        SoundPlayer.Instance.EndFight();
         _fighters.Clear();
         ShowDust(0f);
     }
@@ -61,6 +62,7 @@ public class TurfFightView : MonoBehaviour
         bool isStarted = false;
         transform.position = owner.Position;
         transform.localScale = Vector3.one * (owner.Height / DustHeight);
+        SoundPlayer.Instance.Play(SoundCue.Charge);
 
         while (war.IsFighting)
         {
@@ -71,7 +73,7 @@ public class TurfFightView : MonoBehaviour
                 if (!isStarted)
                 {
                     isStarted = true;
-                    SoundPlayer.Instance.Play(SoundCue.Fight);
+                    SoundPlayer.Instance.BeginFight();
                 }
 
                 float cycle = Mathf.Abs(Mathf.Cos(fought / DustCycleSeconds * Mathf.PI));
@@ -84,6 +86,7 @@ public class TurfFightView : MonoBehaviour
         }
 
         _fighters.Clear();
+        SoundPlayer.Instance.EndFight();
         StartCoroutine(FadeRoutine());
     }
 

@@ -26,6 +26,7 @@ public class BeatLiftView : MonoBehaviour
     [SerializeField] private ZoneView _zone;
     [SerializeField] private PassageView _passage;
     [SerializeField] private Material _ringMaterial;
+    [SerializeField] private RingPressArea _pressArea;
     [SerializeField] private AudioSource _music;
     [SerializeField] private float _musicBpm = 126f;
     [SerializeField] private float _firstBeatSeconds; // 음원에서 첫 누름을 맞출 자리다
@@ -70,11 +71,14 @@ public class BeatLiftView : MonoBehaviour
         _burst = new BeatBurst(transform, _ringMaterial, _hitColor, _missColor);
     }
 
+    private void OnEnable() => _pressArea.Pressed += Press;
+
+    private void OnDisable() => _pressArea.Pressed -= Press;
+
     public void Begin(HeistGame game)
     {
         _game = game;
         _hasHitOnce = false;
-        SoundPlayer.Instance.BeginMusic();
     }
 
     // 엔진을 진행하기 전에 부른다. 이번 프레임에 맞춘 박자만큼 바로 나아간다.
@@ -111,6 +115,7 @@ public class BeatLiftView : MonoBehaviour
         FollowZoom(view, deltaSeconds);
         _targetRing.Hide();
         _beatRing.Hide();
+        _pressArea.Hide();
 
         if (view != null && _judge != null)
         {
@@ -131,6 +136,7 @@ public class BeatLiftView : MonoBehaviour
             return;
         }
 
+        _pressArea.Show(view.RemainingCenter, radius + (width * 0.5f));
         _targetRing.DrawCircle(view.RemainingCenter, radius, width, _flashSeconds > 0f ? _flashColor : _targetColor);
 
         if (_judge.IsJudgingBeat && (float)_judge.SecondsToCenter < IntervalSeconds)
@@ -206,16 +212,17 @@ public class BeatLiftView : MonoBehaviour
         _loot = loot;
         _judge = null;
         _hasReadied = false;
-        SoundPlayer.Instance.SetBeating(loot != null);
 
         if (loot == null)
         {
             _music.Stop();
+            SoundPlayer.Instance.EndBeat();
             return;
         }
 
         _judge = new BeatJudge((decimal)LiftYard.GetLeadSeconds(loot.Kind), (decimal)IntervalSeconds,
             (decimal)_toleranceSeconds[(int)loot.Kind], LiftYard.GetBeatCount(loot.Kind));
+        SoundPlayer.Instance.BeginBeat(_music.clip != null);
         PlayMusic();
     }
 
@@ -269,6 +276,7 @@ public class BeatLiftView : MonoBehaviour
 
         _hasHitOnce = true;
         SoundPlayer.Instance.Play(SoundCue.BeatHit);
+        SoundPlayer.Instance.PlayRingHit(_judge.HitCount);
         float combo = (float)_judge.HitCount / LiftYard.GetBeatCount(_loot.Kind);
         _joltPower = Mathf.Lerp(WeakestJolt, 1f, combo);
         _burst.Hit(combo);

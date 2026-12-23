@@ -72,6 +72,7 @@ public class BorderView : MonoBehaviour
         Vector2[] starts = System.Array.ConvertAll(_pieces, piece => (Vector2)piece.position);
         System.Array.ForEach(_pieces, HideShadow);
         _sorting.sortingOrder = CarryOrder;
+        SoundPlayer.Instance.Play(SoundCue.Border);
 
         for (float elapsed = 0f; elapsed < CarrySeconds; elapsed += Time.deltaTime)
         {

@@ -170,6 +170,7 @@ public class HeistScreen : MonoBehaviour
         _coins.Begin(game, isNewRun);
         AvoidLoots();
         gameObject.SetActive(true);
+        SoundPlayer.Instance.BeginRun(game.StageIndex);
         _zone.Begin(_game, prices);
         _ownerCry.Begin(game);
         _stealCall.Begin(game, _beat);

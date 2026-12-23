@@ -75,7 +75,7 @@ public class CardFlow : MonoBehaviour
             return;
         }
 
-        SoundPlayer.Instance.Play(SoundCue.Card);
+        SoundPlayer.Instance.Play(SoundCue.CardPick);
 
         if (CardGuide.IsActive(kind))
         {
