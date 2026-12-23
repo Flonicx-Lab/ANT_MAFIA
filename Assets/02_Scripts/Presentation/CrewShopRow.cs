@@ -82,6 +82,13 @@ public class CrewShopRow : MonoBehaviour
     {
         string job = AntGuide.DescribeJob(_purchase, _tuning);
 
-        return job == null ? _tip : $"{job}\n{AntGuide.DescribeBenefit(_purchase)}";
+        if (job == null)
+        {
+            return _tip;
+        }
+
+        string benefit = AntGuide.DescribeBenefit(_purchase);
+
+        return benefit == null ? job : $"{job}\n{benefit}";
     }
 }
