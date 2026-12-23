@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// 카드 화면의 카드 한 장이다. 그림, 이름, 효과와 가진 진화 재료를 보이고 마우스가 올라오면 조금 커진다.
+// 카드 화면의 카드 한 장이다. 그림, 이름, 효과, 갈래와 가진 진화 재료를 보이고 마우스가 올라오면 조금 커진다.
 public class CardChoiceView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     private const float HoverScale = 1.06f;
@@ -11,10 +11,10 @@ public class CardChoiceView : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     [SerializeField] private CardLookTable _looks;
     [SerializeField] private UiPalette _palette;
     [SerializeField] private CardMarkView _mark;
-    [SerializeField] private GameObject _corners; // 진화 카드에만 있는 모서리 장식이다
     [SerializeField] private TMP_Text _nameLabel;
     [SerializeField] private TMP_Text _effectLabel;
-    [SerializeField] private GameObject _mateNote;
+    [SerializeField] private TMP_Text _groupLabel;
+    [SerializeField] private GameObject _mateNote; // 갈래 글 옆에 붙는다
     [SerializeField] private Image _mateArt;
     [SerializeField] private Button _button;
 
@@ -24,9 +24,10 @@ public class CardChoiceView : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     public void Show(CardKind kind, CardKind? ownedMate)
     {
         _mark.Show(kind);
-        _corners.SetActive(CardGuide.IsEvolution(kind));
         _nameLabel.text = CardGuide.FindName(kind);
         _effectLabel.text = CardGuide.Describe(kind, _palette.Find(UiColor.CardNumber));
+        string group = CardGuide.DescribeGroup(kind);
+        _groupLabel.text = ownedMate.HasValue ? $"{group} ·" : group;
         _mateNote.SetActive(ownedMate.HasValue);
 
         if (ownedMate.HasValue)

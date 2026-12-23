@@ -46,7 +46,7 @@ public class CapoShopRow : MonoBehaviour
             Name = "간부로 승진",
             Detail = $"일개미 {_tuning.CapoMergeCount}마리",
             Tip = AntGuide.DescribeCapo(_tuning),
-            CountText = $"{_shownCount}/{_game.Capos.Limit}",
+            CountText = "승진",
             IsAvailable = true
         });
     }

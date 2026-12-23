@@ -17,6 +17,10 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Slider _volumeSlider;
     [SerializeField] private TMP_Text _volumeLabel;
     [SerializeField] private Toggle _fullScreenToggle;
+    [SerializeField] private Image _fullScreenPlate;
+    [SerializeField] private TMP_Text _fullScreenLabel;
+    [SerializeField] private Sprite _onPlate;
+    [SerializeField] private Sprite _offPlate;
     [SerializeField] private Button _signOutButton;
     [SerializeField] private TMP_Text _messageLabel;
     [SerializeField] private HeistSaver _saver;
@@ -58,7 +62,7 @@ public class PauseMenu : MonoBehaviour
         }
 
         // 브라우저나 운영체제가 전체 화면을 바꿀 수 있어 실제 상태를 따라간다.
-        _fullScreenToggle.SetIsOnWithoutNotify(Screen.fullScreen);
+        ShowFullScreen(Screen.fullScreen);
 
         if (_isSigningOut)
         {
@@ -101,6 +105,7 @@ public class PauseMenu : MonoBehaviour
         AudioListener.pause = true;
         _canLeaveUnsaved = false;
         _messageLabel.text = _defaultMessage;
+        ShowFullScreen(Screen.fullScreen);
         _window.SetActive(true);
         // 뒤에 남은 상점 단추가 엔터를 받지 않게 한다.
         _resumeButton.Select();
@@ -137,6 +142,14 @@ public class PauseMenu : MonoBehaviour
     {
         AudioListener.volume = ratio;
         _volumeLabel.text = $"{Mathf.RoundToInt(ratio * PercentPerRatio)}%";
+    }
+
+    // 색을 구별하기 어려워도 알아보게 글로도 적는다.
+    private void ShowFullScreen(bool isOn)
+    {
+        _fullScreenToggle.SetIsOnWithoutNotify(isOn);
+        _fullScreenPlate.sprite = isOn ? _onPlate : _offPlate;
+        _fullScreenLabel.text = isOn ? "켜짐" : "꺼짐";
     }
 
     private void OnFullScreenToggleChanged(bool isOn) => Screen.fullScreen = isOn;

@@ -672,6 +672,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TipBubbleView
   _bubble: {fileID: 3480789540693657804}
   _label: {fileID: 809880442674944143}
+  _isLeft: 1
 --- !u!114 &7688610871067807429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -792,7 +793,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9686, g: 0.8824, b: 0.7294, a: 1}
+  m_fontColor: {r: 0.11764706, g: 0.05490196, b: 0.03137255, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -809,8 +810,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25
-  m_fontSizeBase: 25
+  m_fontSize: 28
+  m_fontSizeBase: 28
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -867,7 +868,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaletteTint
   _palette: {fileID: 11400000, guid: 478505768e3339248a44d5ba3c025c72, type: 2}
-  _color: 2
+  _color: 22
 --- !u!1 &1462041914209807770
 GameObject:
   m_ObjectHideFlags: 0
@@ -2323,7 +2324,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 84ea0892571765449b5be8a14a227824, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1b77526e04de77245b758a5021439f27, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2332,7 +2333,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 2
+  m_PixelsPerUnitMultiplier: 1.5
 --- !u!114 &2838413251989658999
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2346,10 +2347,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
   m_Padding:
-    m_Left: 20
-    m_Right: 20
-    m_Top: 10
-    m_Bottom: 10
+    m_Left: 34
+    m_Right: 34
+    m_Top: 28
+    m_Bottom: 28
   m_ChildAlignment: 4
   m_Spacing: 0
   m_ChildForceExpandWidth: 0
@@ -4546,7 +4547,7 @@ MonoBehaviour:
   _button: {fileID: 4052126193710772411}
   _purchase: 6
   _name: "\uC774\uB3D9 \uC18D\uB3C4"
-  _tip: "\uBAA8\uB4E0 \uAC1C\uBBF8\uAC00 \uBE68\uB77C\uC9D0"
+  _detail: "\uBAA8\uB4E0 \uAC1C\uBBF8\uAC00 \uBE68\uB77C\uC9D0"
 --- !u!1001 &1368502490217681281
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4867,7 +4868,7 @@ MonoBehaviour:
   _button: {fileID: 2466044038548345748}
   _purchase: 5
   _name: "\uD131 \uD798"
-  _tip: "\uBAA8\uB450 \uB354 \uBE68\uB9AC \uB72F\uAE30"
+  _detail: "\uBAA8\uB450 \uB354 \uBE68\uB9AC \uB72F\uAE30"
 --- !u!1001 &2036448161671320604
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5502,7 +5503,7 @@ MonoBehaviour:
   _button: {fileID: 1873291969916346779}
   _purchase: 3
   _name: 
-  _tip: 
+  _detail: 
 --- !u!224 &8599308548792070441 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6804205319544296103, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -5815,7 +5816,7 @@ MonoBehaviour:
   _button: {fileID: 1991503614380853855}
   _purchase: 0
   _name: 
-  _tip: 
+  _detail: 
 --- !u!224 &8433721971939498733 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6804205319544296103, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -6757,7 +6758,7 @@ MonoBehaviour:
   _button: {fileID: 8162786676059094328}
   _purchase: 7
   _name: "\uC785 \uD06C\uAE30"
-  _tip: "\uD55C \uBC88\uC5D0 \uB354 \uB9CE\uC774 \uB72F\uAE30"
+  _detail: "\uD55C \uBC88\uC5D0 \uB354 \uB9CE\uC774 \uB72F\uAE30"
 --- !u!114 &5041630257558126104 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 323048633431392565, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -8650,7 +8651,7 @@ MonoBehaviour:
   _button: {fileID: 7393613772202912912}
   _purchase: 4
   _name: 
-  _tip: 
+  _detail: 
 --- !u!114 &5918881887832567728 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 323048633431392565, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -8971,7 +8972,7 @@ MonoBehaviour:
   _button: {fileID: 7780776746477636714}
   _purchase: 1
   _name: 
-  _tip: 
+  _detail: 
 --- !u!114 &6865082323654446922 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 323048633431392565, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -9271,7 +9272,7 @@ MonoBehaviour:
   _button: {fileID: 5795942449863621088}
   _purchase: 8
   _name: "\uAE09\uC18C \uBB3C\uAE30"
-  _tip: "\uAC00\uB054 3\uBC30 \uB72F\uAE30"
+  _detail: "\uAC00\uB054 \uD06C\uAC8C \uB72F\uAE30"
 --- !u!224 &4523573889543301458 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6804205319544296103, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -9912,7 +9913,7 @@ MonoBehaviour:
   _button: {fileID: 4881812501431002701}
   _purchase: 2
   _name: 
-  _tip: 
+  _detail: 
 --- !u!224 &3248795269056476927 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6804205319544296103, guid: b868757d8d5f4e142b764a87beff936a, type: 3}

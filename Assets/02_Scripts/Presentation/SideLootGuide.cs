@@ -3,13 +3,13 @@ using System;
 // 구역마다 더 있는 물건을 어떻게 쓰는지 처음 하는 사람도 알아듣는 말로 만든다.
 public static class SideLootGuide
 {
-    // 상점 줄에 늘 보이는 한 줄이다.
+    // 상점 줄에 늘 보이는 한 줄이다. 숫자는 풍선에만 적는다.
     public static string DescribeUse(LootKind kind, HeistTuning tuning)
     {
         return kind switch
         {
             LootKind.Cheese => "냄새로 이동 가속",
-            LootKind.Wine => $"{CountLifters(kind, tuning)}마리 필요",
+            LootKind.Wine => "여럿이 통째로 들기",
             LootKind.Hive => "꿀로 이동 가속",
             LootKind.CashBag => "자물쇠 부수기",
             _ => null
@@ -23,7 +23,7 @@ public static class SideLootGuide
         return kind switch
         {
             LootKind.Cheese => $"옆 장물로 이동 {AntGuide.FormatRise(tuning.AromaSpeedRatio)}",
-            LootKind.Wine => $"뜯기 불가, 들면 {total}",
+            LootKind.Wine => $"{CountLifters(kind, tuning)}마리가 들면 {total}",
             LootKind.Hive => $"꿀 밟으면 이동 {AntGuide.FormatRise(tuning.HoneySpeedRatio)}",
             LootKind.CashBag => $"다 부수면 {total}",
             _ => null

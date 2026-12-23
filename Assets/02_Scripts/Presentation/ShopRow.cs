@@ -119,7 +119,8 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     private void ApplyTip()
     {
-        _tip.Show(_isPointerOver && !string.IsNullOrEmpty(_tipText) ? _tipText : null, this);
+        _tip.Show(_isPointerOver && !string.IsNullOrEmpty(_tipText) ? _tipText : null, this,
+            TipBubbleView.FindArea((RectTransform)transform));
     }
 
     private static UiColor FindTextColor(ShopRowContent content)
