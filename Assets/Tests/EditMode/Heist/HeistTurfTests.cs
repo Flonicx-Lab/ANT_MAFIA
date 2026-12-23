@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 
-// 구역을 힘으로 빼앗는 규칙과, 차지한 구역이 금고로 바치는 상납금과 이자를 확인한다.
+// 차지한 구역이 금고로 바치는 상납금과 이자를 확인한다.
 public class HeistTurfTests
 {
     private HeistPriceTable _prices;
@@ -30,52 +30,6 @@ public class HeistTurfTests
         {
             game.Advance(0.1);
         }
-    }
-
-    [Test]
-    public void SeizingCostsWorkersAndNoMoney()
-    {
-        HeistGame game = CreateGame(6, 0, 20m);
-
-        Assert.That(game.SeizeStage(), Is.EqualTo(HeistFailure.None));
-        Assert.That(game.StageIndex, Is.EqualTo(1));
-        Assert.That(game.Ants.Count, Is.EqualTo(4));
-        Assert.That(game.Balance.Amount, Is.EqualTo(20m));
-    }
-
-    [Test]
-    public void SeizingNeverTakesTheFirstTwoAnts()
-    {
-        HeistGame game = CreateGame(3);
-
-        Assert.That(game.CanSeizeStage(), Is.False);
-        Assert.That(game.SeizeStage(), Is.EqualTo(HeistFailure.NotEnoughAnts));
-        Assert.That(game.Ants.Count, Is.EqualTo(3));
-        Assert.That(game.StageIndex, Is.Zero);
-    }
-
-    [Test]
-    public void LastStageCannotBeSeized()
-    {
-        HeistGame game = CreateGame(28, 4);
-
-        Assert.That(game.SeizeStage(), Is.EqualTo(HeistFailure.MaxReached));
-        Assert.That(game.Ants.Count, Is.EqualTo(28));
-    }
-
-    // 어느 순간에 빼앗아도 물고 있던 짐의 값이 사라지거나 두 번 생기지 않는다.
-    [Test]
-    public void SeizingKeepsCarriedMoneyAndQueue([Range(1, 12)] int second)
-    {
-        HeistGame game = CreateGame(20);
-        Run(game, second);
-        decimal before = game.CreateSnapshot().GroundMoney.Amount;
-
-        Assert.That(game.SeizeStage(), Is.EqualTo(HeistFailure.None));
-        Assert.That(game.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(before));
-        Assert.That(game.HoleQueue.All(game.Ants.Contains), Is.True);
-        Assert.That(game.Loots.Sum(loot => loot.BiterCount),
-            Is.EqualTo(game.Ants.Count(ant => ant.State == AntState.Biting)));
     }
 
     [Test]

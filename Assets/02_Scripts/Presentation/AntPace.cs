@@ -9,6 +9,7 @@ public class AntPace
     private const float QueueCatchUpRate = 3f;
     private const float SwingRatio = 0.14f;
     private const float SwingSpeed = 2.3f;
+    private const float SlowestClock = (float)ColonyAnt.BruisedPace; // 멍든 개미의 남은 시간은 이만큼 천천히 준다
     private const float SteadySeconds = 0.5f; // 도착이 가까우면 빠르기를 흔들지 않는다
     private const float RhythmSpread = 0.14f;
     private const float RhythmStep = 0.618f; // 이웃한 번호끼리 박자가 멀어지는 값이다
@@ -36,7 +37,7 @@ public class AntPace
         _fastestSpeed = 0f;
     }
 
-    // 매 프레임 부른다. 엔진의 시간이 실제보다 얼마나 빨리 가는지 잰다.
+    // 매 프레임 부른다. 엔진의 시간이 실제의 몇 배로 가는지 잰다.
     public void Observe(double remainingSeconds, float deltaSeconds)
     {
         float remaining = Mathf.Max(0f, (float)remainingSeconds);
@@ -44,7 +45,7 @@ public class AntPace
         // 0에서 멈춘 시간으로는 빠르기를 잴 수 없다.
         if (deltaSeconds > 0f && remaining > 0f && remaining < _remainingSeconds)
         {
-            _clockRate = Mathf.Max(1f, (_remainingSeconds - remaining) / deltaSeconds);
+            _clockRate = Mathf.Max(SlowestClock, (_remainingSeconds - remaining) / deltaSeconds);
         }
 
         _remainingSeconds = remaining;

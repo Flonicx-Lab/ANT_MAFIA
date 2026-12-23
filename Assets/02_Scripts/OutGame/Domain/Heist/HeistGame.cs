@@ -41,6 +41,7 @@ public class HeistGame
     public BlackMarket Market { get; }
     public TributeSafe Safe { get; }
     public CapoRanks Capos { get; }
+    public TurfWar War { get; }
     public IReadOnlyList<Loot> Loots => _table.Loots;
     public IReadOnlyList<ColonyAnt> Ants => _crew.Ants;
     public IReadOnlyList<ColonyAnt> HoleQueue => _crew.HoleQueue;
@@ -74,7 +75,9 @@ public class HeistGame
     }
 
     // 일할 장물도, 들어올 돈도, 각설탕을 놓을 돈도 없어 아무것도 할 수 없는 판이다. 들지 못하는 병은 일이 아니다.
-    private bool IsStranded => !IsPlacingClosed && _table.Loots.All(IsOutOfReach) && UnpaidMoney.Amount == 0m
+    // 싸우는 동안에는 들 개미가 없을 뿐이라 막힌 판으로 보지 않는다.
+    private bool IsStranded => !IsPlacingClosed && !War.IsFighting
+        && _table.Loots.All(IsOutOfReach) && UnpaidMoney.Amount == 0m
         && !CanPay(new Money(_prices.Loots[(int)LootKind.Sugar].PlaceCost)) && !CanPlaceOnCredit(LootKind.Sugar);
 
     // 구멍에 들어갔거나 들어가는 중이어서 곧 주울 돈이다.
@@ -92,6 +95,7 @@ public class HeistGame
         _crew = new AntCrew(prices, _stats, _table);
         _placing = new PlacingDesk(prices, _locks, _table, _turf, _purse, Market);
         Capos = new CapoRanks(prices.Tuning, _crew, _purse);
+        War = new TurfWar(_turf, _crew, random);
         _lifts = new LiftYard(prices, _stats, _crew, _table, OnLootArrived);
         _table.Emptied += _placing.CountTheft;
         _crew.LockBroken += OnCrewLockBroken;
@@ -157,6 +161,7 @@ public class HeistGame
         _purse.DropToGround(new Money(_crew.Advance(seconds, _turf.Current)));
         Cards.Advance(seconds);
         _lifts.Advance(seconds, StageIndex);
+        War.Advance(seconds);
         Safe.Advance(seconds, StageIndex);
 
         // 달이 들어간 판은 카드가 결산을 가리고, 박자를 맞추는 동안은 카드가 박자를 끊으므로 띄우지 않는다.
@@ -168,12 +173,39 @@ public class HeistGame
         _allowance.Accrue(_stats.CalculateCollectRate(ReferenceAmount), seconds);
     }
 
-    public HeistFailure ExpandStage() => IsFinished ? HeistFailure.RunFinished : _turf.Buy(_purse);
+    // 싸우는 동안에는 받지 않는다. 돈을 내고 싸움도 이기면 두 구역을 넘어간다.
+    public HeistFailure ExpandStage()
+    {
+        if (IsFinished)
+        {
+            return HeistFailure.RunFinished;
+        }
 
-    // 돈을 내지 않고 일개미를 잃는다. 잃은 개미는 돌아오지 않고, 산 횟수와 다음 값도 그대로다.
-    public HeistFailure SeizeStage() => IsFinished ? HeistFailure.RunFinished : _turf.Seize(_crew, _purse);
+        return War.IsFighting ? HeistFailure.Fighting : _turf.Buy(_purse);
+    }
 
-    public bool CanSeizeStage() => !IsFinished && _turf.CheckSeize(_crew) == HeistFailure.None;
+    public HeistFailure CheckAttack()
+    {
+        if (IsFinished)
+        {
+            return HeistFailure.RunFinished;
+        }
+
+        return BeatLoot != null ? HeistFailure.KeepingBeat : War.CheckStart();
+    }
+
+    // 돈을 내지 않고 싸워서 넓힌다. 개미가 물고 있던 짐의 값은 바닥 돈이 된다.
+    public HeistFailure AttackOwner()
+    {
+        HeistFailure failure = CheckAttack();
+
+        if (failure == HeistFailure.None)
+        {
+            _purse.DropToGround(new Money(War.Start()));
+        }
+
+        return failure;
+    }
 
     public HeistFailure MergeCapo() => IsFinished ? HeistFailure.RunFinished : Capos.Merge();
 

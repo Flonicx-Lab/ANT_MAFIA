@@ -104,7 +104,7 @@ public class GameConfig
     {
         IEnumerable<double> stageNumbers = Stages
             .SelectMany(stage => new[] { stage.Cells, stage.WalkSeconds })
-            .Concat(Stages.Skip(1).SelectMany(stage => new[] { (double)stage.ExpandCost, stage.SeizeAntCount }));
+            .Concat(Stages.Skip(1).SelectMany(stage => new[] { (double)stage.ExpandCost, stage.OwnerStrength }));
         IEnumerable<double> lootNumbers = Heist.Loots.Concat(Heist.SideLoots)
             .SelectMany(loot => new[]
             {
@@ -132,7 +132,7 @@ public class GameConfig
                 .Select(stage => new StageSpec
                 {
                     ExpandCost = stage.ExpandCost,
-                    SeizeAntCount = stage.SeizeAntCount,
+                    OwnerStrength = stage.OwnerStrength,
                     Cells = stage.Cells,
                     WalkSeconds = stage.WalkSeconds
                 })
@@ -154,8 +154,9 @@ public class GameConfig
         [JsonProperty("expandCost", Required = Required.Always)]
         public decimal ExpandCost { get; private set; }
 
+        // 서버의 칸 이름은 잃는 개미 수였을 때 그대로다.
         [JsonProperty("seizeAntCount", Required = Required.Always)]
-        public int SeizeAntCount { get; private set; }
+        public int OwnerStrength { get; private set; }
 
         [JsonProperty("cells", Required = Required.Always)]
         public int Cells { get; private set; }

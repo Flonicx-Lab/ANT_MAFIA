@@ -113,14 +113,13 @@ public class HeistCapoTests
     }
 
     [Test]
-    public void SeizingNeverTakesCapo()
+    public void FightingWorkersAreNotMerged()
     {
-        HeistGame game = CreateGame(8);
-        game.MergeCapo();
+        HeistGame game = CreateGame(12);
+        game.AttackOwner();
 
-        Assert.That(game.SeizeStage(), Is.EqualTo(HeistFailure.None));
-        Assert.That(game.Capos.Count, Is.EqualTo(1));
-        Assert.That(game.Ants.Count, Is.EqualTo(2));
+        Assert.That(game.MergeCapo(), Is.EqualTo(HeistFailure.NotEnoughAnts));
+        Assert.That(game.Ants.Count, Is.EqualTo(12));
     }
 
     [Test]

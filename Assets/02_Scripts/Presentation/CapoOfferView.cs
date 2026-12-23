@@ -8,17 +8,17 @@ public class CapoOfferView : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private Button _button;
     [SerializeField] private OfferButtonView _offer; // 스스로 다시 켜야 하므로 이 아래만 끄고 켠다
-    [SerializeField] private TurfOfferView _turfOffer;
+    [SerializeField] private OwnerMeetView _meet;
     [SerializeField] private HideoutTipView _tip;
 
     private HeistGame _game;
     private string _tipText;
 
-    // 구역 단추 둘이 다 떠 있으면 셋째 큰 단추가 되지 않게 물러난다.
+    // 주인의 창이 열려 있으면 셋째 큰 단추가 되지 않게 물러난다.
     private bool CanMerge => !_game.IsFinished
         && _game.Capos.Count < _game.Capos.Limit
         && _game.Capos.MissingCount == 0
-        && !_turfOffer.IsFull;
+        && !_meet.IsOpen;
 
     private void OnEnable()
     {
@@ -47,7 +47,7 @@ public class CapoOfferView : MonoBehaviour
 
     private void Refresh()
     {
-        _offer.Follow(CanMerge, _turfOffer.IsQuiet);
+        _offer.Follow(CanMerge, _meet.IsStealing);
         ShowTip();
     }
 

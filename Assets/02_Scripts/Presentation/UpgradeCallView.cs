@@ -1,17 +1,14 @@
 using UnityEngine;
 
-// 돈이 모여 넓힐 수 있게 된 구역의 단추나 구멍 가운데 하나를 가리켜 누르게 이끈다.
+// 줄이 막혔는데 구멍을 넓힐 수 있으면 구멍을 가리켜 누르게 이끈다.
 public class UpgradeCallView : MonoBehaviour
 {
-    private const string ZoneText = "구역을 넓혀라!";
     private const string HoleText = "구멍을 넓혀라!";
     private const float JamSeconds = 1.5f; // 잠깐 겹친 줄에는 부르지 않는다
     private const float JamQueueRatio = 0.2f;
-    private const float ButtonRadiusRatio = 0.6f; // 고리가 단추 밖으로 나와 보이는 크기다
 
     [SerializeField] private ZoneView _zone;
     [SerializeField] private HoleView _hole;
-    [SerializeField] private CallView _zoneCall;
     [SerializeField] private CallView _holeCall;
 
     private HeistGame _game;
@@ -27,27 +24,12 @@ public class UpgradeCallView : MonoBehaviour
         _jamSeconds = 0f;
     }
 
-    // 장물을 훔치라고 부르는 동안에는 물러난다. 한 번에 하나만 가리키고, 구역이 구멍보다 먼저다.
+    // 장물을 훔치라고 부르는 동안에는 물러난다.
     public void Follow(bool isStealing, float deltaSeconds)
     {
         _jamSeconds = IsJammed ? _jamSeconds + deltaSeconds : Mathf.Max(0f, _jamSeconds - deltaSeconds);
         _jamSeconds = Mathf.Min(_jamSeconds, JamSeconds * 2f);
-        bool isZoneCalled = FollowZone(isStealing);
-        FollowHole(isStealing || isZoneCalled);
-    }
-
-    private bool FollowZone(bool isQuiet)
-    {
-        if (isQuiet || _zone.ExpandButtonArea is not Rect area)
-        {
-            _zoneCall.Hide();
-            return false;
-        }
-
-        bool isFirst = _game.StageIndex == 0;
-        _zoneCall.Show(area.center, area.size * ButtonRadiusRatio, isFirst ? ZoneText : null, isFirst);
-
-        return true;
+        FollowHole(isStealing);
     }
 
     private void FollowHole(bool isQuiet)

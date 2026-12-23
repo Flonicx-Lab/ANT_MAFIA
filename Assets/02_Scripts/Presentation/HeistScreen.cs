@@ -107,9 +107,9 @@ public class HeistScreen : MonoBehaviour
         _aura.Follow(_lootViews, Time.deltaTime);
         _stealCall.Follow(_lootViews);
         LootBiteView beatLoot = _game.BeatLoot == null ? null : FindView(_game.BeatLoot);
-        bool isStealing = _stealCall.Target != null || beatLoot != null;
-        _zone.SetQuiet(isStealing);
-        _upgradeCall.Follow(isStealing, Time.deltaTime);
+        LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
+        _zone.KeepPressable(pressable);
+        _upgradeCall.Follow(pressable != null, Time.deltaTime);
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(Ants, _helpers);
         _hideout.Follow(Time.deltaTime);
@@ -389,17 +389,12 @@ public class HeistScreen : MonoBehaviour
 
             HeistAntView view = Instantiate(_antPrefabs[(int)ant.Kind], transform);
             view.Begin(ant, _crumbs, _traffic);
+            view.Fight = _zone.Fight;
             _traffic.Add(view);
         }
 
         for (HeistAntView lost = _traffic.TakeLost(); lost != null; lost = _traffic.TakeLost())
         {
-            if (lost.Ant.Leader == null)
-            {
-                _zone.Fight.Join(lost);
-                continue;
-            }
-
             _capoMerge.Join(lost, _traffic.FindView(lost.Ant.Leader));
         }
 

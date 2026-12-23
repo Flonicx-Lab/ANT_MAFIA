@@ -2,30 +2,32 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 잃은 개미들이 주인 벌레에게 달려들어 먼지 속에서 싸우고, 달아나는 주인에게 매달려 함께 화면 밖으로 간다.
+// 총공격에 나선 개미들이 주인을 에워싸고 먼지 속에서 싸우는 모습을 맡는다.
 public class TurfFightView : MonoBehaviour
 {
-    private const float ChargeSeconds = 0.8f;
-    private const float FightSeconds = 1.3f;
+    private const float ChargeSeconds = 1.1f;
     private const float FadeSeconds = 0.35f;
-    private const float RingWidth = 0.95f;
-    private const float RingHeight = 0.3f;
     private const float PuffSeconds = 0.32f;
     private const float PuffRatio = 0.28f;
+    private const float ThinnestDust = 0.45f; // 싸우는 개미와 주인이 보이게 먼지가 옅어지는 때다
+    private const float DustCycleSeconds = 1.6f;
     private const float DustHeight = 1.5f; // 키가 이만큼인 주인을 다 덮는 크기로 먼지를 놓았다
-    private const int LeapCount = 2;
-    private const float ClingSwing = 14f;
-    private const float ClingSwingSpeed = 19f;
-    private const float ClingSpread = 0.618f;
-    private const int FighterOrder = 1750;
+    private const float LeapSeconds = 0.8f;
+    private const float NearRing = 0.4f; // 주인의 폭에 곱한다
+    private const float FarRing = 0.8f;
+    private const float RingFlatness = 0.3f;
+    private const float RightRingRatio = 0.4f; // 오른쪽은 상자가 막아 바짝 붙는다
+    private const float RingStep = 0.618f;
+    private const float LungeRatio = 0.35f;
+    private const float LungeSpeed = 7f;
     private const int DustOrder = 1800;
 
     [SerializeField] private SpriteRenderer[] _dusts; // 주인을 덮는 먼지구름이다
 
-    private readonly List<ExtraAnt> _fighters = new();
-    private readonly List<Vector2> _starts = new(); // 싸울 개미가 달려들기 시작한 자리다
+    private readonly Dictionary<HeistAntView, (int Index, Vector2 Start)> _fighters = new();
     private Vector3[] _dustScales;
-    private OwnerView _clungOwner; // 개미가 매달린 채 달아나는 주인이다
+    private OwnerView _owner;
+    private float _age;
 
     private void Awake()
     {
@@ -33,83 +35,73 @@ public class TurfFightView : MonoBehaviour
         ShowDust(0f);
     }
 
-    private void LateUpdate()
-    {
-        for (int i = 0; _clungOwner != null && i < _fighters.Count; i++)
-        {
-            float swing = Mathf.Sin((Time.time * ClingSwingSpeed) + i) * ClingSwing;
-            _fighters[i].ClingTo(_clungOwner.FindClingPoint(FindClingRatio(i)), FindClingDegrees(i) + swing);
-        }
-    }
-
     // 판을 새로 열 때 싸우다 만 모습을 치운다.
     public void Clear()
     {
-        RemoveFighters();
+        StopAllCoroutines();
+        _fighters.Clear();
         ShowDust(0f);
     }
 
-    // 물고 있던 짐은 엔진이 이미 바닥 돈으로 바꿨다.
-    public void Join(HeistAntView ant)
+    // 싸우는 개미 한 마리를 움직이고 이번 프레임에 설 자리를 돌려준다.
+    public Vector2 Follow(HeistAntView ant, AntGlide glide, AntBodyView body)
     {
-        ant.LeaveCrew();
-        ExtraAnt fighter = new(ant.gameObject);
-        fighter.SetOrder(FighterOrder);
-        _fighters.Add(fighter);
-        _starts.Add(fighter.Position);
+        Vector2 point = FindPoint(ant);
+        glide.Face((_age < ChargeSeconds ? point.x : _owner.Position.x) - ant.Foot.x);
+        body.Walk();
+
+        return point;
     }
 
-    // 잃은 개미는 몇 프레임 늦게 들어올 수 있어, 들어온 만큼만 달려들게 한다.
-    public IEnumerator FightRoutine(OwnerView owner, float exitX)
+    // 엔진의 싸움이 끝날 때까지 이어진다. 이겼는지는 부른 쪽이 본다.
+    public IEnumerator FightRoutine(OwnerView owner, TurfWar war)
     {
+        _owner = owner;
+        _age = 0f;
         transform.position = owner.Position;
         transform.localScale = Vector3.one * (owner.Height / DustHeight);
 
-        for (float elapsed = 0f; elapsed < ChargeSeconds; elapsed += Time.deltaTime)
+        while (war.IsFighting)
         {
-            float progress = elapsed / ChargeSeconds;
+            float fought = _age - ChargeSeconds;
 
-            for (int i = 0; i < _fighters.Count; i++)
+            if (fought > 0f)
             {
-                _fighters[i].WalkTo(Vector2.Lerp(_starts[i], FindRingPoint(owner.Position, i), progress * progress));
+                float cycle = Mathf.Abs(Mathf.Cos(fought / DustCycleSeconds * Mathf.PI));
+                ShowDust(Mathf.Clamp01(fought / PuffSeconds) * Mathf.Lerp(ThinnestDust, 1f, cycle));
+                owner.Shake(Mathf.Sin(fought / LeapSeconds * Mathf.PI));
             }
 
             yield return null;
+            _age += Time.deltaTime;
         }
 
-        for (float elapsed = 0f; elapsed < FightSeconds; elapsed += Time.deltaTime)
-        {
-            ShowDust(Mathf.Clamp01(elapsed / PuffSeconds));
-            owner.Shake(CalculateLeap(elapsed));
-            // 먼지가 짙어진 뒤에 달라붙어, 주인이 튀어나올 때 함께 딸려 나온다.
-            _clungOwner = elapsed >= PuffSeconds ? owner : null;
-            yield return null;
-        }
-
+        _fighters.Clear();
         StartCoroutine(FadeRoutine());
-
-        yield return owner.FleeRoutine(exitX);
-
-        RemoveFighters();
     }
 
-    // 먼지가 덮인 뒤 좌우로 번갈아 기울며 솟는다.
-    private static float CalculateLeap(float elapsed)
+    // 처음 물은 자리에서 달려든다.
+    private Vector2 FindPoint(HeistAntView ant)
     {
-        float progress = Mathf.Clamp01((elapsed - PuffSeconds) / (FightSeconds - PuffSeconds));
+        if (!_fighters.TryGetValue(ant, out (int Index, Vector2 Start) fighter))
+        {
+            fighter = (_fighters.Count, ant.Foot);
+            _fighters.Add(ant, fighter);
+        }
 
-        return Mathf.Sin(progress * Mathf.PI * LeapCount);
+        Vector2 ring = FindRingPoint(fighter.Index);
+
+        if (_age < ChargeSeconds)
+        {
+            float progress = _age / ChargeSeconds;
+
+            return Vector2.Lerp(fighter.Start, ring, progress * progress);
+        }
+
+        float lunge = Mathf.Max(0f, Mathf.Sin(((_age - ChargeSeconds) * LungeSpeed) + fighter.Index));
+
+        return Vector2.Lerp(ring, _owner.Position, lunge * LungeRatio);
     }
-
-    // 몸 가운데에 고르게 흩어져 매달린다.
-    private static Vector2 FindClingRatio(int index)
-    {
-        return new Vector2(
-            Mathf.Lerp(0.22f, 0.72f, Mathf.Repeat(index * ClingSpread, 1f)),
-            Mathf.Lerp(0.12f, 0.68f, Mathf.Repeat((index * ClingSpread * ClingSpread) + 0.3f, 1f)));
-    }
-
-    private static float FindClingDegrees(int index) => index % 2 == 0 ? 55f : -40f;
 
     private IEnumerator FadeRoutine()
     {
@@ -122,19 +114,15 @@ public class TurfFightView : MonoBehaviour
         ShowDust(0f);
     }
 
-    private void RemoveFighters()
+    // 이웃한 번호가 서로 먼 쪽에 서서 어느 한쪽에 몰리지 않는다.
+    private Vector2 FindRingPoint(int index)
     {
-        _clungOwner = null;
-        _fighters.ForEach(fighter => fighter.Remove());
-        _fighters.Clear();
-        _starts.Clear();
-    }
+        float angle = Mathf.PI * 2f * Mathf.Repeat(index * RingStep, 1f);
+        float radius = _owner.Width * Mathf.Lerp(NearRing, FarRing, Mathf.Repeat(index * RingStep * RingStep, 1f));
+        float side = Mathf.Cos(angle);
+        side *= side > 0f ? RightRingRatio : 1f;
 
-    private Vector2 FindRingPoint(Vector2 center, int index)
-    {
-        float angle = Mathf.PI * 2f * index / _fighters.Count;
-
-        return center + new Vector2(Mathf.Cos(angle) * RingWidth, Mathf.Sin(angle) * RingHeight);
+        return _owner.Position + (new Vector2(side, Mathf.Sin(angle) * RingFlatness) * radius);
     }
 
     private void ShowDust(float strength)
