@@ -47,7 +47,7 @@ public class TributeRunnerView : MonoBehaviour
                 _runners[i] = Spawn(start);
             }
 
-            _runners[i]?.WalkTo(Vector2.Lerp(start, _hole.FindQueuePoint(0), progress));
+            _runners[i]?.WalkTo(Vector2.Lerp(start, _hole.HeadPoint, progress));
         }
     }
 

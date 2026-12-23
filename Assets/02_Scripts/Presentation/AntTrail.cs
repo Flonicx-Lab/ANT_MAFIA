@@ -72,16 +72,15 @@ public class AntTrail
         path.Add(_fork + side);
     }
 
-    public void AddInbound(List<Vector2> path, Vector2 from, int lane)
+    // 설 자리가 갈림목보다 바깥이면 갈림목까지 들어갔다 되돌아 나오게 되므로 곧장 간다.
+    public void AddInbound(List<Vector2> path, Vector2 from, Vector2 goal, int lane)
     {
-        if (!IsOnTheWay(_start, from))
-        {
-            return;
-        }
+        bool isForkCloser = Vector2.Distance(_fork, _start) <= Vector2.Distance(goal, _start);
 
-        Vector2 side = FindSide(_start - _fork, lane);
-        path.Add(_fork + side);
-        path.Add(_start + side);
+        if (!isForkCloser && IsOnTheWay(goal, from))
+        {
+            path.Add(_fork + FindSide(_start - _fork, lane));
+        }
     }
 
     // 겹친 두 몸은 덜 겹친 축으로 민다. 나란하면 옆으로 비키고, 앞뒤로 붙으면 간격이 벌어진다.

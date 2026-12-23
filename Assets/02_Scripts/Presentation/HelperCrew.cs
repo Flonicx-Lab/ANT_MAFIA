@@ -11,6 +11,7 @@ public class HelperCrew : MonoBehaviour
     [SerializeField] private HoneyPotAntView _honeyPotPrefab;
     [SerializeField] private HoleView _hole;
     [SerializeField] private CoinFieldView _coins;
+    [SerializeField] private IncomeLineView _income;
 
     private readonly List<CollectorAntView> _collectors = new();
     private readonly List<HoneyPotAntView> _honeyPots = new();
@@ -85,7 +86,7 @@ public class HelperCrew : MonoBehaviour
         while (_collectors.Count < _game.Levels.GetCount(HeistPurchase.Collector))
         {
             CollectorAntView collector = Instantiate(_collectorPrefab, transform);
-            collector.Begin(_coins, _collectors.Count);
+            collector.Begin(_coins, _income, _collectors.Count);
             _collectors.Add(collector);
 
             if (isEmerging)

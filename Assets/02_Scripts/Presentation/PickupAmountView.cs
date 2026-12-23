@@ -5,7 +5,6 @@ using UnityEngine;
 // 주운 자리 위에 주운 금액을 띄운다.
 public class PickupAmountView : MonoBehaviour
 {
-    private const decimal CentsPerDollar = 100m;
     private const float LifeSeconds = 0.6f;
     private const float JoinSeconds = 0.25f;
     private const float FadeSeconds = 0.2f;
@@ -16,7 +15,6 @@ public class PickupAmountView : MonoBehaviour
     private const float LabelWidth = 2f; // 다섯 자리 금액의 폭이다
     private const float LabelHeight = 0.42f;
     private const float PlateGap = 0.08f;
-    private const decimal WholeDollarAmount = 100m; // 이 금액부터 센트를 적지 않는다
 
     [SerializeField] private TMP_Text[] _labels; // 돌아가며 쓴다
     [SerializeField] private Camera _camera;
@@ -64,8 +62,7 @@ public class PickupAmountView : MonoBehaviour
         // 보유 돈의 표시처럼 센트 아래를 버린다.
         _latestAmount += amount;
         _sizes[_latest] = Mathf.Max(_sizes[_latest], size);
-        decimal unit = _latestAmount >= WholeDollarAmount ? 1m : CentsPerDollar;
-        _labels[_latest].text = $"+${Math.Floor(_latestAmount * unit) / unit:#,##0.##}";
+        _labels[_latest].text = $"+{new Money(_latestAmount).ToOwnedText()}";
         float halfWidth = _labels[_latest].preferredWidth * 0.5f * _sizes[_latest];
         float leftmost = transform.TransformPoint(_leftEdgeLocal).x + (halfWidth * transform.lossyScale.x);
         _origins[_latest].x = Mathf.Max(_origins[_latest].x, leftmost);

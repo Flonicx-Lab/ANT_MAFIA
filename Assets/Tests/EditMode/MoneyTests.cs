@@ -35,6 +35,8 @@ public class MoneyTests
 
     [TestCase("99.994", "$100")]
     [TestCase("12.341", "$12.35")]
+    [TestCase("1.2", "$1.20")]
+    [TestCase("12", "$12")]
     [TestCase("100.01", "$101")]
     [TestCase("8000", "$8,000")]
     public void 내야_하는_돈은_올려_적는다(string amount, string expected)
@@ -44,6 +46,8 @@ public class MoneyTests
 
     [TestCase("99.999", "$99.99")]
     [TestCase("12.349", "$12.34")]
+    [TestCase("1.2", "$1.20")]
+    [TestCase("12", "$12")]
     [TestCase("100.99", "$100")]
     [TestCase("7999.99", "$7,999")]
     public void 가진_돈은_버려_적는다(string amount, string expected)

@@ -31,7 +31,7 @@ public readonly struct Money
             ? Math.Ceiling(Amount)
             : Math.Ceiling(Amount * CentsPerDollar) / CentsPerDollar;
 
-        return $"${shown:#,##0.##}";
+        return ToText(shown);
     }
 
     // 가진 돈이다. 모자란 돈이 넉넉해 보이지 않게 버린다.
@@ -41,6 +41,12 @@ public readonly struct Money
             ? Math.Floor(Amount)
             : Math.Floor(Amount * CentsPerDollar) / CentsPerDollar;
 
-        return $"${shown:#,##0.##}";
+        return ToText(shown);
+    }
+
+    // 센트가 있으면 늘 두 자리로 적어 $1.2처럼 끊겨 보이지 않게 한다.
+    private static string ToText(decimal shown)
+    {
+        return shown == decimal.Truncate(shown) ? $"${shown:#,##0}" : $"${shown:#,##0.00}";
     }
 }
