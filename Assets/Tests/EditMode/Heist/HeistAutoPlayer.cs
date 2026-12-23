@@ -43,7 +43,7 @@ public class HeistAutoPlayer
     };
 
     private readonly HeistPriceTable _prices;
-    private readonly HeistGame _game;
+    private readonly HeistManager _heist;
     private readonly HeistPlayStyle _style;
     private readonly List<(int StageIndex, string Bottleneck)> _moments = new();
     private readonly List<(int Moment, string Choice, decimal Cost)> _purchases = new();
@@ -77,18 +77,18 @@ public class HeistAutoPlayer
     public IReadOnlyList<Henchman> HireOrder { get; set; } = CheapestOrder;
 
     // 지금 손에 있는 돈이다.
-    public decimal HeldMoney => _game.Balance.Amount;
+    public decimal HeldMoney => _heist.Money.Balance.Amount;
 
     // 달 부하를 산 순간이다.
     public IReadOnlyList<(int Moment, Henchman Henchman)> Hires => _hires;
 
     // 사기 전에 부른다. 그 순간의 판을 떠 두는 데 쓴다.
-    public event Action<HeistGame> Shopping;
+    public event Action<HeistManager> Shopping;
 
-    public HeistAutoPlayer(HeistPriceTable prices, HeistGame game, HeistPlayStyle style)
+    public HeistAutoPlayer(HeistPriceTable prices, HeistManager heist, HeistPlayStyle style)
     {
         _prices = prices;
-        _game = game;
+        _heist = heist;
         _style = style;
     }
 
@@ -101,23 +101,23 @@ public class HeistAutoPlayer
             HireStaff();
             UseSideLoots();
             PlaceByHand();
-            _game.Advance(StepSeconds);
+            _heist.Advance(StepSeconds);
 
-            if (_game.IsFinished)
+            if (_heist.IsFinished)
             {
                 return step * StepSeconds;
             }
 
-            decimal held = _game.Balance.Amount;
-            _game.CollectByCollector(_game.CollectorAllowance);
+            decimal held = _heist.Money.Balance.Amount;
+            _heist.Money.CollectByCollector(_heist.Money.CollectorAllowance);
             CollectByHand();
             CollectByRoach();
-            _game.EmptySafe();
-            _earned += _game.Balance.Amount - held;
+            _heist.Money.EmptySafe();
+            _earned += _heist.Money.Balance.Amount - held;
             _earnings.Add(_earned);
             LiftByHand();
-            _moments.Add((_game.StageIndex, FindBottleneck()));
-            Shopping?.Invoke(_game);
+            _moments.Add((_heist.Zone.StageIndex, FindBottleneck()));
+            Shopping?.Invoke(_heist);
             Shop();
             MeasureDullness();
         }
@@ -137,27 +137,27 @@ public class HeistAutoPlayer
     // 아무것도 사지 않고 손으로 놓고 줍기만 하며, 그동안 손에 들어온 돈을 돌려준다.
     public decimal Work(double seconds)
     {
-        decimal start = _game.Balance.Amount;
+        decimal start = _heist.Money.Balance.Amount;
         decimal spent = 0m;
 
-        for (int step = 0; step * StepSeconds < seconds && !_game.IsFinished; step++)
+        for (int step = 0; step * StepSeconds < seconds && !_heist.IsFinished; step++)
         {
             PickCard();
-            decimal before = _game.Balance.Amount;
+            decimal before = _heist.Money.Balance.Amount;
             PlaceByHand();
-            _game.Advance(StepSeconds); // 심부름꾼도 여기서 돈을 내고 놓는다
-            spent += before - _game.Balance.Amount;
-            _game.CollectByCollector(_game.CollectorAllowance);
+            _heist.Advance(StepSeconds); // 심부름꾼도 여기서 돈을 내고 놓는다
+            spent += before - _heist.Money.Balance.Amount;
+            _heist.Money.CollectByCollector(_heist.Money.CollectorAllowance);
             CollectByHand();
         }
 
-        return _game.Balance.Amount - start + spent;
+        return _heist.Money.Balance.Amount - start + spent;
     }
 
     // 진화, 시너지 짝, 아무 카드 순으로 고른다.
     private void PickCard()
     {
-        CardDeck deck = _game.Cards.Deck;
+        CardDeck deck = _heist.Card.Deck;
 
         while (deck.IsChoosing)
         {
@@ -169,7 +169,7 @@ public class HeistAutoPlayer
     // 밑장 빼기를 샀고 진화도 짝도 없으면 한 번 다시 뽑는다.
     private void RerollCard(CardDeck deck)
     {
-        bool canReroll = !deck.IsRerollUsed && _game.Market.GetCount(ShopItem.BottomDeal) > 0;
+        bool canReroll = !deck.IsRerollUsed && _heist.Shop.Market.GetCount(ShopItem.BottomDeal) > 0;
 
         if (canReroll && deck.Offer.All(kind => RankCard(kind) > 1))
         {
@@ -191,7 +191,7 @@ public class HeistAutoPlayer
 
         CardKind pair = (int)kind < 6 ? kind + 6 : kind - 6;
 
-        return _game.Cards.Loadout.Has(pair) ? 1 : 2;
+        return _heist.Card.Loadout.Has(pair) ? 1 : 2;
     }
 
     private void HireStaff()
@@ -201,12 +201,12 @@ public class HeistAutoPlayer
             return;
         }
 
-        _game.Buy(HeistPurchase.Boss);
-        _game.Buy(HeistPurchase.Errand);
+        _heist.Shop.Buy(HeistPurchase.Boss);
+        _heist.Shop.Buy(HeistPurchase.Errand);
 
-        if (_game.UnlockedLoot >= LootKind.Watermelon)
+        if (_heist.Loot.UnlockedLoot >= LootKind.Watermelon)
         {
-            _game.SelectErrandLoot(LootKind.Watermelon);
+            _heist.Loot.SelectErrandLoot(LootKind.Watermelon);
         }
     }
 
@@ -219,25 +219,26 @@ public class HeistAutoPlayer
 
         foreach (LootKind kind in SideLoot.Kinds)
         {
-            _ = _game.IsLootOpen(kind) ? _game.PlaceLoot(kind) : _game.OpenSideLoot(kind);
+            _ = _heist.Loot.IsLootOpen(kind) ? _heist.Loot.PlaceLoot(kind) : _heist.Loot.OpenSideLoot(kind);
         }
     }
 
     private void PlaceByHand()
     {
-        int spots = _game.Loots.Where(loot => loot.CanBeBitten).Sum(loot => _prices.Loots[(int)loot.Kind].BiteSpots);
+        int spots = _heist.Loot.Loots.Where(loot => loot.CanBeBitten)
+            .Sum(loot => _prices.Loots[(int)loot.Kind].BiteSpots);
 
         bool hasEnoughSpots = _style != HeistPlayStyle.KeepsFilling
-            && spots > 0 && spots >= _game.Ants.Count * 0.9;
+            && spots > 0 && spots >= _heist.Ant.Ants.Count * 0.9;
 
-        if (_game.FreeCells <= 0 || hasEnoughSpots)
+        if (_heist.Loot.FreeCells <= 0 || hasEnoughSpots)
         {
             return;
         }
 
-        for (int i = Math.Min((int)_game.UnlockedLoot, (int)LootKind.Car); i >= 0; i--)
+        for (int i = Math.Min((int)_heist.Loot.UnlockedLoot, (int)LootKind.Car); i >= 0; i--)
         {
-            if (_game.PlaceLoot((LootKind)i) == HeistFailure.None)
+            if (_heist.Loot.PlaceLoot((LootKind)i) == HeistFailure.None)
             {
                 return;
             }
@@ -246,19 +247,19 @@ public class HeistAutoPlayer
 
     private void CollectByHand()
     {
-        decimal perSecond = (7.2m * _game.ReferenceAmount) + (_game.GroundMoney.Amount * 0.03m);
+        decimal perSecond = (7.2m * _heist.Money.ReferenceAmount) + (_heist.Money.GroundMoney.Amount * 0.03m);
 
-        _game.Collect(perSecond * (decimal)StepSeconds);
+        _heist.Money.Collect(perSecond * (decimal)StepSeconds);
     }
 
     // 화면의 바퀴벌레처럼 한 번 달릴 때 누운 돈을 다 쓸어 온다.
     private void CollectByRoach()
     {
-        int runCount = _game.Henchmen.FindJob(Henchman.Roach)?.StrikeCount ?? 0;
+        int runCount = _heist.Shop.Henchmen.FindJob(Henchman.Roach)?.StrikeCount ?? 0;
 
         if (runCount > _roachRunCount)
         {
-            _game.Collect(_game.GroundMoney.Amount);
+            _heist.Money.Collect(_heist.Money.GroundMoney.Amount);
         }
 
         _roachRunCount = runCount;
@@ -266,7 +267,7 @@ public class HeistAutoPlayer
 
     private void LiftByHand()
     {
-        foreach (Loot loot in _game.Loots.ToList())
+        foreach (Loot loot in _heist.Loot.Loots.ToList())
         {
             if (loot.LiftableSeconds < HandLiftDelaySeconds)
             {
@@ -275,11 +276,11 @@ public class HeistAutoPlayer
 
             if (loot.Kind == LootKind.Moon)
             {
-                _game.LiftMoon();
+                _heist.Lift.LiftMoon();
             }
             else if (!loot.IsMarked)
             {
-                _game.Steal(loot);
+                _heist.Lift.Steal(loot);
             }
         }
     }
@@ -289,9 +290,9 @@ public class HeistAutoPlayer
         decimal? goal = FindGoal(out bool isStageGoal);
 
         bool attacks = NeverPaysOwner || _style == HeistPlayStyle.Attacks;
-        bool canWin = attacks && isStageGoal && _game.War.Odds == FightOdds.Winning;
+        bool canWin = attacks && isStageGoal && _heist.Zone.War.Odds == FightOdds.Winning;
 
-        if (canWin && _game.AttackOwner() == HeistFailure.None)
+        if (canWin && _heist.Zone.AttackOwner() == HeistFailure.None)
         {
             return;
         }
@@ -301,10 +302,10 @@ public class HeistAutoPlayer
             goal = null;
         }
 
-        if (goal.HasValue && _game.Balance.Amount >= goal.Value)
+        if (goal.HasValue && _heist.Money.Balance.Amount >= goal.Value)
         {
-            _openings.Add((_moments.Count, isStageGoal ? null : _game.UnlockedLoot + 1, goal.Value));
-            _ = isStageGoal ? _game.ExpandStage() : _game.UnlockNextLoot();
+            _openings.Add((_moments.Count, isStageGoal ? null : _heist.Loot.UnlockedLoot + 1, goal.Value));
+            _ = isStageGoal ? _heist.Zone.ExpandStage() : _heist.Loot.UnlockNextLoot();
             return;
         }
 
@@ -316,18 +317,18 @@ public class HeistAutoPlayer
         string bottleneck = FindBottleneck();
 
         HeistWish? wish = Choose(bottleneck);
-        bool isSaving = goal.HasValue && _game.Balance.Amount > goal.Value * 0.6m;
+        bool isSaving = goal.HasValue && _heist.Money.Balance.Amount > goal.Value * 0.6m;
 
         if (wish == null || isSaving)
         {
             return;
         }
 
-        int lootIndex = Math.Min((int)_game.UnlockedLoot, (int)LootKind.Car);
-        bool isMoonJammed = _game.Loots.Any(loot => loot.Kind == LootKind.Moon && loot.IsJammed);
+        int lootIndex = Math.Min((int)_heist.Loot.UnlockedLoot, (int)LootKind.Car);
+        bool isMoonJammed = _heist.Loot.Loots.Any(loot => loot.Kind == LootKind.Moon && loot.IsJammed);
         decimal reserve = bottleneck == "자리" || isMoonJammed ? 0m : _prices.Loots[lootIndex].PlaceCost * 0.5m;
 
-        if (_game.Balance.Amount >= GetCost(wish.Value) + reserve)
+        if (_heist.Money.Balance.Amount >= GetCost(wish.Value) + reserve)
         {
             _purchases.Add((_moments.Count, Name(wish.Value), GetCost(wish.Value)));
             Buy(wish.Value);
@@ -338,14 +339,14 @@ public class HeistAutoPlayer
     private bool SavesForHenchman()
     {
         Henchman[] offers = HireOrder
-            .Where(henchman => _game.Henchmen.CheckHire(henchman) == HeistFailure.None).ToArray();
+            .Where(henchman => _heist.Shop.Henchmen.CheckHire(henchman) == HeistFailure.None).ToArray();
 
         if (offers.Length == 0)
         {
             return false;
         }
 
-        if (_game.Hire(offers[0]) == HeistFailure.None)
+        if (_heist.Shop.Hire(offers[0]) == HeistFailure.None)
         {
             _hires.Add((_moments.Count, offers[0]));
         }
@@ -356,9 +357,9 @@ public class HeistAutoPlayer
     // 구매, 카드, 구역과 장물 열기, 주인과의 싸움을 벌어지는 일로 친다.
     private void MeasureDullness()
     {
-        var happening = (_game.StageIndex, _game.UnlockedLoot, _game.Cards.Deck.PickCount,
+        var happening = (_heist.Zone.StageIndex, _heist.Loot.UnlockedLoot, _heist.Card.Deck.PickCount,
             _purchases.Count + _hires.Count);
-        bool isBusy = happening != _lastHappening || _game.War.IsFighting || CanAffordAnything();
+        bool isBusy = happening != _lastHappening || _heist.Zone.War.IsFighting || CanAffordAnything();
         _lastHappening = happening;
         _dullSeconds = isBusy ? 0d : _dullSeconds + StepSeconds;
 
@@ -371,33 +372,33 @@ public class HeistAutoPlayer
 
     private bool CanAffordAnything()
     {
-        return s_everything.Any(wish => IsOffered(wish) && _game.Balance.Amount >= GetCost(wish));
+        return s_everything.Any(wish => IsOffered(wish) && _heist.Money.Balance.Amount >= GetCost(wish));
     }
 
     private decimal? FindGoal(out bool isStageGoal)
     {
-        isStageGoal = (int)_game.UnlockedLoot == _game.StageIndex;
+        isStageGoal = (int)_heist.Loot.UnlockedLoot == _heist.Zone.StageIndex;
 
-        if (_game.UnlockedLoot == LootKind.Moon)
+        if (_heist.Loot.UnlockedLoot == LootKind.Moon)
         {
             return null;
         }
 
         return isStageGoal
-            ? _prices.Stages[_game.StageIndex + 1].ExpandCost
-            : _prices.Loots[(int)_game.UnlockedLoot + 1].OpenCost;
+            ? _prices.Stages[_heist.Zone.StageIndex + 1].ExpandCost
+            : _prices.Loots[(int)_heist.Loot.UnlockedLoot + 1].OpenCost;
     }
 
     private string FindBottleneck()
     {
-        int count = _game.Ants.Count;
+        int count = _heist.Ant.Ants.Count;
 
-        if (_game.Loots.Any(loot => loot.IsJammed))
+        if (_heist.Loot.Loots.Any(loot => loot.IsJammed))
         {
             return "들기";
         }
 
-        if (_game.GroundMoney.Amount > _game.ReferenceAmount * 25m)
+        if (_heist.Money.GroundMoney.Amount > _heist.Money.ReferenceAmount * 25m)
         {
             return "줍기";
         }
@@ -418,7 +419,7 @@ public class HeistAutoPlayer
         return isBiting ? "깨물기" : "걷기";
     }
 
-    private int CountAnts(AntState state) => _game.Ants.Count(ant => ant.State == state);
+    private int CountAnts(AntState state) => _heist.Ant.Ants.Count(ant => ant.State == state);
 
     private HeistWish? Choose(string bottleneck)
     {
@@ -480,17 +481,17 @@ public class HeistAutoPlayer
     {
         if (wish.Purchase.HasValue)
         {
-            return _game.Levels.CheckOffer(wish.Purchase.Value, _game.StageIndex) == HeistFailure.None;
+            return _heist.Shop.Levels.CheckOffer(wish.Purchase.Value, _heist.Zone.StageIndex) == HeistFailure.None;
         }
 
         if (!wish.Category.HasValue)
         {
-            return _game.Capos.CheckOffer() == HeistFailure.None;
+            return _heist.Shop.Capos.CheckOffer() == HeistFailure.None;
         }
 
-        ShopItem? offer = _game.Market.FindOffer(wish.Category.Value);
+        ShopItem? offer = _heist.Shop.Market.FindOffer(wish.Category.Value);
 
-        return offer.HasValue && _game.UnlockedLoot >= wish.EarliestLoot
+        return offer.HasValue && _heist.Loot.UnlockedLoot >= wish.EarliestLoot
             && (!wish.Item.HasValue || wish.Item == offer);
     }
 
@@ -498,10 +499,12 @@ public class HeistAutoPlayer
     {
         if (wish.Purchase.HasValue)
         {
-            return _game.GetCost(wish.Purchase.Value).Amount;
+            return _heist.Shop.GetCost(wish.Purchase.Value).Amount;
         }
 
-        return wish.Category.HasValue ? _game.Market.GetCost(wish.Category.Value).Amount : _game.Capos.Cost.Amount;
+        return wish.Category.HasValue
+            ? _heist.Shop.Market.GetCost(wish.Category.Value).Amount
+            : _heist.Shop.Capos.Cost.Amount;
     }
 
     private string Name(HeistWish wish)
@@ -511,17 +514,17 @@ public class HeistAutoPlayer
             return wish.Purchase.ToString();
         }
 
-        return wish.Category.HasValue ? _game.Market.FindOffer(wish.Category.Value).ToString() : "Promotion";
+        return wish.Category.HasValue ? _heist.Shop.Market.FindOffer(wish.Category.Value).ToString() : "Promotion";
     }
 
     private void Buy(HeistWish wish)
     {
         if (wish.Purchase.HasValue)
         {
-            _game.Buy(wish.Purchase.Value);
+            _heist.Shop.Buy(wish.Purchase.Value);
             return;
         }
 
-        _ = wish.Category.HasValue ? _game.BuyShopItem(wish.Category.Value) : _game.PromoteCapo();
+        _ = wish.Category.HasValue ? _heist.Shop.BuyShopItem(wish.Category.Value) : _heist.Shop.PromoteCapo();
     }
 }

@@ -86,14 +86,14 @@ public class BalanceCoreTests
 
         foreach (HeistPurchase purchase in upgrades)
         {
-            HeistGame game = OpenLastStage(CrewLevels.FindTrainee(purchase));
-            EffectMeter meter = new(game, _prices);
+            HeistManager heist = OpenLastStage(CrewLevels.FindTrainee(purchase));
+            EffectMeter meter = new(heist, _prices);
 
             for (int i = 0; i < _prices.Purchases[purchase].MaxCount; i++)
             {
                 (double now, double next) = meter.Compare(purchase);
                 Assert.That(Math.Abs(next - now), Is.GreaterThanOrEqualTo(now * FeltChange), $"{purchase} {i + 1}");
-                Assert.That(game.Buy(purchase), Is.EqualTo(HeistFailure.None));
+                Assert.That(heist.Shop.Buy(purchase), Is.EqualTo(HeistFailure.None));
             }
         }
     }
@@ -137,9 +137,9 @@ public class BalanceCoreTests
     {
         foreach (HeistPurchase purchase in s_frequentPurchases.Where(purchase => purchase != HeistPurchase.Worker))
         {
-            HeistGame game = OpenLastStage(CrewLevels.FindTrainee(purchase));
-            EffectMeter meter = new(game, _prices);
-            game.Buy(purchase);
+            HeistManager heist = OpenLastStage(CrewLevels.FindTrainee(purchase));
+            EffectMeter meter = new(heist, _prices);
+            heist.Shop.Buy(purchase);
             (double now, double next) = meter.Compare(purchase);
             double growth = Math.Max(next / now, now / next);
 
@@ -272,20 +272,20 @@ public class BalanceCoreTests
     }
 
     // 다 사도 되는 돈을 쥐고 마지막 구역에 선 판이다. 훈련을 재려면 그 개미가 먼저 있어야 한다.
-    private HeistGame OpenLastStage(HeistPurchase? hired)
+    private HeistManager OpenLastStage(HeistPurchase? hired)
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.StageIndex = StageCount - 1;
         snapshot.UnlockedLoot = LootKind.Car;
         snapshot.Balance = new Money(1000000000m);
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
         if (hired.HasValue)
         {
-            game.Buy(hired.Value);
+            heist.Shop.Buy(hired.Value);
         }
 
-        return game;
+        return heist;
     }
 
     // 그 구역까지 팔리는 것을 모두 산 개미단이다. 구역이 음수면 아무것도 사지 않았다.

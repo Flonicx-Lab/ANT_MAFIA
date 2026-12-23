@@ -51,22 +51,22 @@ public class HeistChoiceTests
     private static (HeistAutoPlayer Player, List<(int Seed, HeistSnapshot Snapshot)> Samples) Play(int seed)
     {
         HeistPriceTable prices = HeistTestPrices.Create();
-        HeistAutoPlayer player = new(prices, new HeistGame(prices, new Random(seed)), HeistPlayStyle.Bottleneck);
+        HeistAutoPlayer player = new(prices, new HeistManager(prices, new Random(seed)), HeistPlayStyle.Bottleneck);
         List<(int, HeistSnapshot)> samples = new();
         int felt = 0;
         int[] nextMoments = new int[s_complaints.Length];
 
-        player.Shopping += game =>
+        player.Shopping += heist =>
         {
-            int stage = game.StageIndex;
+            int stage = heist.Zone.StageIndex;
             int moment = player.Moments.Count;
             felt = player.Moments[moment - 1].Bottleneck == s_complaints[stage] ? felt + 1 : 0;
-            bool canSample = game.UnlockedLoot != LootKind.Moon && !game.Cards.Deck.IsChoosing;
+            bool canSample = heist.Loot.UnlockedLoot != LootKind.Moon && !heist.Card.Deck.IsChoosing;
 
             if (canSample && felt >= FeltMoments && moment >= nextMoments[stage])
             {
                 nextMoments[stage] = moment + SampleGapMoments;
-                samples.Add((seed, game.CreateSnapshot()));
+                samples.Add((seed, heist.CreateSnapshot()));
             }
         };
         player.Play(1800d);
@@ -78,8 +78,8 @@ public class HeistChoiceTests
     private static double? MeasureGain(string choice, (int Seed, HeistSnapshot Snapshot) sample)
     {
         HeistPriceTable prices = HeistTestPrices.Create();
-        HeistGame plain = HeistGame.Restore(prices, new Random(sample.Seed), sample.Snapshot);
-        HeistGame gifted = HeistGame.Restore(prices, new Random(sample.Seed), sample.Snapshot);
+        HeistManager plain = HeistManager.Restore(prices, new Random(sample.Seed), sample.Snapshot);
+        HeistManager gifted = HeistManager.Restore(prices, new Random(sample.Seed), sample.Snapshot);
 
         if (!TryGive(prices, gifted, choice))
         {
@@ -92,20 +92,20 @@ public class HeistChoiceTests
         return before > 0d ? after / before : null;
     }
 
-    private static bool TryGive(HeistPriceTable prices, HeistGame game, string choice)
+    private static bool TryGive(HeistPriceTable prices, HeistManager heist, string choice)
     {
         if (Enum.TryParse(choice, out HeistPurchase purchase))
         {
             prices.Purchases[purchase].FirstCost = 0m;
 
-            return game.Buy(purchase) == HeistFailure.None;
+            return heist.Shop.Buy(purchase) == HeistFailure.None;
         }
 
         ShopItemSpec spec = prices.ShopItems.First(item => item.Item.ToString() == choice);
         spec.FirstCost = 0m;
 
-        return game.Market.FindOffer(spec.Category) == spec.Item
-            && game.BuyShopItem(spec.Category) == HeistFailure.None;
+        return heist.Shop.Market.FindOffer(spec.Category) == spec.Item
+            && heist.Shop.BuyShopItem(spec.Category) == HeistFailure.None;
     }
 
     private IEnumerable<string> ListChoices(int stage)

@@ -16,6 +16,9 @@ if ! git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR --
     exit 0
 fi
 
+# 설계(규칙서 2.13): 층과 의존 방향을 어기면 막는다. 층이 없는 폴더에 둔 파일도 막는다.
+sh "$(dirname "$0")/check-layers" || exit 1
+
 # 3. 클래스 크기(규칙서 2.2): 500줄을 넘은 파일이 더 늘어나면 막고, 300줄을 넘으면 알린다.
 #    '// 줄 수 예외:' 표시가 있는 파일은 사용자 승인을 받은 예외라 500줄 검사에서 뺀다.
 git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR -- "$SCRIPT_DIR" | grep '\.cs$' | while IFS= read -r file; do

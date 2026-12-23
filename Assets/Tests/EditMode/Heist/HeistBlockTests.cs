@@ -95,21 +95,21 @@ public class HeistBlockTests
     {
         _prices.Loots[0].HoleBlockSeconds = 10;
         _prices.Tuning.LiftStrength = 2;
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.Loots = new[]
         {
             new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 4, IsTreasure = true }
         };
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        game.Advance(0.1);
-        game.Steal(game.Loots[0]);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        heist.Advance(0.1);
+        heist.Lift.Steal(heist.Loot.Loots[0]);
 
         for (int i = 0; i < 70; i++)
         {
-            game.Advance(0.1);
+            heist.Advance(0.1);
         }
 
-        Assert.That(game.GroundMoney.Amount, Is.EqualTo(4m));
-        Assert.That(game.IsHoleBlocked, Is.True);
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(4m));
+        Assert.That(heist.Ant.IsHoleBlocked, Is.True);
     }
 }

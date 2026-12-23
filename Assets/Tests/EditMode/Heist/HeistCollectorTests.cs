@@ -25,12 +25,12 @@ public class HeistCollectorTests
 
         for (int seed = 1; seed <= RunCount; seed++)
         {
-            HeistGame game = new(_prices, new Random(seed));
-            HeistAutoPlayer player = new(_prices, game, HeistPlayStyle.Promotes);
+            HeistManager heist = new(_prices, new Random(seed));
+            HeistAutoPlayer player = new(_prices, heist, HeistPlayStyle.Promotes);
             Queue<decimal> dropped = new();
             player.Shopping += shopped =>
             {
-                decimal total = shopped.DroppedAmount;
+                decimal total = shopped.Money.DroppedAmount;
                 dropped.Enqueue(total);
 
                 if (dropped.Count <= WindowMoments)
@@ -40,9 +40,9 @@ public class HeistCollectorTests
 
                 double income = (double)(total - dropped.Dequeue()) * 10d / WindowMoments;
 
-                if (income > 0d && shopped.Levels.GetCount(HeistPurchase.Collector) > 0)
+                if (income > 0d && shopped.Shop.Levels.GetCount(HeistPurchase.Collector) > 0)
                 {
-                    ratios[shopped.StageIndex].Add((double)shopped.CollectRate / income);
+                    ratios[shopped.Zone.StageIndex].Add((double)shopped.Money.CollectRate / income);
                 }
             };
             player.Play(1800d);
@@ -115,19 +115,19 @@ public class HeistCollectorTests
     [Test]
     public void StaffWorksFromFirstStage()
     {
-        HeistGame game = new(_prices, new Random(1));
-        HeistSnapshot snapshot = game.CreateSnapshot();
+        HeistManager heist = new(_prices, new Random(1));
+        HeistSnapshot snapshot = heist.CreateSnapshot();
         snapshot.Balance = new Money(46000m);
         snapshot.Loots = Array.Empty<HeistLootSnapshot>();
-        game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        double strength = game.Stats.CalculateLiftStrength(game.Ants[0]);
+        heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        double strength = heist.Ant.Stats.CalculateLiftStrength(heist.Ant.Ants[0]);
 
-        Assert.That(game.Buy(HeistPurchase.Errand), Is.EqualTo(HeistFailure.None));
-        Assert.That(game.Buy(HeistPurchase.Boss), Is.EqualTo(HeistFailure.None));
-        game.Advance(0.1);
-        game.Advance(0.1);
+        Assert.That(heist.Shop.Buy(HeistPurchase.Errand), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Shop.Buy(HeistPurchase.Boss), Is.EqualTo(HeistFailure.None));
+        heist.Advance(0.1);
+        heist.Advance(0.1);
 
-        Assert.That(game.ErrandPlacedCount, Is.EqualTo(1));
-        Assert.That(game.Stats.CalculateLiftStrength(game.Ants[0]), Is.GreaterThan(strength));
+        Assert.That(heist.Loot.ErrandPlacedCount, Is.EqualTo(1));
+        Assert.That(heist.Ant.Stats.CalculateLiftStrength(heist.Ant.Ants[0]), Is.GreaterThan(strength));
     }
 }

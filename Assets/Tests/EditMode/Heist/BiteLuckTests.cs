@@ -16,25 +16,25 @@ public class BiteLuckTests
     [Test]
     public void 급소를_물면_큰_덩어리로_표시한다()
     {
-        HeistGame game = Open(LootKind.Watermelon, false, 20);
+        HeistManager heist = Open(LootKind.Watermelon, false, 20);
 
-        Assert.That(CollectLuck(game), Is.EquivalentTo(new[] { BiteLuck.Big }));
+        Assert.That(CollectLuck(heist), Is.EquivalentTo(new[] { BiteLuck.Big }));
     }
 
     [Test]
     public void 급소를_사지_않으면_행운이_없다()
     {
-        HeistGame game = Open(LootKind.Watermelon, false, 0);
+        HeistManager heist = Open(LootKind.Watermelon, false, 0);
 
-        Assert.That(CollectLuck(game), Is.EquivalentTo(new[] { BiteLuck.None }));
+        Assert.That(CollectLuck(heist), Is.EquivalentTo(new[] { BiteLuck.None }));
     }
 
     [Test]
     public void 황금_장물의_조각은_행운으로_치지_않는다()
     {
-        HeistGame game = Open(LootKind.Watermelon, true, 20);
+        HeistManager heist = Open(LootKind.Watermelon, true, 20);
 
-        Assert.That(CollectLuck(game), Is.EquivalentTo(new[] { BiteLuck.None }));
+        Assert.That(CollectLuck(heist), Is.EquivalentTo(new[] { BiteLuck.None }));
     }
 
     [Test]
@@ -55,23 +55,23 @@ public class BiteLuckTests
         Assert.IsTrue(isGoldenWithCard);
     }
 
-    private static HashSet<BiteLuck> CollectLuck(HeistGame game)
+    private static HashSet<BiteLuck> CollectLuck(HeistManager heist)
     {
         HashSet<BiteLuck> lucks = new();
 
         for (double elapsed = 0d; elapsed < 45d; elapsed += StepSeconds)
         {
-            game.Advance(StepSeconds);
-            lucks.UnionWith(game.Ants.Where(ant => ant.State == AntState.Carrying).Select(ant => ant.Luck));
+            heist.Advance(StepSeconds);
+            lucks.UnionWith(heist.Ant.Ants.Where(ant => ant.State == AntState.Carrying).Select(ant => ant.Luck));
         }
 
         return lucks;
     }
 
     // 급소 단계가 20이면 반드시 급소를 문다.
-    private HeistGame Open(LootKind kind, bool isGolden, int critCount)
+    private HeistManager Open(LootKind kind, bool isGolden, int critCount)
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.StageIndex = 2;
         snapshot.UnlockedLoot = kind;
         snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.Crit, critCount } };
@@ -80,6 +80,6 @@ public class BiteLuckTests
             new HeistLootSnapshot { Kind = kind, RemainingPieces = 100_000, IsGolden = isGolden }
         };
 
-        return HeistGame.Restore(_prices, new Random(1), snapshot);
+        return HeistManager.Restore(_prices, new Random(1), snapshot);
     }
 }

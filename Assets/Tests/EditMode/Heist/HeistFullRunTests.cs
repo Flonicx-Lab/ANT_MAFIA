@@ -30,9 +30,9 @@ public class HeistFullRunTests
     private static double? Play(HeistPlayStyle style, int seed, double limitSeconds = LimitSeconds)
     {
         HeistPriceTable prices = HeistTestPrices.Create();
-        HeistGame game = new(prices, new Random(seed));
+        HeistManager heist = new(prices, new Random(seed));
 
-        return new HeistAutoPlayer(prices, game, style).Play(limitSeconds);
+        return new HeistAutoPlayer(prices, heist, style).Play(limitSeconds);
     }
 
     // 막힌 곳을 푸는 것만 빼고 사도 달을 판다.
@@ -155,20 +155,20 @@ public class HeistFullRunTests
     public void SaveWithMoonAlreadyOpenedStillEnds()
     {
         HeistPriceTable prices = HeistTestPrices.Create();
-        HeistGame opened = new(prices, new Random(1));
+        HeistManager opened = new(prices, new Random(1));
         HeistAutoPlayer player = new(prices, opened, HeistPlayStyle.KeepsFilling);
 
-        for (int second = 0; second < LimitSeconds && opened.UnlockedLoot != LootKind.Moon; second++)
+        for (int second = 0; second < LimitSeconds && opened.Loot.UnlockedLoot != LootKind.Moon; second++)
         {
             player.Play(1d);
         }
 
         HeistSnapshot snapshot = opened.CreateSnapshot();
         snapshot.ErrandLoot = LootKind.Watermelon;
-        HeistGame game = HeistGame.Restore(prices, new Random(1), snapshot);
+        HeistManager heist = HeistManager.Restore(prices, new Random(1), snapshot);
 
-        Assert.That(game.UnlockedLoot, Is.EqualTo(LootKind.Moon));
-        Assert.That(new HeistAutoPlayer(prices, game, HeistPlayStyle.KeepsFilling).Play(LimitSeconds), Is.Not.Null);
+        Assert.That(heist.Loot.UnlockedLoot, Is.EqualTo(LootKind.Moon));
+        Assert.That(new HeistAutoPlayer(prices, heist, HeistPlayStyle.KeepsFilling).Play(LimitSeconds), Is.Not.Null);
     }
 
     [Test]

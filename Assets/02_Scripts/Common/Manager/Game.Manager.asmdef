@@ -1,0 +1,17 @@
+{
+    "name": "Game.Manager",
+    "rootNamespace": "",
+    "references": [
+        "Game.Domain",
+        "Game.Infra"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

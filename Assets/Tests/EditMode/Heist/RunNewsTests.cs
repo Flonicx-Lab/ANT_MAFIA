@@ -15,7 +15,7 @@ public class RunNewsTests
     [Test]
     public void StolenKinds_NothingLifted_IsEmpty()
     {
-        var news = new RunNews(new HeistGame(_prices, new Random(1)));
+        var news = new RunNews(new HeistManager(_prices, new Random(1)));
 
         Assert.That(news.StolenKinds, Is.Empty);
     }
@@ -32,9 +32,9 @@ public class RunNewsTests
     [Test]
     public void AntCount_RestoredRun_EqualsArmy()
     {
-        HeistGame game = Restore(new[] { LootKind.Moon }, new Henchman[0]);
+        HeistManager heist = Restore(new[] { LootKind.Moon }, new Henchman[0]);
 
-        Assert.That(new RunNews(game).AntCount, Is.EqualTo(game.Ants.Count));
+        Assert.That(new RunNews(heist).AntCount, Is.EqualTo(heist.Ant.Ants.Count));
     }
 
     [Test]
@@ -70,14 +70,14 @@ public class RunNewsTests
         return new RunNews(Restore(lifted, hired));
     }
 
-    private HeistGame Restore(IReadOnlyList<LootKind> lifted, IReadOnlyList<Henchman> hired)
+    private HeistManager Restore(IReadOnlyList<LootKind> lifted, IReadOnlyList<Henchman> hired)
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.StageIndex = _prices.Stages.Count - 1;
         snapshot.IsFinished = true;
         snapshot.LiftedKinds = lifted;
         snapshot.Henchmen = hired;
 
-        return HeistGame.Restore(_prices, new Random(1), snapshot);
+        return HeistManager.Restore(_prices, new Random(1), snapshot);
     }
 }

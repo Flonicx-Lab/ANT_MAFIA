@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
@@ -19,82 +18,82 @@ public class HeistProgressRepositoryTests
         _prices = HeistTestPrices.Create();
     }
 
-    private HeistGame PlayMidRun()
+    private HeistManager PlayMidRun()
     {
-        HeistGame game = new(_prices, new Random(1));
-        HeistAutoPlayer player = new(_prices, game, HeistPlayStyle.Bottleneck);
+        HeistManager heist = new(_prices, new Random(1));
+        HeistAutoPlayer player = new(_prices, heist, HeistPlayStyle.Bottleneck);
         player.Play(MidRunSeconds);
 
         // 저장하는 순간에 짐을 문 개미가 있어야 짐의 값이 지켜지는지 볼 수 있다.
-        for (int i = 0; i < 100 && game.Ants.All(ant => ant.CargoAmount == 0m); i++)
+        for (int i = 0; i < 100 && heist.Ant.Ants.All(ant => ant.CargoAmount == 0m); i++)
         {
             player.Play(0.1);
         }
 
-        return game;
+        return heist;
     }
 
-    private static string Save(HeistGame game)
+    private static string Save(HeistManager heist)
     {
-        return HeistProgressRepository.CreateProgressJson(game.CreateSnapshot(), ConfigVersion);
+        return HeistProgressRepository.CreateProgressJson(heist.CreateSnapshot(), ConfigVersion);
     }
 
     private static string WrapRow(string progress) => $"[{{\"progress\":{progress}}}]";
 
-    private HeistGame Reopen(HeistGame game)
+    private HeistManager Reopen(HeistManager heist)
     {
-        (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(Save(game)));
+        (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(Save(heist)));
 
-        return HeistGame.Restore(_prices, new Random(2), snapshot);
+        return HeistManager.Restore(_prices, new Random(2), snapshot);
     }
 
     // 진짜 장물이 드러나 누르기를 기다리는 판이다.
-    private HeistGame OpenTreasure()
+    private HeistManager OpenTreasure()
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.PlacedCounts = new Dictionary<LootKind, int> { { LootKind.Sugar, 3 } };
         snapshot.Loots = new[]
         {
             new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 6, IsTreasure = true }
         };
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        game.Advance(0.1);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        heist.Advance(0.1);
 
-        return game;
+        return heist;
     }
 
     [Test]
     public void ReopenedRunKeepsSavedState()
     {
-        HeistGame game = PlayMidRun();
-        decimal cargo = game.Ants.Sum(ant => ant.LoadAmount)
-            + game.Cards.Skills.FlyingAmount;
+        HeistManager heist = PlayMidRun();
+        decimal cargo = heist.Ant.Ants.Sum(ant => ant.LoadAmount)
+            + heist.Card.Skills.FlyingAmount;
 
-        HeistGame reopened = Reopen(game);
+        HeistManager reopened = Reopen(heist);
 
-        Assert.That(game.StageIndex, Is.GreaterThan(0));
+        Assert.That(heist.Zone.StageIndex, Is.GreaterThan(0));
         Assert.That(cargo, Is.GreaterThan(0m));
-        Assert.That(JToken.DeepEquals(JObject.Parse(Save(reopened)), JObject.Parse(Save(game))), Is.True); // 0.00과 0.0은 같은 값이다
-        Assert.That(reopened.Balance.Amount, Is.EqualTo(game.Balance.Amount));
-        Assert.That(reopened.GroundMoney.Amount, Is.EqualTo(game.GroundMoney.Amount + cargo));
-        Assert.That(reopened.Ants.Sum(ant => ant.LoadAmount), Is.Zero);
-        Assert.That(reopened.Buy(HeistPurchase.Jaw), Is.EqualTo(game.Buy(HeistPurchase.Jaw)));
-        Assert.That(reopened.Balance.Amount, Is.EqualTo(game.Balance.Amount));
+        Assert.That(JToken.DeepEquals(JObject.Parse(Save(reopened)), JObject.Parse(Save(heist))), Is.True); // 0.00과 0.0은 같은 값이다
+        Assert.That(reopened.Money.Balance.Amount, Is.EqualTo(heist.Money.Balance.Amount));
+        Assert.That(reopened.Money.GroundMoney.Amount, Is.EqualTo(heist.Money.GroundMoney.Amount + cargo));
+        Assert.That(reopened.Ant.Ants.Sum(ant => ant.LoadAmount), Is.Zero);
+        Assert.That(reopened.Shop.Buy(HeistPurchase.Jaw), Is.EqualTo(heist.Shop.Buy(HeistPurchase.Jaw)));
+        Assert.That(reopened.Money.Balance.Amount, Is.EqualTo(heist.Money.Balance.Amount));
     }
 
     [Test]
     public void ReopenedRunKeepsOpenedSideLootsAndOldSaveHasNone()
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.Balance = new Money(100m);
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        Assert.That(game.OpenSideLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.None));
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        Assert.That(heist.Loot.OpenSideLoot(LootKind.Cheese), Is.EqualTo(HeistFailure.None));
 
-        HeistGame reopened = Reopen(game);
-        Assert.That(reopened.IsLootOpen(LootKind.Cheese), Is.True);
-        Assert.That(reopened.IsAlreadyPlaced(LootKind.Cheese), Is.True);
+        HeistManager reopened = Reopen(heist);
+        Assert.That(reopened.Loot.IsLootOpen(LootKind.Cheese), Is.True);
+        Assert.That(reopened.Loot.IsAlreadyPlaced(LootKind.Cheese), Is.True);
 
-        JObject old = JObject.Parse(Save(new HeistGame(_prices, new Random(1))));
+        JObject old = JObject.Parse(Save(new HeistManager(_prices, new Random(1))));
         ((JObject)old["heist"]).Remove("openedSideLoots");
         (HeistSnapshot oldSnapshot, _) = HeistProgressRepository.Parse(WrapRow(old.ToString()));
         Assert.That(oldSnapshot.OpenedSideLoots, Is.Empty);
@@ -103,14 +102,14 @@ public class HeistProgressRepositoryTests
     [Test]
     public void ReopenedSafeKeepsTributeAndInterest()
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.SafeTribute = new Money(31m);
         snapshot.SafeInterest = new Money(3.1m);
 
-        HeistGame reopened = Reopen(HeistGame.Restore(_prices, new Random(1), snapshot));
+        HeistManager reopened = Reopen(HeistManager.Restore(_prices, new Random(1), snapshot));
 
-        Assert.That(reopened.Safe.Tribute.Amount, Is.EqualTo(31m));
-        Assert.That(reopened.Safe.Interest.Amount, Is.EqualTo(3.1m));
+        Assert.That(reopened.Money.Safe.Tribute.Amount, Is.EqualTo(31m));
+        Assert.That(reopened.Money.Safe.Interest.Amount, Is.EqualTo(3.1m));
     }
 
     [Test]
@@ -124,35 +123,35 @@ public class HeistProgressRepositoryTests
         Assert.That(snapshot.SafeTribute.Amount + snapshot.SafeInterest.Amount, Is.Zero);
     }
 
-    private HeistGame CreateGameWithSquads(int workerCount, int squadCount)
+    private HeistManager CreateGameWithSquads(int workerCount, int squadCount)
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], workerCount).ToArray();
         snapshot.Balance = new Money(1000000m);
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
         for (int i = 0; i < squadCount; i++)
         {
-            game.PromoteCapo();
+            heist.Shop.PromoteCapo();
         }
 
-        return game;
+        return heist;
     }
 
-    private static string DescribeSquads(HeistGame game)
+    private static string DescribeSquads(HeistManager heist)
     {
-        return string.Join(" ", game.Ants.Select(ant => $"{ant.Squad?.Number ?? 0}{(ant.IsCapo ? "간부" : "")}"));
+        return string.Join(" ", heist.Ant.Ants.Select(ant => $"{ant.Squad?.Number ?? 0}{(ant.IsCapo ? "간부" : "")}"));
     }
 
     [Test]
     public void SquadsSurviveReopen()
     {
-        HeistGame game = CreateGameWithSquads(20, 3);
-        HeistGame reopened = Reopen(game);
+        HeistManager heist = CreateGameWithSquads(20, 3);
+        HeistManager reopened = Reopen(heist);
 
-        Assert.That(reopened.Capos.Count, Is.EqualTo(3));
-        Assert.That(DescribeSquads(reopened), Is.EqualTo(DescribeSquads(game)));
-        Assert.That(DescribeSquads(Reopen(reopened)), Is.EqualTo(DescribeSquads(game)));
+        Assert.That(reopened.Shop.Capos.Count, Is.EqualTo(3));
+        Assert.That(DescribeSquads(reopened), Is.EqualTo(DescribeSquads(heist)));
+        Assert.That(DescribeSquads(Reopen(reopened)), Is.EqualTo(DescribeSquads(heist)));
     }
 
     [Test]
@@ -168,7 +167,7 @@ public class HeistProgressRepositoryTests
 
         (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(old.ToString()));
 
-        Assert.That(HeistGame.Restore(_prices, new Random(1), snapshot).Capos.Count, Is.Zero);
+        Assert.That(HeistManager.Restore(_prices, new Random(1), snapshot).Shop.Capos.Count, Is.Zero);
     }
 
     // 조가 생기기 전에 합친 간부 둘이 남은 일개미 여섯을 넷과 둘로 나눠 받는다.
@@ -186,18 +185,18 @@ public class HeistProgressRepositoryTests
         ants[0]["isCapo"] = true;
         ants[5]["isCapo"] = true;
         (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(old.ToString()));
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
-        Assert.That(game.Ants.Count, Is.EqualTo(8));
-        Assert.That(DescribeSquads(game), Is.EqualTo("1간부 1 1 1 1 2간부 2 2"));
-        Assert.That(DescribeSquads(Reopen(game)), Is.EqualTo(DescribeSquads(game)));
+        Assert.That(heist.Ant.Ants.Count, Is.EqualTo(8));
+        Assert.That(DescribeSquads(heist), Is.EqualTo("1간부 1 1 1 1 2간부 2 2"));
+        Assert.That(DescribeSquads(Reopen(heist)), Is.EqualTo(DescribeSquads(heist)));
     }
 
     // 큰 손바닥을 가진 채 저장한 판은 뭉칫돈을 가진 판으로 열린다.
     [Test]
     public void SavedBigPalmOpensAsBundle()
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.Cards.Cards = new[] { CardKind.Broom, CardKind.Bundle };
         string saved = HeistProgressRepository.CreateProgressJson(snapshot, ConfigVersion);
 
@@ -210,37 +209,37 @@ public class HeistProgressRepositoryTests
     [Test]
     public void ReopenedAntsStartSpreadOnWayToLoot()
     {
-        HeistGame reopened = Reopen(PlayMidRun());
+        HeistManager reopened = Reopen(PlayMidRun());
 
-        Assert.That(reopened.Ants.All(ant => ant.State == AntState.Returning), Is.True);
+        Assert.That(reopened.Ant.Ants.All(ant => ant.State == AntState.Returning), Is.True);
         // 걸음이 다른 유형끼리는 남은 시간이 우연히 같을 수 있어 유형과 함께 센다.
-        Assert.That(reopened.Ants.Select(ant => (ant.Kind, ant.RemainingSeconds)).Distinct().Count(),
-            Is.EqualTo(reopened.Ants.Count));
+        Assert.That(reopened.Ant.Ants.Select(ant => (ant.Kind, ant.RemainingSeconds)).Distinct().Count(),
+            Is.EqualTo(reopened.Ant.Ants.Count));
     }
 
     [Test]
     public void LiftedLootIsPutDownWithoutMoney()
     {
-        HeistGame game = OpenTreasure();
-        Loot sugar = game.Loots[0];
+        HeistManager heist = OpenTreasure();
+        Loot sugar = heist.Loot.Loots[0];
 
-        Assert.That(game.Steal(sugar), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Lift.Steal(sugar), Is.EqualTo(HeistFailure.None));
         Assert.That(sugar.IsBeingLifted, Is.True);
 
-        HeistGame reopened = Reopen(game);
+        HeistManager reopened = Reopen(heist);
 
-        Assert.That(reopened.Loots.Single().IsBeingLifted, Is.False);
-        Assert.That(reopened.Loots.Single().RemainingPieces, Is.EqualTo(sugar.RemainingPieces));
-        Assert.That(reopened.Balance.Amount, Is.EqualTo(game.Balance.Amount));
-        Assert.That(reopened.GroundMoney.Amount, Is.EqualTo(game.CreateSnapshot().GroundMoney.Amount));
+        Assert.That(reopened.Loot.Loots.Single().IsBeingLifted, Is.False);
+        Assert.That(reopened.Loot.Loots.Single().RemainingPieces, Is.EqualTo(sugar.RemainingPieces));
+        Assert.That(reopened.Money.Balance.Amount, Is.EqualTo(heist.Money.Balance.Amount));
+        Assert.That(reopened.Money.GroundMoney.Amount, Is.EqualTo(heist.CreateSnapshot().GroundMoney.Amount));
     }
 
     [Test]
     public void TreasureSurvivesReopenAndIsMissingInOldRecord()
     {
-        HeistGame game = OpenTreasure();
-        game.Steal(game.Loots[0]);
-        JObject progress = JObject.Parse(Save(game));
+        HeistManager heist = OpenTreasure();
+        heist.Lift.Steal(heist.Loot.Loots[0]);
+        JObject progress = JObject.Parse(Save(heist));
         progress.SelectToken("heist.placedLoots").Parent.Remove();
         progress.SelectToken("heist.loots[0].isMarked").Parent.Remove();
         progress.SelectToken("heist.loots[0].isTreasure").Parent.Remove();
@@ -248,9 +247,9 @@ public class HeistProgressRepositoryTests
 
         (HeistSnapshot oldSnapshot, _) = HeistProgressRepository.Parse(WrapRow(oldRecord));
 
-        Assert.That(Reopen(game).Loots.Single().IsMarked, Is.True);
-        Assert.That(Reopen(game).Loots.Single().IsTreasure, Is.True);
-        Assert.That(Reopen(game).CreateSnapshot().PlacedCounts[LootKind.Sugar], Is.EqualTo(3));
+        Assert.That(Reopen(heist).Loot.Loots.Single().IsMarked, Is.True);
+        Assert.That(Reopen(heist).Loot.Loots.Single().IsTreasure, Is.True);
+        Assert.That(Reopen(heist).CreateSnapshot().PlacedCounts[LootKind.Sugar], Is.EqualTo(3));
         Assert.That(oldSnapshot.Loots.Single().IsMarked, Is.False);
         Assert.That(oldSnapshot.Loots.Single().IsTreasure, Is.False);
         Assert.That(oldSnapshot.PlacedCounts, Is.Empty);
@@ -260,17 +259,17 @@ public class HeistProgressRepositoryTests
     [Test]
     public void MarketGoodsSurviveReopenAndAreMissingInOldRecord()
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.Debt = new Money(12m);
         snapshot.TheftsByLoot = new Dictionary<LootKind, int> { { LootKind.Donut, 2 } };
         snapshot.Loots.Single().IsGolden = true;
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        JObject oldRecord = JObject.Parse(Save(game));
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        JObject oldRecord = JObject.Parse(Save(heist));
         oldRecord.SelectToken("heist.debt").Parent.Remove();
         oldRecord.SelectToken("heist.market.thefts").Parent.Remove();
         oldRecord.SelectToken("heist.loots[0].isGolden").Parent.Remove();
 
-        HeistSnapshot reopened = Reopen(game).CreateSnapshot();
+        HeistSnapshot reopened = Reopen(heist).CreateSnapshot();
         (HeistSnapshot old, _) = HeistProgressRepository.Parse(WrapRow(oldRecord.ToString()));
 
         Assert.That(reopened.Debt.Amount, Is.EqualTo(12m));
@@ -284,39 +283,39 @@ public class HeistProgressRepositoryTests
     [Test]
     public void HenchmenSurviveReopenAndAreMissingInOldRecord()
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.Henchmen = new[] { Henchman.Roach, Henchman.Stag };
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        JObject oldRecord = JObject.Parse(Save(game));
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        JObject oldRecord = JObject.Parse(Save(heist));
         oldRecord.SelectToken("heist.henchmen").Parent.Remove();
 
         (HeistSnapshot old, _) = HeistProgressRepository.Parse(WrapRow(oldRecord.ToString()));
 
-        Assert.That(Reopen(game).Henchmen.Hired, Is.EqualTo(new[] { Henchman.Roach, Henchman.Stag }));
+        Assert.That(Reopen(heist).Shop.Henchmen.Hired, Is.EqualTo(new[] { Henchman.Roach, Henchman.Stag }));
         Assert.That(old.Henchmen, Is.Empty);
     }
 
     [Test]
     public void OwedLootSurvivesReopenAndIsMissingInOldRecord()
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.StageIndex = 1;
         snapshot.UnlockedLoot = LootKind.Donut;
         snapshot.OwedLoot = LootKind.Donut;
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        JObject oldRecord = JObject.Parse(Save(game));
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        JObject oldRecord = JObject.Parse(Save(heist));
         oldRecord.SelectToken("heist.owedLoot").Parent.Remove();
 
         (HeistSnapshot old, _) = HeistProgressRepository.Parse(WrapRow(oldRecord.ToString()));
 
-        Assert.That(Reopen(game).CreateSnapshot().OwedLoot, Is.EqualTo(LootKind.Donut));
+        Assert.That(Reopen(heist).CreateSnapshot().OwedLoot, Is.EqualTo(LootKind.Donut));
         Assert.That(old.OwedLoot, Is.Null);
     }
 
     [Test]
     public void ReopenedRunCanBeFinished()
     {
-        HeistGame reopened = Reopen(PlayMidRun());
+        HeistManager reopened = Reopen(PlayMidRun());
 
         double? seconds = new HeistAutoPlayer(_prices, reopened, HeistPlayStyle.Bottleneck).Play(1800);
 
@@ -327,18 +326,18 @@ public class HeistProgressRepositoryTests
     [Test]
     public void SavedEarthOpensAsMoon()
     {
-        JObject progress = JObject.Parse(Save(new HeistGame(_prices, new Random(1))));
+        JObject progress = JObject.Parse(Save(new HeistManager(_prices, new Random(1))));
         progress["stageIndex"] = 4;
         progress["heist"]["unlockedLoot"] = "Earth";
         progress["heist"]["loots"] = JArray.Parse("[{\"kind\":\"Earth\",\"pieces\":100}]");
 
         (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(progress.ToString()));
-        HeistGame reopened = HeistGame.Restore(_prices, new Random(2), snapshot);
+        HeistManager reopened = HeistManager.Restore(_prices, new Random(2), snapshot);
         JObject saved = JObject.Parse(Save(reopened));
 
         Assert.That((int)LootKind.Moon, Is.EqualTo(4));
-        Assert.That(reopened.UnlockedLoot, Is.EqualTo(LootKind.Moon));
-        Assert.That(reopened.Loots.Single().Kind, Is.EqualTo(LootKind.Moon));
+        Assert.That(reopened.Loot.UnlockedLoot, Is.EqualTo(LootKind.Moon));
+        Assert.That(reopened.Loot.Loots.Single().Kind, Is.EqualTo(LootKind.Moon));
         Assert.That((int)saved["stageIndex"], Is.EqualTo(4));
         Assert.That((string)saved["heist"]["unlockedLoot"], Is.EqualTo("Earth"));
         Assert.That((string)saved["heist"]["loots"][0]["kind"], Is.EqualTo("Earth"));
@@ -347,14 +346,14 @@ public class HeistProgressRepositoryTests
     [Test]
     public void CountOverPriceMaximumIsKept()
     {
-        JObject progress = JObject.Parse(Save(new HeistGame(_prices, new Random(1))));
+        JObject progress = JObject.Parse(Save(new HeistManager(_prices, new Random(1))));
         progress["heist"]["purchases"]["Errand"] = 2;
 
         (HeistSnapshot snapshot, int version) = HeistProgressRepository.Parse(WrapRow(progress.ToString()));
-        HeistGame reopened = HeistGame.Restore(_prices, new Random(2), snapshot);
+        HeistManager reopened = HeistManager.Restore(_prices, new Random(2), snapshot);
 
         Assert.That(version, Is.EqualTo(ConfigVersion));
-        Assert.That(reopened.Levels.GetCount(HeistPurchase.Errand), Is.EqualTo(2));
+        Assert.That(reopened.Shop.Levels.GetCount(HeistPurchase.Errand), Is.EqualTo(2));
     }
 
     // 업그레이드를 다시 짜기 전 가격표 14번으로 저장한 판이다. 훈련이 없고 굴은 한 번만 넓혔다.
@@ -375,16 +374,16 @@ public class HeistProgressRepositoryTests
             ""offer"":[],""isRerollUsed"":false}}}}}}";
 
         (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(saved));
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
-        Assert.That(game.StageIndex, Is.EqualTo(stage));
-        Assert.That(game.Balance.Amount, Is.EqualTo(306.32m));
-        Assert.That(game.GroundMoney.Amount, Is.EqualTo(12.5m));
-        Assert.That(game.Ants.Count, Is.EqualTo(19));
-        Assert.That(game.Loots.Single().RemainingPieces, Is.EqualTo(pieces));
-        Assert.That(game.Levels.GetCount(HeistPurchase.HoneyPot), Is.EqualTo(2));
-        Assert.That(game.Market.GetCount(ShopItem.SteelTeeth), Is.EqualTo(1));
-        Assert.That(new HeistAutoPlayer(_prices, game, HeistPlayStyle.Bottleneck).Play(1800), Is.Not.Null);
+        Assert.That(heist.Zone.StageIndex, Is.EqualTo(stage));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(306.32m));
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(12.5m));
+        Assert.That(heist.Ant.Ants.Count, Is.EqualTo(19));
+        Assert.That(heist.Loot.Loots.Single().RemainingPieces, Is.EqualTo(pieces));
+        Assert.That(heist.Shop.Levels.GetCount(HeistPurchase.HoneyPot), Is.EqualTo(2));
+        Assert.That(heist.Shop.Market.GetCount(ShopItem.SteelTeeth), Is.EqualTo(1));
+        Assert.That(new HeistAutoPlayer(_prices, heist, HeistPlayStyle.Bottleneck).Play(1800), Is.Not.Null);
     }
 
     [TestCase("[]")]
@@ -413,7 +412,7 @@ public class HeistProgressRepositoryTests
     [TestCase("configVersion", null)]
     public void BrokenRecordIsRejected(string path, string replacement)
     {
-        JObject progress = JObject.Parse(Save(new HeistGame(_prices, new Random(1))));
+        JObject progress = JObject.Parse(Save(new HeistManager(_prices, new Random(1))));
         JToken token = progress.SelectToken(path);
 
         if (replacement == null)
@@ -425,6 +424,6 @@ public class HeistProgressRepositoryTests
             token.Replace(JToken.Parse(replacement));
         }
 
-        Assert.Throws<InvalidDataException>(() => HeistProgressRepository.Parse(WrapRow(progress.ToString())));
+        Assert.Throws<BrokenDataException>(() => HeistProgressRepository.Parse(WrapRow(progress.ToString())));
     }
 }

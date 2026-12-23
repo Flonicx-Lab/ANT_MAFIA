@@ -20,15 +20,15 @@ public class HeistMarketGoodsTests
         _stats = new CrewStats(_prices, new CrewLevels(_prices.Purchases), _market, new Random(1));
     }
 
-    private HeistGame Open(Action<HeistSnapshot> change, params ShopItem[] items)
+    private HeistManager Open(Action<HeistSnapshot> change, params ShopItem[] items)
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.StageIndex = 4;
         snapshot.UnlockedLoot = LootKind.Car;
         snapshot.CountsByItem = items.ToDictionary(item => item, _ => 1);
         change(snapshot);
 
-        return HeistGame.Restore(_prices, new Random(1), snapshot);
+        return HeistManager.Restore(_prices, new Random(1), snapshot);
     }
 
     private static HeistLootSnapshot CreateLoot(LootKind kind, int pieces, bool isGolden = false)
@@ -36,11 +36,11 @@ public class HeistMarketGoodsTests
         return new HeistLootSnapshot { Kind = kind, RemainingPieces = pieces, IsGolden = isGolden };
     }
 
-    private static void RunUntil(HeistGame game, Func<bool> isDone)
+    private static void RunUntil(HeistManager heist, Func<bool> isDone)
     {
         for (int i = 0; i < 3000 && !isDone(); i++)
         {
-            game.Advance(0.1);
+            heist.Advance(0.1);
         }
 
         Assert.That(isDone(), Is.True);
@@ -109,15 +109,15 @@ public class HeistMarketGoodsTests
     [Test]
     public void BagCarriesTwoBitesInOneTrip()
     {
-        HeistGame game = Open(
+        HeistManager heist = Open(
             snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Donut, 60) }, ShopItem.LeatherBag);
 
-        RunUntil(game, () => game.Ants.Any(ant => ant.BagPieces > 0));
-        ColonyAnt loaded = game.Ants.First(ant => ant.BagPieces > 0);
+        RunUntil(heist, () => heist.Ant.Ants.Any(ant => ant.BagPieces > 0));
+        ColonyAnt loaded = heist.Ant.Ants.First(ant => ant.BagPieces > 0);
         Assert.That(loaded.State, Is.EqualTo(AntState.Biting));
-        Assert.That(game.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(game.Ants.Sum(ant => ant.LoadAmount)));
+        Assert.That(heist.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(heist.Ant.Ants.Sum(ant => ant.LoadAmount)));
 
-        RunUntil(game, () => loaded.State == AntState.Carrying);
+        RunUntil(heist, () => loaded.State == AntState.Carrying);
         Assert.That((loaded.CargoPieces, loaded.BagPieces), Is.EqualTo((2, 0)));
         Assert.That(loaded.CargoAmount, Is.EqualTo(2m * _prices.Loots[(int)LootKind.Donut].PiecePrice));
     }
@@ -126,11 +126,11 @@ public class HeistMarketGoodsTests
     [Test]
     public void BagIsEmptiedWhenNothingIsLeftToBite()
     {
-        HeistGame game = Open(
+        HeistManager heist = Open(
             snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Sugar, 3) }, ShopItem.LeatherBag);
 
-        RunUntil(game, () => game.GroundMoney.Amount == 3m);
-        Assert.That(game.Ants.Sum(ant => ant.LoadAmount), Is.Zero);
+        RunUntil(heist, () => heist.Money.GroundMoney.Amount == 3m);
+        Assert.That(heist.Ant.Ants.Sum(ant => ant.LoadAmount), Is.Zero);
     }
 
     // 두 번째 개미굴은 먼 장물의 길만 줄이고, 굴이 받는 속도는 그대로다.
@@ -146,10 +146,10 @@ public class HeistMarketGoodsTests
         Assert.That(_stats.UsesSecondHole(LootKind.CashBag), Is.True);
         Assert.That(_stats.CalculateHoleRate(false), Is.EqualTo(rate));
 
-        HeistGame game = Open(
+        HeistManager heist = Open(
             snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Watermelon, 400) }, ShopItem.SecondHole);
-        RunUntil(game, () => game.Ants.Any(ant => ant.State == AntState.Carrying));
-        ColonyAnt carrier = game.Ants.First(ant => ant.State == AntState.Carrying);
+        RunUntil(heist, () => heist.Ant.Ants.Any(ant => ant.State == AntState.Carrying));
+        ColonyAnt carrier = heist.Ant.Ants.First(ant => ant.State == AntState.Carrying);
         double plain = _stats.CalculateCarrySeconds(carrier, _prices.Stages[4], _prices.Loots[2]);
 
         Assert.That(carrier.IsBoundForSecondHole, Is.True);
@@ -175,7 +175,7 @@ public class HeistMarketGoodsTests
     [Test]
     public void LedgerPlacesOneLootAndPickedMoneyRepaysFirst()
     {
-        HeistGame game = Open(
+        HeistManager heist = Open(
             snapshot =>
             {
                 snapshot.Balance = new Money(50m);
@@ -183,24 +183,24 @@ public class HeistMarketGoodsTests
             },
             ShopItem.Ledger);
 
-        Assert.That(game.PlaceLoot(LootKind.Watermelon), Is.EqualTo(HeistFailure.None));
-        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((50m, 270m)));
+        Assert.That(heist.Loot.PlaceLoot(LootKind.Watermelon), Is.EqualTo(HeistFailure.None));
+        Assert.That((heist.Money.Balance.Amount, heist.Money.Debt.Amount), Is.EqualTo((50m, 270m)));
 
-        game.Advance(0.2);
-        Assert.That(game.PlaceLoot(LootKind.Watermelon), Is.EqualTo(HeistFailure.NotEnoughMoney));
+        heist.Advance(0.2);
+        Assert.That(heist.Loot.PlaceLoot(LootKind.Watermelon), Is.EqualTo(HeistFailure.NotEnoughMoney));
 
-        Assert.That(game.Collect(150m), Is.EqualTo(150m));
-        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((50m, 120m)));
+        Assert.That(heist.Money.Collect(150m), Is.EqualTo(150m));
+        Assert.That((heist.Money.Balance.Amount, heist.Money.Debt.Amount), Is.EqualTo((50m, 120m)));
 
-        game.Collect(150m);
-        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((80m, 0m)));
-        Assert.That(game.CanPlaceOnCredit(LootKind.Watermelon), Is.True);
+        heist.Money.Collect(150m);
+        Assert.That((heist.Money.Balance.Amount, heist.Money.Debt.Amount), Is.EqualTo((80m, 0m)));
+        Assert.That(heist.Loot.CanPlaceOnCredit(LootKind.Watermelon), Is.True);
     }
 
     [Test]
     public void ErrandAndMissingLedgerNeverBorrow()
     {
-        HeistGame errand = Open(
+        HeistManager errand = Open(
             snapshot =>
             {
                 snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.Errand, 1 } };
@@ -209,15 +209,15 @@ public class HeistMarketGoodsTests
             ShopItem.Ledger);
         errand.Advance(0.1);
 
-        Assert.That(errand.Debt.Amount, Is.Zero);
-        Assert.That(errand.Loots.Count, Is.EqualTo(1));
-        Assert.That(Open(_ => { }).PlaceLoot(LootKind.Car), Is.EqualTo(HeistFailure.NotEnoughMoney));
+        Assert.That(errand.Money.Debt.Amount, Is.Zero);
+        Assert.That(errand.Loot.Loots.Count, Is.EqualTo(1));
+        Assert.That(Open(_ => { }).Loot.PlaceLoot(LootKind.Car), Is.EqualTo(HeistFailure.NotEnoughMoney));
     }
 
     [Test]
     public void SecondTheftMakesNextLootGoldenOnce()
     {
-        HeistGame game = Open(
+        HeistManager heist = Open(
             snapshot =>
             {
                 snapshot.Loots = Array.Empty<HeistLootSnapshot>();
@@ -228,9 +228,9 @@ public class HeistMarketGoodsTests
 
         for (int i = 0; i < 8; i++)
         {
-            Assert.That(game.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
-            golden.Add(game.Loots[0].IsGolden);
-            RunUntil(game, () => game.Loots.Count == 0);
+            Assert.That(heist.Loot.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
+            golden.Add(heist.Loot.Loots[0].IsGolden);
+            RunUntil(heist, () => heist.Loot.Loots.Count == 0);
         }
 
         Assert.That(golden, Is.EqualTo(new[] { false, false, true, false, true, false, true, false }));
@@ -239,9 +239,9 @@ public class HeistMarketGoodsTests
     [Test]
     public void GoldenLootPaysTripleForPieceAndWhole()
     {
-        HeistGame game = Open(snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Sugar, 1, true) });
-        RunUntil(game, () => game.GroundMoney.Amount > 0m);
-        Assert.That(game.GroundMoney.Amount, Is.EqualTo(3m));
+        HeistManager heist = Open(snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Sugar, 1, true) });
+        RunUntil(heist, () => heist.Money.GroundMoney.Amount > 0m);
+        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(3m));
 
         LootTable table = new(_prices.Loots, new Random(1));
         table.Place(LootKind.Car, true);

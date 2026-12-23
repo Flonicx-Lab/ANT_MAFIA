@@ -15,21 +15,21 @@ public class HeistCapoTests
         _prices.Tuning.CardFirstPieces = 1000000; // 카드 화면이 판을 멈추지 않게 한다
     }
 
-    private HeistGame CreateGame(int workerCount, decimal balance = 1000000m, int honeyPotCount = 0)
+    private HeistManager CreateGame(int workerCount, decimal balance = 1000000m, int honeyPotCount = 0)
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], workerCount).ToArray();
         snapshot.Balance = new Money(balance);
         snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.HoneyPot, honeyPotCount } };
 
-        return HeistGame.Restore(_prices, new Random(1), snapshot);
+        return HeistManager.Restore(_prices, new Random(1), snapshot);
     }
 
-    private static void Run(HeistGame game, double seconds)
+    private static void Run(HeistManager heist, double seconds)
     {
         for (int i = 0; i < seconds * 10; i++)
         {
-            game.Advance(0.1);
+            heist.Advance(0.1);
         }
     }
 
@@ -54,60 +54,60 @@ public class HeistCapoTests
     [Test]
     public void PromotingKeepsEveryAntAndLeadsFour()
     {
-        HeistGame game = CreateGame(12);
-        List<ColonyAnt> before = game.Ants.ToList();
+        HeistManager heist = CreateGame(12);
+        List<ColonyAnt> before = heist.Ant.Ants.ToList();
 
-        Assert.That(game.PromoteCapo(), Is.EqualTo(HeistFailure.None));
-        Assert.That(game.Ants, Is.EqualTo(before));
-        Assert.That(game.Capos.Count, Is.EqualTo(1));
-        Assert.That(game.Ants.Count(ant => ant.IsCapo), Is.EqualTo(1));
-        Assert.That(game.Ants.Count(ant => ant.Squad != null && !ant.IsCapo), Is.EqualTo(4));
+        Assert.That(heist.Shop.PromoteCapo(), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Ant.Ants, Is.EqualTo(before));
+        Assert.That(heist.Shop.Capos.Count, Is.EqualTo(1));
+        Assert.That(heist.Ant.Ants.Count(ant => ant.IsCapo), Is.EqualTo(1));
+        Assert.That(heist.Ant.Ants.Count(ant => ant.Squad != null && !ant.IsCapo), Is.EqualTo(4));
     }
 
     [Test]
     public void EachPromotionCostsMore()
     {
-        HeistGame game = CreateGame(30, 1000m);
-        decimal first = game.Capos.Cost.Amount;
-        game.PromoteCapo();
+        HeistManager heist = CreateGame(30, 1000m);
+        decimal first = heist.Shop.Capos.Cost.Amount;
+        heist.Shop.PromoteCapo();
 
-        Assert.That(game.Balance.Amount, Is.EqualTo(1000m - first));
-        Assert.That(game.Capos.Cost.Amount, Is.GreaterThan(first));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(1000m - first));
+        Assert.That(heist.Shop.Capos.Cost.Amount, Is.GreaterThan(first));
     }
 
     [Test]
     public void PromotingWithoutMoneyChangesNothing()
     {
-        HeistGame game = CreateGame(12, _prices.Tuning.CapoFirstCost - 0.01m);
-        decimal balance = game.Balance.Amount;
+        HeistManager heist = CreateGame(12, _prices.Tuning.CapoFirstCost - 0.01m);
+        decimal balance = heist.Money.Balance.Amount;
 
-        Assert.That(game.PromoteCapo(), Is.EqualTo(HeistFailure.NotEnoughMoney));
-        Assert.That(game.Balance.Amount, Is.EqualTo(balance));
-        Assert.That(game.Ants.All(ant => ant.Squad == null), Is.True);
+        Assert.That(heist.Shop.PromoteCapo(), Is.EqualTo(HeistFailure.NotEnoughMoney));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(balance));
+        Assert.That(heist.Ant.Ants.All(ant => ant.Squad == null), Is.True);
     }
 
     [Test]
     public void FirstTwoAntsStayOutOfSquads()
     {
-        HeistGame game = CreateGame(6);
+        HeistManager heist = CreateGame(6);
 
-        Assert.That(game.Capos.MissingCount, Is.EqualTo(1));
-        Assert.That(game.PromoteCapo(), Is.EqualTo(HeistFailure.NotEnoughAnts));
-        Assert.That(game.Ants.All(ant => ant.Squad == null), Is.True);
+        Assert.That(heist.Shop.Capos.MissingCount, Is.EqualTo(1));
+        Assert.That(heist.Shop.PromoteCapo(), Is.EqualTo(HeistFailure.NotEnoughAnts));
+        Assert.That(heist.Ant.Ants.All(ant => ant.Squad == null), Is.True);
     }
 
     [Test]
     public void SquadCountStopsAtLimit()
     {
-        HeistGame game = CreateGame(60);
+        HeistManager heist = CreateGame(60);
 
         for (int i = 0; i < 5; i++)
         {
-            Assert.That(game.PromoteCapo(), Is.EqualTo(HeistFailure.None));
+            Assert.That(heist.Shop.PromoteCapo(), Is.EqualTo(HeistFailure.None));
         }
 
-        Assert.That(game.PromoteCapo(), Is.EqualTo(HeistFailure.MaxReached));
-        Assert.That(game.Capos.Squads.Select(squad => squad.Number), Is.EqualTo(new[] { 1, 2, 3, 4, 5 }));
+        Assert.That(heist.Shop.PromoteCapo(), Is.EqualTo(HeistFailure.MaxReached));
+        Assert.That(heist.Shop.Capos.Squads.Select(squad => squad.Number), Is.EqualTo(new[] { 1, 2, 3, 4, 5 }));
     }
 
     [Test]
@@ -120,38 +120,38 @@ public class HeistCapoTests
             Kind = ColonyAntKind.Worker, Evolution = AntEvolution.Sticky, CarryCounts = new[] { 0, 5, 0, 0 }
         };
         snapshot.Ants = ants;
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        game.PromoteCapo();
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        heist.Shop.PromoteCapo();
 
-        Assert.That(game.Ants[3].IsCapo, Is.True);
-        Assert.That(game.Ants[3].Evolution, Is.EqualTo(AntEvolution.Sticky));
+        Assert.That(heist.Ant.Ants[3].IsCapo, Is.True);
+        Assert.That(heist.Ant.Ants[3].Evolution, Is.EqualTo(AntEvolution.Sticky));
     }
 
     // 어느 순간에 승진해도 하던 일, 물고 있던 짐, 구멍 앞 줄이 그대로다.
     [Test]
     public void PromotingDoesNotDisturbWork([Range(1, 12)] int second)
     {
-        HeistGame game = CreateGame(20);
-        Run(game, second);
-        decimal ground = game.CreateSnapshot().GroundMoney.Amount;
-        var states = game.Ants.Select(ant => (ant.State, ant.RemainingSeconds, ant.LoadAmount)).ToList();
-        List<ColonyAnt> queue = game.HoleQueue.ToList();
-        game.PromoteCapo();
-        game.PromoteCapo();
+        HeistManager heist = CreateGame(20);
+        Run(heist, second);
+        decimal ground = heist.CreateSnapshot().GroundMoney.Amount;
+        var states = heist.Ant.Ants.Select(ant => (ant.State, ant.RemainingSeconds, ant.LoadAmount)).ToList();
+        List<ColonyAnt> queue = heist.Ant.HoleQueue.ToList();
+        heist.Shop.PromoteCapo();
+        heist.Shop.PromoteCapo();
 
-        Assert.That(game.Ants.Select(ant => (ant.State, ant.RemainingSeconds, ant.LoadAmount)), Is.EqualTo(states));
-        Assert.That(game.HoleQueue, Is.EqualTo(queue));
-        Assert.That(game.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(ground));
+        Assert.That(heist.Ant.Ants.Select(ant => (ant.State, ant.RemainingSeconds, ant.LoadAmount)), Is.EqualTo(states));
+        Assert.That(heist.Ant.HoleQueue, Is.EqualTo(queue));
+        Assert.That(heist.CreateSnapshot().GroundMoney.Amount, Is.EqualTo(ground));
     }
 
     [Test]
     public void FightingWorkersAreNotPromoted()
     {
-        HeistGame game = CreateGame(12);
-        game.AttackOwner();
+        HeistManager heist = CreateGame(12);
+        heist.Zone.AttackOwner();
 
-        Assert.That(game.PromoteCapo(), Is.EqualTo(HeistFailure.NotEnoughAnts));
-        Assert.That(game.Balance.Amount, Is.EqualTo(1000000m));
+        Assert.That(heist.Shop.PromoteCapo(), Is.EqualTo(HeistFailure.NotEnoughAnts));
+        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(1000000m));
     }
 
     // 조가 모자라도 한 조의 힘은 합치던 때의 간부 한 마리와 같다.
@@ -193,18 +193,19 @@ public class HeistCapoTests
         snapshot.UnlockedLoot = LootKind.Watermelon;
         snapshot.Loots = Enumerable.Range(0, 3)
             .Select(_ => new HeistLootSnapshot { Kind = LootKind.Donut, RemainingPieces = 60 }).ToArray();
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        game.PromoteCapo();
-        ColonyAnt member = game.Capos.Squads[0].Members[0];
-        game.Capos.Squads[0].Choose(game.Capos.Squads[0].Capo, game.Loots[2]);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        heist.Shop.PromoteCapo();
+        ColonyAnt member = heist.Shop.Capos.Squads[0].Members[0];
+        heist.Shop.Capos.Squads[0].Choose(heist.Shop.Capos.Squads[0].Capo, heist.Loot.Loots[2]);
 
-        Assert.That(game.FindBiteTarget(member, _ => true), Is.EqualTo(game.Loots[2]));
-        Assert.That(game.FindBiteTarget(member, loot => loot != game.Loots[2]), Is.EqualTo(game.Loots[0]));
-        Assert.That(game.FindBiteTarget(game.Ants.First(ant => ant.Squad == null), _ => true),
-            Is.EqualTo(game.Loots[0]));
+        Assert.That(heist.Ant.FindBiteTarget(member, _ => true), Is.EqualTo(heist.Loot.Loots[2]));
+        Assert.That(heist.Ant.FindBiteTarget(member, loot => loot != heist.Loot.Loots[2]),
+            Is.EqualTo(heist.Loot.Loots[0]));
+        Assert.That(heist.Ant.FindBiteTarget(heist.Ant.Ants.First(ant => ant.Squad == null), _ => true),
+            Is.EqualTo(heist.Loot.Loots[0]));
 
-        game.Loots[2].TakePieces(60);
-        Assert.That(game.FindBiteTarget(member, _ => true), Is.EqualTo(game.Loots[0]));
+        heist.Loot.Loots[2].TakePieces(60);
+        Assert.That(heist.Ant.FindBiteTarget(member, _ => true), Is.EqualTo(heist.Loot.Loots[0]));
     }
 
     [TestCase(1, 5)]
@@ -258,14 +259,14 @@ public class HeistCapoTests
         for (int seed = 1; seed <= RunCount; seed++)
         {
             HeistPriceTable prices = HeistTestPrices.Create();
-            HeistGame game = new(prices, new Random(seed));
-            HeistAutoPlayer player = new(prices, game, style);
+            HeistManager heist = new(prices, new Random(seed));
+            HeistAutoPlayer player = new(prices, heist, style);
             int samples = 0;
             int queued = 0;
             player.Shopping += shopped =>
             {
-                samples += shopped.StageIndex >= GardenIndex ? 1 : 0;
-                queued += shopped.StageIndex >= GardenIndex ? shopped.HoleQueue.Count : 0;
+                samples += shopped.Zone.StageIndex >= GardenIndex ? 1 : 0;
+                queued += shopped.Zone.StageIndex >= GardenIndex ? shopped.Ant.HoleQueue.Count : 0;
             };
             seconds += player.Play(1800) ?? 1800;
             queue += queued / (double)samples;
