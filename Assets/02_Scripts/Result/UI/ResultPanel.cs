@@ -14,7 +14,7 @@ public class ResultPanel : MonoBehaviour
     private const string EmptyRow = ". . . . . . . . . .";
 
     [Header("화면")]
-    [SerializeField] private RunFinisher _finisher;
+    [SerializeField] private RecordManager _finisher;
     [SerializeField] private GameObject _panel; // 이 컴포넌트와 다른 오브젝트여야 숨긴 동안에도 이벤트를 받는다
     [SerializeField] private NewspaperView _newspaper;
 
@@ -63,7 +63,7 @@ public class ResultPanel : MonoBehaviour
     }
 
     // 찍은 사진이 없으면 photo는 null이다.
-    public void Show(HeistGame game, Texture photo)
+    public void Show(HeistManager heist, Texture photo)
     {
         // 두 번 열면 군단이 겹쳐 그려진다.
         if (_panel.activeSelf)
@@ -74,11 +74,11 @@ public class ResultPanel : MonoBehaviour
         _nicknameGroup.SetActive(false);
         _rankingLabel.text = FormatRanking(new List<RankingEntry>());
         _rankingMessageLabel.text = string.Empty;
-        _news = new RunNews(game);
+        _news = new RunNews(heist);
         _briefsLabel.text = NewsText.WriteBriefs(_news);
         _panel.SetActive(true);
         RefreshRecord();
-        _newspaper.Open(game.Ants, game.Henchmen.Hired, photo);
+        _newspaper.Open(heist.Ants, heist.Henchmen.Hired, photo);
     }
 
     private void RefreshRecord()
@@ -148,7 +148,7 @@ public class ResultPanel : MonoBehaviour
         {
             return;
         }
-        catch (ServerException exception) when (exception.Code == InvalidNicknameCode)
+        catch (RequestException exception) when (exception.Code == InvalidNicknameCode)
         {
             _nicknameMessageLabel.text = "닉네임은 1~12자로 입력해 주세요.";
         }

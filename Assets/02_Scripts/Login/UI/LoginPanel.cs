@@ -14,7 +14,7 @@ public class LoginPanel : MonoBehaviour
     [SerializeField] private Button _retryButton;
     [SerializeField] private TMP_Text _messageLabel;
     [SerializeField] private HeistScreen _heistScreen;
-    [SerializeField] private RunFinisher _finisher;
+    [SerializeField] private RecordManager _finisher;
     [SerializeField] private ResultPanel _result;
     [SerializeField] private PauseMenu _pause;
     [SerializeField] private DoorEntry _entry;
@@ -104,7 +104,7 @@ public class LoginPanel : MonoBehaviour
             // 화면이 파괴되어 멈춘 것이므로 더 표시할 곳이 없다.
             return;
         }
-        catch (ServerException exception)
+        catch (RequestException exception)
         {
             // 앞선 로그인이 남아 있어도 이번 가입이나 로그인이 거절될 수 있다.
             bool isRunFailure = isAuthenticated && !exception.IsConnectionFailure;
@@ -178,7 +178,7 @@ public class LoginPanel : MonoBehaviour
         _signInButton.interactable = !isBusy;
     }
 
-    private static string GetFailureMessage(ServerException exception)
+    private static string GetFailureMessage(RequestException exception)
     {
         if (exception.IsConnectionFailure)
         {

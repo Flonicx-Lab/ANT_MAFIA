@@ -15,48 +15,48 @@ public class HeistCrewTests
     }
 
     // 무는 자리가 늘 모자라 심부름꾼이 쉬는 시간 말고는 기다리지 않는 판이다.
-    private HeistGame OpenCrowded(int errandLevel)
+    private HeistManager OpenCrowded(int errandLevel)
     {
         HeistSnapshot snapshot = Open(LootKind.Donut, HeistPurchase.Errand).CreateSnapshot();
         snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { { HeistPurchase.Errand, errandLevel } };
         snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 200).ToArray();
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        game.SelectErrandLoot(LootKind.Sugar);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        heist.SelectErrandLoot(LootKind.Sugar);
 
-        return game;
+        return heist;
     }
 
-    private HeistGame Open(LootKind unlockedLoot, params HeistPurchase[] staff)
+    private HeistManager Open(LootKind unlockedLoot, params HeistPurchase[] staff)
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.StageIndex = 4;
         snapshot.UnlockedLoot = unlockedLoot;
         snapshot.Balance = new Money(100_000m);
         snapshot.CountsByPurchase = staff.ToDictionary(purchase => purchase, _ => 1);
 
-        return HeistGame.Restore(_prices, new Random(1), snapshot);
+        return HeistManager.Restore(_prices, new Random(1), snapshot);
     }
 
     [TestCase(LootKind.Donut, LootKind.Donut)]
     [TestCase(LootKind.Moon, null)]
     public void BoughtErrandPlacesNewestLootExceptMoon(LootKind unlocked, LootKind? expected)
     {
-        HeistGame game = Open(unlocked);
+        HeistManager heist = Open(unlocked);
 
-        Assert.That(game.Buy(HeistPurchase.Errand), Is.EqualTo(HeistFailure.None));
-        Assert.That(game.ErrandLoot, Is.EqualTo(expected));
+        Assert.That(heist.Buy(HeistPurchase.Errand), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.ErrandLoot, Is.EqualTo(expected));
     }
 
     [Test]
     public void ErrandOrderCyclesThroughOpenedLootsAndRest()
     {
-        HeistGame game = Open(LootKind.Watermelon, HeistPurchase.Errand);
+        HeistManager heist = Open(LootKind.Watermelon, HeistPurchase.Errand);
         List<LootKind?> orders = new();
 
         for (int i = 0; i < 5; i++)
         {
-            game.SelectNextErrandLoot();
-            orders.Add(game.ErrandLoot);
+            heist.SelectNextErrandLoot();
+            orders.Add(heist.ErrandLoot);
         }
 
         Assert.That(orders, Is.EqualTo(
@@ -66,41 +66,41 @@ public class HeistCrewTests
     [Test]
     public void ErrandNeverSelectsMoon()
     {
-        HeistGame game = Open(LootKind.Moon, HeistPurchase.Errand);
-        game.SelectErrandLoot(LootKind.Car);
-        game.SelectNextErrandLoot();
+        HeistManager heist = Open(LootKind.Moon, HeistPurchase.Errand);
+        heist.SelectErrandLoot(LootKind.Car);
+        heist.SelectNextErrandLoot();
 
-        Assert.That(game.ErrandLoot, Is.Null);
+        Assert.That(heist.ErrandLoot, Is.Null);
     }
 
     [Test]
     public void HandPlacesRightAfterErrandAndKeepsItsOwnInterval()
     {
-        HeistGame game = OpenCrowded(1);
-        game.Advance(0.01);
+        HeistManager heist = OpenCrowded(1);
+        heist.Advance(0.01);
 
-        Assert.That(game.ErrandPlacedCount, Is.EqualTo(1));
-        Assert.That(game.PlaceLoot(LootKind.Donut), Is.EqualTo(HeistFailure.None));
-        Assert.That(game.PlaceLoot(LootKind.Donut), Is.EqualTo(HeistFailure.PlacingTooSoon));
+        Assert.That(heist.ErrandPlacedCount, Is.EqualTo(1));
+        Assert.That(heist.PlaceLoot(LootKind.Donut), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.PlaceLoot(LootKind.Donut), Is.EqualTo(HeistFailure.PlacingTooSoon));
     }
 
     [Test]
     public void HeldHandTakesEveryTurnBeforeErrand()
     {
-        HeistGame game = OpenCrowded(1);
-        game.PlaceLoot(LootKind.Donut);
+        HeistManager heist = OpenCrowded(1);
+        heist.PlaceLoot(LootKind.Donut);
 
         for (int i = 0; i < 30; i++)
         {
-            game.PlaceLoot(LootKind.Donut);
-            game.Advance(0.02);
+            heist.PlaceLoot(LootKind.Donut);
+            heist.Advance(0.02);
         }
 
-        Assert.That(game.ErrandPlacedCount, Is.Zero);
+        Assert.That(heist.ErrandPlacedCount, Is.Zero);
 
-        game.Advance(0.2);
-        game.Advance(0.2);
-        Assert.That(game.ErrandPlacedCount, Is.GreaterThan(0));
+        heist.Advance(0.2);
+        heist.Advance(0.2);
+        Assert.That(heist.ErrandPlacedCount, Is.GreaterThan(0));
     }
 
     [TestCase(1)]
@@ -112,31 +112,31 @@ public class HeistCrewTests
     {
         double[] rests = _prices.Tuning.ErrandRestSeconds;
         double rest = rests[Math.Min(level, rests.Length) - 1];
-        HeistGame game = OpenCrowded(level);
-        game.Advance(0.01);
+        HeistManager heist = OpenCrowded(level);
+        heist.Advance(0.01);
 
-        Assert.That(game.ErrandPlacedCount, Is.EqualTo(1));
+        Assert.That(heist.ErrandPlacedCount, Is.EqualTo(1));
 
         for (double waited = 0.1; waited < rest - 0.05; waited += 0.1)
         {
-            game.Advance(0.1);
+            heist.Advance(0.1);
         }
 
-        Assert.That(game.ErrandPlacedCount, Is.EqualTo(1));
+        Assert.That(heist.ErrandPlacedCount, Is.EqualTo(1));
 
-        game.Advance(0.1);
-        game.Advance(0.1);
-        Assert.That(game.ErrandPlacedCount, Is.EqualTo(2));
+        heist.Advance(0.1);
+        heist.Advance(0.1);
+        Assert.That(heist.ErrandPlacedCount, Is.EqualTo(2));
     }
 
     [Test]
     public void RaisingErrandKeepsChosenLoot()
     {
-        HeistGame game = Open(LootKind.Watermelon, HeistPurchase.Errand);
-        game.SelectErrandLoot(LootKind.Sugar);
-        game.Buy(HeistPurchase.Errand);
+        HeistManager heist = Open(LootKind.Watermelon, HeistPurchase.Errand);
+        heist.SelectErrandLoot(LootKind.Sugar);
+        heist.Buy(HeistPurchase.Errand);
 
-        Assert.That(game.ErrandLoot, Is.EqualTo(LootKind.Sugar));
+        Assert.That(heist.ErrandLoot, Is.EqualTo(LootKind.Sugar));
     }
 
     [Test]
@@ -162,7 +162,7 @@ public class HeistCrewTests
         {
             new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 1, IsTreasure = true }
         };
-        HeistGame stolen = HeistGame.Restore(_prices, new Random(1), snapshot);
+        HeistManager stolen = HeistManager.Restore(_prices, new Random(1), snapshot);
         stolen.Advance(0.01);
         stolen.Steal(stolen.Loots[0]);
         stolen.Advance(0.01);
@@ -171,13 +171,13 @@ public class HeistCrewTests
         Assert.That(stolen.AutoLiftCount, Is.Zero);
 
         snapshot.LiftedKinds = new[] { LootKind.Sugar };
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
-        for (int i = 0; i < 40 && game.AutoLiftCount == 0; i++)
+        for (int i = 0; i < 40 && heist.AutoLiftCount == 0; i++)
         {
-            game.Advance(0.01);
+            heist.Advance(0.01);
         }
 
-        Assert.That(game.AutoLiftCount, Is.EqualTo(1));
+        Assert.That(heist.AutoLiftCount, Is.EqualTo(1));
     }
 }

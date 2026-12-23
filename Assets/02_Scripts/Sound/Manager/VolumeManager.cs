@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 고른 배경음과 효과음의 크기, 무음을 이 기기에 저장하고 게임 전체에 건다.
-public static class SoundVolume
+public static class VolumeManager
 {
     private const string MusicKey = "MusicVolume";
     private const string EffectsKey = "EffectsVolume";

@@ -11,7 +11,7 @@ public class CrewShopRow : MonoBehaviour
     [FormerlySerializedAs("_tip")]
     [SerializeField] private string _detail;
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private PurchaseSpec _spec;
     private HeistTuning _tuning;
     private EffectMeter _meter;
@@ -27,18 +27,18 @@ public class CrewShopRow : MonoBehaviour
         _button.Pressed -= OnButtonPressed;
     }
 
-    public void Begin(HeistGame game, HeistPriceTable prices)
+    public void Begin(HeistManager heist, HeistPriceTable prices)
     {
-        _game = game;
+        _heist = heist;
         _spec = prices.Purchases[_purchase];
         _tuning = prices.Tuning;
-        _meter = new EffectMeter(game, prices);
+        _meter = new EffectMeter(heist, prices);
     }
 
     // 다 산 줄을 치운다. 누르던 줄이 사라져 아랫줄이 대신 눌리지 않게, 묶음을 열거나 구역이 바뀔 때만 부른다.
     public void Retire()
     {
-        _isRetired = _game.Levels.CheckOffer(_purchase, _game.StageIndex) == HeistFailure.MaxReached;
+        _isRetired = _heist.Levels.CheckOffer(_purchase, _heist.StageIndex) == HeistFailure.MaxReached;
     }
 
     // 지금 살 수 있는 것과 다음 구역에 열릴 것만 보여 줄이 길어지지 않게 한다.
@@ -55,23 +55,23 @@ public class CrewShopRow : MonoBehaviour
 
     private bool IsNear()
     {
-        CrewLevels levels = _game.Levels;
+        CrewLevels levels = _heist.Levels;
 
-        return levels.CheckOffer(_purchase, _game.StageIndex) == HeistFailure.MaxReached
+        return levels.CheckOffer(_purchase, _heist.StageIndex) == HeistFailure.MaxReached
             || (levels.IsTraineeHired(_purchase)
-                && levels.FindOpenStageIndex(_purchase) <= _game.StageIndex + 1);
+                && levels.FindOpenStageIndex(_purchase) <= _heist.StageIndex + 1);
     }
 
     private void OnButtonPressed()
     {
-        SoundPlayer.Instance.PlayPurchase(_game.Buy(_purchase));
+        SoundPlayer.Instance.PlayPurchase(_heist.Buy(_purchase));
     }
 
     private ShopRowContent CreateContent()
     {
-        HeistFailure offer = _game.Levels.CheckOffer(_purchase, _game.StageIndex);
+        HeistFailure offer = _heist.Levels.CheckOffer(_purchase, _heist.StageIndex);
 
-        int count = _game.Levels.GetCappedCount(_purchase);
+        int count = _heist.Levels.GetCappedCount(_purchase);
         bool isKnown = count > 0 || CrewLevels.FindTrainee(_purchase) != null;
 
         if (offer == HeistFailure.NotUnlocked && !isKnown)
@@ -101,14 +101,14 @@ public class CrewShopRow : MonoBehaviour
             return content;
         }
 
-        Money cost = _game.Levels.GetCost(_purchase);
+        Money cost = _heist.Levels.GetCost(_purchase);
         content.Cost = cost.Amount;
-        content.IsAffordable = _game.CanPay(cost);
+        content.IsAffordable = _heist.CanPay(cost);
         content.IsAvailable = content.IsAffordable;
 
         return content;
     }
 
     // 최대까지 샀으면 다음에 열릴 구역이 없어 부르지 않는다.
-    private string DescribeNextLock() => ShopRowContent.DescribeStageLock(_game.Levels.FindOpenStageIndex(_purchase));
+    private string DescribeNextLock() => ShopRowContent.DescribeStageLock(_heist.Levels.FindOpenStageIndex(_purchase));
 }

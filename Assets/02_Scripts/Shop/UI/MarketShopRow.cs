@@ -10,7 +10,7 @@ public class MarketShopRow : MonoBehaviour
     [SerializeField] private ShopCategory _category;
     [SerializeField] private MarketOffer[] _offers;
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private HeistPriceTable _prices;
     private EffectMeter _meter;
 
@@ -24,16 +24,16 @@ public class MarketShopRow : MonoBehaviour
         _button.Pressed -= OnButtonPressed;
     }
 
-    public void Begin(HeistGame game, HeistPriceTable prices)
+    public void Begin(HeistManager heist, HeistPriceTable prices)
     {
-        _game = game;
+        _heist = heist;
         _prices = prices;
-        _meter = new EffectMeter(game, prices);
+        _meter = new EffectMeter(heist, prices);
     }
 
     public void Refresh()
     {
-        ShopItem? item = _game.Market.FindOffer(_category);
+        ShopItem? item = _heist.Market.FindOffer(_category);
 
         if (item == null)
         {
@@ -43,8 +43,8 @@ public class MarketShopRow : MonoBehaviour
         }
 
         MarketOffer offer = Array.Find(_offers, candidate => candidate.Item == item);
-        Money cost = _game.Market.GetCost(_category);
-        bool isAffordable = _game.CanPay(cost);
+        Money cost = _heist.Market.GetCost(_category);
+        bool isAffordable = _heist.CanPay(cost);
 
         _row.SetIcon(offer.Icon);
         _row.Show(new ShopRowContent
@@ -61,19 +61,19 @@ public class MarketShopRow : MonoBehaviour
 
     private void OnButtonPressed()
     {
-        SoundPlayer.Instance.PlayPurchase(_game.BuyShopItem(_category));
+        SoundPlayer.Instance.PlayPurchase(_heist.BuyShopItem(_category));
     }
 
     private string DescribeCount(ShopItem item)
     {
         int maxCount = _prices.ShopItems.First(spec => spec.Item == item).MaxCount;
 
-        return maxCount > 1 ? $"{_game.Market.GetCount(item)}/{maxCount}" : "1회 한정";
+        return maxCount > 1 ? $"{_heist.Market.GetCount(item)}/{maxCount}" : "1회 한정";
     }
 
     private ShopRowContent CreateEmptyContent()
     {
-        int? stageIndex = _game.Market.FindNextStageIndex(_category);
+        int? stageIndex = _heist.Market.FindNextStageIndex(_category);
 
         return new ShopRowContent
         {

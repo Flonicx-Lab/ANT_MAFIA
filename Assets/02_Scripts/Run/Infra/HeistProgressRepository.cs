@@ -34,7 +34,7 @@ public class HeistProgressRepository
         return Parse(json);
     }
 
-    // 서버가 받았다는 응답이 와야 끝난다. 실패하면 ServerException을 던진다.
+    // 서버가 받았다는 응답이 와야 끝난다. 실패하면 RequestException을 던진다.
     public async Awaitable SaveAsync(HeistSnapshot snapshot, int configVersion, CancellationToken cancellationToken)
     {
         var body = new

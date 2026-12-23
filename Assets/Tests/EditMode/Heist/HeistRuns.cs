@@ -39,7 +39,7 @@ public static class HeistRuns
             .Select(seed =>
             {
                 HeistPriceTable prices = HeistTestPrices.Create();
-                HeistAutoPlayer player = new(prices, new HeistGame(prices, new Random(seed)), style)
+                HeistAutoPlayer player = new(prices, new HeistManager(prices, new Random(seed)), style)
                 {
                     NeverPaysOwner = neverPaysOwner,
                     HireOrder = hiresHenchmen ? HeistAutoPlayer.CheapestOrder : Array.Empty<Henchman>()

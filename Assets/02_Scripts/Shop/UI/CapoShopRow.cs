@@ -6,7 +6,7 @@ public class CapoShopRow : MonoBehaviour
     [SerializeField] private ShopRow _row;
     [SerializeField] private HoldButton _button;
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private HeistTuning _tuning;
     private (int Count, bool IsAffordable) _shown;
 
@@ -20,9 +20,9 @@ public class CapoShopRow : MonoBehaviour
         _button.Pressed -= OnButtonPressed;
     }
 
-    public void Begin(HeistGame game, HeistPriceTable prices)
+    public void Begin(HeistManager heist, HeistPriceTable prices)
     {
-        _game = game;
+        _heist = heist;
         _tuning = prices.Tuning;
         _shown = (-1, false);
         Refresh();
@@ -31,10 +31,10 @@ public class CapoShopRow : MonoBehaviour
     // 다치거나 싸우는 일개미는 수가 그대로여도 조에 넣을 수 없어 매 프레임 확인한다.
     public void Refresh()
     {
-        bool isOffered = !_game.IsFinished && _game.Capos.CheckOffer() == HeistFailure.None;
+        bool isOffered = !_heist.IsFinished && _heist.Capos.CheckOffer() == HeistFailure.None;
         gameObject.SetActive(isOffered);
-        Money cost = _game.Capos.Cost;
-        (int Count, bool IsAffordable) state = (_game.Capos.Count, _game.CanPay(cost));
+        Money cost = _heist.Capos.Cost;
+        (int Count, bool IsAffordable) state = (_heist.Capos.Count, _heist.CanPay(cost));
 
         if (!isOffered || _shown == state)
         {
@@ -48,7 +48,7 @@ public class CapoShopRow : MonoBehaviour
             Name = "간부 승진",
             Detail = $"일개미 {_tuning.CapoMergeCount}마리 한 조",
             Tip = AntGuide.DescribeCapo(_tuning),
-            CountText = $"{state.Count}/{_game.Capos.Limit}",
+            CountText = $"{state.Count}/{_heist.Capos.Limit}",
             Cost = cost.Amount,
             IsAffordable = state.IsAffordable,
             IsAvailable = state.IsAffordable
@@ -58,7 +58,7 @@ public class CapoShopRow : MonoBehaviour
     // 승진하는 소리는 도는 개미가 낸다.
     private void OnButtonPressed()
     {
-        if (_game.PromoteCapo() != HeistFailure.None)
+        if (_heist.PromoteCapo() != HeistFailure.None)
         {
             SoundPlayer.Instance.PlayRefusal();
         }

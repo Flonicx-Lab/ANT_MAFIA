@@ -48,11 +48,11 @@ public class TurfOfferView : MonoBehaviour
     }
 
     // 열려 있는 동안 매 프레임 불러 돈, 힘, 남은 회복을 고친다.
-    public void Show(HeistGame game, Money cost, float ownerScreenX)
+    public void Show(HeistManager heist, Money cost, float ownerScreenX)
     {
         ShowShadow(ownerScreenX);
-        ShowTribute(game, cost);
-        ShowAttack(game);
+        ShowTribute(heist, cost);
+        ShowAttack(heist);
     }
 
     public void Hide() => gameObject.SetActive(false);
@@ -74,29 +74,29 @@ public class TurfOfferView : MonoBehaviour
     }
 
     // 낼 수 있으면 밝은 종이 위에 먹으로, 없으면 그늘진 종이 위에 밝은 글로 적는다.
-    private void ShowTribute(HeistGame game, Money cost)
+    private void ShowTribute(HeistManager heist, Money cost)
     {
-        bool canPay = game.CanPay(cost);
+        bool canPay = heist.CanPay(cost);
         ShowButton(_tributeButton, _tributeArts, canPay, Color.white);
         _tributeCaption.color = _palette.Find(canPay ? UiColor.PaperInk : UiColor.LightText);
         _tributeLine.color = _palette.Find(canPay ? UiColor.PaperMoney : UiColor.LightText);
         _tributeLine.text = canPay
             ? $"{cost.ToCostText()} · 전투 없음"
-            : $"{cost.Subtract(game.Balance).ToCostText()} 부족";
+            : $"{cost.Subtract(heist.Balance).ToCostText()} 부족";
     }
 
-    private void ShowAttack(HeistGame game)
+    private void ShowAttack(HeistManager heist)
     {
-        HeistFailure failure = game.CheckAttack();
+        HeistFailure failure = heist.CheckAttack();
         bool canAttack = failure == HeistFailure.None;
-        bool isLosing = game.War.Odds == FightOdds.Losing;
+        bool isLosing = heist.War.Odds == FightOdds.Losing;
         ShowButton(_attackButton, _attackArts, canAttack, isLosing ? s_risky : Color.white);
         _attackCaption.color = _palette.Find(UiColor.LightText);
         _attackLine.color = _palette.Find(UiColor.LightText);
         _attackLine.text = failure switch
         {
-            HeistFailure.None => DescribeFight(game.War),
-            HeistFailure.Recovering => $"회복 중 · {Math.Ceiling(game.War.RecoveryRemainingSeconds)}초",
+            HeistFailure.None => DescribeFight(heist.War),
+            HeistFailure.Recovering => $"회복 중 · {Math.Ceiling(heist.War.RecoveryRemainingSeconds)}초",
             HeistFailure.NotEnoughAnts => "싸울 개미 없음",
             _ => "전투 중"
         };

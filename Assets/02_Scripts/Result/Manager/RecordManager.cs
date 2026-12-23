@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 // 서버 시계로 이번 판의 기록을 확정하고, 실패하면 다시 보낸다.
-public class RunFinisher : MonoBehaviour
+public class RecordManager : MonoBehaviour
 {
     private RunRecordRepository _repository;
 

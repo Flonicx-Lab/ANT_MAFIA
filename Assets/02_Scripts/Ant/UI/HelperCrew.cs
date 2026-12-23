@@ -14,7 +14,7 @@ public class HelperCrew : MonoBehaviour
     private readonly List<CollectorAntView> _collectors = new();
     private readonly List<HoneyPotAntView> _honeyPots = new();
     private Predicate<Vector2> _isTaken;
-    private HeistGame _game;
+    private HeistManager _heist;
     private int _receiverIndex;
 
     public IReadOnlyList<CollectorAntView> Collectors => _collectors;
@@ -42,9 +42,9 @@ public class HelperCrew : MonoBehaviour
     }
 
     // 이어 연 판의 개미는 구멍에서 나오는 모습 없이 제자리에 선다. 구멍의 크기가 정해진 뒤 부른다.
-    public void Begin(HeistGame game)
+    public void Begin(HeistManager heist)
     {
-        _game = game;
+        _heist = heist;
         SpawnBought(false);
     }
 
@@ -78,7 +78,7 @@ public class HelperCrew : MonoBehaviour
 
     private void SpawnBought(bool isEmerging)
     {
-        while (_collectors.Count < _game.Levels.GetCount(HeistPurchase.Collector))
+        while (_collectors.Count < _heist.Levels.GetCount(HeistPurchase.Collector))
         {
             CollectorAntView collector = Instantiate(_collectorPrefab, transform);
             collector.Begin(_coins, _income, _collectors.Count);
@@ -90,7 +90,7 @@ public class HelperCrew : MonoBehaviour
             }
         }
 
-        while (_honeyPots.Count < _game.Levels.GetCount(HeistPurchase.HoneyPot))
+        while (_honeyPots.Count < _heist.Levels.GetCount(HeistPurchase.HoneyPot))
         {
             HoneyPotAntView honeyPot = Instantiate(_honeyPotPrefab, transform);
             honeyPot.Begin(_hole, _honeyPots.Count);

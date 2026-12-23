@@ -46,7 +46,7 @@ public class HideoutView : MonoBehaviour
     [SerializeField] private SpriteRenderer _packedLoot;
     [SerializeField] private Sprite[] _orderIcons; // LootKind 순서다
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private HeistPriceTable _prices;
     private float _safeTipWait;
 
@@ -66,20 +66,20 @@ public class HideoutView : MonoBehaviour
         _safe.Pressed -= OnSafePressed;
     }
 
-    public void Begin(HeistGame game, HeistPriceTable prices)
+    public void Begin(HeistManager heist, HeistPriceTable prices)
     {
-        _game = game;
+        _heist = heist;
         _prices = prices;
-        _errand.Begin(game.ErrandPlacedCount);
-        _boss.Begin(game.AutoLiftCount);
-        _rack.Begin(game);
-        _safe.Begin(game);
-        _shelf.Begin(game);
+        _errand.Begin(heist.ErrandPlacedCount);
+        _boss.Begin(heist.AutoLiftCount);
+        _rack.Begin(heist);
+        _safe.Begin(heist);
+        _shelf.Begin(heist);
         _errandSpot.Begin(HasStaff(HeistPurchase.Errand));
         _bossSpot.Begin(HasStaff(HeistPurchase.Boss));
         _desk.Begin(_errandSpot.IsFilled);
         _rackSpot.Begin(_rack.HasGear);
-        _safeSpot.Begin(game.StageIndex > 0);
+        _safeSpot.Begin(heist.StageIndex > 0);
         _shelfSpot.Begin(_shelf.HasTrophy);
         ShowOffers();
     }
@@ -93,17 +93,17 @@ public class HideoutView : MonoBehaviour
 
         if (_errandSpot.IsFilled)
         {
-            _errand.Follow(_game.ErrandPlacedCount, deltaSeconds);
+            _errand.Follow(_heist.ErrandPlacedCount, deltaSeconds);
         }
 
         if (_bossSpot.IsFilled)
         {
-            _boss.Follow(_game.AutoLiftCount, deltaSeconds);
+            _boss.Follow(_heist.AutoLiftCount, deltaSeconds);
         }
 
         _rack.Follow(deltaSeconds);
         _rackSpot.Follow(_rack.HasGear);
-        _safeSpot.Follow(_game.StageIndex > 0);
+        _safeSpot.Follow(_heist.StageIndex > 0);
         _safe.Follow(deltaSeconds);
         _shelf.Follow(deltaSeconds);
         _shelfSpot.Follow(_shelf.HasTrophy);
@@ -114,26 +114,26 @@ public class HideoutView : MonoBehaviour
 
     private void OnErrandAreaPressed()
     {
-        if (_errandSpot.IsFilled && !_game.IsFinished)
+        if (_errandSpot.IsFilled && !_heist.IsFinished)
         {
-            _game.SelectNextErrandLoot();
+            _heist.SelectNextErrandLoot();
             SoundPlayer.Instance.PlayClick();
         }
     }
 
     private void OnErrandTagPressed()
     {
-        SoundPlayer.Instance.PlayPurchase(_game.Buy(HeistPurchase.Errand));
+        SoundPlayer.Instance.PlayPurchase(_heist.Buy(HeistPurchase.Errand));
     }
 
     private void OnBossTagPressed()
     {
-        SoundPlayer.Instance.PlayPurchase(_game.Buy(HeistPurchase.Boss));
+        SoundPlayer.Instance.PlayPurchase(_heist.Buy(HeistPurchase.Boss));
     }
 
     private void OnSafePressed()
     {
-        Money amount = _game.EmptySafe();
+        Money amount = _heist.EmptySafe();
 
         if (amount.Amount > 0m)
         {
@@ -143,14 +143,14 @@ public class HideoutView : MonoBehaviour
         }
     }
 
-    private bool HasStaff(HeistPurchase staff) => _game.Levels.GetCount(staff) > 0;
+    private bool HasStaff(HeistPurchase staff) => _heist.Levels.GetCount(staff) > 0;
 
     private void ShowOffers()
     {
-        _errandTag.Follow(_game, HeistPurchase.Errand, _zone.FindTagPoint(_errandNail.position));
-        _bossTag.Follow(_game, HeistPurchase.Boss, _zone.FindTagPoint(_bossNail.position));
+        _errandTag.Follow(_heist, HeistPurchase.Errand, _zone.FindTagPoint(_errandNail.position));
+        _bossTag.Follow(_heist, HeistPurchase.Boss, _zone.FindTagPoint(_bossNail.position));
 
-        LootKind? order = _game.ErrandLoot;
+        LootKind? order = _heist.ErrandLoot;
         _orderNote.SetActive(_errandSpot.IsFilled);
         _restingMark.SetActive(order == null);
         _orderIcon.enabled = order.HasValue;
@@ -174,7 +174,7 @@ public class HideoutView : MonoBehaviour
             return;
         }
 
-        float ready = (float)_game.ErrandReadyRatio;
+        float ready = (float)_heist.ErrandReadyRatio;
         _packedLoot.sprite = _orderIcons[(int)order.Value];
         _packedLoot.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.5f, 1f, ready));
         _packedSpot.localScale = Vector3.one * Mathf.Lerp(PackedStartRatio, 1f, ready);
@@ -185,7 +185,7 @@ public class HideoutView : MonoBehaviour
         string text = null;
         Transform target = null;
 
-        if (!_game.IsFinished)
+        if (!_heist.IsFinished)
         {
             text = FindTip(out target);
         }
@@ -246,7 +246,7 @@ public class HideoutView : MonoBehaviour
 
     private string DescribeSafe()
     {
-        if (_game.StageIndex == 0)
+        if (_heist.StageIndex == 0)
         {
             return "구역 차지 후\n상납금 적립";
         }
@@ -260,8 +260,8 @@ public class HideoutView : MonoBehaviour
 
         if (staff == HeistPurchase.Errand && HasStaff(staff))
         {
-            string order = _game.ErrandLoot.HasValue ? LootShopRow.FindName(_game.ErrandLoot.Value) : RestingText;
-            job += _game.IsPlacingClosed
+            string order = _heist.ErrandLoot.HasValue ? LootShopRow.FindName(_heist.ErrandLoot.Value) : RestingText;
+            job += _heist.IsPlacingClosed
                 ? $"\n{LootShopRow.PlacingClosedText}"
                 : $"\n현재 {order}\n눌러서 변경";
         }

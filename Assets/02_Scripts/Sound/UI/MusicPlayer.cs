@@ -82,10 +82,10 @@ public class MusicPlayer : MonoBehaviour
 
         foreach (MusicTrack track in _tracks)
         {
-            track.Advance(Time.unscaledDeltaTime, _volume * SoundVolume.AudibleMusicRatio * _level);
+            track.Advance(Time.unscaledDeltaTime, _volume * VolumeManager.AudibleMusicRatio * _level);
         }
 
-        _beat.Advance(Time.unscaledDeltaTime, _beatVolume * SoundVolume.AudibleMusicRatio * _level);
+        _beat.Advance(Time.unscaledDeltaTime, _beatVolume * VolumeManager.AudibleMusicRatio * _level);
         LoopOverTail();
     }
 
@@ -171,7 +171,7 @@ public class MusicPlayer : MonoBehaviour
             }
         }
 
-        _preview.Advance(Time.unscaledDeltaTime, _volume * SoundVolume.AudibleMusicRatio);
+        _preview.Advance(Time.unscaledDeltaTime, _volume * VolumeManager.AudibleMusicRatio);
     }
 
     private float FindLevelGoal()

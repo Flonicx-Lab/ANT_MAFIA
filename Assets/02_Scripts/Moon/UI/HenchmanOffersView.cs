@@ -9,7 +9,7 @@ public class HenchmanOffersView : MonoBehaviour
     [SerializeField] private Transform[] _nails; // 단추가 걸리는 땅의 자리다. 사도 남은 단추는 움직이지 않는다
 
     private Action[] _handlers;
-    private HeistGame _game;
+    private HeistManager _heist;
 
     // 산 부하와 튀어나올 땅의 자리다.
     public event Action<Henchman, Vector2> Hired;
@@ -41,9 +41,9 @@ public class HenchmanOffersView : MonoBehaviour
         }
     }
 
-    public void Begin(HeistGame game)
+    public void Begin(HeistManager heist)
     {
-        _game = game;
+        _heist = heist;
         Follow();
     }
 
@@ -54,20 +54,20 @@ public class HenchmanOffersView : MonoBehaviour
         {
             var henchman = (Henchman)i;
 
-            if (_game.IsFinished || _game.Henchmen.CheckHire(henchman) != HeistFailure.None)
+            if (_heist.IsFinished || _heist.Henchmen.CheckHire(henchman) != HeistFailure.None)
             {
                 _tags[i].gameObject.SetActive(false);
                 continue;
             }
 
-            Money cost = _game.Henchmen.GetCost(henchman);
-            _tags[i].Follow(cost, _game.CanPay(cost), _zone.FindTagPoint(_nails[i].position));
+            Money cost = _heist.Henchmen.GetCost(henchman);
+            _tags[i].Follow(cost, _heist.CanPay(cost), _zone.FindTagPoint(_nails[i].position));
         }
     }
 
     private void OnTagPressed(Henchman henchman)
     {
-        HeistFailure result = _game.Hire(henchman);
+        HeistFailure result = _heist.Hire(henchman);
         SoundPlayer.Instance.PlayPurchase(result);
 
         if (result == HeistFailure.None)

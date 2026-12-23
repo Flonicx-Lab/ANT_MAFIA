@@ -22,7 +22,7 @@ public class HenchmanCrewView : MonoBehaviour
     private HenchmanWork _work;
     private HenchmanHold _hold;
     private HenchmanSounds _sounds;
-    private HeistGame _game;
+    private HeistManager _heist;
     private LootBiteView _moon; // 구멍을 지나 없어질 때까지 잡고 있는다
 
     private void OnEnable() => _offers.Hired += OnOffersHired;
@@ -31,10 +31,10 @@ public class HenchmanCrewView : MonoBehaviour
 
     private void OnDestroy() => Unsubscribe();
 
-    public void Begin(HeistGame game)
+    public void Begin(HeistManager heist)
     {
         Unsubscribe();
-        _game = game;
+        _heist = heist;
         _moon = null;
         _work = new HenchmanWork(_bridge, _hole, _coins);
         _hold = new HenchmanHold(_bridge, _hole);
@@ -47,10 +47,10 @@ public class HenchmanCrewView : MonoBehaviour
             _views[i].gameObject.SetActive(false);
         }
 
-        _offers.Begin(game);
-        game.Henchmen.Struck += OnHenchmenStruck;
-        game.Henchmen.Delivered += OnHenchmenDelivered;
-        game.Henchmen.Found += OnHenchmenFound;
+        _offers.Begin(heist);
+        heist.Henchmen.Struck += OnHenchmenStruck;
+        heist.Henchmen.Delivered += OnHenchmenDelivered;
+        heist.Henchmen.Found += OnHenchmenFound;
     }
 
     // 장물과 다리가 이번 프레임의 자리에 놓인 뒤, 뜯긴 자리를 파기 전에 부른다.
@@ -65,16 +65,16 @@ public class HenchmanCrewView : MonoBehaviour
             return;
         }
 
-        foreach (Henchman henchman in _game.Henchmen.Hired)
+        foreach (Henchman henchman in _heist.Henchmen.Hired)
         {
-            Follow(henchman, _game.Henchmen.FindJob(henchman));
+            Follow(henchman, _heist.Henchmen.FindJob(henchman));
         }
 
         if (_moon != null)
         {
-            HenchmanJob stag = _game.Henchmen.FindJob(Henchman.Stag);
+            HenchmanJob stag = _heist.Henchmen.FindJob(Henchman.Stag);
             _moon.RaisedHeight = stag == null ? 0f : HenchmanWork.FindMoonRaise(stag);
-            _strikes.Follow(_game.Henchmen, _movers[(int)Henchman.Fly].View.Foot);
+            _strikes.Follow(_heist.Henchmen, _movers[(int)Henchman.Fly].View.Foot);
         }
     }
 
@@ -145,7 +145,7 @@ public class HenchmanCrewView : MonoBehaviour
     {
         HenchmanMover mover = _movers[(int)henchman];
         mover.View.gameObject.SetActive(true);
-        mover.Appear(point, (float)_game.Henchmen.FindJob(henchman).ArriveSeconds);
+        mover.Appear(point, (float)_heist.Henchmen.FindJob(henchman).ArriveSeconds);
         _dust.Show(point, StagDustWidth);
         _cry.SayHired(henchman, mover.View);
     }
@@ -186,13 +186,13 @@ public class HenchmanCrewView : MonoBehaviour
 
     private void Unsubscribe()
     {
-        if (_game == null)
+        if (_heist == null)
         {
             return;
         }
 
-        _game.Henchmen.Struck -= OnHenchmenStruck;
-        _game.Henchmen.Delivered -= OnHenchmenDelivered;
-        _game.Henchmen.Found -= OnHenchmenFound;
+        _heist.Henchmen.Struck -= OnHenchmenStruck;
+        _heist.Henchmen.Delivered -= OnHenchmenDelivered;
+        _heist.Henchmen.Found -= OnHenchmenFound;
     }
 }

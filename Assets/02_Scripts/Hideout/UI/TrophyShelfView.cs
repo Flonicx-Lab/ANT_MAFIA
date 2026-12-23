@@ -14,21 +14,21 @@ public class TrophyShelfView : MonoBehaviour
     [SerializeField] private Transform[] _trophies; // LootKind 순서다. 원점이 칸 바닥에 닿는 곳이다
 
     private float[] _ages;
-    private HeistGame _game;
+    private HeistManager _heist;
 
     public bool HasTrophy { get; private set; }
     public ClickArea Area => _area;
     public Transform Top => _top;
 
-    public void Begin(HeistGame game)
+    public void Begin(HeistManager heist)
     {
-        _game = game;
+        _heist = heist;
         HasTrophy = false;
         _ages = new float[_trophies.Length];
 
         for (int i = 0; i < _trophies.Length; i++)
         {
-            bool isStolen = game.HasLifted((LootKind)i);
+            bool isStolen = heist.HasLifted((LootKind)i);
             _trophies[i].gameObject.SetActive(isStolen);
             _trophies[i].localScale = Vector3.one;
             _ages[i] = PopSeconds;
@@ -60,7 +60,7 @@ public class TrophyShelfView : MonoBehaviour
     {
         var kind = (LootKind)index;
 
-        if (_game.HasLifted(kind) && !_passage.IsDropping(kind))
+        if (_heist.HasLifted(kind) && !_passage.IsDropping(kind))
         {
             _trophies[index].gameObject.SetActive(true);
             _ages[index] = 0f;

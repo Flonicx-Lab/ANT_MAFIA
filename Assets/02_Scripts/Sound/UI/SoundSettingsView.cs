@@ -21,8 +21,8 @@ public class SoundSettingsView : MonoBehaviour
 
     private void OnEnable()
     {
-        _musicSlider.SetValueWithoutNotify(SoundVolume.MusicRatio);
-        _effectsSlider.SetValueWithoutNotify(SoundVolume.EffectsRatio);
+        _musicSlider.SetValueWithoutNotify(VolumeManager.MusicRatio);
+        _effectsSlider.SetValueWithoutNotify(VolumeManager.EffectsRatio);
         _hasUnheardEffects = false;
         Refresh();
         _muteButton.onClick.AddListener(OnMuteClicked);
@@ -53,21 +53,21 @@ public class SoundSettingsView : MonoBehaviour
 
     private void OnMuteClicked()
     {
-        SoundVolume.ToggleMuted();
+        VolumeManager.ToggleMuted();
         Refresh();
         SoundPlayer.Instance.PlayClick();
     }
 
     private void OnMusicSliderChanged(float ratio)
     {
-        SoundVolume.ChangeMusicRatio(ratio);
+        VolumeManager.ChangeMusicRatio(ratio);
         Refresh();
         SoundPlayer.Instance.PreviewMusic();
     }
 
     private void OnEffectsSliderChanged(float ratio)
     {
-        SoundVolume.ChangeEffectsRatio(ratio);
+        VolumeManager.ChangeEffectsRatio(ratio);
         Refresh();
         _hasUnheardEffects = true;
     }
@@ -77,8 +77,8 @@ public class SoundSettingsView : MonoBehaviour
     {
         _musicLabel.text = FormatPercent(_musicSlider.value);
         _effectsLabel.text = FormatPercent(_effectsSlider.value);
-        _muteButton.image.sprite = SoundVolume.IsMuted ? _offPlate : _onPlate;
-        _muteLabel.text = SoundVolume.IsMuted ? "꺼짐" : "켜짐";
+        _muteButton.image.sprite = VolumeManager.IsMuted ? _offPlate : _onPlate;
+        _muteLabel.text = VolumeManager.IsMuted ? "꺼짐" : "켜짐";
     }
 
     private static string FormatPercent(float ratio) => $"{Mathf.RoundToInt(ratio * PercentPerRatio)}%";

@@ -57,7 +57,7 @@ public class SoundPlayer : MonoBehaviour
         _playedTimes = new float[_sounds.Length];
         Array.Fill(_playedTimes, float.NegativeInfinity);
         _button.ignoreListenerPause = true;
-        SoundVolume.Load();
+        VolumeManager.Load();
     }
 
     // 로그인 창이 떴다.

@@ -2,12 +2,12 @@ using System;
 using UnityEngine;
 
 // 새 놀이 화면의 판이 바뀐 것을 알아채 서버에 보내고, 저장 상태를 알린다.
-public class HeistSaver : MonoBehaviour
+public class SaveManager : MonoBehaviour
 {
     private const float RetryIntervalSeconds = 5f;
 
     private HeistProgressRepository _repository;
-    private HeistGame _game;
+    private HeistManager _heist;
     private int _configVersion;
     private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) _seenState;
     private bool _hasUnsavedChange;
@@ -22,12 +22,12 @@ public class HeistSaver : MonoBehaviour
     public SaveStatus Status { get; private set; }
 
     // 서버가 지금 판을 다 받았다. 저장하지 않는 판도 참이다.
-    public bool IsSettled => _game == null || (!_isSaving && !_hasUnsavedChange);
+    public bool IsSettled => _heist == null || (!_isSaving && !_hasUnsavedChange);
 
     // 판을 넘겨받기 전에는 저장하지 않는다. 로그인 없이 연 판이 이렇다.
     private void Update()
     {
-        if (_game == null || _isSaving || !_hasUnsavedChange)
+        if (_heist == null || _isSaving || !_hasUnsavedChange)
         {
             return;
         }
@@ -49,7 +49,7 @@ public class HeistSaver : MonoBehaviour
     // 그 프레임의 계산과 구매가 끝난 뒤에 살피므로, 다음 프레임의 Update가 보낸다.
     private void LateUpdate()
     {
-        if (_game == null)
+        if (_heist == null)
         {
             return;
         }
@@ -63,26 +63,26 @@ public class HeistSaver : MonoBehaviour
         }
     }
 
-    public void Begin(HeistProgressRepository repository, HeistGame game, int configVersion)
+    public void Begin(HeistProgressRepository repository, HeistManager heist, int configVersion)
     {
         _repository = repository;
-        _game = game;
+        _heist = heist;
         _configVersion = configVersion;
         _seenState = ReadState();
     }
 
     private (decimal, decimal, decimal, int, int, int, LootKind?, bool, int, int) ReadState()
     {
-        return (_game.Balance.Amount, _game.GroundMoney.Amount, _game.Safe.Amount.Amount, _game.StageIndex,
-            _game.Loots.Count, CountMarkedLoots(), _game.ErrandLoot, _game.IsFinished,
-            _game.Cards.Deck.Revision, _game.Capos.Count);
+        return (_heist.Balance.Amount, _heist.GroundMoney.Amount, _heist.Safe.Amount.Amount, _heist.StageIndex,
+            _heist.Loots.Count, CountMarkedLoots(), _heist.ErrandLoot, _heist.IsFinished,
+            _heist.Cards.Deck.Revision, _heist.Capos.Count);
     }
 
     private int CountMarkedLoots()
     {
         int count = 0;
 
-        foreach (Loot loot in _game.Loots)
+        foreach (Loot loot in _heist.Loots)
         {
             count += loot.IsMarked ? 1 : 0;
         }
@@ -100,13 +100,13 @@ public class HeistSaver : MonoBehaviour
 
         try
         {
-            HeistSnapshot snapshot = _game.CreateSnapshot();
+            HeistSnapshot snapshot = _heist.CreateSnapshot();
             await _repository.SaveAsync(snapshot, _configVersion, destroyCancellationToken);
             SetStatus(SaveStatus.Saved);
 
             if (snapshot.IsFinished)
             {
-                _game = null;
+                _heist = null;
                 FinishedRunSaved?.Invoke();
             }
         }

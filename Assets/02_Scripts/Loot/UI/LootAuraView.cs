@@ -34,15 +34,15 @@ public class LootAuraView : MonoBehaviour
     private readonly List<LineRenderer> _streams = new(); // 줄기마다 속과 가장자리가 차례로 있다
     private readonly Vector3[] _wispPath = new Vector3[WispPoints];
     private readonly Vector3[] _streamPath = new Vector3[StreamPoints];
-    private HeistGame _game;
+    private HeistManager _heist;
     private HeistTuning _tuning;
     private Loot _shownHive;
     private float _flowRatio;
     private float _age;
 
-    public void Begin(HeistGame game, HeistTuning tuning)
+    public void Begin(HeistManager heist, HeistTuning tuning)
     {
-        _game = game;
+        _heist = heist;
         _tuning = tuning;
 
         for (int i = 0; i < WispCount; i++)
@@ -125,7 +125,7 @@ public class LootAuraView : MonoBehaviour
     // 벌집을 다 뜯어도 꿀은 마를 때까지 그 자리에 남는다.
     private void FollowHoney(float deltaSeconds)
     {
-        Loot hive = _game.Aura.HoneySource;
+        Loot hive = _heist.Aura.HoneySource;
 
         if (hive != _shownHive)
         {
@@ -134,7 +134,7 @@ public class LootAuraView : MonoBehaviour
         }
 
         _flowRatio = Mathf.Clamp01(_flowRatio + (deltaSeconds / FlowSeconds));
-        float dry = Mathf.Clamp01((float)_game.Aura.HoneyRatio / DryRatio);
+        float dry = Mathf.Clamp01((float)_heist.Aura.HoneyRatio / DryRatio);
 
         for (int i = 0; i < StreamCount; i++)
         {

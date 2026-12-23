@@ -16,7 +16,7 @@ public class MapGoodsView : MonoBehaviour
     [SerializeField] private HoleView _secondHole;
     [SerializeField] private SlideView _slide;
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private IReadOnlyList<LootBiteView> _loots;
     private float _holeOpenRatio;
     private float _slideOpenRatio;
@@ -26,24 +26,24 @@ public class MapGoodsView : MonoBehaviour
     public SlideView Slide => _slide.gameObject.activeSelf ? _slide : null;
 
     // 저장에서 이어 온 판은 이미 산 것을 처음부터 다 놓인 모습으로 둔다.
-    public void Begin(HeistGame game)
+    public void Begin(HeistManager heist)
     {
-        _game = game;
-        _holeOpenRatio = game.Market.GetCount(ShopItem.SecondHole);
-        _slideOpenRatio = game.Market.GetCount(ShopItem.Slide);
+        _heist = heist;
+        _holeOpenRatio = heist.Market.GetCount(ShopItem.SecondHole);
+        _slideOpenRatio = heist.Market.GetCount(ShopItem.Slide);
         ShowBought();
     }
 
     // 산 프레임에 짐을 문 개미도 쓸 수 있게 개미보다 먼저 켠다.
     public void ShowBought()
     {
-        if (SecondHole == null && _game.Market.GetCount(ShopItem.SecondHole) > 0)
+        if (SecondHole == null && _heist.Market.GetCount(ShopItem.SecondHole) > 0)
         {
             _secondHole.transform.position = PickSecondHoleSpot();
             _secondHole.gameObject.SetActive(true);
         }
 
-        _slide.gameObject.SetActive(_game.Market.GetCount(ShopItem.Slide) > 0);
+        _slide.gameObject.SetActive(_heist.Market.GetCount(ShopItem.Slide) > 0);
     }
 
     // 첫 구멍의 크기와 화면 배율이 정해진 뒤 부른다.

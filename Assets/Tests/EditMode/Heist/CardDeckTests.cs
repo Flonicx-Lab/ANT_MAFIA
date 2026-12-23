@@ -7,15 +7,15 @@ using NUnit.Framework;
 public class CardDeckTests
 {
     private HeistPriceTable _prices;
-    private HeistGame _game;
+    private HeistManager _heist;
 
-    private CardDeck Deck => _game.Cards.Deck;
+    private CardDeck Deck => _heist.Cards.Deck;
 
     [SetUp]
     public void SetUp()
     {
         _prices = HeistTestPrices.Create();
-        _game = new HeistGame(_prices, new Random(1));
+        _heist = new HeistManager(_prices, new Random(1));
     }
 
     [Test]
@@ -38,12 +38,12 @@ public class CardDeckTests
     {
         Deck.Hold();
         Deck.CountPieces(Deck.NeededPieces);
-        _game.Advance(0.1);
+        _heist.Advance(0.1);
         Assert.That(Deck.IsChoosing, Is.False);
         Assert.That(Deck.BarPieces, Is.EqualTo(Deck.NeededPieces));
 
         Deck.Release();
-        _game.Advance(0.1);
+        _heist.Advance(0.1);
         Assert.That(Deck.IsChoosing, Is.True);
     }
 
@@ -76,8 +76,8 @@ public class CardDeckTests
     [Test]
     public void SkillAndMateGuaranteeEvolution()
     {
-        _game.Cards.Loadout.Add(CardKind.Raid);
-        _game.Cards.Loadout.Add(CardKind.Jaws);
+        _heist.Cards.Loadout.Add(CardKind.Raid);
+        _heist.Cards.Loadout.Add(CardKind.Jaws);
 
         OpenOffer();
 
@@ -118,11 +118,11 @@ public class CardDeckTests
     public void GameStopsWhileChoosing()
     {
         OpenOffer();
-        double remaining = _game.Ants[0].RemainingSeconds;
+        double remaining = _heist.Ants[0].RemainingSeconds;
 
-        _game.Advance(1d);
+        _heist.Advance(1d);
 
-        Assert.That(_game.Ants[0].RemainingSeconds, Is.EqualTo(remaining));
+        Assert.That(_heist.Ants[0].RemainingSeconds, Is.EqualTo(remaining));
     }
 
     [Test]
@@ -130,10 +130,10 @@ public class CardDeckTests
     {
         OpenOfferWith(CardKind.Whistle);
         Deck.Pick(CardKind.Whistle);
-        _game.Advance(0.1);
-        Assert.That(_game.Cards.Loadout.WalkPace, Is.EqualTo(1.5));
+        _heist.Advance(0.1);
+        Assert.That(_heist.Cards.Loadout.WalkPace, Is.EqualTo(1.5));
 
-        HeistGame restored = HeistGame.Restore(_prices, new Random(1), _game.CreateSnapshot());
+        HeistManager restored = HeistManager.Restore(_prices, new Random(1), _heist.CreateSnapshot());
 
         Assert.That(restored.Cards.Actives.GetRemainingSeconds(CardKind.Whistle), Is.Zero);
         Assert.That(restored.Cards.Loadout.Cards, Is.Empty);
@@ -144,14 +144,14 @@ public class CardDeckTests
     {
         OpenOfferWith(CardKind.Premium);
         Deck.Pick(CardKind.Premium);
-        _game.Advance(0.1);
+        _heist.Advance(0.1);
 
         for (int i = 0; i < 90; i++)
         {
-            _game.Advance(0.1);
+            _heist.Advance(0.1);
         }
 
-        HeistGame plain = new(_prices, new Random(1));
+        HeistManager plain = new(_prices, new Random(1));
 
         for (int i = 0; i < 91; i++)
         {
@@ -159,36 +159,36 @@ public class CardDeckTests
         }
 
         Assert.That(plain.GroundMoney.Amount, Is.GreaterThan(0m));
-        Assert.That(_game.GroundMoney.Amount, Is.EqualTo(plain.GroundMoney.Amount * 2m));
+        Assert.That(_heist.GroundMoney.Amount, Is.EqualTo(plain.GroundMoney.Amount * 2m));
     }
 
     [Test]
     public void AllOutAimsAtLargestLoot()
     {
-        HeistSnapshot snapshot = _game.CreateSnapshot();
+        HeistSnapshot snapshot = _heist.CreateSnapshot();
         snapshot.Loots = new[]
         {
             new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 12 },
             new HeistLootSnapshot { Kind = LootKind.Donut, RemainingPieces = 60 }
         };
-        _game = HeistGame.Restore(_prices, new Random(1), snapshot);
+        _heist = HeistManager.Restore(_prices, new Random(1), snapshot);
 
         OpenOfferWith(CardKind.AllOut);
         Deck.Pick(CardKind.AllOut);
-        _game.Advance(0.1);
+        _heist.Advance(0.1);
 
-        Assert.That(_game.Cards.Loadout.RushLoot.Kind, Is.EqualTo(LootKind.Donut));
-        Assert.That(_game.Cards.Loadout.BitePace, Is.EqualTo(2d));
+        Assert.That(_heist.Cards.Loadout.RushLoot.Kind, Is.EqualTo(LootKind.Donut));
+        Assert.That(_heist.Cards.Loadout.BitePace, Is.EqualTo(2d));
     }
 
     [Test]
     public void RestoreKeepsBarCardsAndSameOffer()
     {
-        _game.Cards.Loadout.Add(CardKind.Broom);
+        _heist.Cards.Loadout.Add(CardKind.Broom);
         OpenOffer();
         Deck.CountPieces(7);
 
-        CardDeck restored = HeistGame.Restore(_prices, new Random(2), _game.CreateSnapshot()).Cards.Deck;
+        CardDeck restored = HeistManager.Restore(_prices, new Random(2), _heist.CreateSnapshot()).Cards.Deck;
 
         Assert.That(restored.Offer, Is.EqualTo(Deck.Offer));
         Assert.That(restored.BarPieces, Is.EqualTo(Deck.BarPieces));
@@ -199,70 +199,70 @@ public class CardDeckTests
     public void MoonArrivalOpensNoOffer()
     {
         _prices.Tuning.CardFirstPieces = 1;
-        HeistSnapshot snapshot = _game.CreateSnapshot();
+        HeistSnapshot snapshot = _heist.CreateSnapshot();
         snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = 2 } };
         snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { [HeistPurchase.HoleWidth] = 4 };
-        _game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        _game.Advance(0.1);
-        Assert.That(_game.LiftMoon(), Is.EqualTo(HeistFailure.None));
+        _heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        _heist.Advance(0.1);
+        Assert.That(_heist.LiftMoon(), Is.EqualTo(HeistFailure.None));
 
-        for (int i = 0; i < 1000 && !_game.IsFinished; i++)
+        for (int i = 0; i < 1000 && !_heist.IsFinished; i++)
         {
-            _game.Advance(0.1);
+            _heist.Advance(0.1);
         }
 
-        Assert.That(_game.IsFinished, Is.True);
+        Assert.That(_heist.IsFinished, Is.True);
         Assert.That(Deck.IsChoosing, Is.False);
     }
 
     [Test]
     public void OfferWaitsUntilBeatEnds()
     {
-        HeistSnapshot snapshot = _game.CreateSnapshot();
+        HeistSnapshot snapshot = _heist.CreateSnapshot();
         snapshot.Loots = new[]
         {
             new HeistLootSnapshot { Kind = LootKind.Sugar, RemainingPieces = 2, IsTreasure = true }
         };
-        _game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        _game.RequireBeat();
-        _game.Advance(0.1);
-        _game.Steal(_game.Loots[0]);
-        Assert.That(_game.BeatLoot, Is.Not.Null);
+        _heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        _heist.RequireBeat();
+        _heist.Advance(0.1);
+        _heist.Steal(_heist.Loots[0]);
+        Assert.That(_heist.BeatLoot, Is.Not.Null);
 
         Deck.CountPieces(Deck.NeededPieces);
-        _game.Advance(0.1);
+        _heist.Advance(0.1);
         Assert.That(Deck.IsChoosing, Is.False);
 
-        _game.AdvanceBeat(true);
+        _heist.AdvanceBeat(true);
 
-        for (int i = 0; i < 100 && _game.BeatLoot != null; i++)
+        for (int i = 0; i < 100 && _heist.BeatLoot != null; i++)
         {
-            _game.Advance(0.1);
+            _heist.Advance(0.1);
         }
 
-        Assert.That(_game.BeatLoot, Is.Null);
+        Assert.That(_heist.BeatLoot, Is.Null);
         Assert.That(Deck.IsChoosing, Is.True);
     }
 
     [Test]
     public void PremiumMoonPaysFinalAmountShownOnBundle()
     {
-        HeistSnapshot snapshot = _game.CreateSnapshot();
+        HeistSnapshot snapshot = _heist.CreateSnapshot();
         snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = 2 } };
         snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { [HeistPurchase.HoleWidth] = 4 };
-        _game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        _game.Advance(0.1);
-        Loot moon = _game.Loots[0];
-        Assert.That(_game.LiftMoon(), Is.EqualTo(HeistFailure.None));
+        _heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        _heist.Advance(0.1);
+        Loot moon = _heist.Loots[0];
+        Assert.That(_heist.LiftMoon(), Is.EqualTo(HeistFailure.None));
 
-        for (int i = 0; i < 1000 && !_game.IsFinished; i++)
+        for (int i = 0; i < 1000 && !_heist.IsFinished; i++)
         {
-            _game.Cards.Actives.Trigger(CardKind.Premium);
-            _game.Advance(0.1);
+            _heist.Cards.Actives.Trigger(CardKind.Premium);
+            _heist.Advance(0.1);
         }
 
-        Assert.That(_game.FinalAmount, Is.EqualTo(2 * _prices.Loots[(int)LootKind.Moon].PiecePrice * 2m));
-        Assert.That(moon.PaidAmount, Is.EqualTo(_game.FinalAmount));
+        Assert.That(_heist.FinalAmount, Is.EqualTo(2 * _prices.Loots[(int)LootKind.Moon].PiecePrice * 2m));
+        Assert.That(moon.PaidAmount, Is.EqualTo(_heist.FinalAmount));
     }
 
     private static bool IsActive(CardKind kind) => kind >= CardKind.AllOut;

@@ -21,20 +21,20 @@ public class HoleJamTests
     [Test]
     public void NarrowHoleJamsLootAndWideningLetsItIn()
     {
-        HeistGame game = CreateGame(LootKind.Donut);
-        Loot loot = JamTreasure(game);
+        HeistManager heist = CreateGame(LootKind.Donut);
+        Loot loot = JamTreasure(heist);
 
         Assert.That(loot.RemainingPieces, Is.EqualTo(20));
-        Assert.That(game.HasLifted(LootKind.Donut), Is.False);
-        Assert.That(game.Ants.Any(ant => ant.State == AntState.Lifting), Is.False);
+        Assert.That(heist.HasLifted(LootKind.Donut), Is.False);
+        Assert.That(heist.Ants.Any(ant => ant.State == AntState.Lifting), Is.False);
 
-        decimal before = game.GroundMoney.Amount;
-        Assert.That(game.Buy(HeistPurchase.HoleWidth), Is.EqualTo(HeistFailure.None));
-        Run(game, LiftYard.SlipSeconds + 0.2d);
+        decimal before = heist.GroundMoney.Amount;
+        Assert.That(heist.Buy(HeistPurchase.HoleWidth), Is.EqualTo(HeistFailure.None));
+        Run(heist, LiftYard.SlipSeconds + 0.2d);
 
-        Assert.That(game.Loots.Contains(loot), Is.False);
-        Assert.That(game.HasLifted(LootKind.Donut), Is.True);
-        Assert.That(game.GroundMoney.Amount - before,
+        Assert.That(heist.Loots.Contains(loot), Is.False);
+        Assert.That(heist.HasLifted(LootKind.Donut), Is.True);
+        Assert.That(heist.GroundMoney.Amount - before,
             Is.EqualTo(20m * _prices.Loots[(int)LootKind.Donut].PiecePrice));
     }
 
@@ -53,47 +53,47 @@ public class HoleJamTests
     [Test]
     public void JammedLootDoesNotStopQueue()
     {
-        HeistGame game = CreateGame(LootKind.Donut);
-        JamTreasure(game);
-        decimal before = game.GroundMoney.Amount;
-        Assert.That(game.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
-        Run(game, 15d);
+        HeistManager heist = CreateGame(LootKind.Donut);
+        JamTreasure(heist);
+        decimal before = heist.GroundMoney.Amount;
+        Assert.That(heist.PlaceLoot(LootKind.Sugar), Is.EqualTo(HeistFailure.None));
+        Run(heist, 15d);
 
-        Assert.That(game.GroundMoney.Amount, Is.GreaterThan(before));
+        Assert.That(heist.GroundMoney.Amount, Is.GreaterThan(before));
     }
 
     [Test]
     public void AutoLiftSkipsLootThatWouldJam()
     {
-        HeistGame game = CreateGame(LootKind.Donut, LootKind.Donut);
-        Run(game, 1.5d);
+        HeistManager heist = CreateGame(LootKind.Donut, LootKind.Donut);
+        Run(heist, 1.5d);
 
-        Assert.That(game.AutoLiftCount, Is.Zero);
-        Assert.That(game.Loots.Any(loot => loot.IsBeingLifted || loot.IsJammed), Is.False);
+        Assert.That(heist.AutoLiftCount, Is.Zero);
+        Assert.That(heist.Loots.Any(loot => loot.IsBeingLifted || loot.IsJammed), Is.False);
     }
 
     [Test]
     public void AttackSendsJammedLootBack()
     {
-        HeistGame game = CreateGame(LootKind.Donut);
-        Loot loot = JamTreasure(game);
+        HeistManager heist = CreateGame(LootKind.Donut);
+        Loot loot = JamTreasure(heist);
 
-        Assert.That(game.AttackOwner(), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.AttackOwner(), Is.EqualTo(HeistFailure.None));
         Assert.That(loot.IsJammed, Is.False);
         Assert.That(loot.RemainingPieces, Is.EqualTo(20));
 
-        Run(game, TurfWar.FightSeconds + 3d);
-        Assert.That(game.Steal(loot), Is.EqualTo(HeistFailure.None));
+        Run(heist, TurfWar.FightSeconds + 3d);
+        Assert.That(heist.Steal(loot), Is.EqualTo(HeistFailure.None));
     }
 
     // 껐다 켜면 제자리에 있고, 저절로 다시 들지 않는다. 조각과 돈은 그대로다.
     [Test]
     public void ReopenedRunKeepsJammedLootAtHome()
     {
-        HeistGame game = CreateGame(LootKind.Donut);
-        JamTreasure(game);
-        HeistSnapshot snapshot = game.CreateSnapshot();
-        HeistGame reopened = HeistGame.Restore(_prices, new Random(1), snapshot);
+        HeistManager heist = CreateGame(LootKind.Donut);
+        JamTreasure(heist);
+        HeistSnapshot snapshot = heist.CreateSnapshot();
+        HeistManager reopened = HeistManager.Restore(_prices, new Random(1), snapshot);
         Loot loot = reopened.Loots.Single(other => other.Kind == LootKind.Donut);
         reopened.RequireBeat();
         Run(reopened, 2d);
@@ -107,36 +107,36 @@ public class HoleJamTests
     [Test]
     public void JammedMoonNeverLocksRun()
     {
-        HeistGame game = CreateGame(LootKind.Moon);
-        Loot moon = JamTreasure(game);
+        HeistManager heist = CreateGame(LootKind.Moon);
+        Loot moon = JamTreasure(heist);
         Assert.That(moon.IsJammed, Is.True);
 
         for (int i = 0; i < _prices.Purchases[HeistPurchase.HoleWidth].MaxCount; i++)
         {
-            Assert.That(game.Buy(HeistPurchase.HoleWidth), Is.EqualTo(HeistFailure.None));
+            Assert.That(heist.Buy(HeistPurchase.HoleWidth), Is.EqualTo(HeistFailure.None));
         }
 
-        Assert.That(game.Balance.Amount, Is.GreaterThanOrEqualTo(0m));
-        Run(game, LiftYard.SlipSeconds + 0.2d);
-        Assert.That(game.IsFinished, Is.True);
+        Assert.That(heist.Balance.Amount, Is.GreaterThanOrEqualTo(0m));
+        Run(heist, LiftYard.SlipSeconds + 0.2d);
+        Assert.That(heist.IsFinished, Is.True);
     }
 
-    private static Loot JamTreasure(HeistGame game)
+    private static Loot JamTreasure(HeistManager heist)
     {
-        Loot loot = game.Loots.Single(other => other.Kind != LootKind.Sugar);
+        Loot loot = heist.Loots.Single(other => other.Kind != LootKind.Sugar);
 
         for (int i = 0; i < 1000 && !loot.IsKept; i++)
         {
-            game.Advance(StepSeconds);
+            heist.Advance(StepSeconds);
         }
 
-        HeistFailure failure = loot.Kind == LootKind.Moon ? game.LiftMoon() : game.Steal(loot);
+        HeistFailure failure = loot.Kind == LootKind.Moon ? heist.LiftMoon() : heist.Steal(loot);
         Assert.That(failure, Is.EqualTo(HeistFailure.None));
 
         for (int i = 0; i < 1000 && !loot.IsJammed; i++)
         {
-            game.AdvanceBeat(true);
-            game.Advance(StepSeconds);
+            heist.AdvanceBeat(true);
+            heist.Advance(StepSeconds);
         }
 
         Assert.That(loot.IsJammed, Is.True);
@@ -144,18 +144,18 @@ public class HoleJamTests
         return loot;
     }
 
-    private static void Run(HeistGame game, double seconds)
+    private static void Run(HeistManager heist, double seconds)
     {
         for (double elapsed = 0d; elapsed < seconds; elapsed += StepSeconds)
         {
-            game.Advance(StepSeconds);
+            heist.Advance(StepSeconds);
         }
     }
 
     // 절반보다 적게 남아 바로 들 수 있는 장물 하나가 놓인 판이다. 개미굴은 한 번도 넓히지 않았다.
-    private HeistGame CreateGame(LootKind kind, params LootKind[] liftedKinds)
+    private HeistManager CreateGame(LootKind kind, params LootKind[] liftedKinds)
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.StageIndex = kind == LootKind.Moon ? 4 : 3;
         snapshot.Balance = new Money(1000m);
         snapshot.UnlockedLoot = kind;
@@ -170,9 +170,9 @@ public class HoleJamTests
             new HeistLootSnapshot { Kind = kind, RemainingPieces = 20, IsTreasure = kind != LootKind.Moon }
         };
         snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int>();
-        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        game.RequireBeat();
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        heist.RequireBeat();
 
-        return game;
+        return heist;
     }
 }

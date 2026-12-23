@@ -11,13 +11,13 @@ public class UpgradeCallView : MonoBehaviour
     [SerializeField] private PriceTagView _holeTag;
     [SerializeField] private CallView _holeCall;
 
-    private HeistGame _game;
+    private HeistManager _heist;
 
     private bool HasJam
     {
         get
         {
-            foreach (Loot loot in _game.Loots)
+            foreach (Loot loot in _heist.Loots)
             {
                 if (loot.IsJammed)
                 {
@@ -29,7 +29,7 @@ public class UpgradeCallView : MonoBehaviour
         }
     }
 
-    public void Begin(HeistGame game) => _game = game;
+    public void Begin(HeistManager heist) => _heist = heist;
 
     // 장물을 훔치라고 부르는 동안에는 물러난다.
     public void Follow(bool isStealing)
@@ -43,7 +43,7 @@ public class UpgradeCallView : MonoBehaviour
             return;
         }
 
-        bool isFirst = _game.Levels.GetCount(HeistPurchase.HoleWidth) == 0;
+        bool isFirst = _heist.Levels.GetCount(HeistPurchase.HoleWidth) == 0;
         // 값표가 손보다 앞에 그려져, 손끝을 위 끝에 대야 손이 가려지지 않는다.
         Rect tag = TipBubbleView.FindArea((RectTransform)_holeTag.transform);
         Vector2 paperTop = _camera.ScreenToWorldPoint(Rect.NormalizedToPoint(tag, s_tagTouch));

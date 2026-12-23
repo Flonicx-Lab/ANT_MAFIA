@@ -19,7 +19,7 @@ public class PauseMenu : MonoBehaviour
     [SerializeField] private Sprite _offPlate;
     [SerializeField] private Button _signOutButton;
     [SerializeField] private TMP_Text _messageLabel;
-    [SerializeField] private HeistSaver _saver;
+    [SerializeField] private SaveManager _saver;
 
     private AuthSession _session;
     private float _timeScaleBeforeOpen;

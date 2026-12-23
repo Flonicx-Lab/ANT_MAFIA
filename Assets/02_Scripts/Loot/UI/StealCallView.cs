@@ -18,7 +18,7 @@ public class StealCallView : MonoBehaviour
     [SerializeField] private CallView _call;
     [SerializeField] private GroundDustView _dust;
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private BeatLiftView _beat;
     private LootBiteView _target;
     private LootBiteView _focused;
@@ -38,7 +38,7 @@ public class StealCallView : MonoBehaviour
         {
             for (LootKind kind = LootKind.Sugar; kind < LootKind.Moon; kind++)
             {
-                if (_game.HasLifted(kind))
+                if (_heist.HasLifted(kind))
                 {
                     return false;
                 }
@@ -51,9 +51,9 @@ public class StealCallView : MonoBehaviour
     private void OnDisable() => ApplySlow(false);
 
     // 느린 화면에서 멈춤 창으로 나갔다 오면 멈춤 창이 느린 빠르기를 되돌려 놓을 수 있어, 새 판은 늘 제 빠르기로 연다.
-    public void Begin(HeistGame game, BeatLiftView beat)
+    public void Begin(HeistManager heist, BeatLiftView beat)
     {
-        _game = game;
+        _heist = heist;
         _beat = beat;
         _isSlow = false;
         Time.timeScale = 1f;
@@ -105,7 +105,7 @@ public class StealCallView : MonoBehaviour
         Loot loot = view.Loot;
         bool isOnGround = !loot.IsBeingLifted && !view.Lift.IsCarried; // 내려놓은 장물은 제자리에 닿은 뒤에 부른다
 
-        return !_zone.IsOwnerBusy && _game.BeatLoot?.Kind != LootKind.Moon
+        return !_zone.IsOwnerBusy && _heist.BeatLoot?.Kind != LootKind.Moon
             && (loot.IsTreasure || loot.Kind == LootKind.Moon) && loot.IsKept && isOnGround && !loot.IsMarked;
     }
 

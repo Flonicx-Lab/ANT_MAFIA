@@ -39,7 +39,7 @@ public class BeatLiftView : MonoBehaviour
     private BrushRing _targetRing;
     private BrushRing _beatRing;
     private BeatBurst _burst;
-    private HeistGame _game;
+    private HeistManager _heist;
     private Loot _loot;
     private BeatJudge _judge;
     private MusicClock _clock; // 음원이 비어 있으면 없다
@@ -77,9 +77,9 @@ public class BeatLiftView : MonoBehaviour
 
     private void OnDisable() => _pressArea.Pressed -= Press;
 
-    public void Begin(HeistGame game)
+    public void Begin(HeistManager heist)
     {
-        _game = game;
+        _heist = heist;
         _hasHitOnce = false;
     }
 
@@ -88,9 +88,9 @@ public class BeatLiftView : MonoBehaviour
     {
         _flashSeconds -= deltaSeconds;
 
-        if (_game.BeatLoot != _loot)
+        if (_heist.BeatLoot != _loot)
         {
-            StartJudging(_game.BeatLoot);
+            StartJudging(_heist.BeatLoot);
         }
 
         if (_judge != null)
@@ -100,7 +100,7 @@ public class BeatLiftView : MonoBehaviour
             PlayReady();
         }
 
-        _game.IsCrewWatching = IsLastMoonBeat;
+        _heist.IsCrewWatching = IsLastMoonBeat;
     }
 
     public void Press()
@@ -181,8 +181,8 @@ public class BeatLiftView : MonoBehaviour
     // 놓치면 바로 물러나고, 맞추면 돈다발이 나온 뒤 물러난다.
     private void FollowZoom(LootBiteView view, float deltaSeconds)
     {
-        bool isWaiting = IsLastMoonBeat || (_game.IsFinished && _passage.IsDropping(LootKind.Moon));
-        _zoomHold = isWaiting && _game.IsFinished ? ZoomHoldSeconds : _zoomHold - deltaSeconds;
+        bool isWaiting = IsLastMoonBeat || (_heist.IsFinished && _passage.IsDropping(LootKind.Moon));
+        _zoomHold = isWaiting && _heist.IsFinished ? ZoomHoldSeconds : _zoomHold - deltaSeconds;
         float goal = isWaiting || _zoomHold > 0f ? 1f : 0f;
 
         if (goal == 0f && _zoomRatio == 0f)
@@ -288,7 +288,7 @@ public class BeatLiftView : MonoBehaviour
         {
             _burst.Miss();
             SoundPlayer.Instance.PlayRefusal();
-            _game.RestartBeat();
+            _heist.RestartBeat();
             return;
         }
 
@@ -300,6 +300,6 @@ public class BeatLiftView : MonoBehaviour
         _burst.Hit(combo);
         _zone.Shake(ShakePixels * _joltPower);
         _isJolting = true;
-        _game.AdvanceBeat(result == BeatResult.Arrived);
+        _heist.AdvanceBeat(result == BeatResult.Arrived);
     }
 }

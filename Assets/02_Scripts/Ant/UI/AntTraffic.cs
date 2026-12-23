@@ -13,7 +13,7 @@ public class AntTraffic
     private const int HeadFile = -2; // 갈래를 떠나 놓는 자리로 가고 있다
     private const int FlyingOrderBoost = 1500; // 걷는 개미와 장물보다 앞에 그린다
 
-    private readonly HeistGame _game;
+    private readonly HeistManager _heist;
     private readonly HoleView _hole;
     private readonly MapGoodsView _goods;
     private readonly HelperCrew _helpers;
@@ -39,9 +39,9 @@ public class AntTraffic
     public AntTrail HoleTrail => _holeTrail;
     public AntTrail FarTrail => _farTrail;
 
-    public AntTraffic(HeistGame game, HoleView hole, MapGoodsView goods, HelperCrew helpers)
+    public AntTraffic(HeistManager heist, HoleView hole, MapGoodsView goods, HelperCrew helpers)
     {
-        _game = game;
+        _heist = heist;
         _hole = hole;
         _goods = goods;
         _helpers = helpers;
@@ -106,7 +106,7 @@ public class AntTraffic
         {
             if (!loot.Loot.IsJammed)
             {
-                (_game.UsesSecondHole(loot.Loot) ? _farLoots : _holeLoots).Add(loot);
+                (_heist.UsesSecondHole(loot.Loot) ? _farLoots : _holeLoots).Add(loot);
             }
         }
 
@@ -132,7 +132,7 @@ public class AntTraffic
         }
     }
 
-    public AntTrail FindTrail(Loot loot) => _game.UsesSecondHole(loot) ? _farTrail : _holeTrail;
+    public AntTrail FindTrail(Loot loot) => _heist.UsesSecondHole(loot) ? _farTrail : _holeTrail;
 
     public void Separate(float deltaSeconds) => _holeTrail.Separate(_ants, deltaSeconds);
 
@@ -203,7 +203,7 @@ public class AntTraffic
     {
         _turns.Clear();
 
-        foreach (ColonyAnt queued in _game.HoleQueue)
+        foreach (ColonyAnt queued in _heist.HoleQueue)
         {
             _turns.Add(_viewsByAnt[queued]);
         }

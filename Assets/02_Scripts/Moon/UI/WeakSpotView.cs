@@ -24,7 +24,7 @@ public class WeakSpotView : MonoBehaviour
 
     private BrushRing _ring;
     private BeatBurst _burst;
-    private HeistGame _game;
+    private HeistManager _heist;
     private LootBiteView _moon;
     private float _age;
     private float _restSeconds;
@@ -45,15 +45,15 @@ public class WeakSpotView : MonoBehaviour
     private void OnDisable() => _pressArea.Pressed -= OnPressAreaPressed;
 
     // 장물이 이번 프레임의 모습을 정한 뒤에 부른다.
-    public void Follow(HeistGame game, IReadOnlyList<LootBiteView> loots, float deltaSeconds)
+    public void Follow(HeistManager heist, IReadOnlyList<LootBiteView> loots, float deltaSeconds)
     {
-        _game = game;
+        _heist = heist;
         _moon = FindMoon(loots);
         _restSeconds -= deltaSeconds;
         _burst.Draw(deltaSeconds);
 
         // 박자를 맞추는 동안에는 누를 원이 하나만 보이게 한다.
-        if (_moon == null || !_moon.Loot.IsReachable || !_moon.Loot.CanBeBitten || game.BeatLoot != null || _restSeconds > 0f)
+        if (_moon == null || !_moon.Loot.IsReachable || !_moon.Loot.CanBeBitten || heist.BeatLoot != null || _restSeconds > 0f)
         {
             _age = 0f;
             _ring.Hide();
@@ -71,7 +71,7 @@ public class WeakSpotView : MonoBehaviour
 
     private void OnPressAreaPressed()
     {
-        if (!_game.RaidMoon())
+        if (!_heist.RaidMoon())
         {
             return;
         }

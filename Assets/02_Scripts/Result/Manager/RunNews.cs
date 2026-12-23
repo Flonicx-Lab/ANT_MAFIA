@@ -15,15 +15,15 @@ public class RunNews
 
     public bool IsWholeGang => Accomplices.Count == Enum.GetValues(typeof(Henchman)).Length;
 
-    public RunNews(HeistGame game)
+    public RunNews(HeistManager heist)
     {
-        AntCount = game.Ants.Count;
-        Accomplices = game.Henchmen.Hired;
+        AntCount = heist.Ants.Count;
+        Accomplices = heist.Henchmen.Hired;
         List<LootKind> stolenKinds = new();
 
         foreach (LootKind kind in Enum.GetValues(typeof(LootKind)))
         {
-            if (kind != LootKind.Moon && game.HasLifted(kind))
+            if (kind != LootKind.Moon && heist.HasLifted(kind))
             {
                 stolenKinds.Add(kind);
             }

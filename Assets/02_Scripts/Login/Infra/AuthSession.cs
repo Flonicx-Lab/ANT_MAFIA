@@ -45,7 +45,7 @@ public class AuthSession
             await AuthenticateAsync(
                 "token?grant_type=refresh_token", new { refresh_token = refreshToken }, cancellationToken);
         }
-        catch (ServerException exception) when (!exception.IsConnectionFailure)
+        catch (RequestException exception) when (!exception.IsConnectionFailure)
         {
             PlayerPrefs.DeleteKey(RefreshTokenKey);
             PlayerPrefs.Save();
@@ -67,7 +67,7 @@ public class AuthSession
         {
             return await SendGetAsync(path, cancellationToken);
         }
-        catch (ServerException exception) when (exception.Code == ExpiredTokenCode)
+        catch (RequestException exception) when (exception.Code == ExpiredTokenCode)
         {
             await RefreshAsync(cancellationToken);
             return await SendGetAsync(path, cancellationToken);
@@ -83,7 +83,7 @@ public class AuthSession
         {
             return await SendPostAsync(path, jsonBody, preferHeader, cancellationToken);
         }
-        catch (ServerException exception) when (exception.Code == ExpiredTokenCode)
+        catch (RequestException exception) when (exception.Code == ExpiredTokenCode)
         {
             await RefreshAsync(cancellationToken);
             return await SendPostAsync(path, jsonBody, preferHeader, cancellationToken);
@@ -134,7 +134,7 @@ public class AuthSession
         if (accessToken == null)
         {
             // 서버의 이메일 인증이 켜져 있으면 가입에 성공해도 로그인 정보가 오지 않는다.
-            throw new ServerException("email_not_confirmed", false, "이메일 인증이 끝나지 않았습니다.");
+            throw new RequestException("email_not_confirmed", false, "이메일 인증이 끝나지 않았습니다.");
         }
 
         _accessToken = accessToken;
@@ -156,7 +156,7 @@ public class AuthSession
         bool isConnectionFailure = request.result != UnityWebRequest.Result.ProtocolError
             || request.responseCode >= FirstServerErrorStatus;
         string code = isConnectionFailure ? null : FindErrorCode(request.downloadHandler.text);
-        throw new ServerException(code, isConnectionFailure, $"서버 요청 실패({request.responseCode}): {request.error}");
+        throw new RequestException(code, isConnectionFailure, $"서버 요청 실패({request.responseCode}): {request.error}");
     }
 
     private static string FindErrorCode(string responseText)

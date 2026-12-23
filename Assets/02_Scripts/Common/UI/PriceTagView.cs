@@ -45,11 +45,11 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     public void OnPointerExit(PointerEventData eventData) => IsPointed = false;
 
     // 매 프레임 부른다. 다 산 값표만 떼고, 아직 못 사는 것은 언제 살 수 있는지 적어 걸어 둔다.
-    public void Follow(HeistGame game, HeistPurchase purchase, Vector2 screenPoint)
+    public void Follow(HeistManager heist, HeistPurchase purchase, Vector2 screenPoint)
     {
-        HeistFailure offer = game.Levels.CheckOffer(purchase, game.StageIndex);
+        HeistFailure offer = heist.Levels.CheckOffer(purchase, heist.StageIndex);
 
-        if (game.IsFinished || offer == HeistFailure.MaxReached)
+        if (heist.IsFinished || offer == HeistFailure.MaxReached)
         {
             gameObject.SetActive(false);
             return;
@@ -57,11 +57,11 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
         gameObject.SetActive(true);
         transform.position = screenPoint;
-        Money cost = game.GetCost(purchase);
+        Money cost = heist.GetCost(purchase);
         string notice = offer == HeistFailure.None
             ? null
-            : ShopRowContent.DescribeStageLock(game.Levels.FindOpenStageIndex(purchase));
-        Show(cost.Amount, notice, notice == null && game.CanPay(cost));
+            : ShopRowContent.DescribeStageLock(heist.Levels.FindOpenStageIndex(purchase));
+        Show(cost.Amount, notice, notice == null && heist.CanPay(cost));
     }
 
     // 개미굴 확장이 아닌 것을 파는 값표에 매 프레임 부른다.

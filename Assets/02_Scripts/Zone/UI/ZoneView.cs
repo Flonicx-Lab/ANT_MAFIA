@@ -34,7 +34,7 @@ public class ZoneView : MonoBehaviour
     [SerializeField] private PriceTagView _holeTag;
     [SerializeField] private Transform _holeNail; // 상인 옆 벽에서 값표가 걸리는 못이다
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private HeistPriceTable _prices;
     private ZoneCamera _view;
     private bool _isOpening;
@@ -57,7 +57,7 @@ public class ZoneView : MonoBehaviour
 
     public bool IsOwnerGone => _speaker != null && _speaker.HasLeft;
 
-    public bool IsOwnerBusy => _isOpening || _game.IsFinished;
+    public bool IsOwnerBusy => _isOpening || _heist.IsFinished;
 
     // 방금 한 말이 다 뜨는 데 걸리는 시간이다. 떠나는 주인이 말을 마치고 간다.
     public float SpeechSeconds { private get; set; }
@@ -70,7 +70,7 @@ public class ZoneView : MonoBehaviour
     // 총공격에 나선 개미가 설 자리를 정한다.
     public TurfFightView Fight => _fight;
 
-    private bool HasNextStage => _game.StageIndex < _prices.Stages.Count - 1;
+    private bool HasNextStage => _heist.StageIndex < _prices.Stages.Count - 1;
 
     public event Action<OwnerMood> OwnerSpoke;
 
@@ -93,13 +93,13 @@ public class ZoneView : MonoBehaviour
 
     private void Update()
     {
-        if (_isOpening || !HasNextStage || _game.IsFinished)
+        if (_isOpening || !HasNextStage || _heist.IsFinished)
         {
             _meet.Leave();
             return;
         }
 
-        _meet.Follow(_owners[_game.StageIndex]);
+        _meet.Follow(_owners[_heist.StageIndex]);
     }
 
     private void LateUpdate()
@@ -124,7 +124,7 @@ public class ZoneView : MonoBehaviour
     // 그 높이에서 열린 땅의 오른쪽 끝이다. 다 열었으면 끝이 없다.
     public float FindOpenRight(float y)
     {
-        BorderView row = FindRow(_game.StageIndex);
+        BorderView row = FindRow(_heist.StageIndex);
 
         return row == null ? float.PositiveInfinity : row.FindEdgeX(y);
     }
@@ -132,34 +132,34 @@ public class ZoneView : MonoBehaviour
     // 다음 구역의 주인이나 그 말풍선에 가리는 자리다.
     public bool HidesOwner(Rect area)
     {
-        return HasNextStage && (_owners[_game.StageIndex].Overlaps(area) || FindTalkArea().Overlaps(area));
+        return HasNextStage && (_owners[_heist.StageIndex].Overlaps(area) || FindTalkArea().Overlaps(area));
     }
 
     // 저장에서 이어 온 판은 연출 없이 그 구역의 모습으로 시작한다.
-    public void Begin(HeistGame game, HeistPriceTable prices)
+    public void Begin(HeistManager heist, HeistPriceTable prices)
     {
-        _game = game;
+        _heist = heist;
         _prices = prices;
         _isOpening = false;
-        _goods.Begin(game);
+        _goods.Begin(heist);
         StopAllCoroutines();
 
         for (int i = 0; i < _rows.Length; i++)
         {
-            _rows[i].Show(i == game.StageIndex);
-            _owners[i].Show(i == game.StageIndex);
+            _rows[i].Show(i == heist.StageIndex);
+            _owners[i].Show(i == heist.StageIndex);
         }
 
-        ChooseSpeaker(game.StageIndex);
+        ChooseSpeaker(heist.StageIndex);
 
         _fight.Clear();
-        _meet.Begin(game, prices);
-        _tribute.Begin(game);
-        _lamps.Begin(game.StageIndex);
-        _grade.Begin(game.StageIndex);
+        _meet.Begin(heist, prices);
+        _tribute.Begin(heist);
+        _lamps.Begin(heist.StageIndex);
+        _grade.Begin(heist.StageIndex);
 
-        _fog.Cover(FindRow(game.StageIndex));
-        _view.Apply(s_zooms[game.StageIndex]);
+        _fog.Cover(FindRow(heist.StageIndex));
+        _view.Apply(s_zooms[heist.StageIndex]);
         ShowHole();
     }
 
@@ -183,19 +183,19 @@ public class ZoneView : MonoBehaviour
     // 여는 동안 다시 눌러 다음 구역이 열리지 않게 한다.
     private void OnMeetTributeChosen()
     {
-        if (!_isOpening && _game.ExpandStage() == HeistFailure.None)
+        if (!_isOpening && _heist.ExpandStage() == HeistFailure.None)
         {
             Hold();
-            StartCoroutine(PayRoutine(_owners[_game.StageIndex - 1]));
+            StartCoroutine(PayRoutine(_owners[_heist.StageIndex - 1]));
         }
     }
 
     private void OnMeetAttackChosen()
     {
-        if (!_isOpening && _game.AttackOwner() == HeistFailure.None)
+        if (!_isOpening && _heist.AttackOwner() == HeistFailure.None)
         {
             Hold();
-            StartCoroutine(AttackRoutine(_owners[_game.StageIndex], _game.StageIndex));
+            StartCoroutine(AttackRoutine(_owners[_heist.StageIndex], _heist.StageIndex));
         }
     }
 
@@ -203,19 +203,19 @@ public class ZoneView : MonoBehaviour
 
     private void OnHoleTagPressed()
     {
-        SoundPlayer.Instance.PlayPurchase(_game.Buy(HeistPurchase.HoleWidth));
+        SoundPlayer.Instance.PlayPurchase(_heist.Buy(HeistPurchase.HoleWidth));
     }
 
     private void Hold()
     {
         _isOpening = true;
         _meet.Leave();
-        _game.Cards.Deck.Hold();
+        _heist.Cards.Deck.Hold();
     }
 
     private void Release()
     {
-        _game.Cards.Deck.Release();
+        _heist.Cards.Deck.Release();
         _isOpening = false;
     }
 
@@ -225,15 +225,15 @@ public class ZoneView : MonoBehaviour
     {
         OwnerSpoke?.Invoke(OwnerMood.Leaving);
         yield return owner.TakeMoneyRoutine(_hole.transform.position, FindExitX(), SpeechSeconds);
-        yield return OpenRoutine(_game.StageIndex);
+        yield return OpenRoutine(_heist.StageIndex);
     }
 
     // 이기면 구역이 넘어와 있다. 지면 주인이 남아 으스댄다.
     private IEnumerator AttackRoutine(OwnerView owner, int stageIndex)
     {
-        yield return _fight.FightRoutine(owner, _game.War);
+        yield return _fight.FightRoutine(owner, _heist.War);
 
-        if (_game.StageIndex == stageIndex)
+        if (_heist.StageIndex == stageIndex)
         {
             SoundPlayer.Instance.Play(SoundCue.FightLost);
             OwnerSpoke?.Invoke(OwnerMood.Won);
@@ -244,7 +244,7 @@ public class ZoneView : MonoBehaviour
 
         OwnerSpoke?.Invoke(OwnerMood.Lost);
         yield return owner.FleeRoutine(FindExitX(), SpeechSeconds);
-        yield return OpenRoutine(_game.StageIndex);
+        yield return OpenRoutine(_heist.StageIndex);
     }
 
     // 주인이 떠난 뒤에야 길을 치우고, 땅이 드러날 때 등불을 켠다.
@@ -297,9 +297,9 @@ public class ZoneView : MonoBehaviour
     // 가장 긴 말이 주인 왼쪽 위에 뜰 때 덮는 땅이다. 풍선은 화면에서 늘 같은 크기라 멀어질수록 넓은 땅을 덮는다.
     private Rect FindTalkArea()
     {
-        float viewHeight = _view.FindHalfHeight(s_zooms[_game.StageIndex]) * 2f;
+        float viewHeight = _view.FindHalfHeight(s_zooms[_heist.StageIndex]) * 2f;
         Vector2 size = s_talkRatio * viewHeight;
-        Vector2 tip = _owners[_game.StageIndex].CryPoint;
+        Vector2 tip = _owners[_heist.StageIndex].CryPoint;
 
         return new Rect(tip.x - size.x, tip.y, size.x, size.y);
     }
@@ -312,7 +312,7 @@ public class ZoneView : MonoBehaviour
         Vector2 center = _view.ViewCenter;
         float halfHeight = _view.HalfHeight;
         float left = center.x - _view.HalfWidth;
-        BorderView row = FindRow(_game.StageIndex);
+        BorderView row = FindRow(_heist.StageIndex);
         float right = row == null
             ? center.x + _view.HalfWidth
             : row.FindEdgeX(_hole.transform.position.y) - BorderClearance;
@@ -323,12 +323,12 @@ public class ZoneView : MonoBehaviour
     // 구멍은 화면과 함께 작아지다가 처음 폭의 0.7배에서 멈추고, 살 때마다 넓어진다.
     private void ShowHole()
     {
-        int count = _game.Levels.GetCappedCount(HeistPurchase.HoleWidth);
+        int count = _heist.Levels.GetCappedCount(HeistPurchase.HoleWidth);
         float growth = 1f + (HoleGrowthRatio * count / HoleMaxCount);
         float ratio = growth * Mathf.Max(_view.Zoom, HoleMinRatio) / _view.Zoom;
         Rect antArea = FindAntArea();
         _hole.Resize(ratio, antArea);
         _goods.Place(_view.Zoom, ratio, antArea);
-        _holeTag.Follow(_game, HeistPurchase.HoleWidth, FindTagPoint(_holeNail.position));
+        _holeTag.Follow(_heist, HeistPurchase.HoleWidth, FindTagPoint(_holeNail.position));
     }
 }

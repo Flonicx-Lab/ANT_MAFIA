@@ -15,7 +15,7 @@ public class OwnerMeetView : MonoBehaviour
     [SerializeField] private InputSystemUIInputModule _input;
     [SerializeField] private TurfOfferView _offer;
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private HeistPriceTable _prices;
     private OwnerView _pointed;
     private bool _isBorderPressed;
@@ -61,9 +61,9 @@ public class OwnerMeetView : MonoBehaviour
         Point(null);
     }
 
-    public void Begin(HeistGame game, HeistPriceTable prices)
+    public void Begin(HeistManager heist, HeistPriceTable prices)
     {
-        _game = game;
+        _heist = heist;
         _prices = prices;
         _seenStageIndex = -1;
         _pressCount = 0;
@@ -84,9 +84,9 @@ public class OwnerMeetView : MonoBehaviour
     // 장물을 누르는 화면과 같은 Update에서 불러야 한 번 누른 것이 둘 다에 닿지 않는다.
     public void Follow(OwnerView owner)
     {
-        Money cost = new(_prices.Stages[_game.StageIndex + 1].ExpandCost);
-        CanPay = _game.CanPay(cost);
-        CanWin = _game.War.Odds == FightOdds.Winning && _game.CheckAttack() == HeistFailure.None;
+        Money cost = new(_prices.Stages[_heist.StageIndex + 1].ExpandCost);
+        CanPay = _heist.CanPay(cost);
+        CanWin = _heist.War.Odds == FightOdds.Winning && _heist.CheckAttack() == HeistFailure.None;
         Point(IsPointing(owner) ? owner : null);
         CallOnce(owner);
 
@@ -102,7 +102,7 @@ public class OwnerMeetView : MonoBehaviour
         {
             HasMet = true;
             _hasNews = false;
-            _offer.Show(_game, cost, _camera.WorldToScreenPoint(owner.Position).x);
+            _offer.Show(_heist, cost, _camera.WorldToScreenPoint(owner.Position).x);
         }
 
         owner.IsBeckoning = !IsOpen && (!HasMet || (_hasNews && (CanPay || CanWin)));
@@ -196,9 +196,9 @@ public class OwnerMeetView : MonoBehaviour
     // 처음 만난 때, 돈이 모인 때, 힘이 주인을 넘은 때에 한 번씩만 부른다.
     private void CallOnce(OwnerView owner)
     {
-        if (_seenStageIndex != _game.StageIndex)
+        if (_seenStageIndex != _heist.StageIndex)
         {
-            _seenStageIndex = _game.StageIndex;
+            _seenStageIndex = _heist.StageIndex;
             _hasSeenMoney = false;
             _hasSeenStrength = false;
             _hasNews = false;

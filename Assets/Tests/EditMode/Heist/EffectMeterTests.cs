@@ -20,9 +20,9 @@ public class EffectMeterTests
         _prices.Tuning.CardFirstPieces = 1000000; // 카드가 수치를 바꾸거나 판을 멈추지 않게 한다
     }
 
-    private HeistGame Open(Action<HeistSnapshot> change = null)
+    private HeistManager Open(Action<HeistSnapshot> change = null)
     {
-        HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
         snapshot.StageIndex = _prices.Stages.Count - 1;
         snapshot.UnlockedLoot = LootKind.Car;
         snapshot.Balance = new Money(1_000_000_000m);
@@ -30,7 +30,7 @@ public class EffectMeterTests
         snapshot.Ants = new[] { snapshot.Ants[0] };
         change?.Invoke(snapshot);
 
-        return HeistGame.Restore(_prices, new Random(1), snapshot);
+        return HeistManager.Restore(_prices, new Random(1), snapshot);
     }
 
     private static void SetLevel(HeistSnapshot snapshot, HeistPurchase purchase, int level)
@@ -38,13 +38,13 @@ public class EffectMeterTests
         snapshot.CountsByPurchase = new Dictionary<HeistPurchase, int> { { purchase, level } };
     }
 
-    private static double CountSeconds(HeistGame game, Func<bool> isGoing)
+    private static double CountSeconds(HeistManager heist, Func<bool> isGoing)
     {
         int steps = 0;
 
         while (isGoing() && steps < 100000)
         {
-            game.Advance(StepSeconds);
+            heist.Advance(StepSeconds);
             steps++;
         }
 
@@ -56,13 +56,13 @@ public class EffectMeterTests
     [Test]
     public void EveryPurchaseChangesExactlyAsItsTagSays([ValueSource(nameof(s_purchases))] HeistPurchase purchase)
     {
-        HeistGame game = Open();
-        EffectMeter meter = new(game, _prices);
+        HeistManager heist = Open();
+        EffectMeter meter = new(heist, _prices);
         HeistPurchase? trainee = CrewLevels.FindTrainee(purchase);
 
         if (trainee.HasValue)
         {
-            game.Buy(trainee.Value); // 훈련은 그 개미가 있어야 산다
+            heist.Buy(trainee.Value); // 훈련은 그 개미가 있어야 산다
         }
 
         for (int level = 0; level < _prices.Purchases[purchase].MaxCount; level++)
@@ -71,7 +71,7 @@ public class EffectMeterTests
 
             Assert.That(meter.Measure(purchase), Is.EqualTo(now), "재는 것만으로 산 수가 바뀌면 안 된다");
             Assert.That(next, Is.Not.EqualTo(now), "사도 그대로인 단계가 있다");
-            Assert.That(game.Buy(purchase), Is.EqualTo(HeistFailure.None));
+            Assert.That(heist.Buy(purchase), Is.EqualTo(HeistFailure.None));
             Assert.That(meter.Measure(purchase), Is.EqualTo(next).Within(Tolerance), $"{purchase} {level + 1}단계");
         }
     }
@@ -82,8 +82,8 @@ public class EffectMeterTests
     public void LevelsBoughtBeyondMaximumDoNotSpeedUpMore(HeistPurchase purchase)
     {
         int maxCount = _prices.Purchases[purchase].MaxCount;
-        HeistGame atMaximum = Open(snapshot => SetLevel(snapshot, purchase, maxCount));
-        HeistGame beyond = Open(snapshot => SetLevel(snapshot, purchase, maxCount + 6));
+        HeistManager atMaximum = Open(snapshot => SetLevel(snapshot, purchase, maxCount));
+        HeistManager beyond = Open(snapshot => SetLevel(snapshot, purchase, maxCount + 6));
 
         Assert.That(new EffectMeter(beyond, _prices).Measure(purchase),
             Is.EqualTo(new EffectMeter(atMaximum, _prices).Measure(purchase)).Within(Tolerance));
@@ -94,14 +94,14 @@ public class EffectMeterTests
     [TestCase(ShopCategory.Rule)]
     public void EveryShopItemChangesExactlyAsItsRowSays(ShopCategory category)
     {
-        HeistGame game = Open();
-        EffectMeter meter = new(game, _prices);
+        HeistManager heist = Open();
+        EffectMeter meter = new(heist, _prices);
 
-        while (game.Market.FindOffer(category) is ShopItem item)
+        while (heist.Market.FindOffer(category) is ShopItem item)
         {
             double next = meter.Compare(item).Next;
 
-            Assert.That(game.BuyShopItem(category), Is.EqualTo(HeistFailure.None));
+            Assert.That(heist.BuyShopItem(category), Is.EqualTo(HeistFailure.None));
             Assert.That(meter.Compare(item).Now, Is.EqualTo(next).Within(Tolerance), $"{item}");
         }
     }
@@ -112,12 +112,12 @@ public class EffectMeterTests
     {
         foreach (int level in ListLevels(HeistPurchase.Jaw))
         {
-            HeistGame game = Open(snapshot => SetLevel(snapshot, HeistPurchase.Jaw, level + 1));
-            ColonyAnt ant = game.Ants[0];
-            CountSeconds(game, () => ant.State != AntState.Biting);
+            HeistManager heist = Open(snapshot => SetLevel(snapshot, HeistPurchase.Jaw, level + 1));
+            ColonyAnt ant = heist.Ants[0];
+            CountSeconds(heist, () => ant.State != AntState.Biting);
 
-            Assert.That(CountSeconds(game, () => ant.State == AntState.Biting),
-                Is.EqualTo(new EffectMeter(game, _prices).Measure(HeistPurchase.Jaw)).Within(StepSeconds * 2));
+            Assert.That(CountSeconds(heist, () => ant.State == AntState.Biting),
+                Is.EqualTo(new EffectMeter(heist, _prices).Measure(HeistPurchase.Jaw)).Within(StepSeconds * 2));
         }
     }
 
@@ -126,15 +126,15 @@ public class EffectMeterTests
     {
         foreach (int level in ListLevels(HeistPurchase.Walk))
         {
-            HeistGame game = Open(snapshot => SetLevel(snapshot, HeistPurchase.Walk, level + 1));
-            ColonyAnt ant = game.Ants[0];
-            CountSeconds(game, () => ant.State != AntState.Carrying);
-            double carry = CountSeconds(game, () => ant.State == AntState.Carrying);
-            CountSeconds(game, () => ant.State != AntState.Returning);
-            double back = CountSeconds(game, () => ant.State == AntState.Returning);
+            HeistManager heist = Open(snapshot => SetLevel(snapshot, HeistPurchase.Walk, level + 1));
+            ColonyAnt ant = heist.Ants[0];
+            CountSeconds(heist, () => ant.State != AntState.Carrying);
+            double carry = CountSeconds(heist, () => ant.State == AntState.Carrying);
+            CountSeconds(heist, () => ant.State != AntState.Returning);
+            double back = CountSeconds(heist, () => ant.State == AntState.Returning);
 
             Assert.That(carry + back,
-                Is.EqualTo(new EffectMeter(game, _prices).Measure(HeistPurchase.Walk)).Within(StepSeconds * 4));
+                Is.EqualTo(new EffectMeter(heist, _prices).Measure(HeistPurchase.Walk)).Within(StepSeconds * 4));
         }
     }
 
@@ -143,11 +143,11 @@ public class EffectMeterTests
     {
         foreach (int level in ListLevels(HeistPurchase.Mouth))
         {
-            HeistGame game = Open(snapshot => SetLevel(snapshot, HeistPurchase.Mouth, level + 1));
-            ColonyAnt ant = game.Ants[0];
-            CountSeconds(game, () => ant.State != AntState.Carrying);
+            HeistManager heist = Open(snapshot => SetLevel(snapshot, HeistPurchase.Mouth, level + 1));
+            ColonyAnt ant = heist.Ants[0];
+            CountSeconds(heist, () => ant.State != AntState.Carrying);
 
-            Assert.That(ant.CargoPieces, Is.EqualTo(new EffectMeter(game, _prices).Measure(HeistPurchase.Mouth)));
+            Assert.That(ant.CargoPieces, Is.EqualTo(new EffectMeter(heist, _prices).Measure(HeistPurchase.Mouth)));
         }
     }
 
@@ -162,24 +162,24 @@ public class EffectMeterTests
 
         foreach (int level in ListLevels(purchase))
         {
-            HeistGame game = Open(snapshot =>
+            HeistManager heist = Open(snapshot =>
             {
                 SetLevel(snapshot, purchase, level + 1);
                 snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 60).ToArray();
                 snapshot.Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Car, RemainingPieces = 100000 } };
             });
-            CountSeconds(game, () => game.HoleQueue.Count < 40);
-            decimal before = game.GroundMoney.Amount;
+            CountSeconds(heist, () => heist.HoleQueue.Count < 40);
+            decimal before = heist.GroundMoney.Amount;
 
             for (double seconds = 0d; seconds < MeasuredSeconds; seconds += StepSeconds)
             {
-                game.Advance(StepSeconds);
+                heist.Advance(StepSeconds);
             }
 
             decimal price = _prices.Loots[(int)LootKind.Car].PiecePrice;
-            double perSecond = (double)((game.GroundMoney.Amount - before) / price) / MeasuredSeconds;
+            double perSecond = (double)((heist.GroundMoney.Amount - before) / price) / MeasuredSeconds;
 
-            Assert.That(perSecond, Is.EqualTo(new EffectMeter(game, _prices).Measure(purchase)).Within(0.2));
+            Assert.That(perSecond, Is.EqualTo(new EffectMeter(heist, _prices).Measure(purchase)).Within(0.2));
         }
     }
 }

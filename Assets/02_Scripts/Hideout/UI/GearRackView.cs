@@ -14,13 +14,13 @@ public class GearRackView : MonoBehaviour
     [SerializeField] private ClickArea[] _areas; // s_items 순서다. 원점이 갈고리에 걸린 곳이다
 
     private readonly float[] _swingAges = new float[s_items.Length];
-    private HeistGame _game;
+    private HeistManager _heist;
 
-    public bool HasGear => _game.Market.GetCount(s_items[0]) > 0;
+    public bool HasGear => _heist.Market.GetCount(s_items[0]) > 0;
 
-    public void Begin(HeistGame game)
+    public void Begin(HeistManager heist)
     {
-        _game = game;
+        _heist = heist;
         Array.Fill(_swingAges, SwingSeconds);
     }
 
@@ -28,7 +28,7 @@ public class GearRackView : MonoBehaviour
     {
         for (int i = 0; i < _areas.Length; i++)
         {
-            bool isBought = _game.Market.GetCount(s_items[i]) > 0;
+            bool isBought = _heist.Market.GetCount(s_items[i]) > 0;
 
             // 새로 걸린 장비도 한 번 흔들린다.
             if (isBought && !_areas[i].gameObject.activeSelf)

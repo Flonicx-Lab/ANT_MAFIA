@@ -32,7 +32,7 @@ public class ShopPanel : MonoBehaviour
     [SerializeField] private ShopRowStack _crewStack;
     [SerializeField] private MarketShopRow[] _marketRows;
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private decimal _shownBalance;
     private decimal _shownDebt;
     private int _shownFreeCells;
@@ -41,12 +41,12 @@ public class ShopPanel : MonoBehaviour
     private bool _isShownFinished;
     private float _swellSeconds;
 
-    private bool IsOutdated => _shownBalance != _game.Balance.Amount
-        || _shownDebt != _game.Debt.Amount
-        || _shownFreeCells != _game.FreeCells
-        || _shownStageIndex != _game.StageIndex
-        || _shownAntCount != _game.Ants.Count
-        || _isShownFinished != _game.IsFinished;
+    private bool IsOutdated => _shownBalance != _heist.Balance.Amount
+        || _shownDebt != _heist.Debt.Amount
+        || _shownFreeCells != _heist.FreeCells
+        || _shownStageIndex != _heist.StageIndex
+        || _shownAntCount != _heist.Ants.Count
+        || _isShownFinished != _heist.IsFinished;
 
     private void OnEnable()
     {
@@ -59,7 +59,7 @@ public class ShopPanel : MonoBehaviour
     private void LateUpdate()
     {
         // 들어온 돈만큼 숫자가 살짝 커졌다 돌아온다.
-        _swellSeconds = _game.Balance.Amount > _shownBalance
+        _swellSeconds = _heist.Balance.Amount > _shownBalance
             ? SwellSeconds
             : Mathf.Max(0f, _swellSeconds - Time.deltaTime);
         float swell = Mathf.Sin(_swellSeconds / SwellSeconds * Mathf.PI * 0.5f);
@@ -80,13 +80,13 @@ public class ShopPanel : MonoBehaviour
         _marketTab.onClick.RemoveListener(OnMarketTabClicked);
     }
 
-    public void Begin(HeistGame game, HeistPriceTable prices)
+    public void Begin(HeistManager heist, HeistPriceTable prices)
     {
-        _game = game;
-        Array.ForEach(_lootRows, row => row.Begin(game, prices));
-        Array.ForEach(_crewRows, row => row.Begin(game, prices));
-        _capoRow.Begin(game, prices);
-        Array.ForEach(_marketRows, row => row.Begin(game, prices));
+        _heist = heist;
+        Array.ForEach(_lootRows, row => row.Begin(heist, prices));
+        Array.ForEach(_crewRows, row => row.Begin(heist, prices));
+        _capoRow.Begin(heist, prices);
+        Array.ForEach(_marketRows, row => row.Begin(heist, prices));
         Array.ForEach(_groups, group => group.anchoredPosition = Vector2.zero);
         SelectTab(_lootTab);
     }
@@ -134,21 +134,21 @@ public class ShopPanel : MonoBehaviour
 
     private void Refresh()
     {
-        if (_shownStageIndex != _game.StageIndex)
+        if (_shownStageIndex != _heist.StageIndex)
         {
             Array.ForEach(_crewRows, row => row.Retire());
         }
 
-        _shownBalance = _game.Balance.Amount;
-        _shownDebt = _game.Debt.Amount;
-        _shownFreeCells = _game.FreeCells;
-        _shownStageIndex = _game.StageIndex;
-        _shownAntCount = _game.Ants.Count;
-        _isShownFinished = _game.IsFinished;
+        _shownBalance = _heist.Balance.Amount;
+        _shownDebt = _heist.Debt.Amount;
+        _shownFreeCells = _heist.FreeCells;
+        _shownStageIndex = _heist.StageIndex;
+        _shownAntCount = _heist.Ants.Count;
+        _isShownFinished = _heist.IsFinished;
 
-        _balanceLabel.text = _game.Balance.ToOwnedText();
+        _balanceLabel.text = _heist.Balance.ToOwnedText();
         _debtLabel.enabled = _shownDebt > 0m;
-        _debtLabel.text = $"외상 {_game.Debt.ToCostText()}";
+        _debtLabel.text = $"외상 {_heist.Debt.ToCostText()}";
         Array.ForEach(_lootRows, row => row.Refresh());
         Array.ForEach(_crewRows, row => row.Refresh());
         _crewStack.Arrange();

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 // 새 엔진의 한 판에서 돈, 구역, 장물을 바꾸는 유일한 창구다.
-public class HeistGame
+public class HeistManager
 {
     private readonly HeistPriceTable _prices;
     private readonly CrewStats _stats;
@@ -91,7 +91,7 @@ public class HeistGame
     private Money UnpaidMoney => GroundMoney.Add(
         new Money(Cards.Skills.FlyingAmount + Henchmen.FlyingAmount + _crew.CarriedAmount));
 
-    public HeistGame(HeistPriceTable prices, Random random)
+    public HeistManager(HeistPriceTable prices, Random random)
     {
         _prices = prices;
         _turf = new Turf(prices.Stages);
@@ -118,12 +118,12 @@ public class HeistGame
     }
 
     // 저장한 판을 되살린다. 개미가 물고 있던 짐은 이미 바닥 돈에 들어 있고, 들던 장물은 내려놓은 상태가 된다.
-    public static HeistGame Restore(HeistPriceTable prices, Random random, HeistSnapshot snapshot)
+    public static HeistManager Restore(HeistPriceTable prices, Random random, HeistSnapshot snapshot)
     {
-        HeistGame game = new(prices, random);
-        game.Apply(snapshot);
+        HeistManager heist = new(prices, random);
+        heist.Apply(snapshot);
 
-        return game;
+        return heist;
     }
 
     // 물고 있는 짐은 바닥 돈에 더해 담고, 이 판의 바닥 돈은 바꾸지 않는다.

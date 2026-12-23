@@ -46,7 +46,7 @@ public class OwnerCryView : MonoBehaviour
     private readonly OwnerLines _lines = new();
     private readonly List<OwnerMood> _sayableMoods = new();
     private readonly BubbleSpot _spot = new();
-    private HeistGame _game;
+    private HeistManager _heist;
     private Loot _stolen;
     private HenchmanView _hired; // 방금 산 부하가 말하는 동안만 있다
     private OwnerMood? _called; // 주인이 다음에 바로 할 말이다
@@ -67,10 +67,10 @@ public class OwnerCryView : MonoBehaviour
     private bool IsKeptByOffer => _lastMood is OwnerMood.Lifted or OwnerMood.Pressed or OwnerMood.Pestered;
 
     // 장물을 통째로 드는 동안의 말은 주인 곁에 빈자리가 없으면 하지 않는다. 다른 말은 비켜서서라도 한다.
-    private bool MustStandBeside => _lastMood == OwnerMood.Lifted || _game.BeatLoot != null;
+    private bool MustStandBeside => _lastMood == OwnerMood.Lifted || _heist.BeatLoot != null;
 
     // 싸우거나 떠나는 동안과 창을 보거나 장물의 박자를 맞추는 동안에는 말을 걸지 않는다.
-    private bool CanTalk => _zone.HasOwner && !_zone.IsOwnerBusy && !_meet.IsOpen && _game.BeatLoot == null;
+    private bool CanTalk => _zone.HasOwner && !_zone.IsOwnerBusy && !_meet.IsOpen && _heist.BeatLoot == null;
 
     private void Awake() => _bubble.gameObject.SetActive(false);
 
@@ -88,9 +88,9 @@ public class OwnerCryView : MonoBehaviour
         _meet.OwnerTouched -= OnMeetOwnerTouched;
     }
 
-    public void Begin(HeistGame game)
+    public void Begin(HeistManager heist)
     {
-        _game = game;
+        _heist = heist;
         _stolen = null;
         _called = null;
         _hasBites = false;
@@ -169,7 +169,7 @@ public class OwnerCryView : MonoBehaviour
             return;
         }
 
-        if (isPointed && (_pointRestSeconds > 0f || _game.BeatLoot != null))
+        if (isPointed && (_pointRestSeconds > 0f || _heist.BeatLoot != null))
         {
             return;
         }
@@ -387,7 +387,7 @@ public class OwnerCryView : MonoBehaviour
 
         foreach (LootBiteView loot in loots)
         {
-            bool isPressable = loot.Loot.IsTreasure && _game.CanLift(loot.Loot);
+            bool isPressable = loot.Loot.IsTreasure && _heist.CanLift(loot.Loot);
 
             if (_swallowCount >= PatientRetryCount && !isPressable)
             {

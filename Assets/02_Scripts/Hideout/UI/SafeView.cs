@@ -18,7 +18,7 @@ public class SafeView : MonoBehaviour
     [SerializeField] private ClickArea _area;
     [SerializeField] private Transform _top; // 받은 값과 풍선이 뜨는 곳이다
 
-    private HeistGame _game;
+    private HeistManager _heist;
     private int _shownCount;
     private float _coinWait;
 
@@ -37,9 +37,9 @@ public class SafeView : MonoBehaviour
         _area.Pressed -= OnAreaPressed;
     }
 
-    public void Begin(HeistGame game)
+    public void Begin(HeistManager heist)
     {
-        _game = game;
+        _heist = heist;
         _shownCount = CountCoins();
         Show();
     }
@@ -62,19 +62,19 @@ public class SafeView : MonoBehaviour
 
     private int CountCoins()
     {
-        decimal round = _game.Safe.CalculateTribute(_game.StageIndex);
+        decimal round = _heist.Safe.CalculateTribute(_heist.StageIndex);
 
         if (round == 0m)
         {
             return 0;
         }
 
-        return (int)Math.Min(_coins.Length, Math.Ceiling(_game.Safe.Amount.Amount / (round * RoundsToFill) * _coins.Length));
+        return (int)Math.Min(_coins.Length, Math.Ceiling(_heist.Safe.Amount.Amount / (round * RoundsToFill) * _coins.Length));
     }
 
     private void Show()
     {
-        bool hasMoney = _game.Safe.Amount.Amount > 0m && !_game.IsFinished;
+        bool hasMoney = _heist.Safe.Amount.Amount > 0m && !_heist.IsFinished;
         bool isOpen = hasMoney || _shownCount > 0; // 마지막 동전이 빠진 뒤에 문을 닫는다
         _art.sprite = isOpen ? _openArt : _closedArt;
 

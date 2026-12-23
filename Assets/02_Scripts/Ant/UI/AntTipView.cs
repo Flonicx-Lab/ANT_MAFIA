@@ -48,7 +48,7 @@ public class AntTipView : MonoBehaviour
         Hide();
     }
 
-    public void Begin(HeistGame game, HeistTuning tuning)
+    public void Begin(HeistManager heist, HeistTuning tuning)
     {
         _tuning = tuning;
         Hide();

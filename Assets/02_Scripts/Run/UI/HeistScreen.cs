@@ -19,7 +19,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private CoinFieldView _coins;
     [SerializeField] private Transform[] _spots; // 제 동네가 찬 장물이 배열 순서대로 쓴다
     [SerializeField] private LootPlacement _placement;
-    [SerializeField] private HeistSaver _saver;
+    [SerializeField] private SaveManager _saver;
     [SerializeField] private GameObject _saveFailureNotice;
     [SerializeField] private LootMarkPointer _markPointer;
     [SerializeField] private AntTipView _antTip;
@@ -27,7 +27,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private HoneyRoadView _honeyRoad;
     [SerializeField] private BeatLiftView _beat;
     [SerializeField] private WeakSpotView _weakSpot;
-    [SerializeField] private RunFinisher _finisher;
+    [SerializeField] private RecordManager _finisher;
     [SerializeField] private ResultPanel _result;
     [SerializeField] private HideoutView _hideout;
     [SerializeField] private SkillEffectView _effects;
@@ -47,7 +47,7 @@ public class HeistScreen : MonoBehaviour
     private AntTraffic _traffic;
     private LootBiteView _moon; // 달이 걸리기 전과 들어간 뒤에는 없다
     private System.Predicate<Loot> _hasFreeSlot;
-    private HeistGame _game;
+    private HeistManager _heist;
     private HeistPriceTable _prices;
 
     private IReadOnlyList<HeistAntView> Ants => _traffic.Ants;
@@ -76,7 +76,7 @@ public class HeistScreen : MonoBehaviour
 
         Press(_markPointer.FindPressed(_lootViews));
         _beat.Follow(Time.deltaTime);
-        _game.Advance(Time.deltaTime);
+        _heist.Advance(Time.deltaTime);
     }
 
     // 상점이 이번 프레임에 놓은 장물과 산 개미까지 보여 준다.
@@ -99,7 +99,7 @@ public class HeistScreen : MonoBehaviour
         }
 
         SpawnNewLoots(true);
-        _lootViews.ForEach(view => view.Lift.Follow(_game.Stats.FitsHole(view.Loot.Kind)));
+        _lootViews.ForEach(view => view.Lift.Follow(_heist.Stats.FitsHole(view.Loot.Kind)));
         SyncAnts();
         _moonBridge.Follow(Time.deltaTime);
         FollowMapGoods();
@@ -111,7 +111,7 @@ public class HeistScreen : MonoBehaviour
         RemoveGoneLoots();
         _aura.Follow(_lootViews, Time.deltaTime);
         _liftTrail.Follow(_lootViews, Time.deltaTime);
-        LootBiteView beatLoot = _game.BeatLoot == null ? null : FindView(_game.BeatLoot);
+        LootBiteView beatLoot = _heist.BeatLoot == null ? null : FindView(_heist.BeatLoot);
         _stealCall.Follow(_lootViews, _beat.IsCueing ? beatLoot : null);
         LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
         _zone.KeepPressable(pressable);
@@ -121,7 +121,7 @@ public class HeistScreen : MonoBehaviour
         _hideout.Follow(Time.deltaTime);
         _effects.Follow(Time.deltaTime, Ants);
         _beat.Draw(beatLoot, Time.deltaTime);
-        _weakSpot.Follow(_game, _lootViews, Time.deltaTime);
+        _weakSpot.Follow(_heist, _lootViews, Time.deltaTime);
         _photo.Follow(_moon);
     }
 
@@ -133,21 +133,21 @@ public class HeistScreen : MonoBehaviour
     }
 
     // 저장하지 않는 새 판이다. 로그인 없는 플레이 확인이 부른다.
-    public void Begin(HeistPriceTable prices) => Open(new HeistGame(prices, new System.Random()), prices, true);
+    public void Begin(HeistPriceTable prices) => Open(new HeistManager(prices, new System.Random()), prices, true);
 
     // 저장된 진행이 있으면 이어서 열고, 없으면(null) 새 판을 연다. 둘 다 서버에 저장한다.
     public void Begin(GameConfig config, HeistSnapshot snapshot, HeistProgressRepository repository)
     {
         HeistPriceTable prices = config.HeistPrices;
         System.Random random = new();
-        HeistGame game = snapshot == null
-            ? new HeistGame(prices, random)
-            : HeistGame.Restore(prices, random, snapshot);
-        Open(game, prices, snapshot == null);
+        HeistManager heist = snapshot == null
+            ? new HeistManager(prices, random)
+            : HeistManager.Restore(prices, random, snapshot);
+        Open(heist, prices, snapshot == null);
         // 끝난 판은 저장하지 않는다. 기록이 확정되며 지워진 진행을 늦은 저장이 다시 만든다.
-        if (!game.IsFinished)
+        if (!heist.IsFinished)
         {
-            _saver.Begin(repository, game, config.Version);
+            _saver.Begin(repository, heist, config.Version);
         }
 
         if (snapshot != null)
@@ -156,7 +156,7 @@ public class HeistScreen : MonoBehaviour
         }
 
         // 끝난 판은 마지막 저장이 이미 서버에 있어 바로 기록을 확정한다.
-        if (game.IsFinished)
+        if (heist.IsFinished)
         {
             _finisher.Finish();
             ShowResult();
@@ -164,29 +164,29 @@ public class HeistScreen : MonoBehaviour
     }
 
     // 화면은 판을 시작할 때 켜지므로 켜져 있는 동안에는 판이 늘 있다.
-    private void Open(HeistGame game, HeistPriceTable prices, bool isNewRun)
+    private void Open(HeistManager heist, HeistPriceTable prices, bool isNewRun)
     {
-        _game = game;
+        _heist = heist;
         _prices = prices;
-        _traffic = new AntTraffic(game, _hole, _goods, _helpers);
-        game.RequireBeat();
-        _beat.Begin(game);
-        _shopPanel.Begin(game, prices);
-        _coins.Begin(game, isNewRun);
+        _traffic = new AntTraffic(heist, _hole, _goods, _helpers);
+        heist.RequireBeat();
+        _beat.Begin(heist);
+        _shopPanel.Begin(heist, prices);
+        _coins.Begin(heist, isNewRun);
         AvoidLoots();
         gameObject.SetActive(true);
-        SoundPlayer.Instance.BeginRun(game.StageIndex);
-        _zone.Begin(_game, prices);
-        _ownerCry.Begin(game);
-        _stealCall.Begin(game, _beat);
-        _henchmen.Begin(game);
-        _aura.Begin(game, prices.Tuning);
-        _upgradeCall.Begin(game);
-        _helpers.Begin(game);
-        _antTip.Begin(game, prices.Tuning);
-        _hideout.Begin(game, prices);
-        _effects.Begin(game, FindView, _hole.transform);
-        _cards.Begin(game);
+        SoundPlayer.Instance.BeginRun(heist.StageIndex);
+        _zone.Begin(_heist, prices);
+        _ownerCry.Begin(heist);
+        _stealCall.Begin(heist, _beat);
+        _henchmen.Begin(heist);
+        _aura.Begin(heist, prices.Tuning);
+        _upgradeCall.Begin(heist);
+        _helpers.Begin(heist);
+        _antTip.Begin(heist, prices.Tuning);
+        _hideout.Begin(heist, prices);
+        _effects.Begin(heist, FindView, _hole.transform);
+        _cards.Begin(heist);
 
         // 판이 시작될 때 이미 놓여 있는 장물은 떨어뜨리지 않는다.
         SpawnNewLoots(false);
@@ -229,7 +229,7 @@ public class HeistScreen : MonoBehaviour
         _cards.HideSlots();
         _pause.gameObject.SetActive(false);
         _antTip.enabled = false;
-        _result.Show(_game, _photo.Picture);
+        _result.Show(_heist, _photo.Picture);
     }
 
     // 박자를 맞추는 장물은 누르는 것이 박자다. 달은 깃발 없이 바로 든다.
@@ -240,23 +240,23 @@ public class HeistScreen : MonoBehaviour
             return;
         }
 
-        if (pressed.Loot == _game.BeatLoot)
+        if (pressed.Loot == _heist.BeatLoot)
         {
             _beat.Press();
         }
         else if (pressed.Loot.Kind == LootKind.Moon)
         {
-            _game.LiftMoon();
+            _heist.LiftMoon();
         }
         else
         {
-            _game.Steal(pressed.Loot);
+            _heist.Steal(pressed.Loot);
         }
     }
 
     private void SpawnNewLoots(bool isDropping)
     {
-        foreach (Loot loot in _game.Loots)
+        foreach (Loot loot in _heist.Loots)
         {
             if (FindView(loot) != null)
             {
@@ -339,7 +339,7 @@ public class HeistScreen : MonoBehaviour
     private void FollowMark(LootBiteView view)
     {
         bool isPressable = view.Loot.IsTreasure || view.Loot.Kind == LootKind.Moon;
-        view.Mark.Follow(Time.deltaTime, isPressable && !_game.IsFinished && _game.CanLift(view.Loot));
+        view.Mark.Follow(Time.deltaTime, isPressable && !_heist.IsFinished && _heist.CanLift(view.Loot));
     }
 
     // 구멍에 놓였지만 아직 동전이 되지 않은 돈이다.
@@ -380,7 +380,7 @@ public class HeistScreen : MonoBehaviour
 
     private void FollowMapGoods()
     {
-        if (_game.Market.GetCount(ShopItem.HoneyRoad) > 0)
+        if (_heist.Market.GetCount(ShopItem.HoneyRoad) > 0)
         {
             _traffic.HoleTrail.Pack();
             _traffic.FarTrail.Pack();
@@ -390,7 +390,7 @@ public class HeistScreen : MonoBehaviour
 
     private void SyncAnts()
     {
-        foreach (ColonyAnt ant in _game.Ants)
+        foreach (ColonyAnt ant in _heist.Ants)
         {
             if (_traffic.HasView(ant))
             {
@@ -407,8 +407,8 @@ public class HeistScreen : MonoBehaviour
 
         foreach (HeistAntView view in Ants)
         {
-            view.Gear.Wear(_game.Market);
-            view.TrainedRatio = 1f + (TrainedGrowth * _game.Levels.CountTrainings(view.Ant.Kind));
+            view.Gear.Wear(_heist.Market);
+            view.TrainedRatio = 1f + (TrainedGrowth * _heist.Levels.CountTrainings(view.Ant.Kind));
             view.ObserveState();
             ChooseSpot(view);
             view.Watched = FindWatched();
@@ -426,12 +426,12 @@ public class HeistScreen : MonoBehaviour
     // 달의 마지막 박자에는 달을, 달이 들어간 뒤에는 구멍을 모두 바라본다.
     private Vector2? FindWatched()
     {
-        if (_game.IsFinished)
+        if (_heist.IsFinished)
         {
             return _hole.transform.position;
         }
 
-        return _game.IsCrewWatching && _game.BeatLoot != null ? FindView(_game.BeatLoot).RemainingCenter : null;
+        return _heist.IsCrewWatching && _heist.BeatLoot != null ? FindView(_heist.BeatLoot).RemainingCenter : null;
     }
 
     // 깨무는 개미는 엔진이 정한 장물로, 돌아오는 개미는 엔진이 고를 것으로 보이는 장물로 보낸다.
@@ -473,7 +473,7 @@ public class HeistScreen : MonoBehaviour
 
     private void ClaimExpectedSpot(HeistAntView view)
     {
-        Loot loot = _game.FindBiteTarget(view.Ant, _hasFreeSlot);
+        Loot loot = _heist.FindBiteTarget(view.Ant, _hasFreeSlot);
 
         if (loot != null)
         {
