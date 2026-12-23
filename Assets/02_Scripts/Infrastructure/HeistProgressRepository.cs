@@ -89,9 +89,6 @@ public class HeistProgressRepository
                 market = new
                 {
                     counts = snapshot.CountsByItem.ToDictionary(pair => pair.Key.ToString(), pair => pair.Value),
-                    equipment = snapshot.EquipmentByKind.ToDictionary(
-                        pair => pair.Key.ToString(),
-                        pair => pair.Value.ToString()),
                     thefts = snapshot.TheftsByLoot.ToDictionary(pair => ToSavedName(pair.Key), pair => pair.Value),
                     ruleOffer = snapshot.RuleOffer?.ToString(),
                 },
@@ -189,9 +186,6 @@ public class HeistProgressRepository
             CountsByItem = ((JObject)market["counts"]).Properties().ToDictionary(
                 property => ParseName<ShopItem>(property.Name),
                 property => (int)property.Value),
-            EquipmentByKind = ((JObject)market["equipment"]).Properties().ToDictionary(
-                property => ParseName<ColonyAntKind>(property.Name),
-                property => ParseName<ShopItem>((string)property.Value)),
             TheftsByLoot = ((JObject)market["thefts"])?.Properties().ToDictionary(
                 property => ParseLootKind(property.Name),
                 property => (int)property.Value) ?? new Dictionary<LootKind, int>(),

@@ -5,6 +5,8 @@ public class HideoutView : MonoBehaviour
 {
     private const string RestingText = "쉬기";
     private const decimal PercentScale = 100m;
+    private const float PackedStartRatio = 0.35f; // 막 놓은 뒤의 크기다
+    private const float TagRowPixels = 64f; // 720 높이 화면에서 값표 한 줄과 틈의 높이다
     private const float SafeAmountSize = 1.4f; // 바닥 돈을 줍는 글자보다 크게 띄운다
 
     [SerializeField] private Camera _camera;
@@ -35,12 +37,14 @@ public class HideoutView : MonoBehaviour
     [SerializeField] private PriceTagView _bossTag;
     [SerializeField] private GameObject _orderNote; // 벽에 꽂은 주문서다
     [SerializeField] private SpriteRenderer _orderIcon;
-    [SerializeField] private SpriteRenderer _parcel; // 심부름꾼이 책상에서 싸는, 다음에 놓을 장물이다
     [SerializeField] private GameObject _restingMark;
+    [SerializeField] private Transform _packedSpot; // 쉬는 동안 다음 장물이 자라는 책상 위다
+    [SerializeField] private SpriteRenderer _packedLoot;
     [SerializeField] private Sprite[] _orderIcons; // LootKind 순서다
 
     private HeistGame _game;
     private HeistPriceTable _prices;
+    private EffectMeter _meter;
 
     private void OnEnable()
     {
@@ -62,6 +66,7 @@ public class HideoutView : MonoBehaviour
     {
         _game = game;
         _prices = prices;
+        _meter = new EffectMeter(game, prices);
         _errand.Begin(game.ErrandPlacedCount);
         _boss.Begin(game.AutoLiftCount);
         _rack.Begin(game);
@@ -137,17 +142,44 @@ public class HideoutView : MonoBehaviour
     {
         ShowTag(_errandTag, HeistPurchase.Errand, _errandTop);
         ShowTag(_bossTag, HeistPurchase.Boss, _bossTop);
+
+        // 두 직원이 붙어 있어 값표를 나란히 두면 겹친다. 심부름꾼을 고용한 뒤에는 그 자리에 주문서도 걸린다.
+        PriceTagView raisedTag = HasStaff(HeistPurchase.Errand) ? _errandTag : _bossTag;
+
+        // 숨은 값표는 자리를 새로 잡지 않으므로 올리면 매 프레임 밀려난다.
+        if (raisedTag.isActiveAndEnabled)
+        {
+            raisedTag.transform.position += Vector3.up * (TagRowPixels * _camera.pixelHeight / 720f);
+        }
+
         LootKind? order = _game.ErrandLoot;
         _orderNote.SetActive(_errandSpot.IsFilled);
         _restingMark.SetActive(order == null);
         _orderIcon.enabled = order.HasValue;
-        _parcel.enabled = order.HasValue && _errandSpot.IsFilled;
 
         if (order.HasValue)
         {
             _orderIcon.sprite = _orderIcons[(int)order.Value];
-            _parcel.sprite = _orderIcon.sprite;
         }
+
+        ShowPacking(order);
+    }
+
+    // 다음에 놓을 장물이 자라며 빛깔이 짙어지고, 다 차면 놓을 때를 기다린다.
+    private void ShowPacking(LootKind? order)
+    {
+        bool isPacking = _errandSpot.IsFilled && order.HasValue;
+        _packedSpot.gameObject.SetActive(isPacking);
+
+        if (!isPacking)
+        {
+            return;
+        }
+
+        float ready = (float)_game.ErrandReadyRatio;
+        _packedLoot.sprite = _orderIcons[(int)order.Value];
+        _packedLoot.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.5f, 1f, ready));
+        _packedSpot.localScale = Vector3.one * Mathf.Lerp(PackedStartRatio, 1f, ready);
     }
 
     private void ShowTag(PriceTagView tag, HeistPurchase staff, Transform top)
@@ -160,6 +192,7 @@ public class HideoutView : MonoBehaviour
 
         Money cost = _game.Levels.GetCost(staff);
         tag.Show(cost.Amount, _game.CanPay(cost), _camera.WorldToScreenPoint(top.position));
+        tag.Describe(staff, _meter);
     }
 
     private void ShowTip()
@@ -200,8 +233,13 @@ public class HideoutView : MonoBehaviour
 
     private string DescribeSafe()
     {
-        return $"{_prices.Tuning.TributePeriodSeconds:0}초마다 차지한 구역의 상납금\n"
-            + $"금고에 남긴 상납금의 이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%\n클릭: 모두 꺼내기";
+        if (_game.StageIndex == 0)
+        {
+            return "구역 차지 후 상납금";
+        }
+
+        return $"{_prices.Tuning.TributePeriodSeconds:0}초마다 상납금\n"
+            + $"남기면 이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%\n클릭해 꺼내기";
     }
 
     private string DescribeStaff(HeistPurchase staff)
@@ -213,7 +251,7 @@ public class HideoutView : MonoBehaviour
             string order = _game.ErrandLoot.HasValue ? LootShopRow.FindName(_game.ErrandLoot.Value) : RestingText;
             job += _game.IsPlacingClosed
                 ? $"\n{LootShopRow.PlacingClosedText}"
-                : $"\n현재: {order}\n클릭: 다른 장물로";
+                : $"\n지금 {order}, 클릭해 교체";
         }
 
         return TipBubbleView.Compose(AntGuide.FindName(staff), job);

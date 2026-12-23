@@ -151,8 +151,7 @@ public class HeistBeatTests
                 CarryCounts = new int[(int)LootKind.Moon]
             }).ToArray(),
             Loots = new[] { new HeistLootSnapshot { Kind = LootKind.Moon, RemainingPieces = 10 } },
-            CountsByItem = new Dictionary<ShopItem, int>(),
-            EquipmentByKind = new Dictionary<ColonyAntKind, ShopItem>()
+            CountsByItem = new Dictionary<ShopItem, int>()
         };
         HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
 

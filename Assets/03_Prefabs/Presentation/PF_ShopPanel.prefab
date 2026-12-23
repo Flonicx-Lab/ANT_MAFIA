@@ -3108,8 +3108,7 @@ MonoBehaviour:
   _button: {fileID: 4052126193710772411}
   _purchase: 6
   _name: "\uC774\uB3D9 \uC18D\uB3C4"
-  _tip: "\uC774\uB3D9 \uC18D\uB3C4 \uC99D\uAC00"
-  _valueLabel: 
+  _tip: "\uBAA8\uB4E0 \uAC1C\uBBF8\uAC00 \uBE68\uB77C\uC9D0"
 --- !u!1001 &1368502490217681281
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3430,8 +3429,7 @@ MonoBehaviour:
   _button: {fileID: 2466044038548345748}
   _purchase: 5
   _name: "\uD131 \uD798"
-  _tip: "\uB72F\uB294 \uC18D\uB3C4 \uC99D\uAC00"
-  _valueLabel: "\uB72F\uAE30 "
+  _tip: "\uBAA8\uB450 \uB354 \uBE68\uB9AC \uB72F\uAE30"
 --- !u!1001 &2036448161671320604
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4067,7 +4065,6 @@ MonoBehaviour:
   _purchase: 3
   _name: 
   _tip: 
-  _valueLabel: 
 --- !u!224 &8599308548792070441 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6804205319544296103, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -4381,7 +4378,6 @@ MonoBehaviour:
   _purchase: 0
   _name: 
   _tip: 
-  _valueLabel: 
 --- !u!224 &8433721971939498733 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6804205319544296103, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -5323,8 +5319,7 @@ MonoBehaviour:
   _button: {fileID: 8162786676059094328}
   _purchase: 7
   _name: "\uC785 \uD06C\uAE30"
-  _tip: "\uD55C \uBC88\uC5D0 \uB72F\uB294 \uC591 +1\uC870\uAC01"
-  _valueLabel: 
+  _tip: "\uD55C \uBC88\uC5D0 \uB354 \uB9CE\uC774 \uB72F\uAE30"
 --- !u!114 &5041630257558126104 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 323048633431392565, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -6265,11 +6260,11 @@ MonoBehaviour:
   _offers:
   - _item: 3
     _name: "\uAFC0\uAE38"
-    _description: "\uC774\uB3D9 \uC18D\uB3C4 +25%"
+    _description: "\uAFC0 \uBC1F\uACE0 \uBE60\uB974\uAC8C \uC774\uB3D9"
     _icon: {fileID: 21300000, guid: 83c36097baca8384f9fd5acaaec52d7b, type: 3}
   - _item: 4
-    _name: "\uB450 \uBC88\uC9F8 \uAD6C\uBA4D"
-    _description: "\uAD6C\uBA4D \uD558\uB098 \uCD94\uAC00"
+    _name: "\uB450 \uBC88\uC9F8 \uAC1C\uBBF8\uAD74"
+    _description: "\uAC1C\uBBF8\uAD74 \uD558\uB098 \uCD94\uAC00"
     _icon: {fileID: 21300000, guid: c956ac2702345cc47ad452f7b6f34d9e, type: 3}
   - _item: 5
     _name: "\uBBF8\uB044\uB7FC\uD2C0"
@@ -7218,7 +7213,6 @@ MonoBehaviour:
   _purchase: 4
   _name: 
   _tip: 
-  _valueLabel: 
 --- !u!114 &5918881887832567728 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 323048633431392565, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -7540,7 +7534,6 @@ MonoBehaviour:
   _purchase: 1
   _name: 
   _tip: 
-  _valueLabel: 
 --- !u!114 &6865082323654446922 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 323048633431392565, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -7840,8 +7833,7 @@ MonoBehaviour:
   _button: {fileID: 5795942449863621088}
   _purchase: 8
   _name: "\uAE09\uC18C \uBB3C\uAE30"
-  _tip: "\uD655\uB960\uB85C \uB72F\uB294 \uC591 3\uBC30"
-  _valueLabel: 
+  _tip: "\uAC00\uB054 3\uBC30 \uB72F\uAE30"
 --- !u!224 &4523573889543301458 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6804205319544296103, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -8144,15 +8136,15 @@ MonoBehaviour:
   _offers:
   - _item: 0
     _name: "\uAC00\uC8FD \uBC30\uB0AD"
-    _description: "\uC6B4\uBC18\uB7C9 +1\uC870\uAC01"
+    _description: "\uB354 \uB9CE\uC774 \uC6B4\uBC18"
     _icon: {fileID: 21300000, guid: 1250ba5a12abf98418fa2b49ec2e45a8, type: 3}
   - _item: 1
     _name: "\uAC15\uCCA0 \uC774\uBE68"
-    _description: "\uB72F\uB294 \uC591 +1\uC870\uAC01"
+    _description: "\uB354 \uB9CE\uC774 \uB72F\uAE30"
     _icon: {fileID: 21300000, guid: 8d9ef2af484e5a14491075d01d8ea9e8, type: 3}
   - _item: 2
     _name: "\uBC14\uD034 \uC2E0\uBC1C"
-    _description: "\uBE48 \uC785\uC77C \uB54C \uC774\uB3D9 \uC18D\uB3C4 2\uBC30"
+    _description: "\uBE48\uC190\uC774\uBA74 \uB354 \uBE60\uB974\uAC8C"
     _icon: {fileID: 21300000, guid: 2fe272d7422ed9e4c9f06545ed3863c3, type: 3}
 --- !u!224 &3650565301808167545 stripped
 RectTransform:
@@ -8483,7 +8475,6 @@ MonoBehaviour:
   _purchase: 2
   _name: 
   _tip: 
-  _valueLabel: 
 --- !u!224 &3248795269056476927 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6804205319544296103, guid: b868757d8d5f4e142b764a87beff936a, type: 3}
@@ -8802,7 +8793,7 @@ MonoBehaviour:
   _offers:
   - _item: 6
     _name: "\uD765\uC815"
-    _description: "\uC870\uAC01 \uAC12 +10%"
+    _description: "\uC870\uAC01 \uBE44\uC2F8\uAC8C \uD314\uAE30"
     _icon: {fileID: 21300000, guid: d164bd8730f95c64dbebc41abf806df4, type: 3}
   - _item: 7
     _name: "\uC678\uC0C1 \uC7A5\uBD80"

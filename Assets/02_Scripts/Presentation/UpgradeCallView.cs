@@ -3,7 +3,7 @@ using UnityEngine;
 // 줄이 막혔는데 구멍을 넓힐 수 있으면 구멍을 가리켜 누르게 이끈다.
 public class UpgradeCallView : MonoBehaviour
 {
-    private const string HoleText = "구멍을 넓혀라!";
+    private const string HoleText = "개미굴을 넓혀라!";
     private const float JamSeconds = 1.5f; // 잠깐 겹친 줄에는 부르지 않는다
     private const float JamQueueRatio = 0.2f;
 

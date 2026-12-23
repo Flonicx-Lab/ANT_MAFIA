@@ -34,7 +34,6 @@ public class HeistSnapshot
     public IReadOnlyList<HeistAntSnapshot> Ants { get; set; }
     public IReadOnlyList<HeistLootSnapshot> Loots { get; set; }
     public IReadOnlyDictionary<ShopItem, int> CountsByItem { get; set; }
-    public IReadOnlyDictionary<ColonyAntKind, ShopItem> EquipmentByKind { get; set; }
 
     // 황금 주문을 산 뒤 다 없앤 횟수다.
     public IReadOnlyDictionary<LootKind, int> TheftsByLoot { get; set; }

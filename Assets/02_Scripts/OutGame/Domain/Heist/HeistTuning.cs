@@ -3,6 +3,9 @@ public class HeistTuning
 {
     public int StartingWorkerCount { get; set; }
     public double PlaceIntervalSeconds { get; set; }
+
+    // 심부름꾼이 하나 놓고 쉬는 시간이다. 단계 순서다.
+    public double[] ErrandRestSeconds { get; set; }
     public double JawSpeedPerLevel { get; set; }
     public double WalkSpeedPerLevel { get; set; }
     public double CritChancePerLevel { get; set; }

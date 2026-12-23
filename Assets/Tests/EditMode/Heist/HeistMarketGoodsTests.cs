@@ -16,7 +16,7 @@ public class HeistMarketGoodsTests
         _prices = HeistTestPrices.Create();
         _prices.Loots[(int)LootKind.Sugar].PlaceCost = 0m; // 돈을 벌지 않고도 장물을 깔아 규칙만 본다
         _prices.Tuning.CardFirstPieces = 1000000; // 카드 화면이 판을 멈추지 않게 한다
-        _market = new BlackMarket(_prices.ShopItems, new Random(1));
+        _market = HeistTestPrices.CreateMarket(_prices, new Random(1));
         _stats = new CrewStats(_prices, new CrewLevels(_prices.Purchases), _market, new Random(1));
     }
 
@@ -47,7 +47,7 @@ public class HeistMarketGoodsTests
     }
 
     [Test]
-    public void EachEquipmentChangesOnlyItsWearer()
+    public void EveryAntWearsEachBoughtEquipment()
     {
         ColonyAnt worker = new(ColonyAntKind.Worker, 0d);
         ColonyAnt soldier = new(ColonyAntKind.Soldier, 0d);
@@ -60,33 +60,41 @@ public class HeistMarketGoodsTests
             _market.Take(ShopCategory.Equipment);
         }
 
-        Assert.That(_stats.RollBiteAmount(worker, out _), Is.EqualTo(2));
-        Assert.That(_stats.RollBiteAmount(soldier, out _), Is.EqualTo(5));
-        Assert.That(_stats.RollBiteAmount(winged, out _), Is.EqualTo(1));
-        Assert.That(_stats.CalculateReturnSeconds(worker, stage), Is.EqualTo(walk).Within(0.001));
-        Assert.That(_stats.CalculateReturnSeconds(winged, stage), Is.EqualTo(walk * 0.4 * 0.5).Within(0.001));
-        Assert.That(_stats.CalculateCarrySeconds(winged, stage, _prices.Loots[0]), Is.EqualTo(walk * 0.4).Within(0.001));
+        int added = _prices.Tuning.BagBiteAmount + _prices.Tuning.SteelTeethBiteAmount;
+        double shoes = _prices.Tuning.WheelShoesWalkTimeRatio;
+        double wings = _prices.Tuning.WingedWalkTimeRatio;
+
+        Assert.That(_stats.RollBiteAmount(worker, out _), Is.EqualTo(1 + added));
+        Assert.That(_stats.RollBiteAmount(soldier, out _), Is.EqualTo(_prices.Tuning.SoldierBiteAmount + added));
+        Assert.That(_stats.RollBiteAmount(winged, out _), Is.EqualTo(1 + added));
+        Assert.That(_stats.CalculateReturnSeconds(worker, stage), Is.EqualTo(walk * shoes).Within(0.001));
+        Assert.That(_stats.CalculateReturnSeconds(winged, stage), Is.EqualTo(walk * wings * shoes).Within(0.001));
+        Assert.That(
+            _stats.CalculateCarrySeconds(winged, stage, _prices.Loots[0]), Is.EqualTo(walk * wings).Within(0.001));
     }
 
     [Test]
-    public void MovedEquipmentGoesToNextKindOrSwaps()
+    public void SlotOpensOnlyWhenItsStageIsTaken()
     {
-        _market.Take(ShopCategory.Equipment);
-        Assert.That(_market.TryMoveEquipment(ColonyAntKind.Soldier), Is.False);
-        Assert.That(_market.TryMoveEquipment(ColonyAntKind.Worker), Is.True);
-        Assert.That(_market.EquipmentByKind.Keys, Is.EquivalentTo(new[] { ColonyAntKind.Soldier }));
+        Turf turf = new(_prices.Stages);
+        BlackMarket market = new(_prices.ShopItems, turf, new Random(1));
+        int bagStage = _prices.ShopItems.First(spec => spec.Item == ShopItem.LeatherBag).StageIndex;
 
-        _market.Take(ShopCategory.Equipment);
-        _market.TryMoveEquipment(ColonyAntKind.Worker);
+        Assert.That(market.FindOffer(ShopCategory.Equipment), Is.Null);
+        Assert.That(market.FindNextStageIndex(ShopCategory.Equipment), Is.EqualTo(bagStage));
 
-        Assert.That(_market.HasEquipment(ColonyAntKind.Worker, ShopItem.LeatherBag), Is.True);
-        Assert.That(_market.HasEquipment(ColonyAntKind.Soldier, ShopItem.SteelTeeth), Is.True);
+        turf.Restore(bagStage);
 
-        _market.TryMoveEquipment(ColonyAntKind.Soldier);
-        _market.TryMoveEquipment(ColonyAntKind.Winged);
+        Assert.That(market.FindOffer(ShopCategory.Equipment), Is.EqualTo(ShopItem.LeatherBag));
 
-        Assert.That(_market.HasEquipment(ColonyAntKind.Worker, ShopItem.SteelTeeth), Is.True);
-        Assert.That(_market.HasEquipment(ColonyAntKind.Winged, ShopItem.LeatherBag), Is.True);
+        turf.Restore(_prices.Stages.Count - 1);
+
+        while (market.FindOffer(ShopCategory.Equipment) != null)
+        {
+            market.Take(ShopCategory.Equipment);
+        }
+
+        Assert.That(market.FindNextStageIndex(ShopCategory.Equipment), Is.Null);
     }
 
     [Test]
@@ -164,16 +172,16 @@ public class HeistMarketGoodsTests
             ShopItem.Ledger);
 
         Assert.That(game.PlaceLoot(LootKind.Watermelon), Is.EqualTo(HeistFailure.None));
-        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((50m, 200m)));
+        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((50m, 270m)));
 
         game.Advance(0.2);
         Assert.That(game.PlaceLoot(LootKind.Watermelon), Is.EqualTo(HeistFailure.NotEnoughMoney));
 
         Assert.That(game.Collect(150m), Is.EqualTo(150m));
-        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((50m, 50m)));
+        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((50m, 120m)));
 
-        game.Collect(100m);
-        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((100m, 0m)));
+        game.Collect(150m);
+        Assert.That((game.Balance.Amount, game.Debt.Amount), Is.EqualTo((80m, 0m)));
         Assert.That(game.CanPlaceOnCredit(LootKind.Watermelon), Is.True);
     }
 
@@ -225,6 +233,6 @@ public class HeistMarketGoodsTests
 
         LootTable table = new(_prices.Loots, new Random(1));
         table.Place(LootKind.Car, true);
-        Assert.That(_stats.CalculatePiecePrice(table.Loots[0], _prices.Loots[3]), Is.EqualTo(54m));
+        Assert.That(_stats.CalculatePiecePrice(table.Loots[0], _prices.Loots[3]), Is.EqualTo(45m));
     }
 }

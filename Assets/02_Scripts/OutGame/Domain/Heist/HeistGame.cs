@@ -28,6 +28,7 @@ public class HeistGame
 
     // 화면은 아래 두 횟수가 늘면 직원을 움직인다. 저장하지 않는다.
     public int ErrandPlacedCount => _errand.PlacedCount;
+    public double ErrandReadyRatio => _errand.ReadyRatio;
     public int AutoLiftCount => _lifts.AutoLiftCount;
     public bool IsFinished { get; private set; }
 
@@ -36,6 +37,7 @@ public class HeistGame
 
     // 지금 박자를 맞추는 장물이다. 없으면 null이다.
     public Loot BeatLoot => _lifts.BeatLoot;
+    public CrewStats Stats => _stats;
     public CrewLevels Levels { get; }
     public HeistCards Cards { get; }
     public BlackMarket Market { get; }
@@ -89,7 +91,7 @@ public class HeistGame
         _turf = new Turf(prices.Stages);
         Safe = new TributeSafe(prices);
         Levels = new CrewLevels(prices.Purchases);
-        Market = new BlackMarket(prices.ShopItems, random);
+        Market = new BlackMarket(prices.ShopItems, _turf, random);
         _stats = new CrewStats(prices, Levels, Market, random, new CardLoadout(prices.Tuning));
         _table = new LootTable(prices.Loots, random);
         _crew = new AntCrew(prices, _stats, _table);
@@ -140,7 +142,6 @@ public class HeistGame
             Ants = _crew.Ants.Select(ant => ant.CreateSnapshot()).ToArray(),
             Loots = _table.Loots.Select(loot => loot.CreateSnapshot()).ToArray(),
             CountsByItem = Market.CopyCounts(),
-            EquipmentByKind = new Dictionary<ColonyAntKind, ShopItem>(Market.EquipmentByKind),
             TheftsByLoot = new Dictionary<LootKind, int>(_placing.GoldenOrder.TheftsByLoot),
             RuleOffer = Market.FindOffer(ShopCategory.Rule)
         };
@@ -156,7 +157,7 @@ public class HeistGame
 
         _placing.Advance(seconds);
         _placing.PlaceFree(IsStranded);
-        RunErrand();
+        RunErrand(seconds);
         _lifts.Step(seconds);
         _purse.DropToGround(new Money(_crew.Advance(seconds, _turf.Current)));
         Cards.Advance(seconds);
@@ -286,17 +287,6 @@ public class HeistGame
         return failure;
     }
 
-    // 그 유형이 찬 장비를 다음 유형으로 옮긴다. 값은 없다.
-    public HeistFailure MoveEquipment(ColonyAntKind from)
-    {
-        if (IsFinished)
-        {
-            return HeistFailure.RunFinished;
-        }
-
-        return Market.TryMoveEquipment(from) ? HeistFailure.None : HeistFailure.NotEquipped;
-    }
-
     // null이면 심부름꾼이 아무것도 놓지 않는다.
     public void SelectErrandLoot(LootKind? kind) => _errand.Select(kind);
 
@@ -408,14 +398,28 @@ public class HeistGame
                 _crew.Add(ColonyAntKind.Winged, _turf.Current);
                 break;
             case HeistPurchase.Errand:
-                _errand.SelectNewest(UnlockedLoot);
+                // 단계를 올릴 때는 유저가 골라 둔 장물을 바꾸지 않는다.
+                if (Levels.GetCount(HeistPurchase.Errand) == 1)
+                {
+                    _errand.SelectNewest(UnlockedLoot);
+                }
+
                 break;
         }
     }
 
-    private void RunErrand()
+    private void RunErrand(double seconds)
     {
-        if (IsPlacingClosed || Levels.GetCount(HeistPurchase.Errand) == 0 || !_errand.TryTakeTurn())
+        int level = Levels.GetCount(HeistPurchase.Errand);
+
+        if (IsPlacingClosed || level == 0)
+        {
+            return;
+        }
+
+        _errand.Rest(seconds, _stats.CalculateErrandRestSeconds(level));
+
+        if (!_errand.TryTakeTurn() || _table.CountBiteSpots() >= Ants.Count)
         {
             return;
         }

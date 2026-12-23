@@ -78,6 +78,20 @@ public class LootTable
         return target;
     }
 
+    // 지금 개미가 붙어 뜯을 수 있는 자리의 수다. 이미 붙은 자리도 센다.
+    public int CountBiteSpots()
+    {
+        int spots = 0;
+
+        foreach (Loot loot in _loots)
+        {
+            bool canBite = !loot.IsBeingLifted && !loot.IsKept && !SideLoot.IsWholeOnly(loot.Kind);
+            spots += canBite ? _specs[(int)loot.Kind].BiteSpots : 0;
+        }
+
+        return spots;
+    }
+
     public void RemoveEmpty()
     {
         for (int i = _loots.Count - 1; i >= 0; i--)

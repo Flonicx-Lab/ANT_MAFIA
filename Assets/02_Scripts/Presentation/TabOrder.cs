@@ -7,10 +7,10 @@ using UnityEngine.UI;
 // 탭으로 정해 둔 순서의 칸과 단추를 옮겨 다니고, 지금 고른 것을 테로 보여 준다.
 public class TabOrder : MonoBehaviour
 {
-    private const float FrameMargin = 6f;
+    private const float FrameMargin = 16f; // 빛 테 그림의 바깥 번짐 폭과 같다
 
     [SerializeField] private Selectable[] _order;
-    [SerializeField] private RectTransform _focusFrame; // 순서에 든 것과 부모가 같고 그보다 뒤에 그려져야 한다
+    [SerializeField] private RectTransform _focusFrame; // 순서에 든 것과 부모가 같고 그 위에 겹쳐 그려져야 한다
 
     private void Update()
     {

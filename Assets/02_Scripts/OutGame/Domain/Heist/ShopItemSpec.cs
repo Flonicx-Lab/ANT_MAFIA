@@ -6,4 +6,7 @@ public class ShopItemSpec
     public decimal FirstCost { get; set; }
     public decimal CostGrowth { get; set; } = 1m;
     public int MaxCount { get; set; } = 1;
+
+    // 팔기 시작하는 구역이다.
+    public int StageIndex { get; set; }
 }

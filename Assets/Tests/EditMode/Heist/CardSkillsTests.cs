@@ -260,7 +260,7 @@ public class CardSkillsTests
         Random random = new(1);
 
         return new CrewStats(_prices, new CrewLevels(_prices.Purchases),
-            new BlackMarket(_prices.ShopItems, random), random, cards);
+            HeistTestPrices.CreateMarket(_prices, random), random, cards);
     }
 
     private HeistGame Open(LootKind kind, int antCount, AntEvolution evolution = AntEvolution.None)
@@ -302,7 +302,6 @@ public class CardSkillsTests
             Ants = ants,
             Loots = loots,
             CountsByItem = new Dictionary<ShopItem, int>(),
-            EquipmentByKind = new Dictionary<ColonyAntKind, ShopItem>(),
             TheftsByLoot = new Dictionary<LootKind, int>()
         };
 
