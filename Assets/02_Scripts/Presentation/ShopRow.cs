@@ -7,8 +7,8 @@ using UnityEngine.UI;
 public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     private const float ShadeRatio = 0.6f;
-    private const float CarvedAlpha = 0.3f;
-    private const float SilhouetteAlpha = 0.6f;
+    private const float SilhouetteAlpha = 0.55f;
+    private const float PlateAlpha = 0.3f;
 
     [SerializeField] private HoldButton _button;
 
@@ -18,7 +18,7 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private Sprite _dimSurface; // 지금은 사지 못하는 줄이다
     [SerializeField] private Sprite _lockedSurface;
     [SerializeField] private Image _icon;
-    [SerializeField] private Image _iconPlate; // 어두운 줄에서도 검보라 개미가 보이게 받치는 밝은 바탕이다
+    [SerializeField] private Image _iconPlate; // 어두운 줄에서만 검보라 개미가 보이게 받치는 옅은 바탕이다
 
     [Header("글")]
     [SerializeField] private TMP_Text _nameLabel;
@@ -89,23 +89,21 @@ public class ShopRow : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         ShowText(_priceLabel, new Money(content.Cost.Value).ToCostText(), _palette.Find(FindPriceColor(content)));
     }
 
-    // 그림도 줄의 종이와 같은 빛을 받는다. 잠긴 줄은 나무에 새긴 윤곽만 남긴다.
+    // 그림도 줄의 종이와 같은 빛을 받는다. 잠긴 줄은 그림자만 남긴다.
     private void ApplyIconLight(ShopRowContent content)
     {
-        _iconPlate.enabled = _icon.enabled;
+        _iconPlate.enabled = _icon.enabled && !content.IsLocked && !content.IsAvailable;
 
         if (content.IsLocked)
         {
-            Color carved = _palette.Find(UiColor.LockedText);
-            carved.a = CarvedAlpha;
-            _iconPlate.color = carved;
             _icon.color = new Color(0f, 0f, 0f, SilhouetteAlpha);
             return;
         }
 
-        var light = Color.Lerp(Color.black, Color.white, content.IsAvailable ? 1f : ShadeRatio);
-        _iconPlate.color = _palette.Find(UiColor.CardPaper) * light;
-        _icon.color = light;
+        _icon.color = Color.Lerp(Color.black, Color.white, content.IsAvailable ? 1f : ShadeRatio);
+        Color plate = _palette.Find(UiColor.CardPaper) * ShadeRatio;
+        plate.a = PlateAlpha;
+        _iconPlate.color = plate;
     }
 
     private Sprite FindSurface(ShopRowContent content)

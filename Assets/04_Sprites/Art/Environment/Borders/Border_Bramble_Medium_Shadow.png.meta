@@ -1,15 +1,15 @@
 fileFormatVersion: 2
-guid: 944856e72d6cfe345a76380fa8c4c793
+guid: f7e3fe22ae038a44dad238db62fdf2fe
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4558002527146132382
-    second: Tab_Lit_0
+      213: -1163961285116815573
+    second: Border_Bramble_Medium_Shadow_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 0
+    enableMipMap: 1
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -37,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 2
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -51,8 +51,8 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 200
-  spriteBorder: {x: 24, y: 0, z: 24, w: 28}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
@@ -75,7 +75,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 0
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -126,13 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Tab_Lit_0
+      name: Border_Bramble_Medium_Shadow_0
       rect:
         serializedVersion: 2
-        x: 3
-        y: 0
-        width: 194
-        height: 147
+        x: 48
+        y: 31
+        width: 371
+        height: 311
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e93c0eb2627414f30800000000000000
-      internalID: 4558002527146132382
+      spriteID: b271e4cc067c8dfe0800000000000000
+      internalID: -1163961285116815573
       vertices: []
       indices: 
       edges: []
@@ -161,7 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Tab_Lit_0: 4558002527146132382
+      Border_Bramble_Medium_Shadow_0: -1163961285116815573
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

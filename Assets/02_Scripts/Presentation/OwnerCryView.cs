@@ -14,7 +14,7 @@ public class OwnerCryView : MonoBehaviour
     private const float ShakeSeconds = 0.6f;
     private const float MarginPixels = 14f;
     private const float TailInset = 34f; // 꼬리가 풍선의 둥근 모서리까지 가지 않게 남기는 폭이다
-    private const float PlayAreaRatio = 0.7375f; // 상점이 덮지 않는 왼쪽 화면이다
+    private const float PlayAreaRatio = 0.68f; // 상점 기둥이 덮지 않는 왼쪽 화면이다
 
     // LootKind 순서다. 달에는 주인이 없다.
     private static readonly string[] s_cries =

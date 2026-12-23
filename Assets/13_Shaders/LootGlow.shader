@@ -1,4 +1,4 @@
-// 그림의 윤곽을 따라 붓으로 그은 듯한 테와, 그 밖으로 번지는 등불 빛을 그린다. 장물과 주인 바로 뒤에 놓고 쓴다.
+// 그림 안에서 배어 나온 듯 굵기가 고르지 않은 붓 테와, 그 밖으로 번지는 등불 빛을 그린다. 장물과 주인 바로 뒤에 놓고 쓴다.
 Shader "AntMafia/LootGlow"
 {
     Properties
@@ -30,7 +30,8 @@ Shader "AntMafia/LootGlow"
 
             #define DIRECTIONS 20
             #define RINGS 7
-            #define RIM_SHARE 0.25 // 번지는 폭 가운데 테가 차지하는 몫이다
+            #define RIM_RINGS 3
+            #define RIM_SHARE 0.17 // 번지는 폭 가운데 테가 차지하는 몫이다
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -78,7 +79,7 @@ Shader "AntMafia/LootGlow"
             half4 Frag(Varyings input) : SV_Target
             {
                 float2 place = input.uv * _Reach.zw / (_Reach.xx * _Reach.zz);
-                float wobble = 0.4 + (1.0 * BrushNoise(place * 2.6));
+                float wobble = lerp(0.25, 1.9, smoothstep(0.2, 0.85, BrushNoise(place * 0.9))) * lerp(0.6, 1.3, BrushNoise(place * 5.3));
                 half rim = 0.0;
                 half light = 0.0;
                 half weights = 0.0;
@@ -86,7 +87,7 @@ Shader "AntMafia/LootGlow"
                 for (int ring = 1; ring <= RINGS; ring++)
                 {
                     float distance = (float)ring / RINGS;
-                    float reach = ring <= 2 ? RIM_SHARE * wobble * ring * 0.5 : distance;
+                    float reach = ring <= RIM_RINGS ? RIM_SHARE * wobble * ring / RIM_RINGS : distance;
                     half covered = 0.0;
                     half strongest = 0.0;
 
@@ -99,15 +100,17 @@ Shader "AntMafia/LootGlow"
                         strongest = max(strongest, solid);
                     }
 
-                    rim = ring <= 2 ? max(rim, strongest) : rim;
+                    // 윤곽에 붙은 곳이 가장 짙고 밖으로 옅어진다.
+                    rim = ring <= RIM_RINGS ? max(rim, strongest * (1.25 - (0.33 * ring))) : rim;
                     half weight = 1.2 - distance;
                     light += covered * weight;
                     weights += weight;
                 }
 
-                half dry = lerp(0.5, 1.0, smoothstep(0.15, 0.5, BrushNoise(place * float2(3.1, 7.3))));
-                half rimAlpha = rim * dry * _Color.a;
-                half lightAlpha = saturate(light / weights * 2.8) * _LightColor.a;
+                half dry = lerp(0.2, 1.0, smoothstep(0.2, 0.65, BrushNoise(place * float2(3.1, 7.3))));
+                half pressed = lerp(0.35, 1.0, smoothstep(0.25, 0.7, BrushNoise((place * 1.3) + 17.0)));
+                half rimAlpha = saturate(rim) * dry * pressed * _Color.a;
+                half lightAlpha = saturate(light / weights * 1.5) * _LightColor.a;
                 half alpha = rimAlpha + (lightAlpha * (1.0 - rimAlpha));
                 half3 color = lerp(_LightColor.rgb, _Color.rgb, rimAlpha / max(alpha, 0.001));
                 return half4(color, alpha * _Strength);

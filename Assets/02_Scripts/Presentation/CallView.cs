@@ -10,7 +10,7 @@ public class CallView : MonoBehaviour
     private const float HandTop = 1.05f; // 손끝부터 손의 위 끝까지다
     private const float LabelGapPixels = 22f;
     private const float LabelMarginPixels = 12f;
-    private const float PlayAreaRatio = 0.7375f; // 상점이 덮지 않는 왼쪽 화면이다
+    private const float PlayAreaRatio = 0.68f; // 상점 기둥이 덮지 않는 왼쪽 화면이다
     private const float PopSeconds = 0.18f;
     private const float PopRatio = 0.5f;
 
