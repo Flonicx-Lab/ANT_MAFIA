@@ -28,6 +28,8 @@ public class HeistAutoPlayer
     private static readonly HeistWish s_gear = new(ShopCategory.Equipment, null, LootKind.Sugar);
     private static readonly HeistWish s_mapGoods = new(ShopCategory.Map, null, LootKind.Sugar);
 
+    private static readonly HeistWish s_promotion = default;
+
     private static readonly HeistWish[] s_everything =
     {
         s_ant, s_soldier, s_jaw, s_walk, s_mouth, s_crit, s_hole, s_picker, s_anyRule, s_errand, s_boss, s_honey,
@@ -277,11 +279,6 @@ public class HeistAutoPlayer
 
         string bottleneck = FindBottleneck();
 
-        if (_style == HeistPlayStyle.Merges && bottleneck == "구멍" && _game.MergeCapo() == HeistFailure.None)
-        {
-            return;
-        }
-
         HeistWish? wish = Choose(bottleneck);
         bool isSaving = goal.HasValue && _game.Balance.Amount > goal.Value * 0.6m;
 
@@ -386,7 +383,9 @@ public class HeistAutoPlayer
                 : Cheapest(s_everything.Except(ListCures(bottleneck)).ToArray());
         }
 
-        HeistWish? wish = Cheapest(ListCures(bottleneck));
+        HeistWish[] cures = ListCures(bottleneck);
+        bool canPromote = _style == HeistPlayStyle.Promotes && bottleneck is "깨물기" or "걷기";
+        HeistWish? wish = Cheapest(canPromote ? cures.Append(s_promotion).ToArray() : cures);
 
         if (wish != null)
         {
@@ -427,6 +426,11 @@ public class HeistAutoPlayer
             return _game.Levels.CheckOffer(wish.Purchase.Value, _game.StageIndex) == HeistFailure.None;
         }
 
+        if (!wish.Category.HasValue)
+        {
+            return _game.Capos.CheckOffer() == HeistFailure.None;
+        }
+
         ShopItem? offer = _game.Market.FindOffer(wish.Category.Value);
 
         return offer.HasValue && _game.UnlockedLoot >= wish.EarliestLoot
@@ -435,18 +439,32 @@ public class HeistAutoPlayer
 
     private decimal GetCost(HeistWish wish)
     {
-        return wish.Purchase.HasValue
-            ? _game.GetCost(wish.Purchase.Value).Amount
-            : _game.Market.GetCost(wish.Category.Value).Amount;
+        if (wish.Purchase.HasValue)
+        {
+            return _game.GetCost(wish.Purchase.Value).Amount;
+        }
+
+        return wish.Category.HasValue ? _game.Market.GetCost(wish.Category.Value).Amount : _game.Capos.Cost.Amount;
     }
 
     private string Name(HeistWish wish)
     {
-        return wish.Purchase?.ToString() ?? _game.Market.FindOffer(wish.Category.Value).ToString();
+        if (wish.Purchase.HasValue)
+        {
+            return wish.Purchase.ToString();
+        }
+
+        return wish.Category.HasValue ? _game.Market.FindOffer(wish.Category.Value).ToString() : "Promotion";
     }
 
     private void Buy(HeistWish wish)
     {
-        _ = wish.Purchase.HasValue ? _game.Buy(wish.Purchase.Value) : _game.BuyShopItem(wish.Category.Value);
+        if (wish.Purchase.HasValue)
+        {
+            _game.Buy(wish.Purchase.Value);
+            return;
+        }
+
+        _ = wish.Category.HasValue ? _game.BuyShopItem(wish.Category.Value) : _game.PromoteCapo();
     }
 }

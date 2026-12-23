@@ -76,6 +76,7 @@ public class HeistProgressRepository
                     kind = ant.Kind.ToString(),
                     evolution = ant.Evolution.ToString(),
                     isCapo = ant.IsCapo,
+                    squad = ant.SquadNumber,
                     carries = ant.CarryCounts,
                 }),
                 loots = snapshot.Loots.Select(loot => new
@@ -222,6 +223,9 @@ public class HeistProgressRepository
 
             // 간부가 생기기 전에 저장한 기록에는 없다.
             IsCapo = (bool?)ant["isCapo"] ?? false,
+
+            // 조가 생기기 전에 저장한 기록에는 없다.
+            SquadNumber = (int?)ant["squad"] ?? 0,
             CarryCounts = ((JArray)ant["carries"]).Select(count => (int)count).ToArray()
         };
     }
@@ -249,7 +253,8 @@ public class HeistProgressRepository
             && snapshot.OpenedSideLoots.All(kind =>
                 SideLoot.IsSide(kind) && SideLoot.GetHome(kind) <= snapshot.UnlockedLoot);
         bool hasUsableAnts = snapshot.Ants.Count > 0 && snapshot.Ants.All(ant =>
-            ant.CarryCounts.Count == (int)LootKind.Moon && ant.CarryCounts.All(count => count >= 0));
+            ant.SquadNumber >= 0 && ant.CarryCounts.Count == (int)LootKind.Moon
+            && ant.CarryCounts.All(count => count >= 0));
         IEnumerable<int> counts = snapshot.CountsByPurchase.Values
             .Concat(snapshot.CountsByItem.Values).Concat(snapshot.TheftsByLoot.Values)
             .Concat(snapshot.PlacedCounts.Values);

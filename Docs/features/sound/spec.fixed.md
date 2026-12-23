@@ -44,7 +44,8 @@
 | 박자 | 의리 | 0.25초 | 발 구르는 낮은 북 | 처음 훔치는 장물의 박자, 그 뒤에는 개미들이 들어 올리는 순간 한 번 |
 | 통째로 | 위협 | 1초 | 깊은 충격과 뒤따르는 동전 | 통째로 든 장물이 지하 상자에 닿을 때 |
 | 싸움 | 위협 | 1.3초 | 둔탁한 주먹질 여러 번 | 구역을 힘으로 빼앗을 때, 먼지가 이는 동안 |
-| 식구 | 의리 | 0.4초 | 가죽과 천을 여미는 소리 | 간부가 모자를 쓸 때. 진화해 장물을 걸칠 때는 작게 낸다 |
+| 식구 | 의리 | 0.4초 | 가죽과 천을 여미는 소리 | 진화해 장물을 걸칠 때 작게 낸다 |
+| 승진 | 의리 | 1.25초 | 돌며 차오르다 0.7초에 「뿅」 하는 소리 | 간부가 될 개미가 돌기 시작할 때. 0.7초에 모자가 나타난다 |
 | 카드 | 은밀함 | 0.3초 | 카드를 까는 소리 | 카드 세 장이 나올 때, 고를 때, 시너지가 켜질 때 |
 | 결산 | 위협 | 0.3초 | 도장을 찍는 소리 | 결산에서 표적 도장이 찍힐 때마다 |
 
@@ -115,7 +116,8 @@
 | 줍기 | CoinFieldView의 `Sweep`, HideoutView의 `OnSafePressed` |
 | 신호 | StealCallView의 `Target`이 새 장물로 바뀐 때 |
 | 박자 | BeatLiftView의 `Apply`와 `BeatJudge.SecondsToCenter`, LootLiftView의 `HasGathered` |
-| 식구 | CapoMergeView의 `Finish`, AntEvolutionView의 `PutOn` |
+| 식구 | AntEvolutionView의 `PutOn` |
+| 승진 | AntCapoView의 `Promote`, 모자는 `HatSeconds` |
 | 카드 | CardFlow의 `Follow`와 `OnPanelPicked`, SkillEffectView의 `OnSkillsSynergyActivated` |
 | 결산 | ResultPanel의 `StampTargetsRoutine` |
 
@@ -174,6 +176,7 @@
 | 통째로 | SFX_Thump | 1, 저절로 훔치면 0.45배 | | |
 | 싸움 | SFX_Fight | 1 | | |
 | 식구 | SFX_Crew | 0.5, 진화는 0.45배 | 0.1 | |
+| 승진 | SFX_Promote | 0.7 | | |
 | 카드가 펼쳐질 때 | SFX_Card | 0.5 | 0.1 | |
 | 카드에 마우스가 들어갈 때 | SFX_CardHover | 0.25 | | |
 | 카드를 고를 때 | SFX_CardPick | 0.5 | | |

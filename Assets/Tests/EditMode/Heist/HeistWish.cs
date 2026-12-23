@@ -1,4 +1,4 @@
-// 자동 플레이어가 살까 고려하는 것 하나로, 개미·강화이거나 암시장 칸이다.
+// 자동 플레이어가 살까 고려하는 것 하나로, 개미·강화이거나 암시장 칸이다. 둘 다 비면 간부 승진이다.
 public readonly struct HeistWish
 {
     public HeistPurchase? Purchase { get; }

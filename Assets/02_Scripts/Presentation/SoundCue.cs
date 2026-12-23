@@ -39,5 +39,6 @@ public enum SoundCue
     LandCheese,
     LandWine,
     LandHive,
-    LandCashBag
+    LandCashBag,
+    Promote
 }

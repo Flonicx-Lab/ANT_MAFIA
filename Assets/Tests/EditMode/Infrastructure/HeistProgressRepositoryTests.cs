@@ -124,25 +124,73 @@ public class HeistProgressRepositoryTests
         Assert.That(snapshot.SafeTribute.Amount + snapshot.SafeInterest.Amount, Is.Zero);
     }
 
-    [Test]
-    public void CapoSurvivesReopenAndIsMissingInOldRecord()
+    private HeistGame CreateGameWithSquads(int workerCount, int squadCount)
     {
         HeistSnapshot snapshot = new HeistGame(_prices, new Random(1)).CreateSnapshot();
-        snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], 7).ToArray();
+        snapshot.Ants = Enumerable.Repeat(snapshot.Ants[0], workerCount).ToArray();
+        snapshot.Balance = new Money(1000000m);
         HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
-        game.MergeCapo();
 
-        Assert.That(Reopen(game).Capos.Count, Is.EqualTo(1));
+        for (int i = 0; i < squadCount; i++)
+        {
+            game.PromoteCapo();
+        }
 
-        JObject old = JObject.Parse(Save(game));
+        return game;
+    }
+
+    private static string DescribeSquads(HeistGame game)
+    {
+        return string.Join(" ", game.Ants.Select(ant => $"{ant.Squad?.Number ?? 0}{(ant.IsCapo ? "간부" : "")}"));
+    }
+
+    [Test]
+    public void SquadsSurviveReopen()
+    {
+        HeistGame game = CreateGameWithSquads(20, 3);
+        HeistGame reopened = Reopen(game);
+
+        Assert.That(reopened.Capos.Count, Is.EqualTo(3));
+        Assert.That(DescribeSquads(reopened), Is.EqualTo(DescribeSquads(game)));
+        Assert.That(DescribeSquads(Reopen(reopened)), Is.EqualTo(DescribeSquads(game)));
+    }
+
+    [Test]
+    public void RecordBeforeCaposOpensWithoutSquads()
+    {
+        JObject old = JObject.Parse(Save(CreateGameWithSquads(7, 1)));
 
         foreach (JToken ant in old["heist"]["ants"])
         {
             ((JObject)ant).Remove("isCapo");
+            ((JObject)ant).Remove("squad");
         }
 
-        (HeistSnapshot reopened, _) = HeistProgressRepository.Parse(WrapRow(old.ToString()));
-        Assert.That(reopened.Ants.Any(ant => ant.IsCapo), Is.False);
+        (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(old.ToString()));
+
+        Assert.That(HeistGame.Restore(_prices, new Random(1), snapshot).Capos.Count, Is.Zero);
+    }
+
+    // 조가 생기기 전에 합친 간부 둘이 남은 일개미 여섯을 넷과 둘로 나눠 받는다.
+    [Test]
+    public void RecordBeforeSquadsGivesWorkersToCapos()
+    {
+        JObject old = JObject.Parse(Save(CreateGameWithSquads(8, 0)));
+        var ants = (JArray)old["heist"]["ants"];
+
+        foreach (JToken ant in ants)
+        {
+            ((JObject)ant).Remove("squad");
+        }
+
+        ants[0]["isCapo"] = true;
+        ants[5]["isCapo"] = true;
+        (HeistSnapshot snapshot, _) = HeistProgressRepository.Parse(WrapRow(old.ToString()));
+        HeistGame game = HeistGame.Restore(_prices, new Random(1), snapshot);
+
+        Assert.That(game.Ants.Count, Is.EqualTo(8));
+        Assert.That(DescribeSquads(game), Is.EqualTo("1간부 1 1 1 1 2간부 2 2"));
+        Assert.That(DescribeSquads(Reopen(game)), Is.EqualTo(DescribeSquads(game)));
     }
 
     // 큰 손바닥을 가진 채 저장한 판은 뭉칫돈을 가진 판으로 열린다.
