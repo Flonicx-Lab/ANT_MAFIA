@@ -1,18 +1,15 @@
 fileFormatVersion: 2
-guid: f4ff52feecbbcce469fc7bbc7c9d89a4
+guid: a0793027db00cf54ab0910052eb1ea14
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4399530780039209475
-    second: CardSymbol_Evolution_0
-  - first:
-      213: -650632685917546272
-    second: CardSymbol_Evolution_1
+      213: 3530441195110786325
+    second: Card_Surface_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -51,7 +48,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 200
@@ -75,10 +72,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 256
+    maxTextureSize: 1024
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -129,35 +126,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: CardSymbol_Evolution_0
+      name: Card_Surface_0
       rect:
         serializedVersion: 2
-        x: 27
-        y: 96
-        width: 202
-        height: 128
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 30262aa4fe54e0d30800000000000000
-      internalID: 4399530780039209475
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: CardSymbol_Evolution_1
-      rect:
-        serializedVersion: 2
-        x: 27
+        x: 0
         y: 0
-        width: 202
-        height: 122
+        width: 411
+        height: 604
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -166,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0e850a4f40d78f6f0800000000000000
-      internalID: -650632685917546272
+      spriteID: 515ebf6df85aef030800000000000000
+      internalID: 3530441195110786325
       vertices: []
       indices: 
       edges: []
@@ -186,8 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      CardSymbol_Evolution_0: 4399530780039209475
-      CardSymbol_Evolution_1: -650632685917546272
+      Card_Surface_0: 3530441195110786325
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -3,7 +3,7 @@ using UnityEngine;
 // 장물 하나를 열고 놓는 상점 줄이다.
 public class LootShopRow : MonoBehaviour
 {
-    public const string PlacingClosedText = "달을 열어 더 놓지 않는다";
+    public const string PlacingClosedText = "달 해금 후 놓기 불가";
 
     private static readonly string[] s_lootNames = { "각설탕", "도넛", "수박", "자동차", "달", "치즈", "포도주병", "벌집", "현금 가방" };
 
@@ -84,7 +84,7 @@ public class LootShopRow : MonoBehaviour
 
         if (_kind != LootKind.Sugar && !_game.IsLootOpen(previous))
         {
-            return CreateLockedContent($"{FindName(previous)}부터 연다");
+            return CreateLockedContent($"{FindName(previous)} 해금 필요");
         }
 
         if (_game.IsPlacingClosed && _kind != LootKind.Moon)
@@ -101,7 +101,7 @@ public class LootShopRow : MonoBehaviour
 
         if (IsUnlocked && _kind == LootKind.Moon)
         {
-            content.PriceText = "열었다";
+            content.PriceText = "해금됨";
             return content;
         }
 
@@ -112,16 +112,14 @@ public class LootShopRow : MonoBehaviour
 
     private string DescribeSize()
     {
-        string cells = $"{_spec.Cells}칸을 차지";
+        string cells = $"자리 {_spec.Cells}칸";
 
-        return SideLoot.IsSealed(_kind)
-            ? $"{cells}한다"
-            : $"{cells}하고 조각 하나에 ${_spec.PiecePrice:#,##0.##}이다";
+        return SideLoot.IsSealed(_kind) ? cells : $"{cells}, 조각당 ${_spec.PiecePrice:#,##0.##}";
     }
 
     private string DescribeSide()
     {
-        return $"{SideLootGuide.DescribeEffect(_kind, _spec, _tuning)}\n{DescribeSize()}. 한 번에 하나만 놓는다";
+        return $"{SideLootGuide.DescribeEffect(_kind, _spec, _tuning)}\n{DescribeSize()}, 한 번에 하나만";
     }
 
     // 무겁지 않은 장물은 구멍을 막는 시간도 짧아 알리지 않는다.
@@ -133,10 +131,10 @@ public class LootShopRow : MonoBehaviour
         }
 
         string block = _spec.HoleBlockSeconds > 0d
-            ? $". 통째로 들면 구멍이 {_spec.HoleBlockSeconds:0.##}초 막힌다"
+            ? $", 통째로 들면 구멍 {_spec.HoleBlockSeconds:0.##}초 막힘"
             : string.Empty;
 
-        return $"\n무거워서 느리게 나른다{block}";
+        return $"\n조각이 무거워 이동 속도 감소{block}";
     }
 
     // 달은 진화를 만들지 않는다.
@@ -150,7 +148,7 @@ public class LootShopRow : MonoBehaviour
         // 진화 순서는 장물 순서와 같고 앞에 None이 하나 있다.
         string skill = AntGuide.DescribeSkill((AntEvolution)((int)_kind + 1), _tuning);
 
-        return $"\n{_tuning.CarriesToEvolve}번 나르면 {skill}";
+        return $"\n{_tuning.CarriesToEvolve}번 운반하면 {skill}";
     }
 
     private void ApplyOffer(ShopRowContent content)
@@ -164,7 +162,7 @@ public class LootShopRow : MonoBehaviour
         content.IsAffordable = _game.CanPay(new Money(cost));
         bool isOnCredit = IsUnlocked && _game.CanPlaceOnCredit(_kind);
         content.IsAvailable = (content.IsAffordable || isOnCredit) && hasRoom && !isPlaced;
-        content.CountText = isOnCredit ? "외상" : IsUnlocked ? "놓기" : "열기";
+        content.CountText = isOnCredit ? "외상" : IsUnlocked ? "놓기" : "해금";
 
         if (isPlaced || !hasRoom)
         {

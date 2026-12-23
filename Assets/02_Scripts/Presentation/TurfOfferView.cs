@@ -10,7 +10,7 @@ public class TurfOfferView : MonoBehaviour
     private const float AbsentAlpha = 0.35f;
     private const float TailInset = 34f; // 꼬리가 창의 둥근 모서리까지 가지 않게 남기는 폭이다
     // 고를 수 없는 길은 판까지 어두워져 고를 수 있는 길만 눈에 띈다.
-    private static readonly Color s_dimmed = new(0.42f, 0.34f, 0.36f);
+    private static readonly Color s_dimmed = new(0.2f, 0.15f, 0.17f);
 
     [SerializeField] private UiPalette _palette;
     [SerializeField] private RectTransform _tail; // 창의 자리는 그대로이고 꼬리만 주인을 가리킨다
@@ -85,10 +85,9 @@ public class TurfOfferView : MonoBehaviour
         Color text = _palette.Find(canPay ? UiColor.SelectedText : UiColor.LightText);
         _tributeCaption.color = text;
         _priceLabel.color = text;
-        _priceLabel.text = $"${cost.Amount:#,##0.##}";
+        _priceLabel.text = cost.ToCostText();
 
-        // 모자란 돈을 적게 적어 다 모인 줄 알게 하지 않는다.
-        _shortageLabel.text = canPay ? string.Empty : $"${Math.Ceiling(cost.Amount - game.Balance.Amount):#,##0} 모자람";
+        _shortageLabel.text = canPay ? string.Empty : $"{cost.Subtract(game.Balance).ToCostText()} 모자람";
     }
 
     private void ShowStrength(TurfWar war)
@@ -141,9 +140,9 @@ public class TurfOfferView : MonoBehaviour
     {
         return odds switch
         {
-            FightOdds.Winning => "이긴다",
-            FightOdds.Close => "해볼 만하다",
-            _ => "아직 진다"
+            FightOdds.Winning => "승리 확실",
+            FightOdds.Close => "접전",
+            _ => "패배 확실"
         };
     }
 

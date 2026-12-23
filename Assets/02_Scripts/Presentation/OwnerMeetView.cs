@@ -26,6 +26,10 @@ public class OwnerMeetView : MonoBehaviour
     // 지금 눌러 훔칠 장물이다. 주인과 겹치면 장물이 먼저 눌린다. 없으면 null이다.
     public LootBiteView PressableLoot { private get; set; }
 
+    public bool IsStealing => PressableLoot != null;
+
+    public bool IsOpen => _offer.isActiveAndEnabled;
+
     public event Action TributeChosen;
     public event Action AttackChosen;
 
@@ -80,7 +84,7 @@ public class OwnerMeetView : MonoBehaviour
 
         _isCratePressed = false;
 
-        if (_offer.isActiveAndEnabled)
+        if (IsOpen)
         {
             _offer.Show(_game, cost, _camera.WorldToScreenPoint(owner.Position).x);
         }
@@ -100,7 +104,7 @@ public class OwnerMeetView : MonoBehaviour
         Pointer pointer = Pointer.current;
         bool isOpenPressed = _isCratePressed || (_pointed != null && IsPressed(pointer));
 
-        if (!_offer.isActiveAndEnabled)
+        if (!IsOpen)
         {
             _offer.gameObject.SetActive(isOpenPressed);
             return;
@@ -122,7 +126,7 @@ public class OwnerMeetView : MonoBehaviour
         }
 
         Vector2 point = _camera.ScreenToWorldPoint(pointer.position.ReadValue());
-        bool isOnLoot = PressableLoot != null && PressableLoot.Contains(point);
+        bool isOnLoot = IsStealing && PressableLoot.Contains(point);
 
         return !isOnLoot && owner.Contains(point);
     }

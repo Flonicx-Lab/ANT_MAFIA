@@ -172,7 +172,7 @@ public class HeistScreen : MonoBehaviour
         _aura.Begin(game, prices.Tuning);
         _upgradeCall.Begin(game);
         _helpers.Begin(game);
-        _antTip.Begin(prices.Tuning);
+        _antTip.Begin(game, prices.Tuning);
         _hideout.Begin(game, prices);
         _effects.Begin(game, FindView, _hole.transform);
         _cards.Begin(game);

@@ -22,11 +22,11 @@ public class UiPalette : ScriptableObject
     [SerializeField] private Color _cardTitle;
     [SerializeField] private Color _cardText;
     [SerializeField] private Color _cardPaper;
-    [SerializeField] private Color _instantFrame; // 갈색 앞면에 곱해 붉게 물들인다
-    [SerializeField] private Color _skillCard;
-    [SerializeField] private Color _pairCard;
-    [SerializeField] private Color _evolutionCard;
-    [SerializeField] private Color _instantCard;
+    [SerializeField] private Color _cardNumber;
+    [SerializeField] private Color _passiveCard;
+    [SerializeField] private Color _cardEdge;
+    [SerializeField] private Color _evolutionEdge;
+    [SerializeField] private Color _activeCard;
     [SerializeField] private Color _cardBarBack;
     [SerializeField] private Color _cardBarFill;
 
@@ -47,11 +47,11 @@ public class UiPalette : ScriptableObject
             UiColor.CardTitle => _cardTitle,
             UiColor.CardText => _cardText,
             UiColor.CardPaper => _cardPaper,
-            UiColor.InstantFrame => _instantFrame,
-            UiColor.SkillCard => _skillCard,
-            UiColor.PairCard => _pairCard,
-            UiColor.EvolutionCard => _evolutionCard,
-            UiColor.InstantCard => _instantCard,
+            UiColor.CardNumber => _cardNumber,
+            UiColor.PassiveCard => _passiveCard,
+            UiColor.CardEdge => _cardEdge,
+            UiColor.EvolutionEdge => _evolutionEdge,
+            UiColor.ActiveCard => _activeCard,
             UiColor.CardBarBack => _cardBarBack,
             UiColor.CardBarFill => _cardBarFill,
             UiColor.SelectedText => _selectedText,
@@ -59,6 +59,4 @@ public class UiPalette : ScriptableObject
             _ => throw new System.ArgumentOutOfRangeException(nameof(color), color, null)
         };
     }
-
-    public Color Find(CardGroup group) => Find(UiColor.SkillCard + (int)group);
 }

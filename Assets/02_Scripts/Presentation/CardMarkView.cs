@@ -1,29 +1,23 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// 카드 그림을 종류의 모양과 기호로 감싼 표시다. 카드 화면과 가진 카드 칸이 같은 것을 쓴다.
+// 카드 한 장의 바탕색, 테두리, 그림이다. 카드 화면과 가진 카드 칸이 같은 것을 쓴다.
 public class CardMarkView : MonoBehaviour
 {
     [SerializeField] private CardLookTable _looks;
     [SerializeField] private UiPalette _palette;
     [SerializeField] private Image _edge;
-    [SerializeField] private Image _paper;
+    [SerializeField] private Image _surface;
+    [SerializeField] private Image _back;
     [SerializeField] private Image _art;
-    [SerializeField] private Image _symbolBack;
-    [SerializeField] private Image _symbol;
 
     public void Show(CardKind kind)
     {
-        CardGroupLook look = _looks.FindGroup(kind);
-        Color color = _palette.Find(CardGuide.FindGroup(kind));
-        _edge.sprite = look.Shape;
-        _edge.color = color;
-        _paper.sprite = look.Shape;
-        _paper.color = _palette.Find(UiColor.CardPaper);
+        _edge.color = _palette.Find(CardGuide.IsEvolution(kind) ? UiColor.EvolutionEdge : UiColor.CardEdge);
+        _surface.color = _palette.Find(CardGuide.IsActive(kind) ? UiColor.ActiveCard : UiColor.PassiveCard);
+        _back.sprite = _looks.FindBack(kind);
+        _back.color = _palette.Find(UiColor.CardPaper);
         _art.sprite = _looks.FindArt(kind);
-        _symbolBack.color = color;
-        _symbol.sprite = look.Symbol;
-        _symbol.color = _palette.Find(UiColor.CardPaper);
         gameObject.SetActive(true);
     }
 

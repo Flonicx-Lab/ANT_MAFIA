@@ -50,7 +50,7 @@ public class CardFlow : MonoBehaviour
         _isPaused = true;
         Time.timeScale = 0f;
         bool canReroll = !deck.IsRerollUsed && _game.Market.GetCount(ShopItem.BottomDeal) > 0;
-        _panel.Show(deck.Offer, canReroll);
+        _panel.Show(deck, canReroll);
     }
 
     public void HideSlots() => _slots.gameObject.SetActive(false);
@@ -69,7 +69,7 @@ public class CardFlow : MonoBehaviour
 
     private void OnPanelPicked(CardKind kind)
     {
-        if (_game.Cards.Deck.Pick(kind) && kind >= CardKind.AllOut)
+        if (_game.Cards.Deck.Pick(kind) && CardGuide.IsActive(kind))
         {
             _effects.Announce(CardGuide.FindName(kind));
         }

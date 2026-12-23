@@ -52,23 +52,16 @@ public class LootLocks
 
     public void OpenSide(LootKind kind) => _openedSides.Add(kind);
 
-    // 놓을 수 있는 것을 구역 순서로 늘어놓는다. 달은 저절로 놓이므로 넣지 않는다.
-    public List<LootKind> ListPlaceable()
+    // 심부름꾼에게 맡길 수 있는 원래 장물이다. 특수한 물건은 하나만 놓이고 달은 저절로 놓이므로 넣지 않는다.
+    public List<LootKind> ListErrandLoots()
     {
         List<LootKind> kinds = new();
 
-        for (int i = 0; i < SideLoot.Kinds.Count; i++)
+        for (LootKind kind = LootKind.Sugar; kind < LootKind.Moon; kind++)
         {
-            LootKind home = SideLoot.GetHome(SideLoot.Kinds[i]);
-
-            if (IsOpen(home))
+            if (IsOpen(kind))
             {
-                kinds.Add(home);
-            }
-
-            if (IsOpen(SideLoot.Kinds[i]))
-            {
-                kinds.Add(SideLoot.Kinds[i]);
+                kinds.Add(kind);
             }
         }
 

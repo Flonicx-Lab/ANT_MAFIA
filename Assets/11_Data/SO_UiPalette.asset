@@ -12,25 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 087c9a14543ab60459453675c639f4b5, type: 3}
   m_Name: SO_UiPalette
   m_EditorClassIdentifier: Assembly-CSharp::UiPalette
-  _panelBack: {r: 0.0784, g: 0.0314, b: 0.0510, a: 1}
-  _paperText: {r: 0.9490, g: 0.8784, b: 0.7373, a: 1}
+  _panelBack: {r: 0.0784, g: 0.0314, b: 0.051, a: 1}
+  _paperText: {r: 0.949, g: 0.8784, b: 0.7373, a: 1}
   _lightText: {r: 0.9686, g: 0.8824, b: 0.7294, a: 1}
   _lockedText: {r: 0.7098, g: 0.6275, b: 0.5412, a: 1}
-  _hintText: {r: 0.9490, g: 0.8784, b: 0.7373, a: 0.5}
-  _debtText: {r: 0.9804, g: 0.6000, b: 0.4510, a: 1}
-  _affordable: {r: 1.0000, g: 0.7961, b: 0.3412, a: 1}
-  _expensive: {r: 0.9333, g: 0.4510, b: 0.3765, a: 1}
-  _inputBack: {r: 0.1804, g: 0.0706, b: 0.0980, a: 1}
-  _cardDim: {r: 0.0392, g: 0.0157, b: 0.0275, a: 0.78}
-  _cardTitle: {r: 1.0000, g: 0.8510, b: 0.5412, a: 1}
-  _cardText: {r: 0.9490, g: 0.8784, b: 0.7373, a: 1}
-  _cardPaper: {r: 0.9216, g: 0.8275, b: 0.6392, a: 1}
-  _instantFrame: {r: 1.0000, g: 0.7686, b: 0.7059, a: 1}
-  _skillCard: {r: 0.3569, g: 0.5490, b: 0.6667, a: 1}
-  _pairCard: {r: 0.6314, g: 0.4980, b: 0.3843, a: 1}
-  _evolutionCard: {r: 0.8275, g: 0.6039, b: 0.2078, a: 1}
-  _instantCard: {r: 0.8314, g: 0.2431, b: 0.1882, a: 1}
-  _cardBarBack: {r: 0.0392, g: 0.0157, b: 0.0275, a: 0.75}
-  _cardBarFill: {r: 1.0000, g: 0.7686, b: 0.2902, a: 1}
+  _hintText: {r: 0.949, g: 0.8784, b: 0.7373, a: 0.5}
+  _debtText: {r: 0.9804, g: 0.6, b: 0.451, a: 1}
+  _affordable: {r: 1, g: 0.7961, b: 0.3412, a: 1}
+  _expensive: {r: 0.9333, g: 0.451, b: 0.3765, a: 1}
+  _inputBack: {r: 0.1804, g: 0.0706, b: 0.098, a: 1}
   _selectedText: {r: 0.1647, g: 0.0588, b: 0.0784, a: 1}
   _screenTint: {r: 0.2902, g: 0.1333, b: 0.1569, a: 1}
+  _cardDim: {r: 0.0392, g: 0.0157, b: 0.0275, a: 0.78}
+  _cardTitle: {r: 0.9686, g: 0.8824, b: 0.7294, a: 1}
+  _cardText: {r: 0.949, g: 0.8784, b: 0.7373, a: 1}
+  _cardPaper: {r: 0.9216, g: 0.8275, b: 0.6392, a: 1}
+  _cardNumber: {r: 1, g: 0.796, b: 0.341, a: 1}
+  _passiveCard: {r: 0.082, g: 0.125, b: 0.224, a: 1}
+  _cardEdge: {r: 0.5, g: 0.31, b: 0.196, a: 1}
+  _evolutionEdge: {r: 1, g: 0.769, b: 0.29, a: 1}
+  _activeCard: {r: 0.431, g: 0.082, b: 0.094, a: 1}
+  _cardBarBack: {r: 0.0392, g: 0.0157, b: 0.0275, a: 0.75}
+  _cardBarFill: {r: 0.9216, g: 0.8275, b: 0.6392, a: 1}

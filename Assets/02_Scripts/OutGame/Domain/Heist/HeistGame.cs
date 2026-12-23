@@ -300,8 +300,8 @@ public class HeistGame
     // null이면 심부름꾼이 아무것도 놓지 않는다.
     public void SelectErrandLoot(LootKind? kind) => _errand.Select(kind);
 
-    // 놓을 수 있는 다음 장물로 바꾼다. 끝에는 쉬기가 있다.
-    public void SelectNextErrandLoot() => _errand.SelectNext(_locks.ListPlaceable());
+    // 맡길 수 있는 다음 장물로 바꾼다. 끝에는 쉬기가 있다.
+    public void SelectNextErrandLoot() => _errand.SelectNext(_locks.ListErrandLoots());
 
     // 통째로 훔친 적이 있는 종류다.
     public bool HasLifted(LootKind kind) => _lifts.HasLifted(kind);
@@ -373,7 +373,7 @@ public class HeistGame
         _turf.Restore(snapshot.StageIndex);
         Safe.Restore(snapshot);
         _locks.Restore(snapshot.UnlockedLoot, snapshot.OpenedSideLoots);
-        _errand.Select(snapshot.ErrandLoot);
+        _errand.Restore(snapshot.ErrandLoot, snapshot.UnlockedLoot);
         _placing.Restore(snapshot);
         IsFinished = snapshot.IsFinished;
         _lifts.Restore(snapshot.LiftedKinds);

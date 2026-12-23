@@ -68,7 +68,7 @@ public class CrewShopRow : MonoBehaviour
 
         if (offer == HeistFailure.MaxReached)
         {
-            content.PriceText = "다 샀다";
+            content.PriceText = "최대";
             return content;
         }
 
@@ -88,7 +88,7 @@ public class CrewShopRow : MonoBehaviour
     {
         string job = AntGuide.DescribeJob(_purchase, _tuning);
 
-        return job == null ? _tip : $"{job}\n{AntGuide.DescribeRemedy(_purchase)}";
+        return job == null ? _tip : $"{job}\n{AntGuide.DescribeBenefit(_purchase)}";
     }
 
     private string DescribeValue(int count)

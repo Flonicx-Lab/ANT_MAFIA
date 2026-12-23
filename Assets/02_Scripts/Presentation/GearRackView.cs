@@ -82,7 +82,7 @@ public class GearRackView : MonoBehaviour
             ColonyAntKind? wearer = FindWearer(s_items[i]);
             string wearerName = wearer.HasValue ? AntGuide.FindName(wearer.Value) : null;
 
-            return HideoutTipView.Compose(s_names[i], $"{wearerName}가 찼다\n누르면 다음 개미가 찬다");
+            return HideoutTipView.Compose(s_names[i], $"{wearerName} 착용 중\n클릭: 다른 개미에게");
         }
 
         return null;

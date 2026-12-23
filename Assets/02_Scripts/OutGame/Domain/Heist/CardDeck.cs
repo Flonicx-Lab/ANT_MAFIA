@@ -116,6 +116,19 @@ public class CardDeck
         return true;
     }
 
+    // 이 카드를 고르면 진화가 이어지는, 이미 가진 짝이다. 없으면 null이다.
+    public CardKind? FindOwnedMate(CardKind kind)
+    {
+        if (kind > CardKind.Might)
+        {
+            return null;
+        }
+
+        CardKind mate = kind <= CardKind.Domino ? kind + CardsPerGroup : kind - CardsPerGroup;
+
+        return _cards.Has(mate) ? mate : null;
+    }
+
     public CardSnapshot CreateSnapshot()
     {
         return new CardSnapshot

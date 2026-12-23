@@ -177,19 +177,31 @@ public class SideLootTests
     }
 
     [Test]
-    public void ErrandChoosesOpenedSideLootsInZoneOrder()
+    public void ErrandSkipsOpenedSideLoots()
     {
         HeistGame game = Open(LootKind.Donut, 2);
         List<LootKind?> orders = new();
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 4; i++)
         {
             game.SelectNextErrandLoot();
             orders.Add(game.ErrandLoot);
         }
 
         Assert.That(orders, Is.EqualTo(
-            new LootKind?[] { LootKind.Sugar, LootKind.Cheese, LootKind.Donut, LootKind.Wine, null }));
+            new LootKind?[] { LootKind.Sugar, LootKind.Donut, null, LootKind.Sugar }));
+    }
+
+    [TestCase(LootKind.Cheese, LootKind.Donut)]
+    [TestCase(LootKind.CashBag, LootKind.Donut)]
+    [TestCase(LootKind.Sugar, LootKind.Sugar)]
+    [TestCase(null, null)]
+    public void RestoredErrandTradesSideLootForNewestOriginal(LootKind? saved, LootKind? expected)
+    {
+        HeistSnapshot snapshot = Open(LootKind.Donut, 2).CreateSnapshot();
+        snapshot.ErrandLoot = saved;
+
+        Assert.That(HeistGame.Restore(_prices, new Random(1), snapshot).ErrandLoot, Is.EqualTo(expected));
     }
 
     [Test]
