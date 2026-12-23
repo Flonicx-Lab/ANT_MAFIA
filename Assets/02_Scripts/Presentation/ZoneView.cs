@@ -57,6 +57,9 @@ public class ZoneView : MonoBehaviour
 
     public bool IsOwnerBusy => _isOpening || _game.IsFinished;
 
+    // 방금 한 말이 다 뜨는 데 걸리는 시간이다. 떠나는 주인이 말을 마치고 간다.
+    public float SpeechSeconds { private get; set; }
+
     // 말하는 주인이 부르는 상납금이다.
     public string TollText => new Money(_prices.Stages[OwnerIndex + 1].ExpandCost).ToCostText();
 
@@ -212,7 +215,7 @@ public class ZoneView : MonoBehaviour
     private IEnumerator PayRoutine(OwnerView owner)
     {
         OwnerSpoke?.Invoke(OwnerMood.Leaving);
-        yield return owner.TakeMoneyRoutine(_hole.transform.position, FindExitX());
+        yield return owner.TakeMoneyRoutine(_hole.transform.position, FindExitX(), SpeechSeconds);
         yield return OpenRoutine(_game.StageIndex);
     }
 
@@ -230,7 +233,7 @@ public class ZoneView : MonoBehaviour
         }
 
         OwnerSpoke?.Invoke(OwnerMood.Lost);
-        yield return owner.FleeRoutine(FindExitX());
+        yield return owner.FleeRoutine(FindExitX(), SpeechSeconds);
         yield return OpenRoutine(_game.StageIndex);
     }
 
@@ -251,6 +254,7 @@ public class ZoneView : MonoBehaviour
 
         _lamps.Light(stageIndex);
         _fog.PrepareReveal(opened, next);
+        SoundPlayer.Instance.EnterZone(stageIndex);
 
         for (float elapsed = 0f; elapsed < RevealSeconds; elapsed += Time.deltaTime)
         {
@@ -261,6 +265,7 @@ public class ZoneView : MonoBehaviour
         _fog.Reveal(1f);
         float startZoom = _view.Zoom;
         float zoomSeconds = s_zoomSeconds[stageIndex];
+        SoundPlayer.Instance.PlayWithin(SoundCue.Transition, zoomSeconds);
 
         for (float elapsed = 0f; elapsed < zoomSeconds; elapsed += Time.deltaTime)
         {

@@ -72,7 +72,7 @@ public class ResultPanel : MonoBehaviour
         _nicknameGroup.SetActive(false);
         _rankingLabel.text = string.Empty;
         _panel.SetActive(true);
-        SoundPlayer.Instance.EndMusic();
+        SoundPlayer.Instance.BeginResult();
 
         _army.Show(ants);
         RefreshRecord();
@@ -97,6 +97,8 @@ public class ResultPanel : MonoBehaviour
             stamp.SetActive(true);
             SoundPlayer.Instance.Play(SoundCue.Stamp);
         }
+
+        SoundPlayer.Instance.EndStamps();
     }
 
     private void RefreshRecord()

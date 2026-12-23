@@ -39,7 +39,11 @@ public class CardChoiceView : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         gameObject.SetActive(true);
     }
 
-    public void OnPointerEnter(PointerEventData eventData) => transform.localScale = Vector3.one * HoverScale;
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        transform.localScale = Vector3.one * HoverScale;
+        SoundPlayer.Instance.Play(SoundCue.CardHover);
+    }
 
     public void OnPointerExit(PointerEventData eventData) => transform.localScale = Vector3.one;
 }

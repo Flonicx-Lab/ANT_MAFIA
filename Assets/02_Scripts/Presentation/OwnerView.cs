@@ -50,6 +50,7 @@ public class OwnerView : MonoBehaviour
     [SerializeField] private bool _isArtFacingRight; // 그림이 오른쪽을 보면 켠다. 서 있을 때는 늘 왼쪽을 본다
     [SerializeField] private Vector2 _cryRatio; // 서 있는 그림의 왼쪽 아래에서 잰, 말풍선의 꼬리 끝이 올 자리다
     [SerializeField] private SpriteRenderer _shadow;
+    [SerializeField] private SoundCue _fleeCue;
     [SerializeField] private SpriteRenderer _payment; // 받은 돈다발이다. 받기 전에는 숨긴다
 
     private Vector3 _home;
@@ -142,7 +143,7 @@ public class OwnerView : MonoBehaviour
     }
 
     // 구멍에서 던진 돈다발을 받아 들고 걸어 나간다.
-    public IEnumerator TakeMoneyRoutine(Vector2 from, float exitX)
+    public IEnumerator TakeMoneyRoutine(Vector2 from, float exitX, float speechSeconds)
     {
         _isBusy = true;
         SetOrder(FrontOrder);
@@ -181,7 +182,7 @@ public class OwnerView : MonoBehaviour
         }
 
         Lean(0f);
-        yield return new WaitForSeconds(FarewellSeconds);
+        yield return new WaitForSeconds(FarewellSeconds + speechSeconds);
         yield return LeaveRoutine(exitX, LeaveSeconds);
     }
 
@@ -215,19 +216,20 @@ public class OwnerView : MonoBehaviour
     }
 
     // 진 주인은 한마디 할 동안 떨다가 달아난다.
-    public IEnumerator FleeRoutine(float exitX)
+    public IEnumerator FleeRoutine(float exitX, float speechSeconds)
     {
         _isBusy = true;
         SetOrder(FrontOrder);
         Lean(0f);
 
-        for (float elapsed = 0f; elapsed < BegSeconds; elapsed += Time.deltaTime)
+        for (float elapsed = 0f; elapsed < BegSeconds + speechSeconds; elapsed += Time.deltaTime)
         {
             Shake(0f);
             yield return null;
         }
 
         _art.transform.localPosition = _artHome;
+        SoundPlayer.Instance.Play(_fleeCue);
 
         yield return LeaveRoutine(exitX, FleeSeconds);
     }

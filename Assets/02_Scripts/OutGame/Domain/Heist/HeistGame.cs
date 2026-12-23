@@ -334,6 +334,9 @@ public class HeistGame
         return moon == null ? HeistFailure.NotLiftable : _lifts.Start(moon, _turf.Current);
     }
 
+    // 뜯기는 달의 급소를 눌렀다. 한 조각이 크게 떨어지고, 들 수 있게 된 뒤에는 듣지 않는다.
+    public bool RaidMoon() => !IsFinished && Cards.Skills.TryRaid(_table.Find(LootKind.Moon));
+
     // 부르지 않으면 모든 장물이 박자 없이 옮겨진다. 박자를 입력받는 화면이 판을 열 때 부른다.
     public void RequireBeat() => _lifts.RequireBeat();
 

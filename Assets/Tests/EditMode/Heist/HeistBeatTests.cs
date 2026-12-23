@@ -162,6 +162,31 @@ public class HeistBeatTests
         Assert.AreEqual(10000, moon.RemainingPieces);
     }
 
+    [Test]
+    public void 급소를_누르면_달이_크게_떨어지고_들_수_있게_되면_듣지_않는다()
+    {
+        HeistGame game = CreateMoonGame(true, 0, 10000);
+        Loot moon = game.Loots.Single();
+        int share = (int)(_prices.Loots[(int)LootKind.Moon].Pieces * _prices.Tuning.RaidPieceRatio);
+
+        Assert.IsTrue(game.RaidMoon());
+        Assert.AreEqual(10000 - share, moon.RemainingPieces);
+
+        moon.Keep();
+
+        Assert.IsFalse(game.RaidMoon());
+        Assert.AreEqual(10000 - share, moon.RemainingPieces);
+    }
+
+    [Test]
+    public void 다리가_닿기_전에는_급소를_눌러도_듣지_않는다()
+    {
+        HeistGame game = CreateMoonGame(true, 0, 10000);
+        game.Loots.Single().IsReachable = false;
+
+        Assert.IsFalse(game.RaidMoon());
+    }
+
     private static void Run(HeistGame game, double seconds)
     {
         for (double elapsed = 0d; elapsed < seconds; elapsed += StepSeconds)

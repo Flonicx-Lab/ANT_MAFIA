@@ -26,6 +26,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private MapGoodsView _goods;
     [SerializeField] private HoneyRoadView _honeyRoad;
     [SerializeField] private BeatLiftView _beat;
+    [SerializeField] private WeakSpotView _weakSpot;
     [SerializeField] private RunFinisher _finisher;
     [SerializeField] private ResultPanel _result;
     [SerializeField] private HideoutView _hideout;
@@ -118,6 +119,7 @@ public class HeistScreen : MonoBehaviour
         _hideout.Follow(Time.deltaTime);
         _effects.Follow(Time.deltaTime, Ants);
         _beat.Draw(beatLoot, Time.deltaTime);
+        _weakSpot.Follow(_game, _lootViews, Time.deltaTime);
     }
 
     private void OnDisable()
@@ -170,6 +172,7 @@ public class HeistScreen : MonoBehaviour
         _coins.Begin(game, isNewRun);
         AvoidLoots();
         gameObject.SetActive(true);
+        SoundPlayer.Instance.BeginRun(game.StageIndex);
         _zone.Begin(_game, prices);
         _ownerCry.Begin(game);
         _stealCall.Begin(game, _beat);

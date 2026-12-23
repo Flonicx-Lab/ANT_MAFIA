@@ -3,10 +3,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 구역 주인의 말을 풍선으로 띄운다. 일이 터지면 바로 말하고, 조용하면 가끔 상황에 맞는 말을 건다.
+// 구역 주인의 말을 풍선에 한 글자씩 띄운다. 일이 터지면 바로 말하고, 조용하면 가끔 상황에 맞는 말을 건다.
 public class OwnerCryView : MonoBehaviour
 {
-    private const float ShowSeconds = 2.8f;
+    private const float ReadSeconds = 2.8f; // 글이 다 뜬 뒤에 남겨 두는 시간이다
     private const float PopSeconds = 0.16f;
     private const float FadeSeconds = 0.3f;
     private const float ShakePixels = 5f;
@@ -39,6 +39,7 @@ public class OwnerCryView : MonoBehaviour
     [SerializeField] private Sprite _plainPaper; // 화면 끝에 밀려 꼬리가 주인을 가리킬 수 없을 때 쓴다
     [SerializeField] private CanvasGroup _group;
     [SerializeField] private TMP_Text _label;
+    [SerializeField] private OwnerVoice _voice;
 
     private readonly OwnerLines _lines = new();
     private readonly List<OwnerMood> _sayableMoods = new();
@@ -53,9 +54,10 @@ public class OwnerCryView : MonoBehaviour
     private int _seenPieces;
     private float _quietSeconds;
     private float _pointRestSeconds;
-    private float _age = ShowSeconds;
+    private float _showSeconds;
+    private float _age;
 
-    private bool IsShown => _age < ShowSeconds;
+    private bool IsShown => _age < _showSeconds;
 
     // 창을 열어도 거두지 않는 말이다. 통째로 들 때의 외침과 누른 것에 하는 답이다.
     private bool IsKeptByOffer => _lastMood is OwnerMood.Lifted or OwnerMood.Pressed or OwnerMood.Pestered;
@@ -88,7 +90,8 @@ public class OwnerCryView : MonoBehaviour
         _seenPieces = 0;
         _quietSeconds = 0f;
         _pointRestSeconds = 0f;
-        _age = ShowSeconds;
+        _age = _showSeconds;
+        _voice.Stop();
         _bubble.gameObject.SetActive(false);
     }
 
@@ -103,7 +106,8 @@ public class OwnerCryView : MonoBehaviour
         // 창을 열거나 말하던 주인이 떠나면 하던 말을 거둔다.
         if (_zone.IsOwnerGone || (_meet.IsOpen && !IsKeptByOffer))
         {
-            _age = Mathf.Max(_age, ShowSeconds - FadeSeconds);
+            _voice.Stop();
+            _age = Mathf.Max(_age, _showSeconds - FadeSeconds);
         }
 
         if (!IsShown && _quietSeconds <= 0f && CanTalk)
@@ -113,10 +117,14 @@ public class OwnerCryView : MonoBehaviour
 
         _bubble.gameObject.SetActive(IsShown);
 
-        if (IsShown)
+        if (!IsShown)
         {
-            ShowBubble();
+            _voice.Stop();
+            return;
         }
+
+        ShowBubble();
+        _label.maxVisibleCharacters = _voice.Follow(_age);
     }
 
     private void OnZoneOwnerSpoke(OwnerMood mood) => Speak(mood);
@@ -180,7 +188,7 @@ public class OwnerCryView : MonoBehaviour
 
         if (_spot.IsShifted || CoversLoot(loots))
         {
-            _age = ShowSeconds;
+            _age = _showSeconds;
             _quietSeconds = RetrySeconds;
             _called = mood;
             _swallowCount++;
@@ -237,7 +245,13 @@ public class OwnerCryView : MonoBehaviour
         _isShouting = mood is OwnerMood.Lifted or OwnerMood.Lost;
         _quietSeconds = Random.Range(MinQuietSeconds, MaxQuietSeconds);
         _bubble.gameObject.SetActive(true);
-        _label.text = _lines.Next(_zone.OwnerIndex, mood, _zone.TollText);
+        string line = _lines.Next(_zone.OwnerIndex, mood, _zone.TollText);
+        // 풍선은 처음부터 다 뜬 크기이고 글자만 가려 둔다.
+        _label.text = line;
+        _label.maxVisibleCharacters = 0;
+        float speechSeconds = _voice.Begin(_zone.OwnerIndex, line);
+        _zone.SpeechSeconds = speechSeconds;
+        _showSeconds = speechSeconds + ReadSeconds;
         LayoutRebuilder.ForceRebuildLayoutImmediate(_bubble);
     }
 
@@ -257,7 +271,7 @@ public class OwnerCryView : MonoBehaviour
         _bubble.pivot = tip / size;
         _bubble.position = place + (_isShouting ? Vector2.right * shake : Vector2.zero);
         _bubble.localScale = Vector3.one * Mathf.SmoothStep(0.4f, 1f, _age / PopSeconds);
-        _group.alpha = Mathf.Clamp01((ShowSeconds - _age) / FadeSeconds);
+        _group.alpha = Mathf.Clamp01((_showSeconds - _age) / FadeSeconds);
     }
 
     // 누르거나 통째로 드는 장물과 그 박자 원, 열린 창은 말풍선이 가리지 않는다.

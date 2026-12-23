@@ -26,6 +26,7 @@ public class BeatLiftView : MonoBehaviour
     [SerializeField] private ZoneView _zone;
     [SerializeField] private PassageView _passage;
     [SerializeField] private Material _ringMaterial;
+    [SerializeField] private RingPressArea _pressArea;
     [SerializeField] private AudioSource _music;
     [SerializeField] private float _musicBpm = 126f;
     [SerializeField] private float _firstBeatSeconds; // 음원에서 첫 누름을 맞출 자리다
@@ -41,6 +42,8 @@ public class BeatLiftView : MonoBehaviour
     private HeistGame _game;
     private Loot _loot;
     private BeatJudge _judge;
+    private MusicClock _clock; // 음원이 비어 있으면 없다
+    private float _latencySeconds; // 낸 소리가 귀에 들릴 때까지다
     private bool _hasReadied; // 이번 박자의 작은 북을 쳤다
     private float _flashSeconds;
     private Color _flashColor;
@@ -70,11 +73,14 @@ public class BeatLiftView : MonoBehaviour
         _burst = new BeatBurst(transform, _ringMaterial, _hitColor, _missColor);
     }
 
+    private void OnEnable() => _pressArea.Pressed += Press;
+
+    private void OnDisable() => _pressArea.Pressed -= Press;
+
     public void Begin(HeistGame game)
     {
         _game = game;
         _hasHitOnce = false;
-        SoundPlayer.Instance.BeginMusic();
     }
 
     // 엔진을 진행하기 전에 부른다. 이번 프레임에 맞춘 박자만큼 바로 나아간다.
@@ -90,6 +96,7 @@ public class BeatLiftView : MonoBehaviour
         if (_judge != null)
         {
             Apply(_judge.Advance((decimal)deltaSeconds));
+            FollowMusic();
             PlayReady();
         }
 
@@ -111,6 +118,7 @@ public class BeatLiftView : MonoBehaviour
         FollowZoom(view, deltaSeconds);
         _targetRing.Hide();
         _beatRing.Hide();
+        _pressArea.Hide();
 
         if (view != null && _judge != null)
         {
@@ -131,6 +139,7 @@ public class BeatLiftView : MonoBehaviour
             return;
         }
 
+        _pressArea.Show(view.RemainingCenter, radius + (width * 0.5f));
         _targetRing.DrawCircle(view.RemainingCenter, radius, width, _flashSeconds > 0f ? _flashColor : _targetColor);
 
         if (_judge.IsJudgingBeat && (float)_judge.SecondsToCenter < IntervalSeconds)
@@ -203,41 +212,58 @@ public class BeatLiftView : MonoBehaviour
 
     private void StartJudging(Loot loot)
     {
+        // 구멍에 들어간 장물은 떨어지기 직전까지 음악이 이어진다.
+        bool isFalling = loot == null && _loot.RemainingPieces == 0;
         _loot = loot;
         _judge = null;
+        _clock = null;
         _hasReadied = false;
-        SoundPlayer.Instance.SetBeating(loot != null);
 
         if (loot == null)
         {
-            _music.Stop();
+            SoundPlayer.Instance.EndBeat(isFalling);
             return;
         }
 
         _judge = new BeatJudge((decimal)LiftYard.GetLeadSeconds(loot.Kind), (decimal)IntervalSeconds,
             (decimal)_toleranceSeconds[(int)loot.Kind], LiftYard.GetBeatCount(loot.Kind));
-        PlayMusic();
+        SoundPlayer.Instance.BeginBeat(StartClock());
     }
 
-    // 음원이 비어 있으면 원만 보고 누른다.
-    private void PlayMusic()
+    // 음악을 틀 자리를 돌려준다. 음원이 비어 있으면 원만 보고 누른다.
+    private float StartClock()
     {
-        _music.Stop();
-
         if (_music.clip == null)
+        {
+            _latencySeconds = 0f;
+            return 0f;
+        }
+
+        AudioSettings.GetDSPBufferSize(out int blockSamples, out int blockCount);
+        float blockSeconds = (float)blockSamples / AudioSettings.outputSampleRate;
+        // 막 섞은 덩어리는 앞서 섞은 것이 다 나간 뒤에 들린다.
+        _latencySeconds = blockSeconds * (blockCount - 1);
+        _clock = new MusicClock(_firstBeatSeconds, IntervalSeconds, blockSeconds, _latencySeconds);
+
+        return (float)_clock.FindStart((double)_judge.SecondsToCenter);
+    }
+
+    // 원이 겹치는 때를 화면 시간이 아니라 실제로 들리는 음악에 맞춘다.
+    private void FollowMusic()
+    {
+        if (_clock == null)
         {
             return;
         }
 
-        float startSeconds = _firstBeatSeconds - ((float)LiftYard.GetLeadSeconds(_loot.Kind) + IntervalSeconds);
-        _music.time = Mathf.Max(0f, startSeconds);
-        _music.PlayDelayed(Mathf.Max(0f, -startSeconds));
+        _clock.Follow((double)_music.timeSamples / _music.clip.frequency, Time.unscaledDeltaTime);
+        _judge.Align((decimal)_clock.CalculateDrift((double)_judge.SecondsToCenter));
     }
 
-    // 「하나, 둘」의 하나다. 누를 때보다 한 박자 앞서 친다.
+    // 「하나, 둘」의 하나다. 누를 때보다 한 박자 앞서 들리게 친다.
     private void PlayReady()
     {
-        if (_hasReadied || !_judge.IsJudgingBeat || (float)_judge.SecondsToCenter > IntervalSeconds / BeatsPerPress)
+        if (_hasReadied || !_judge.IsJudgingBeat || (float)_judge.SecondsToCenter - _latencySeconds > IntervalSeconds / BeatsPerPress)
         {
             return;
         }
@@ -263,12 +289,12 @@ public class BeatLiftView : MonoBehaviour
             _burst.Miss();
             SoundPlayer.Instance.PlayRefusal();
             _game.RestartBeat();
-            PlayMusic();
             return;
         }
 
         _hasHitOnce = true;
         SoundPlayer.Instance.Play(SoundCue.BeatHit);
+        SoundPlayer.Instance.PlayRingHit(_judge.HitCount);
         float combo = (float)_judge.HitCount / LiftYard.GetBeatCount(_loot.Kind);
         _joltPower = Mathf.Lerp(WeakestJolt, 1f, combo);
         _burst.Hit(combo);
