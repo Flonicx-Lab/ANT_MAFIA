@@ -15,6 +15,7 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     [SerializeField] private string _caption; // 값 위에 작게 적는 하는 일이다. 없으면 값만 적는다
 
     private decimal _shownCost = -1m;
+    private string _shownNotice;
 
     public event Action Pressed;
 
@@ -38,22 +39,39 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     public void OnPointerExit(PointerEventData eventData) => IsPointed = false;
 
-    public void Show(decimal cost, bool isAffordable, Vector2 screenPoint)
+    // 매 프레임 부른다. 다 산 값표만 떼고, 아직 못 사는 것은 언제 살 수 있는지 적어 걸어 둔다.
+    public void Follow(HeistGame game, HeistPurchase purchase, Vector2 screenPoint)
     {
-        bool isChanged = cost != _shownCost || isAffordable != IsAffordable;
-        IsAffordable = isAffordable;
+        HeistFailure offer = game.Levels.CheckOffer(purchase, game.StageIndex);
+
+        if (game.IsFinished || offer == HeistFailure.MaxReached)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
         gameObject.SetActive(true);
         transform.position = screenPoint;
-
-        if (isChanged)
-        {
-            _shownCost = cost;
-            _button.image.sprite = isAffordable ? _litSurface : _dimSurface;
-            Write();
-        }
+        Money cost = game.GetCost(purchase);
+        string notice = offer == HeistFailure.None
+            ? null
+            : ShopRowContent.DescribeStageLock(game.Levels.FindOpenStageIndex(purchase));
+        Show(cost.Amount, notice, notice == null && game.CanPay(cost));
     }
 
-    public void Hide() => gameObject.SetActive(false);
+    private void Show(decimal cost, string notice, bool isAffordable)
+    {
+        if (cost == _shownCost && notice == _shownNotice && isAffordable == IsAffordable)
+        {
+            return;
+        }
+
+        _shownCost = cost;
+        _shownNotice = notice;
+        IsAffordable = isAffordable;
+        _button.image.sprite = isAffordable ? _litSurface : _dimSurface;
+        Write();
+    }
 
     private void Write()
     {
@@ -62,7 +80,9 @@ public class PriceTagView : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
         string priceColor = ColorUtility.ToHtmlStringRGB(
             _palette.Find(IsAffordable ? UiColor.PaperMoney : UiColor.Expensive));
 
-        string price = $"<color=#{priceColor}>{new Money(_shownCost).ToCostText()}</color>";
+        string price = _shownNotice != null
+            ? $"<size=60%>{_shownNotice}</size>"
+            : $"<color=#{priceColor}>{new Money(_shownCost).ToCostText()}</color>";
         _priceLabel.text = _caption.Length == 0 ? price : $"<size=75%>{_caption}</size>\n{price}";
     }
 
