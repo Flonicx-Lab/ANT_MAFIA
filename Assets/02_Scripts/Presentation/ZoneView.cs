@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ public class ZoneView : MonoBehaviour
     private const float BorderClearance = 1.7f; // 경계선부터 개미 발까지 비우는 폭이다
     private const float CloseUpZoom = 0.18f; // 장물로 다가갈 때 더하는 배율이다
     private const float HeadRoom = 0.7f; // 화면 위 끝부터 개미 발까지 비우는 높이다
+    private static readonly Vector2 s_talkRatio = new(0.45f, 0.09f); // 화면 높이로 나눈 말풍선의 크기다
     // 구역 순서대로의 화면 배율이다. 거리는 자동차가 주차 칸에 통째로 보이는 만큼 물러난다.
     private static readonly float[] s_zooms = { 1f, 0.75f, 0.577f, 0.4f, 0.3f };
     // 그 구역을 열 때 물러나는 시간이다. 마지막 언덕에서 가장 크게, 가장 오래 물러난다.
@@ -40,16 +42,29 @@ public class ZoneView : MonoBehaviour
     private float _cameraSize;
     private float _zoom;
     private bool _isOpening;
+    private OwnerView _speaker; // 말풍선의 주인이다. 떠나는 동안에도 다음 주인이 설 때까지 남는다
     private Vector2 _viewCenter; // 장물로 다가가지 않은 화면의 가운데다
     private Vector2 _closeUpPoint;
     private float _closeUpRatio;
 
     public bool CanWidenHole => _holeTag.isActiveAndEnabled && _holeTag.IsAffordable;
 
-    // 다음 구역 주인의 말풍선이 붙는 자리다. 다 열었으면 화면 오른쪽 밖에서 소리친다.
-    public Vector2 OwnerCryPoint => HasNextStage
-        ? _owners[_game.StageIndex].CryPoint
+    // 다 열었으면 화면 오른쪽 밖에서 소리친다.
+    public Vector2 OwnerCryPoint => _speaker != null
+        ? _speaker.CryPoint
         : _viewCenter + new Vector2(_cameraSize / _zoom * _camera.aspect, 0f);
+
+    // 다 열었으면 마지막 주인이 밖에서 소리친다.
+    public int OwnerIndex { get; private set; }
+
+    public bool HasOwner => _speaker != null && !_speaker.HasLeft;
+
+    public bool IsOwnerGone => _speaker != null && _speaker.HasLeft;
+
+    public bool IsOwnerBusy => _isOpening || _game.IsFinished;
+
+    // 말하는 주인이 부르는 상납금이다.
+    public string TollText => new Money(_prices.Stages[OwnerIndex + 1].ExpandCost).ToCostText();
 
     private int HoleMaxCount => _prices.Purchases[HeistPurchase.HoleWidth].MaxCount;
 
@@ -57,6 +72,8 @@ public class ZoneView : MonoBehaviour
     public TurfFightView Fight => _fight;
 
     private bool HasNextStage => _game.StageIndex < _prices.Stages.Count - 1;
+
+    public event Action<OwnerMood> OwnerSpoke;
 
     private void Awake()
     {
@@ -85,7 +102,7 @@ public class ZoneView : MonoBehaviour
             return;
         }
 
-        _meet.Follow(_owners[_game.StageIndex], _rows[_game.StageIndex].TagPoint);
+        _meet.Follow(_owners[_game.StageIndex]);
     }
 
     private void LateUpdate()
@@ -115,11 +132,10 @@ public class ZoneView : MonoBehaviour
         return row == null ? float.PositiveInfinity : row.FindEdgeX(y);
     }
 
-    // 다음 구역의 주인이나 그 앞의 상납금 쪽지를 가리는 자리다.
+    // 다음 구역의 주인이나 그 말풍선에 가리는 자리다.
     public bool HidesOwner(Rect area)
     {
-        return HasNextStage
-            && (_owners[_game.StageIndex].Overlaps(area) || FindRow(_game.StageIndex).TagArea.Overlaps(area));
+        return HasNextStage && (_owners[_game.StageIndex].Overlaps(area) || FindTalkArea().Overlaps(area));
     }
 
     // 저장에서 이어 온 판은 연출 없이 그 구역의 모습으로 시작한다.
@@ -137,6 +153,8 @@ public class ZoneView : MonoBehaviour
             _rows[i].Show(i == game.StageIndex);
             _owners[i].Show(i == game.StageIndex);
         }
+
+        ChooseSpeaker(game.StageIndex);
 
         _fight.Clear();
         _meet.Begin(game, prices);
@@ -220,6 +238,7 @@ public class ZoneView : MonoBehaviour
 
     private IEnumerator PayRoutine(OwnerView owner)
     {
+        OwnerSpoke?.Invoke(OwnerMood.Leaving);
         yield return owner.TakeMoneyRoutine(_hole.transform.position, FindExitX());
         yield return OpenRoutine(_game.StageIndex);
     }
@@ -231,11 +250,13 @@ public class ZoneView : MonoBehaviour
 
         if (_game.StageIndex == stageIndex)
         {
+            OwnerSpoke?.Invoke(OwnerMood.Won);
             yield return owner.GloatRoutine();
             Release();
             yield break;
         }
 
+        OwnerSpoke?.Invoke(OwnerMood.Lost);
         yield return owner.FleeRoutine(FindExitX());
         yield return OpenRoutine(_game.StageIndex);
     }
@@ -252,6 +273,8 @@ public class ZoneView : MonoBehaviour
             next.Show(true);
             _owners[stageIndex].Show(true);
         }
+
+        ChooseSpeaker(stageIndex);
 
         _lamps.Light(stageIndex);
         _fog.PrepareReveal(opened, next);
@@ -274,6 +297,22 @@ public class ZoneView : MonoBehaviour
 
         ApplyZoom(s_zooms[stageIndex]);
         Release();
+    }
+
+    private void ChooseSpeaker(int stageIndex)
+    {
+        OwnerIndex = Mathf.Min(stageIndex, _owners.Length - 1);
+        _speaker = stageIndex < _owners.Length ? _owners[stageIndex] : null;
+    }
+
+    // 가장 긴 말이 주인 왼쪽 위에 뜰 때 덮는 땅이다. 풍선은 화면에서 늘 같은 크기라 멀어질수록 넓은 땅을 덮는다.
+    private Rect FindTalkArea()
+    {
+        float viewHeight = _cameraSize * 2f / s_zooms[_game.StageIndex];
+        Vector2 size = s_talkRatio * viewHeight;
+        Vector2 tip = _owners[_game.StageIndex].CryPoint;
+
+        return new Rect(tip.x - size.x, tip.y, size.x, size.y);
     }
 
     private BorderView FindRow(int stageIndex) => stageIndex < _rows.Length ? _rows[stageIndex] : null;

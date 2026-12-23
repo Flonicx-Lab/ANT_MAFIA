@@ -7,6 +7,7 @@ public class HideoutView : MonoBehaviour
     private const decimal PercentScale = 100m;
     private const float PackedStartRatio = 0.35f; // 막 놓은 뒤의 크기다
     private const float TagRowPixels = 64f; // 720 높이 화면에서 값표 한 줄과 틈의 높이다
+    private const float SafeTipDelay = 1.2f; // 받은 값이 뜨는 동안 금고의 설명이 가리지 않게 한다
     private const float SafeAmountSize = 1.4f; // 바닥 돈을 줍는 글자보다 크게 띄운다
 
     [SerializeField] private Camera _camera;
@@ -45,6 +46,7 @@ public class HideoutView : MonoBehaviour
     private HeistGame _game;
     private HeistPriceTable _prices;
     private EffectMeter _meter;
+    private float _safeTipWait;
 
     private void OnEnable()
     {
@@ -104,6 +106,7 @@ public class HideoutView : MonoBehaviour
         _safe.Follow(deltaSeconds);
         _shelf.Follow(deltaSeconds);
         _shelfSpot.Follow(_shelf.HasTrophy);
+        _safeTipWait -= deltaSeconds;
         ShowOffers();
         ShowTip();
     }
@@ -132,6 +135,7 @@ public class HideoutView : MonoBehaviour
 
         if (amount.Amount > 0m)
         {
+            _safeTipWait = SafeTipDelay;
             _amounts.Show(_safe.Top.position, amount.Amount, SafeAmountSize);
         }
     }
@@ -222,7 +226,7 @@ public class HideoutView : MonoBehaviour
             return DescribeStaff(HeistPurchase.Boss);
         }
 
-        if (_safeSpot.IsFilled && _safe.Area.IsPointed(_camera))
+        if (_safeTipWait <= 0f && _safeSpot.IsFilled && _safe.Area.IsPointed(_camera))
         {
             target = _safe.Top;
             return TipBubbleView.Compose("금고", DescribeSafe());
