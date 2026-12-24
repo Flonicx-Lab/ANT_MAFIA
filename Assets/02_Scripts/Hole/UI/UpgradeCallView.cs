@@ -13,6 +13,8 @@ public class UpgradeCallView : MonoBehaviour
 
     private HeistManager _heist;
 
+    public bool IsCalling { get; private set; }
+
     private bool HasJam
     {
         get
@@ -34,11 +36,11 @@ public class UpgradeCallView : MonoBehaviour
     // 장물을 훔치라고 부르는 동안에는 물러나되, 걸린 달은 먼저 알린다.
     public void Follow(bool isStealing)
     {
-        bool isCalling = (!isStealing || _heist.Lift.IsMoonJammed) && !_heist.IsFinished && _zone.HasHoleTag && HasJam;
-        bool canBuy = isCalling && _heist.Money.CanPay(_heist.Shop.GetCost(HeistPurchase.HoleWidth));
+        IsCalling = (!isStealing || _heist.Lift.IsMoonJammed) && !_heist.IsFinished && _zone.HasHoleTag && HasJam;
+        bool canBuy = IsCalling && _heist.Money.CanPay(_heist.Shop.GetCost(HeistPurchase.HoleWidth));
         _holeTag.Pulse(canBuy);
 
-        if (!isCalling)
+        if (!IsCalling)
         {
             _holeCall.Hide();
             return;

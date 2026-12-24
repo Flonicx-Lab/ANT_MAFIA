@@ -33,6 +33,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private MoonBridgeView _moonBridge;
     [SerializeField] private StealCallView _stealCall;
     [SerializeField] private UpgradeCallView _upgradeCall;
+    [SerializeField] private ErrandCallView _errandCall;
     [SerializeField] private OwnerCryView _ownerCry;
     [SerializeField] private RecoveryCountView _recoveryCount;
     [SerializeField] private LootAuraView _aura;
@@ -109,6 +110,7 @@ public class HeistScreen : MonoBehaviour
         LootBiteView pressable = _stealCall.Target != null ? _stealCall.Target : beatLoot;
         _zone.KeepPressable(pressable);
         _upgradeCall.Follow(pressable != null);
+        _errandCall.Follow(pressable != null || _upgradeCall.IsCalling);
         _coins.Follow(Time.deltaTime, CalculateArrivingAmount());
         _antTip.Follow(Ants, _helpers, LootViews);
         _hideout.Follow(Time.deltaTime);
@@ -172,6 +174,7 @@ public class HeistScreen : MonoBehaviour
         _henchmen.Begin(heist);
         _aura.Begin(heist, prices.Tuning);
         _upgradeCall.Begin(heist);
+        _errandCall.Begin(heist);
         _helpers.Begin(heist);
         _antTip.Begin(heist, prices.Tuning);
         _hideout.Begin(heist, prices);
