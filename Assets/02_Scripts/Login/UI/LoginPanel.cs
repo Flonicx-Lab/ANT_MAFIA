@@ -92,7 +92,7 @@ public class LoginPanel : MonoBehaviour
                 return;
             }
 
-            _messageLabel.text = "이메일과 비밀번호를 입력해 주세요.";
+            _messageLabel.text = "처음이면 이메일과 비밀번호를 정하고 회원가입을 누르세요.";
         }
         catch (OperationCanceledException)
         {
@@ -175,7 +175,7 @@ public class LoginPanel : MonoBehaviour
 
         return exception.Code switch
         {
-            "invalid_credentials" => "이메일 또는 비밀번호가 올바르지 않습니다.",
+            "invalid_credentials" => "이메일 또는 비밀번호가 올바르지 않습니다. 처음이면 회원가입을 누르세요.",
             "user_already_exists" => "이미 가입된 이메일입니다. 로그인해 주세요.",
             "weak_password" => "비밀번호가 너무 짧거나 쉽습니다.",
             "email_address_invalid" => "사용할 수 없는 이메일입니다.",
