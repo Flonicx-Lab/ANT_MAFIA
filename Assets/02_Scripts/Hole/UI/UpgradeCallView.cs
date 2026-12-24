@@ -31,10 +31,10 @@ public class UpgradeCallView : MonoBehaviour
 
     public void Begin(HeistManager heist) => _heist = heist;
 
-    // 장물을 훔치라고 부르는 동안에는 물러난다.
+    // 장물을 훔치라고 부르는 동안에는 물러나되, 걸린 달은 먼저 알린다.
     public void Follow(bool isStealing)
     {
-        bool isCalling = !isStealing && !_heist.IsFinished && _zone.HasHoleTag && HasJam;
+        bool isCalling = (!isStealing || _heist.Lift.IsMoonJammed) && !_heist.IsFinished && _zone.HasHoleTag && HasJam;
         bool canBuy = isCalling && _heist.Money.CanPay(_heist.Shop.GetCost(HeistPurchase.HoleWidth));
         _holeTag.Pulse(canBuy);
 

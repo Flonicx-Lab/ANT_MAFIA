@@ -5,7 +5,7 @@ using UnityEngine.UI;
 // 카드 화면이다. 받은 카드를 가운데에 보이고 고른 것을 한 번만 알린다.
 public class CardPanel : MonoBehaviour
 {
-    private const float LockSeconds = 0.5f; // 장물을 쏟던 클릭에 골라지지 않게 한다
+    private const float LockSeconds = 1f; // 장물을 쏟던 클릭에 골라지지 않게 한다
 
     [SerializeField] private CardChoiceView[] _choices;
     [SerializeField] private Button _rerollButton;

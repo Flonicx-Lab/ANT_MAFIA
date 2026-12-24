@@ -307,6 +307,19 @@ public class HeistAutoPlayer
             goal = null;
         }
 
+        // 달은 굴을 다 넓혀야 열려, 그때까지는 굴 값을 모은다.
+        if (!isStageGoal && goal.HasValue && _heist.Loot.NeedsWiderHole(_heist.Loot.UnlockedLoot + 1))
+        {
+            goal = GetCost(s_hole);
+
+            if (_heist.Money.Balance.Amount >= goal.Value)
+            {
+                _purchases.Add((_moments.Count, Name(s_hole), goal.Value));
+                Buy(s_hole);
+                return;
+            }
+        }
+
         if (goal.HasValue && _heist.Money.Balance.Amount >= goal.Value)
         {
             _openings.Add((_moments.Count, isStageGoal ? null : _heist.Loot.UnlockedLoot + 1, goal.Value));

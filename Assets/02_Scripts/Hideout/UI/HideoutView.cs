@@ -266,7 +266,17 @@ public class HideoutView : MonoBehaviour
             return "구역 차지 후\n상납금 적립";
         }
 
-        return $"눌러서 돈 꺼내기\n보관 이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%";
+        string interest = $"이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%";
+
+        return $"눌러서 돈 꺼내기\n보관 {_heist.Money.Safe.Amount.ToCostText()}\n{interest}";
+    }
+
+    // 심부름꾼이 놓을 때마다 돈이 나가는 것을 알린다.
+    private string DescribeErrand(LootKind kind)
+    {
+        Money cost = new(_prices.Loots[(int)kind].PlaceCost);
+
+        return $"{LootShopRow.FindName(kind)}\n배치비 {cost.ToCostText()}";
     }
 
     private string DescribeStaff(HeistPurchase staff)
@@ -276,7 +286,7 @@ public class HideoutView : MonoBehaviour
         if (staff == HeistPurchase.Errand && HasStaff(staff))
         {
             LootKind? errand = _heist.Loot.ErrandLoot;
-            string order = errand.HasValue ? LootShopRow.FindName(errand.Value) : RestingText;
+            string order = errand.HasValue ? DescribeErrand(errand.Value) : RestingText;
             job += _heist.Loot.IsPlacingClosed
                 ? $"\n{LootShopRow.PlacingClosedText}"
                 : $"\n현재 {order}\n눌러서 변경";

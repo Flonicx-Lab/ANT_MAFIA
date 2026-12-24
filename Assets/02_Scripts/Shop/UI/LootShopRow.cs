@@ -97,6 +97,11 @@ public class LootShopRow : MonoBehaviour
             return CreateLockedContent(PlacingClosedText);
         }
 
+        if (!IsUnlocked && _heist.Loot.NeedsWiderHole(_kind))
+        {
+            return CreateLockedContent("굴 확장 필요");
+        }
+
         ShopRowContent content = new()
         {
             Name = s_lootNames[(int)_kind],
