@@ -34,6 +34,7 @@ public class HeistScreen : MonoBehaviour
     [SerializeField] private StealCallView _stealCall;
     [SerializeField] private UpgradeCallView _upgradeCall;
     [SerializeField] private OwnerCryView _ownerCry;
+    [SerializeField] private RecoveryCountView _recoveryCount;
     [SerializeField] private LootAuraView _aura;
     [SerializeField] private LiftTrailView _liftTrail;
     [SerializeField] private MoneyCurtainView _curtain;
@@ -99,6 +100,7 @@ public class HeistScreen : MonoBehaviour
         _lootStage.ApplyBites();
         _lootStage.FollowMarks();
         _ownerCry.Follow(LootViews, Time.deltaTime);
+        _recoveryCount.Follow();
         _lootStage.RemoveGone();
         _aura.Follow(LootViews, Time.deltaTime);
         _liftTrail.Follow(LootViews, Time.deltaTime);
@@ -165,6 +167,7 @@ public class HeistScreen : MonoBehaviour
         SoundPlayer.Instance.BeginRun(heist.Zone.StageIndex);
         _zone.Begin(_heist, prices);
         _ownerCry.Begin(heist);
+        _recoveryCount.Begin(heist);
         _stealCall.Begin(heist, _beat);
         _henchmen.Begin(heist);
         _aura.Begin(heist, prices.Tuning);

@@ -47,6 +47,9 @@ public class ZoneView : MonoBehaviour
         ? _speaker.CryPoint
         : _view.ViewCenter + new Vector2(_view.HalfWidth, 0f);
 
+    // 주인이 있을 때만 읽는다.
+    public Vector2 OwnerHeadPoint => _speaker.HeadPoint;
+
     // 처음 화면보다 몇 배 넓게 보고 있는지다. 다가간 만큼은 넣지 않는다.
     public float ViewRatio => 1f / _view.Zoom;
 
