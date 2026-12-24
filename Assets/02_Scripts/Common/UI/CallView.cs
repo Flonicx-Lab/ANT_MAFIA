@@ -19,6 +19,7 @@ public class CallView : MonoBehaviour
     [SerializeField] private Vector2 _fingertipOffset; // 손끝이 닿을 때 그림의 가운데 자리다
     [SerializeField] private TMP_Text _label;
     [SerializeField] private Canvas _canvas;
+    [SerializeField] private bool _isLabelBelow; // 가리키는 것 위에 값표가 걸려 있을 때 켠다
 
     private float _homeSize;
     private float _handScale;
@@ -84,7 +85,7 @@ public class CallView : MonoBehaviour
         float below = _camera.WorldToScreenPoint(point + (Vector2.down * radius.y)).y - gap;
         float handTop = _hand.enabled ? HandTop * _camera.orthographicSize / _homeSize : 0f;
         float above = _camera.WorldToScreenPoint(point + (Vector2.up * Mathf.Max(radius.y, handTop))).y + gap;
-        bool isBelow = above + half.y + margin > Screen.height;
+        bool isBelow = _isLabelBelow || above + half.y + margin > Screen.height;
         float pop = 1f + (PopRatio * (1f - Mathf.Clamp01(_age / PopSeconds)));
         float halfWidth = half.x * pop; // 튀어나오는 동안에도 화면 끝에서 잘리지 않는다
         float right = (Screen.width * PlayAreaRatio) - halfWidth - margin;
