@@ -319,7 +319,8 @@ public class AntCrew
     private double CalculateWalkPace(ColonyAnt ant)
     {
         double pace = _stats.Cards.WalkPace * ant.WorkPace * _stats.CalculateSquadPace(ant)
-            * (ant.IsHoneyed ? _prices.Tuning.HoneySpeedRatio : 1d);
+            * (ant.IsHoneyed ? _prices.Tuning.HoneySpeedRatio : 1d)
+            * (ant.IsReceivedByHoneyPot ? _prices.Tuning.HoneyMealSpeedRatio : 1d);
         pace *= ant.Kind == ColonyAntKind.Winged ? 1d : _roadPace;
         bool isLured = ant.State == AntState.Returning && _isLuredByKind[(int)ant.Kind];
 

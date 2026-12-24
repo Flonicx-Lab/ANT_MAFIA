@@ -13,7 +13,7 @@ public class HenchmanTuning
     // 온전한 달에서 한 번에 떼는 몫이다.
     public double FlyPieceRatio { get; set; } = 0.011d;
 
-    public decimal MantisCost { get; set; } = 400000m;
+    public decimal MantisCost { get; set; } = 440000m;
     public double MantisPeriodSeconds { get; set; } = 3.6d;
     public double MantisPieceRatio { get; set; } = 0.028d;
 

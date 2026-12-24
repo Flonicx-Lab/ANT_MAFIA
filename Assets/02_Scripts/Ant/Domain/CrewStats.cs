@@ -135,10 +135,12 @@ public class CrewStats
     // 가죽 배낭을 메면 한 입을 등에 싣고 한 입을 더 문 뒤에 나른다.
     public bool HasBag => _market.GetCount(ShopItem.LeatherBag) > 0;
 
+    public bool HasSecondHole => _market.GetCount(ShopItem.SecondHole) > 0;
+
     // 정원부터 바깥의 장물은 두 번째 구멍이 더 가깝다.
     public bool UsesSecondHole(LootKind kind)
     {
-        return SideLoot.GetHome(kind) >= LootKind.Watermelon && _market.GetCount(ShopItem.SecondHole) > 0;
+        return HasSecondHole && SideLoot.GetHome(kind) >= LootKind.Watermelon;
     }
 
     // 총공격에 보태는 힘이다.

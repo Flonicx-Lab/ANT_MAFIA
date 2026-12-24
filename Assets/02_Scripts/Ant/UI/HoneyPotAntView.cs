@@ -24,6 +24,8 @@ public class HoneyPotAntView : MonoBehaviour
     private readonly List<Load> _loads = new();
     private AntWalker _walker;
     private HoleView _hole;
+    private HoleView _nextHole; // 옮겨 갈 구멍이다. 없으면 null이다
+    private HoleView _leftHole; // 옮겨 가는 길에 돌아갈 구멍이다. 도착하면 null이다
     private int _index;
     private int _reservedCount;
     private float _heldSeconds;
@@ -39,10 +41,6 @@ public class HoneyPotAntView : MonoBehaviour
         public BiteLuck Luck;
         public float Age;
     }
-
-    // 이미 주기로 한 짐까지 세어 넘치지 않게 한다.
-    public bool HasRoom => !_isPouring && _heldSeconds < HoldSeconds
-        && _reservedCount + _loads.Count < _caughtPieces.Length;
 
     public Vector2 Position => _walker.Position;
 
@@ -84,6 +82,17 @@ public class HoneyPotAntView : MonoBehaviour
 
     public void EmergeAt(Vector2 position, Vector2 holeCenter) => _walker.EmergeAt(position, holeCenter);
 
+    // 배에 담은 짐을 쏟고 나서 떠난다.
+    public void MoveTo(HoleView hole) => _nextHole = hole;
+
+    // 옮기는 동안에는 받지 않는다. 이미 주기로 한 짐까지 세어 넘치지 않게 한다.
+    public bool HasRoomBy(HoleView hole)
+    {
+        return hole == _hole && _nextHole == null && _leftHole == null
+            && !_isPouring && _heldSeconds < HoldSeconds
+            && _reservedCount + _loads.Count < _caughtPieces.Length;
+    }
+
     public void Reserve() => _reservedCount++;
 
     // 자리를 맡아 둔 짐을 받는다. 조각은 건넨 개미의 입에서 날아온다.
@@ -96,6 +105,7 @@ public class HoneyPotAntView : MonoBehaviour
     public void Follow(float deltaSeconds)
     {
         _body.Stand();
+        LeaveWhenEmpty();
         StayByHole(deltaSeconds);
         bool isCatching = AdvanceLoads(deltaSeconds);
         AdvancePouring(deltaSeconds, isCatching);
@@ -104,16 +114,37 @@ public class HoneyPotAntView : MonoBehaviour
         _walker.Present(deltaSeconds);
     }
 
+    private void LeaveWhenEmpty()
+    {
+        if (_nextHole == null || _loads.Count > 0 || _reservedCount > 0)
+        {
+            return;
+        }
+
+        _leftHole = _hole;
+        _hole = _nextHole;
+        _nextHole = null;
+    }
+
     // 구멍이 커지면 자리도 밀리므로 매번 다시 찾아간다.
     private void StayByHole(float deltaSeconds)
     {
         Vector2 place = _hole.FindHoneyPotPoint(_index);
         _walker.Route.Clear();
-        _hole.AddAround(_walker.Route.Points, _walker.Position, place);
+        Vector2 from = _walker.Position;
+
+        if (_leftHole != null)
+        {
+            _leftHole.AddAround(_walker.Route.Points, from, place);
+            from = _walker.Route.Points.Count > 0 ? _walker.Route.Points[^1] : from;
+        }
+
+        _hole.AddAround(_walker.Route.Points, from, place);
         _walker.Route.Points.Add(place);
 
         if (_walker.Walk(WalkSpeed * deltaSeconds))
         {
+            _leftHole = null;
             _walker.Face(_hole.transform.position.x - place.x);
             _body.Idle(Time.time + _index);
         }

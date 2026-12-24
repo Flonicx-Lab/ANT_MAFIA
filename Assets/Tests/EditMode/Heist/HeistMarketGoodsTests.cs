@@ -156,6 +156,55 @@ public class HeistMarketGoodsTests
         Assert.That(carrier.RemainingSeconds, Is.LessThanOrEqualTo(plain * _prices.Tuning.SecondHoleWalkRatio));
     }
 
+    // 꿀단지개미는 두 번째 개미굴이 생기면 그리로 옮겨, 그 굴로 가는 짐만 받는다.
+    [TestCase(false, false, true)]
+    [TestCase(false, true, false)]
+    [TestCase(true, false, false)]
+    [TestCase(true, true, true)]
+    public void HoneyPotReceivesOnlyAtItsHole(bool hasSecondHole, bool isBoundForSecondHole, bool isReceived)
+    {
+        CrewLevels levels = new(_prices.Purchases);
+        levels.Restore(new Dictionary<HeistPurchase, int> { { HeistPurchase.HoneyPot, 1 } });
+
+        if (hasSecondHole)
+        {
+            _market.Take(ShopCategory.Map);
+        }
+
+        HoleGate gate = new(new CrewStats(_prices, levels, _market, new Random(1)), _prices.Tuning);
+        ColonyAnt ant = new(ColonyAntKind.Worker, 0d);
+        typeof(ColonyAnt).GetProperty(nameof(ColonyAnt.IsBoundForSecondHole)).SetValue(ant, isBoundForSecondHole);
+        gate.Add(ant);
+        gate.Block(10d);
+        gate.Advance(3d);
+        gate.TakeTurn();
+
+        Assert.That(ant.IsReceivedByHoneyPot, Is.EqualTo(isReceived));
+    }
+
+    // 꿀단지개미에게 짐을 맡긴 개미는 꿀을 얻어먹고 빨리 걷는다.
+    [Test]
+    public void HoneyMealSpeedsUpWalk()
+    {
+        double plain = MeasureWalk(false);
+        double fed = MeasureWalk(true);
+
+        Assert.That(plain / fed, Is.EqualTo(_prices.Tuning.HoneyMealSpeedRatio).Within(0.05));
+    }
+
+    private double MeasureWalk(bool isFed)
+    {
+        const double Step = 0.01;
+        HeistManager heist = Open(snapshot => snapshot.Loots = new[] { CreateLoot(LootKind.Watermelon, 400) });
+        ColonyAnt ant = heist.Ant.Ants[0];
+        RunUntil(heist, () => ant.State == AntState.Carrying);
+        ant.IsReceivedByHoneyPot = isFed;
+        double before = ant.RemainingSeconds;
+        heist.Advance(Step);
+
+        return Step / (before - ant.RemainingSeconds);
+    }
+
     // 꿀길은 함께 걷는 개미가 많을수록 빠르고, 미끄럼틀은 통째로 옮기는 시간만 줄인다.
     [Test]
     public void RoadFollowsCrowdAndSlideSpeedsUpLift()

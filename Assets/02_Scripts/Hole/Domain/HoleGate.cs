@@ -62,8 +62,7 @@ public class HoleGate
         _backlog -= 1d;
         _honeyTurns = Math.Min(HoneyTurnLimit, _honeyTurns + _stats.CalculateHoneyPotShare(IsBlocked));
         ColonyAnt first = _queue[0];
-        // 꿀단지개미는 첫 구멍 곁에만 선다.
-        bool isHoneyTurn = _honeyTurns >= 1d && !first.IsBoundForSecondHole;
+        bool isHoneyTurn = _honeyTurns >= 1d && IsBesideHoneyPots(first);
         Take(first, isHoneyTurn);
 
         if (isHoneyTurn)
@@ -79,7 +78,7 @@ public class HoleGate
     {
         for (int i = 0; first.Squad != null && i < _queue.Count;)
         {
-            if (_queue[i].Squad == first.Squad && !_queue[i].IsBoundForSecondHole)
+            if (_queue[i].Squad == first.Squad && IsBesideHoneyPots(_queue[i]))
             {
                 Take(_queue[i], true);
                 continue;
@@ -88,6 +87,9 @@ public class HoleGate
             i++;
         }
     }
+
+    // 꿀단지개미는 두 번째 구멍을 사면 모두 그 곁으로 옮겨 선다. 뒤 구역의 장물이 모두 그리로 온다.
+    private bool IsBesideHoneyPots(ColonyAnt ant) => ant.IsBoundForSecondHole == _stats.HasSecondHole;
 
     private void Take(ColonyAnt ant, bool isHoneyTurn)
     {

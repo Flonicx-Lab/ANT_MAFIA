@@ -37,7 +37,7 @@ public class ColonyAnt
     // 문 짐을 가까운 두 번째 구멍에 넣으러 간다.
     public bool IsBoundForSecondHole { get; private set; }
 
-    // 내려놓은 짐을 구멍 대신 꿀단지개미가 받았다.
+    // 마지막으로 내려놓은 짐을 구멍 대신 꿀단지개미가 받았다. 꿀을 얻어먹어 다음 짐을 내려놓을 때까지 빨리 걷는다.
     public bool IsReceivedByHoneyPot { get; internal set; }
 
     // 배낭에 먼저 실어 둔 한 입이다. 한 입을 더 물면 문 짐에 합친다.

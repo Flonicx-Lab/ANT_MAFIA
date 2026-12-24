@@ -8,6 +8,7 @@ public class HelperCrew : MonoBehaviour
     [SerializeField] private CollectorAntView _collectorPrefab;
     [SerializeField] private HoneyPotAntView _honeyPotPrefab;
     [SerializeField] private HoleView _hole;
+    [SerializeField] private MapGoodsView _goods;
     [SerializeField] private CoinFieldView _coins;
     [SerializeField] private IncomeLineView _income;
 
@@ -15,6 +16,7 @@ public class HelperCrew : MonoBehaviour
     private readonly List<HoneyPotAntView> _honeyPots = new();
     private Predicate<Vector2> _isTaken;
     private HeistManager _heist;
+    private HoleView _honeyPotHole; // 꿀단지개미가 모두 곁에 서는 구멍이다
     private int _receiverIndex;
 
     public IReadOnlyList<CollectorAntView> Collectors => _collectors;
@@ -45,12 +47,14 @@ public class HelperCrew : MonoBehaviour
     public void Begin(HeistManager heist)
     {
         _heist = heist;
+        _honeyPotHole = FindHoneyPotHole();
         SpawnBought(false);
     }
 
     public void Follow(float deltaSeconds)
     {
         SpawnBought(true);
+        MoveHoneyPots();
 
         foreach (CollectorAntView collector in _collectors)
         {
@@ -63,10 +67,10 @@ public class HelperCrew : MonoBehaviour
         }
     }
 
-    // 꿀단지개미가 받은 짐마다 한 번 부른다. 받을 개미의 자리를 맡아 돌려주고, 모두 찼으면 null이다.
-    public HoneyPotAntView FindReceiver()
+    // 꿀단지개미가 받은 짐마다 한 번 부른다. hole 곁에서 받을 개미의 자리를 맡아 돌려주고, 없으면 null이다.
+    public HoneyPotAntView FindReceiver(HoleView hole)
     {
-        HoneyPotAntView receiver = FindWithRoom();
+        HoneyPotAntView receiver = FindWithRoom(hole);
 
         if (receiver != null)
         {
@@ -93,25 +97,43 @@ public class HelperCrew : MonoBehaviour
         while (_honeyPots.Count < _heist.Shop.Levels.GetCount(HeistPurchase.HoneyPot))
         {
             HoneyPotAntView honeyPot = Instantiate(_honeyPotPrefab, transform);
-            honeyPot.Begin(_hole, _honeyPots.Count);
+            honeyPot.Begin(_honeyPotHole, _honeyPots.Count);
             _honeyPots.Add(honeyPot);
-            _hole.ReserveHoneyPots(_honeyPots.Count);
+            _honeyPotHole.ReserveHoneyPots(_honeyPots.Count);
 
             if (isEmerging)
             {
-                honeyPot.EmergeAt(_hole.PickEmergePoint(), _hole.transform.position);
+                honeyPot.EmergeAt(_honeyPotHole.PickEmergePoint(), _honeyPotHole.Center);
             }
         }
     }
 
+    // 두 번째 개미굴이 생기면 짐이 몰리는 그 곁으로 모두 옮긴다. 규칙도 그 굴로 가는 짐을 받는다.
+    private void MoveHoneyPots()
+    {
+        HoleView hole = FindHoneyPotHole();
+
+        if (hole == _honeyPotHole)
+        {
+            return;
+        }
+
+        _honeyPotHole.ReserveHoneyPots(0);
+        _honeyPotHole = hole;
+        _honeyPotHole.ReserveHoneyPots(_honeyPots.Count);
+        _honeyPots.ForEach(honeyPot => honeyPot.MoveTo(hole));
+    }
+
+    private HoleView FindHoneyPotHole() => _goods.SecondHole != null ? _goods.SecondHole : _hole;
+
     // 한 마리가 찰 때까지 몰아주고, 차면 다음 개미로 넘겨 모두가 번갈아 받는다.
-    private HoneyPotAntView FindWithRoom()
+    private HoneyPotAntView FindWithRoom(HoleView hole)
     {
         for (int i = 0; i < _honeyPots.Count; i++)
         {
             int index = (_receiverIndex + i) % _honeyPots.Count;
 
-            if (_honeyPots[index].HasRoom)
+            if (_honeyPots[index].HasRoomBy(hole))
             {
                 _receiverIndex = index;
                 return _honeyPots[index];
