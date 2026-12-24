@@ -15,6 +15,9 @@ public readonly struct MoonStomp
 
     public bool IsStomping => _ratio < StompShare;
 
+    // 지금까지 발이 달에 닿은 횟수다.
+    public int LandedCount => Mathf.Min(s_depths.Length - 1, (int)(_ratio / StompShare * (s_depths.Length - 1)));
+
     // 밟을 때마다 0에서 떠올랐다 0으로 내려온다.
     public float Hop
     {

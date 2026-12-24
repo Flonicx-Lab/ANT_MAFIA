@@ -18,6 +18,9 @@ public class BeatLiftView : MonoBehaviour
     private const float WeakestJolt = 0.55f; // 첫 박자의 세기다. 연달아 맞출수록 1까지 오른다
     private const float ShakePixels = 9f; // 1280x720 기준이다
     private const int JoltCrumbCount = 6;
+    private const float MoonPower = 1.7f; // 마지막 장물이라 터짐과 흔들림을 이만큼 키운다
+    private const int MoonCrumbCount = 20;
+    private const float MoonCrumbSize = 3f;
     private const float ZoomSeconds = 0.45f;
     private const float ZoomHoldSeconds = 0.7f; // 돈다발이 솟아 땅에 닿을 때까지다
 
@@ -163,7 +166,11 @@ public class BeatLiftView : MonoBehaviour
             _isJolting = false;
             _joltAge = 0f;
 
-            if (!view.Lift.IsAloft)
+            if (view.Loot.Kind == LootKind.Moon)
+            {
+                BreakMoon(view);
+            }
+            else if (!view.Lift.IsAloft)
             {
                 _dust.Show(view.Lift.FootPoint, view.RemainingSize.x);
                 _crumbs.Burst(view.RemainingCenter, view.transform.position.y, JoltCrumbCount, view.CrumbColor);
@@ -176,6 +183,13 @@ public class BeatLiftView : MonoBehaviour
         float squash = JoltSquash * Mathf.Exp(-JoltDamping * progress) * Mathf.Cos(progress * JoltSwings * Mathf.PI * 2f);
         float power = progress < 1f ? _joltPower : 0f;
         view.Lift.Jolt(height * power, squash * power, Mathf.Clamp01(1f - (progress / JoltFlashShare)) * power);
+    }
+
+    // 달은 떠 있어 발밑의 먼지 대신 둘레에서 달 조각이 튄다.
+    private void BreakMoon(LootBiteView view)
+    {
+        Rect area = new(view.RemainingCenter - (view.RemainingSize * 0.5f), view.RemainingSize);
+        _crumbs.Spray(area, MoonCrumbCount, view.CrumbColor, MoonCrumbSize * _zone.ViewRatio);
     }
 
     // 놓치면 바로 물러나고, 맞추면 돈다발이 나온 뒤 물러난다.
@@ -263,7 +277,8 @@ public class BeatLiftView : MonoBehaviour
     // 「하나, 둘」의 하나다. 누를 때보다 한 박자 앞서 들리게 친다.
     private void PlayReady()
     {
-        if (_hasReadied || !_judge.IsJudgingBeat || (float)_judge.SecondsToCenter - _latencySeconds > IntervalSeconds / BeatsPerPress)
+        if (_hasReadied || !_judge.IsJudgingBeat
+            || (float)_judge.SecondsToCenter - _latencySeconds > IntervalSeconds / BeatsPerPress)
         {
             return;
         }
@@ -297,8 +312,15 @@ public class BeatLiftView : MonoBehaviour
         SoundPlayer.Instance.PlayRingHit(_judge.HitCount);
         float combo = (float)_judge.HitCount / LiftYard.GetBeatCount(_loot.Kind);
         _joltPower = Mathf.Lerp(WeakestJolt, 1f, combo);
-        _burst.Hit(combo);
-        _zone.Shake(ShakePixels * _joltPower);
+        float size = _loot.Kind == LootKind.Moon ? MoonPower : 1f;
+        _burst.Hit(combo, size);
+        _zone.Shake(ShakePixels * _joltPower * size);
+
+        if (_loot.Kind == LootKind.Moon)
+        {
+            SoundPlayer.Instance.Play(SoundCue.Thump);
+        }
+
         _isJolting = true;
         _heist.Lift.AdvanceBeat(result == BeatResult.Arrived);
     }

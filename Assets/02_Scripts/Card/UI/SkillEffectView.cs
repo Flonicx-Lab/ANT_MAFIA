@@ -11,6 +11,8 @@ public class SkillEffectView : MonoBehaviour
     private const int GroundOrder = -990; // 땅의 그림자보다 앞, 서 있는 것보다 뒤다
     private const float DropHeight = 3f;
     private const float ArcHeight = 2f;
+    private const float WhirlWidth = 0.9f;
+    private const float WhirlHeight = 0.9f;
     private const float SweepHalfWidth = 2.5f;
     private const float SynergySeconds = 2f;
     private const float HoleWidth = 1.3f;
@@ -64,6 +66,7 @@ public class SkillEffectView : MonoBehaviour
         _heist.Card.Skills.Fired -= OnSkillsFired;
         _heist.Card.Skills.Arrived -= OnSkillsArrived;
         _heist.Card.Swept -= OnCardsSwept;
+        _coins.Whirled -= OnCoinsWhirled;
         _heist.Card.Skills.SynergyActivated -= OnSkillsSynergyActivated;
     }
 
@@ -76,6 +79,7 @@ public class SkillEffectView : MonoBehaviour
         heist.Card.Skills.Fired += OnSkillsFired;
         heist.Card.Skills.Arrived += OnSkillsArrived;
         heist.Card.Swept += OnCardsSwept;
+        _coins.Whirled += OnCoinsWhirled;
         heist.Card.Skills.SynergyActivated += OnSkillsSynergyActivated;
     }
 
@@ -107,6 +111,14 @@ public class SkillEffectView : MonoBehaviour
         CardKind kind = _heist.Card.Loadout.Has(CardKind.MoneyWhirl) ? CardKind.MoneyWhirl : CardKind.Broom;
         _coins.RequestSweep(kind == CardKind.Broom);
         _income.Add(CardGuide.FindName(kind), received);
+    }
+
+    // 바람 한 줄이 돈과 함께 말려 올라간다.
+    private void OnCoinsWhirled(Vector2 landing)
+    {
+        float ratio = _coins.ViewRatio;
+        Vector2 top = landing + (Vector2.up * (WhirlHeight * ratio));
+        Play(_wind, landing, top, CoinView.WhirlSeconds, WhirlWidth * ratio, true);
     }
 
     private void OnSkillsSynergyActivated(SynergyKind kind)

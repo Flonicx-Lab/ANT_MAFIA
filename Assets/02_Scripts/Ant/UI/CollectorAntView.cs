@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// 수금개미 한 마리가 돈이 가장 많이 쌓인 곳으로 걸어가 고개를 숙여 줍는 모습을 맡는다.
+// 수금개미 한 마리가 가까운 돈 무더기로 걸어가 다 주울 때까지 고개를 숙여 줍는 모습을 맡는다.
 public class CollectorAntView : MonoBehaviour
 {
     private const float WalkSpeed = 5.5f; // 처음 화면에서 동전 땅의 끝에서 끝까지 1초 안에 닿는다
@@ -73,7 +73,7 @@ public class CollectorAntView : MonoBehaviour
         }
 
         _bowSeconds = 0f;
-        Target = _coins.FindRichestPoint(isTaken);
+        Target = _coins.FindNearestPoint(_walker.Position, isTaken);
 
         if (!Target.HasValue)
         {
@@ -91,7 +91,7 @@ public class CollectorAntView : MonoBehaviour
 
     private Vector2 FindStandPoint(Vector2 target) => target + (Vector2.left * (_mouthReach * _size * _side));
 
-    // 주울 몫이 아직 쌓이지 않았으면 고개를 숙인 채 기다린다.
+    // 주울 몫이 아직 쌓이지 않았으면 고개를 숙인 채 기다린다. 다 주우면 ChooseTarget이 다음 곳을 찾는다.
     private void Pick(float deltaSeconds)
     {
         _walker.Face(_side);
@@ -108,7 +108,7 @@ public class CollectorAntView : MonoBehaviour
         if (received > 0m)
         {
             _income.Add(AntGuide.FindName(HeistPurchase.Collector), received);
-            Target = null;
+            _bowSeconds = 0f;
         }
     }
 }

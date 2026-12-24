@@ -6,6 +6,7 @@ using UnityEngine;
 public class SoundPlayer : MonoBehaviour
 {
     private const float PitchSpread = 0.05f;
+    private const float StompSemitones = 2f;
     private const float RefusalPitch = 0.7f;
     private const float QuietRatio = 0.45f; // 자주 되풀이되는 큰 소리를 줄이는 정도다
     private const int TributeCount = 3;
@@ -161,6 +162,9 @@ public class SoundPlayer : MonoBehaviour
 
         PlayEffect(SoundCue.Land, 1f, s_landPitches[(int)SideLoot.GetHome(kind)]);
     }
+
+    // 밟을수록 낮게 울려 달이 깊이 박히는 것이 들린다. count는 1부터다.
+    public void PlayMoonStomp(int count) => PlayEffect(SoundCue.Thump, 1f, Mathf.Pow(2f, -count * StompSemitones / 12f));
 
     // hitCount는 1부터다.
     public void PlayRingHit(int hitCount)
