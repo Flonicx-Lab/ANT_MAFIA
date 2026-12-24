@@ -48,12 +48,12 @@ public static class NewsText
         return text.ToString();
     }
 
-    // 먼저 0.1초로 반올림해야 59.97초가 「60.0초」로 보이지 않는다.
+    // 먼저 1초로 반올림해야 59.7초가 「60초」로 보이지 않는다.
     public static string FormatSeconds(decimal seconds)
     {
-        decimal rounded = Math.Round(seconds, 1, MidpointRounding.AwayFromZero);
+        decimal rounded = Math.Round(seconds, MidpointRounding.AwayFromZero);
         int minutes = (int)(rounded / SecondsPerMinute);
-        string rest = $"{minutes % MinutesPerHour}분 {rounded - (minutes * SecondsPerMinute):0.0}초";
+        string rest = $"{minutes % MinutesPerHour}분 {rounded - (minutes * SecondsPerMinute):0}초";
 
         return minutes < MinutesPerHour ? rest : $"{minutes / MinutesPerHour}시간 {rest}";
     }

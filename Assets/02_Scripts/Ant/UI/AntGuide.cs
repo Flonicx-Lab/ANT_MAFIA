@@ -31,7 +31,7 @@ public static class AntGuide
             HeistPurchase.HoneyPot => "조각 모아 한 번에 넣기",
             HeistPurchase.Winged => "날아서 빠르게 운반",
             HeistPurchase.Errand => "빈자리에 장물 자동 배치",
-            HeistPurchase.Boss => $"통째로 드는 힘 {CrewStats.BossLiftRatio:0.##}배",
+            HeistPurchase.Boss => $"통째로 드는 힘 {FormatRise(CrewStats.BossLiftRatio)}",
             _ => null
         };
     }
@@ -93,6 +93,6 @@ public static class AntGuide
         };
     }
 
-    // 1.3배를 「+30%」로 적는다.
-    public static string FormatRise(double ratio) => $"+{(ratio - 1d) * PercentScale:0.##}%";
+    // 1.3배를 「+30%」로, 0.7배를 「-30%」로 적는다.
+    public static string FormatRise(double ratio) => $"{(ratio - 1d) * PercentScale:+0;-0;0}%";
 }
