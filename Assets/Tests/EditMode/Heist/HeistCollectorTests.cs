@@ -84,9 +84,9 @@ public class HeistCollectorTests
         levels.Add(HeistPurchase.CollectorTraining);
 
         Assert.That(one, Is.EqualTo(120m));
-        Assert.That(two, Is.EqualTo(130m));
-        Assert.That(stats.CalculateCollectRate(0m, Income), Is.EqualTo(140m));
-        Assert.That(stats.CalculateCollectRate(1000m, Income), Is.EqualTo(12m * 1000m * 1.8m), "남는 때는 표를 쓴다");
+        Assert.That(two, Is.EqualTo(135m));
+        Assert.That(stats.CalculateCollectRate(0m, Income), Is.EqualTo(150m));
+        Assert.That(stats.CalculateCollectRate(1000m, Income), Is.EqualTo(28m * 1000m * 1.8m), "남는 때는 표를 쓴다");
     }
 
     [Test]

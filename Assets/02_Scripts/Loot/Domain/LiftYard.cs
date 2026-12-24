@@ -15,8 +15,8 @@ public class LiftYard
     private const double WeightPower = 3d; // 온전할수록 이만큼 가파르게 무거워, 절반보다 많으면 센 무리만 든다
 
     // 절반 남은 장물을 드는 힘이다. 그 종류를 여는 때의 빈 개미가 들 만한 값으로 재서 정했다.
-    // 특수한 물건 가운데 병은 늘 온전해서 여덟 배인 24가 든다. 현금 가방의 칸은 쓰지 않는다.
-    private static readonly double[] s_halfStrengths = { 2d, 10d, 45d, 150d, 300d, 4d, 3d, 60d, 0d };
+    // 특수한 물건 가운데 병은 늘 온전해서 여덟 배인 15가 든다. 식탁보의 일개미는 16마리까지다. 현금 가방의 칸은 쓰지 않는다.
+    private static readonly double[] s_halfStrengths = { 2d, 10d, 45d, 150d, 300d, 4d, 1.875d, 60d, 0d };
     private static readonly int[] s_beatCounts = { 4, 5, 6, 7, 8 }; // LootKind 순서다. 8번이 10초 안에 끝난다
 
     private readonly HeistPriceTable _prices;

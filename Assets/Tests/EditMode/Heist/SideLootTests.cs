@@ -84,8 +84,8 @@ public class SideLootTests
     [Test]
     public void WineIsNeverBittenAndIsLiftedOnceAntsGather()
     {
-        HeistManager few = Open(LootKind.Donut, 23, Whole(LootKind.Wine, 60));
-        HeistManager enough = Open(LootKind.Donut, 24, Whole(LootKind.Wine, 60));
+        HeistManager few = Open(LootKind.Donut, 14, Whole(LootKind.Wine, 60));
+        HeistManager enough = Open(LootKind.Donut, 15, Whole(LootKind.Wine, 60));
 
         Run(few, 20d);
         Run(enough, 20d);
@@ -94,7 +94,7 @@ public class SideLootTests
         Assert.That(wine.RemainingPieces, Is.EqualTo(60));
         Assert.That(few.Lift.HasLifted(LootKind.Wine), Is.False);
         Assert.That(enough.Lift.HasLifted(LootKind.Wine), Is.True);
-        Assert.That(enough.Money.GroundMoney.Amount, Is.EqualTo(240m));
+        Assert.That(enough.Money.GroundMoney.Amount, Is.EqualTo(150m));
     }
 
     [Test]

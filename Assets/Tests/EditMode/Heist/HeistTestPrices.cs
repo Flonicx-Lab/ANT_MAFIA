@@ -27,7 +27,7 @@ public static class HeistTestPrices
                 Loot(0m, 1m, 1, 12, 1m, 4.6, 3), Loot(22m, 12m, 2, 60, 2m, 3, 6),
                 Loot(300m, 270m, 4, 400, 6.5m, 12, 10), Loot(1600m, 1300m, 8, 1200, 15m, 9.7, 16),
                 Loot(220000m, 0m, 16, 54000, 20m, 3, 30),
-                Loot(8m, 5m, 1, 24, 1m, 2.0, 3), Loot(60m, 60m, 2, 60, 4m, 1.0, 1),
+                Loot(8m, 5m, 1, 24, 1m, 2.0, 3), Loot(60m, 38m, 2, 60, 2.5m, 1.0, 1),
                 Loot(500m, 350m, 3, 240, 7m, 3.0, 8), Loot(5000m, 2200m, 4, 600, 12m, 4.8, 12)
             }
             .Zip(s_liftWeightRatios, ApplyLiftWeight).Zip(s_blockRules, ApplyBlockRule).ToArray(),
@@ -67,7 +67,7 @@ public static class HeistTestPrices
         return new Dictionary<HeistPurchase, PurchaseSpec>
         {
             { HeistPurchase.Worker, Purchase(4m, 1.25m, 21, 0, 7) },
-            { HeistPurchase.Collector, Purchase(70m, 10.5m, 4, 1, 1) },
+            { HeistPurchase.Collector, Purchase(70m, 10.5m, 2, 1, 1) },
             { HeistPurchase.Soldier, Purchase(900m, 2.4m, 4, 2, 2) },
             { HeistPurchase.HoneyPot, Purchase(220m, 20m, 3, 2, 1) },
             { HeistPurchase.Winged, Purchase(9000m, 1.8m, 3, 3, 2) },
@@ -80,7 +80,7 @@ public static class HeistTestPrices
             { HeistPurchase.Boss, Purchase(45000m, 1m, 1, 0, 1) },
             { HeistPurchase.SoldierTraining, Purchase(500m, 4.5m, 3, 2, 1) },
             { HeistPurchase.WingedTraining, Purchase(2500m, 2.4m, 3, 3, 2) },
-            { HeistPurchase.CollectorTraining, Purchase(600m, 5.5m, 3, 2, 1) },
+            { HeistPurchase.CollectorTraining, Purchase(600m, 7m, 3, 2, 1) },
             { HeistPurchase.HoneyPotTraining, Purchase(400m, 5.5m, 3, 2, 1) }
         };
     }
@@ -94,7 +94,7 @@ public static class HeistTestPrices
             CritChancePerLevel = 0.1, CritMultiplier = 3, SoldierBiteAmount = 3, SoldierBiteTimeRatio = 0.5,
             WingedWalkTimeRatio = 0.25, HoneyRoadPacePerAnt = 0.1, HoneyRoadPaceLimit = 2.5,
             HolePerSecond = 1.3, HoneyPotRate = 1.5, SecondHoleWalkRatio = 0.5, HoleBacklogLimit = 3,
-            CollectorPiecesPerSecondByCount = new[] { 4d, 12d, 28d, 80d },
+            CollectorPiecesPerSecondByCount = new[] { 8d, 28d },
             BargainRatePerCount = 0.25m, TeethPacePerBiter = 0.08, TeethPaceLimit = 2,
             WheelShoesWalkTimeRatio = 0.3, SlideLiftRatio = 0.35,
             SoldierBitePerTraining = 1, SoldierFightPerTraining = 3, WingedBitePerTraining = 1,
