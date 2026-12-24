@@ -30,8 +30,8 @@ public class WebTextInput : MonoBehaviour, ISelectHandler, IDeselectHandler, IPo
     private void Open()
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
-        // 휴대전화는 Unity가 여는 자판이 한글을 받는다.
-        if (TouchScreenKeyboard.isSupported)
+        // 휴대전화는 Unity가 여는 자판이 한글을 받는다. TouchScreenKeyboard.isSupported는 PC 웹에서도 참이라 쓰지 않는다.
+        if (Application.isMobilePlatform)
         {
             return;
         }
