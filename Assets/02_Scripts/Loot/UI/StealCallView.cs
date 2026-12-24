@@ -100,12 +100,13 @@ public class StealCallView : MonoBehaviour
     }
 
     // 판이 끝나거나 주인과 볼일을 보는 동안은 눌러도 들리지 않고, 달을 드는 동안은 화면이 달을 따라가므로 부르지 않는다.
+    // 달이 굴에 걸리면 굴을 넓히라는 부름에 양보한다.
     private bool IsWaiting(LootBiteView view)
     {
         Loot loot = view.Loot;
         bool isOnGround = !loot.IsBeingLifted && !view.Lift.IsCarried; // 내려놓은 장물은 제자리에 닿은 뒤에 부른다
 
-        return !_zone.IsOwnerBusy && _heist.Lift.BeatLoot?.Kind != LootKind.Moon
+        return !_zone.IsOwnerBusy && !_heist.Lift.IsMoonJammed && _heist.Lift.BeatLoot?.Kind != LootKind.Moon
             && (loot.IsTreasure || loot.Kind == LootKind.Moon) && loot.IsKept && isOnGround && !loot.IsMarked;
     }
 

@@ -64,6 +64,12 @@ public class HeistWorld
         }
     }
 
+    // 걸린 달은 다른 장물보다 급하다. 굴을 넓혀야 판이 끝난다.
+    public bool IsMoonJammed => Table.Find(LootKind.Moon) is { IsJammed: true };
+
+    // 달이 굴에 걸려 판이 멈추지 않게, 굴을 다 넓힌 뒤에야 달을 연다.
+    public bool NeedsWiderHole(LootKind kind) => kind == LootKind.Moon && !Stats.FitsHole(kind);
+
     public decimal GetPiecePrice(Loot loot) => Stats.CalculatePiecePrice(loot, Prices.Loots[(int)loot.Kind]);
 
     public bool CanPay(Money cost) => !IsFinished && Purse.Balance.CanAfford(cost);
@@ -74,8 +80,7 @@ public class HeistWorld
     public Money GetCost(HeistPurchase purchase)
     {
         Money cost = Levels.GetCost(purchase);
-        bool isLastResort = purchase == HeistPurchase.HoleWidth && !Purse.Balance.CanAfford(cost)
-            && Table.Find(LootKind.Moon) is { IsJammed: true };
+        bool isLastResort = purchase == HeistPurchase.HoleWidth && !Purse.Balance.CanAfford(cost) && IsMoonJammed;
 
         return isLastResort ? Purse.Balance : cost;
     }

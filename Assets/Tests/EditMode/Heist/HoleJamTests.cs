@@ -121,6 +121,28 @@ public class HoleJamTests
         Assert.That(heist.IsFinished, Is.True);
     }
 
+    // 굴을 다 넓히기 전에는 돈이 있어도 달이 열리지 않아, 달이 걸리는 새 판이 없다.
+    [Test]
+    public void MoonOpensOnlyAfterHoleIsFullyWidened()
+    {
+        HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
+        snapshot.StageIndex = 4;
+        snapshot.UnlockedLoot = LootKind.Car;
+        snapshot.Balance = new Money(10000000m);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+
+        for (int i = 0; i < _prices.Purchases[HeistPurchase.HoleWidth].MaxCount; i++)
+        {
+            Assert.That(heist.Loot.NeedsWiderHole(LootKind.Moon), Is.True);
+            Assert.That(heist.Loot.UnlockNextLoot(), Is.EqualTo(HeistFailure.NotUnlocked));
+            Assert.That(heist.Shop.Buy(HeistPurchase.HoleWidth), Is.EqualTo(HeistFailure.None));
+        }
+
+        Assert.That(heist.Loot.NeedsWiderHole(LootKind.Moon), Is.False);
+        Assert.That(heist.Loot.UnlockNextLoot(), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Loot.UnlockedLoot, Is.EqualTo(LootKind.Moon));
+    }
+
     private static Loot JamTreasure(HeistManager heist)
     {
         Loot loot = heist.Loot.Loots.Single(other => other.Kind != LootKind.Sugar);

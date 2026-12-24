@@ -40,7 +40,17 @@ public class LootManager
         return failure;
     }
 
-    public HeistFailure UnlockNextLoot() => _world.IsFinished ? HeistFailure.RunFinished : _world.Placing.OpenNext();
+    public bool NeedsWiderHole(LootKind kind) => _world.NeedsWiderHole(kind);
+
+    public HeistFailure UnlockNextLoot()
+    {
+        if (_world.IsFinished)
+        {
+            return HeistFailure.RunFinished;
+        }
+
+        return NeedsWiderHole(UnlockedLoot + 1) ? HeistFailure.NotUnlocked : _world.Placing.OpenNext();
+    }
 
     public HeistFailure OpenSideLoot(LootKind kind)
     {

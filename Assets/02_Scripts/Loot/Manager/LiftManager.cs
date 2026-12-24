@@ -17,6 +17,8 @@ public class LiftManager
     // 통째로 훔친 적이 있는 종류다.
     public bool HasLifted(LootKind kind) => _world.Lifts.HasLifted(kind);
 
+    public bool IsMoonJammed => _world.IsMoonJammed;
+
     public bool CanLift(Loot loot) => _world.Lifts.CanLift(loot);
 
     // 드러난 진짜 장물만 훔친다. 개미가 모자라면 모이는 순간 든다.
