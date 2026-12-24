@@ -51,7 +51,7 @@ public class TurfWarTests
     [TestCase(7, FightOdds.Losing)]
     [TestCase(8, FightOdds.Close)]
     [TestCase(9, FightOdds.Close)]
-    [TestCase(10, FightOdds.Close)]
+    [TestCase(10, FightOdds.Winning)]
     [TestCase(11, FightOdds.Winning)]
     public void OddsFollowStrength(int workerCount, FightOdds odds)
     {
@@ -74,18 +74,66 @@ public class TurfWarTests
         Assert.That(weak.Zone.War.IsRecovering, Is.True);
     }
 
+    // 주인의 70%에서 0, 85%에서 절반, 100%에서 1이다.
+    [TestCase(14, 0d)]
+    [TestCase(17, 0.5d)]
+    [TestCase(20, 1d)]
+    public void WinChanceRisesEvenlyBetweenLimits(int workerCount, double chance)
+    {
+        _prices.Stages[1].OwnerStrength = 20;
+
+        Assert.That(CreateGame(workerCount).Zone.War.WinChance, Is.EqualTo(chance).Within(0.0001));
+    }
+
     [Test]
-    public void EqualStrengthIsEvenAndLessStrengthWinsLess()
+    public void WinsAsOftenAsShownChance()
     {
         int eight = Enumerable.Range(1, 300).Count(seed => WinsWith(8, seed));
         int nine = Enumerable.Range(1, 300).Count(seed => WinsWith(9, seed));
 
-        int even = Enumerable.Range(1, 300).Count(seed => WinsWith(10, seed));
+        // 8은 셋 중 하나, 9는 셋 중 둘이다.
+        Assert.That(eight, Is.InRange(75, 125));
+        Assert.That(nine, Is.InRange(175, 225));
+    }
 
-        // 힘이 같으면 반반이다. 8은 여섯 중 하나, 9는 셋 중 하나다.
-        Assert.That(eight, Is.InRange(25, 75));
-        Assert.That(nine, Is.InRange(75, 125));
-        Assert.That(even, Is.InRange(125, 175));
+    [Test]
+    public void LoyaltyAddsTenthOfStrength()
+    {
+        HeistManager heist = CreateGame(20);
+        heist.Card.Loadout.Add(CardKind.Loyalty);
+
+        Assert.That(heist.Zone.War.CrewStrength, Is.EqualTo(22));
+    }
+
+    // 싸우기 전에 가졌으면 15초, 멍든 뒤에 얻어도 남은 시간이 15초로 준다.
+    [Test]
+    public void FirstAidHalvesRecovery([Values] bool isPickedAfterLosing)
+    {
+        HeistManager heist = CreateGame(5);
+        heist.Zone.AttackOwner();
+        Run(heist, isPickedAfterLosing ? 8.1 : 4);
+        heist.Card.Loadout.Add(CardKind.FirstAid);
+        Run(heist, isPickedAfterLosing ? 0.1 : 4.1);
+
+        Assert.That(heist.Zone.War.RecoveryRemainingSeconds, Is.InRange(14.7, 15));
+        Run(heist, 15.2);
+        Assert.That(heist.Ant.Ants.Any(ant => ant.IsBruised), Is.False);
+    }
+
+    [Test]
+    public void BackDealCutsTollByFifth()
+    {
+        HeistSnapshot snapshot = CreateGame(5).CreateSnapshot();
+        decimal toll = _prices.Stages[1].ExpandCost * 0.8m;
+        snapshot.Balance = new Money(toll);
+        HeistManager heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        Assert.That(heist.Zone.ExpandStage(), Is.EqualTo(HeistFailure.NotEnoughMoney));
+
+        heist.Card.Loadout.Add(CardKind.BackDeal);
+
+        Assert.That(heist.Zone.Toll.Amount, Is.EqualTo(toll));
+        Assert.That(heist.Zone.ExpandStage(), Is.EqualTo(HeistFailure.None));
+        Assert.That(heist.Money.Balance.Amount, Is.Zero);
     }
 
     [Test]

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
-// 카드 효과를 화면의 물건으로 보이고, 구멍에 닿은 조각의 동전과 바닥 쓸기를 동전 화면에 넘긴다.
+// 카드 효과를 화면의 물건으로 보이고, 구멍에 닿은 조각의 동전을 동전 화면에 넘긴다.
 public class SkillEffectView : MonoBehaviour
 {
     private const float OrderPerUnit = 100f;
@@ -11,15 +11,14 @@ public class SkillEffectView : MonoBehaviour
     private const int GroundOrder = -990; // 땅의 그림자보다 앞, 서 있는 것보다 뒤다
     private const float DropHeight = 3f;
     private const float ArcHeight = 2f;
-    private const float WhirlWidth = 0.9f;
-    private const float WhirlHeight = 0.9f;
-    private const float SweepHalfWidth = 2.5f;
     private const float SynergySeconds = 2f;
     private const float HoleWidth = 1.3f;
+    private const float CommandRingWidth = 1.9f;
+    private const float CommandDustWidth = 0.7f;
+    private const float CommandPulseSeconds = 0.8f; // 호령이 이어지는 동안 간부의 발밑에서 되풀이해 퍼진다
     private const float RaidFallSeconds = 0.42f; // 습격 소리의 쿵과 같은 때에 땅에 닿는다
 
     [SerializeField] private CoinFieldView _coins;
-    [SerializeField] private IncomeLineView _income;
     [SerializeField] private Sprite _parachuteAnt;
     [SerializeField] private Sprite _piece;
     [SerializeField] private Sprite _shockRing;
@@ -27,10 +26,8 @@ public class SkillEffectView : MonoBehaviour
     [SerializeField] private Sprite _dust;
     [SerializeField] private Sprite _crack;
     [SerializeField] private Sprite _wind;
-    [SerializeField] private Sprite _broom;
     [SerializeField] private Sprite _smallHole;
     [SerializeField] private Sprite _smallHoleInside;
-    [SerializeField] private Sprite _shadow;
     [SerializeField] private TMP_Text _synergyLabel;
 
     private readonly List<Motion> _motions = new();
@@ -42,6 +39,8 @@ public class SkillEffectView : MonoBehaviour
     private Func<Loot, LootBiteView> _findLoot;
     private Transform _hole;
     private float _synergyLeftSeconds;
+    private float _commandPulseSeconds;
+    private bool _hasNewCommand; // 새 호령의 소리를 아직 내지 않았다
     private bool _isRestoring;
 
     private struct Motion
@@ -53,7 +52,6 @@ public class SkillEffectView : MonoBehaviour
         public float Seconds;
         public float Age;
         public bool IsFading;
-        public bool IsStroke; // 비질의 움직임을 따른다
     }
 
     private void OnDestroy()
@@ -65,8 +63,7 @@ public class SkillEffectView : MonoBehaviour
 
         _heist.Card.Skills.Fired -= OnSkillsFired;
         _heist.Card.Skills.Arrived -= OnSkillsArrived;
-        _heist.Card.Swept -= OnCardsSwept;
-        _coins.Whirled -= OnCoinsWhirled;
+        _heist.Card.Skills.Commanded -= OnSkillsCommanded;
         _heist.Card.Skills.SynergyActivated -= OnSkillsSynergyActivated;
     }
 
@@ -78,8 +75,7 @@ public class SkillEffectView : MonoBehaviour
         _isRestoring = true;
         heist.Card.Skills.Fired += OnSkillsFired;
         heist.Card.Skills.Arrived += OnSkillsArrived;
-        heist.Card.Swept += OnCardsSwept;
-        _coins.Whirled += OnCoinsWhirled;
+        heist.Card.Skills.Commanded += OnSkillsCommanded;
         heist.Card.Skills.SynergyActivated += OnSkillsSynergyActivated;
     }
 
@@ -89,6 +85,7 @@ public class SkillEffectView : MonoBehaviour
         FollowHoles();
         FollowCrack();
         FollowWinds(ants);
+        FollowCommand(deltaSeconds, ants);
         _synergyLeftSeconds -= deltaSeconds;
         // 글 뒤의 종이까지 함께 보이고 숨긴다.
         _synergyLabel.transform.parent.gameObject.SetActive(_synergyLeftSeconds > 0f);
@@ -106,19 +103,11 @@ public class SkillEffectView : MonoBehaviour
         _coins.Launch(amount * _heist.Card.Loadout.PriceRatio, _hole.position, false);
     }
 
-    private void OnCardsSwept(decimal received)
+    // 조마다 부르므로 소리는 겹치지 않게 첫 고리와 함께 한 번만 낸다.
+    private void OnSkillsCommanded(CapoSquad squad)
     {
-        CardKind kind = _heist.Card.Loadout.Has(CardKind.MoneyWhirl) ? CardKind.MoneyWhirl : CardKind.Broom;
-        _coins.RequestSweep(kind == CardKind.Broom);
-        _income.Add(CardGuide.FindName(kind), received);
-    }
-
-    // 바람 한 줄이 돈과 함께 말려 올라간다.
-    private void OnCoinsWhirled(Vector2 landing)
-    {
-        float ratio = _coins.ViewRatio;
-        Vector2 top = landing + (Vector2.up * (WhirlHeight * ratio));
-        Play(_wind, landing, top, CoinView.WhirlSeconds, WhirlWidth * ratio, true);
+        _commandPulseSeconds = 0f;
+        _hasNewCommand = true;
     }
 
     private void OnSkillsSynergyActivated(SynergyKind kind)
@@ -129,12 +118,6 @@ public class SkillEffectView : MonoBehaviour
 
     private void OnSkillsFired(CardKind kind, Loot loot)
     {
-        if (kind == CardKind.Broom)
-        {
-            ShowBroom();
-            return;
-        }
-
         // 돌격은 바람 줄이 따라다니며 보인다.
         LootBiteView view = loot == null ? null : _findLoot(loot);
 
@@ -174,30 +157,12 @@ public class SkillEffectView : MonoBehaviour
         Play(_piece, view.Center, _hole.position, flight, 0.45f, false, ArcHeight);
     }
 
-    // 빗자루는 그림자를 함께 밀어 바닥에 닿아 보이게 한다.
-    private void ShowBroom()
-    {
-        Vector2 center = (Vector2)_hole.position + new Vector2(SweepHalfWidth, -1f);
-        Vector2 half = new(SweepHalfWidth, 0f);
-        Play(_shadow, center + half, center - half, CoinView.StrokeSeconds, 1.6f);
-        FollowStroke();
-        Play(_broom, center + half + Vector2.up, center - half + Vector2.up, CoinView.StrokeSeconds, 1.8f);
-        FollowStroke();
-    }
-
     // 방금 넣은 움직임을 늦게 시작한다. 그동안은 보이지 않는다.
     private void Delay(float seconds)
     {
         Motion motion = _motions[^1];
         motion.Age = -seconds;
         motion.Renderer.enabled = false;
-        _motions[^1] = motion;
-    }
-
-    private void FollowStroke()
-    {
-        Motion motion = _motions[^1];
-        motion.IsStroke = true;
         _motions[^1] = motion;
     }
 
@@ -231,9 +196,8 @@ public class SkillEffectView : MonoBehaviour
             motion.Age += deltaSeconds;
             motion.Renderer.enabled = motion.Age >= 0f;
             float progress = Mathf.Clamp01(motion.Age / motion.Seconds);
-            float moved = motion.IsStroke ? CoinView.CalculateStroke(progress) : progress;
             Vector2 lift = new(0f, motion.Arc * 4f * progress * (1f - progress));
-            motion.Renderer.transform.position = Vector2.Lerp(motion.From, motion.To, moved) + lift;
+            motion.Renderer.transform.position = Vector2.Lerp(motion.From, motion.To, progress) + lift;
             motion.Renderer.color = new Color(1f, 1f, 1f, motion.IsFading ? 1f - (progress * progress) : 1f);
             _motions[i] = motion;
 
@@ -338,6 +302,38 @@ public class SkillEffectView : MonoBehaviour
         for (int i = used; i < _winds.Count; i++)
         {
             _winds[i].enabled = false;
+        }
+    }
+
+    // 호령하는 간부의 발밑에서 고리가 퍼지고, 듣는 조원의 발밑에서 먼지가 인다.
+    private void FollowCommand(float deltaSeconds, IReadOnlyList<HeistAntView> ants)
+    {
+        _commandPulseSeconds -= deltaSeconds;
+
+        if (_commandPulseSeconds > 0f)
+        {
+            return;
+        }
+
+        foreach (HeistAntView ant in ants)
+        {
+            if (ant.Ant.Squad is not { IsCommanded: true })
+            {
+                continue;
+            }
+
+            float ratio = _coins.ViewRatio;
+            bool isCapo = ant.Ant.IsCapo;
+            Play(isCapo ? _shockRing : _dust, ant.Foot, ant.Foot, CommandPulseSeconds,
+                (isCapo ? CommandRingWidth : CommandDustWidth) * ratio, true);
+        }
+
+        _commandPulseSeconds = CommandPulseSeconds;
+
+        if (_hasNewCommand)
+        {
+            _hasNewCommand = false;
+            SoundPlayer.Instance.Play(SoundCue.CardCommand);
         }
     }
 

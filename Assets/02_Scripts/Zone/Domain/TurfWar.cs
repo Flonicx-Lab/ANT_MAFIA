@@ -6,8 +6,7 @@ public class TurfWar
     public const double FightSeconds = 8d;
     public const double RecoverySeconds = 30d;
     private const int SureLossPercent = 70; // 주인 힘의 이만큼까지는 반드시 진다
-    private const int EvenPercent = 100; // 주인과 힘이 같으면 반반이고, 넘으면 반드시 이긴다
-    private const double EvenChance = 0.5d;
+    private const int SureWinPercent = 100; // 주인과 힘이 같으면 반드시 이긴다
 
     private readonly Turf _turf;
     private readonly AntCrew _crew;
@@ -35,7 +34,7 @@ public class TurfWar
                 strength += AntCrew.CanFight(ant) ? _stats.CalculateFightStrength(ant) : 0;
             }
 
-            return strength;
+            return (int)(strength * _stats.Cards.FightStrengthRatio);
         }
     }
 
@@ -43,16 +42,28 @@ public class TurfWar
     {
         get
         {
-            int scaledStrength = CrewStrength * EvenPercent;
-
-            if (scaledStrength > OwnerStrength * EvenPercent)
+            return WinChance switch
             {
-                return FightOdds.Winning;
-            }
-
-            return scaledStrength <= OwnerStrength * SureLossPercent ? FightOdds.Losing : FightOdds.Close;
+                >= 1d => FightOdds.Winning,
+                <= 0d => FightOdds.Losing,
+                _ => FightOdds.Close
+            };
         }
     }
+
+    // 반드시 지는 힘에서 0, 반드시 이기는 힘에서 1이고 그 사이는 힘에 비례해 고르게 오른다.
+    public double WinChance
+    {
+        get
+        {
+            double percent = OwnerStrength == 0 ? SureWinPercent : (double)CrewStrength * SureWinPercent / OwnerStrength;
+
+            return Math.Clamp((percent - SureLossPercent) / (SureWinPercent - SureLossPercent), 0d, 1d);
+        }
+    }
+
+    // 응급 처치를 싸운 뒤에 얻어도 남은 멍이 줄어든다.
+    private double RecoveryLimitSeconds => RecoverySeconds * _stats.Cards.RecoveryTimeRatio;
 
     public TurfWar(Turf turf, AntCrew crew, CrewStats stats, Random random)
     {
@@ -85,7 +96,7 @@ public class TurfWar
     // 승패는 화면에 보인 힘으로 여기서 정한다. 싸우는 동안 개미를 사도 바뀌지 않는다. 물고 있던 짐의 값을 돌려준다.
     internal decimal Start()
     {
-        _isWinning = RollWin();
+        _isWinning = _random.NextDouble() < WinChance;
         FightRemainingSeconds = FightSeconds;
 
         return _crew.SendToFight();
@@ -95,7 +106,8 @@ public class TurfWar
     {
         if (IsRecovering)
         {
-            RecoveryRemainingSeconds = Math.Max(0d, RecoveryRemainingSeconds - seconds);
+            double remaining = Math.Min(RecoveryLimitSeconds, RecoveryRemainingSeconds);
+            RecoveryRemainingSeconds = Math.Max(0d, remaining - seconds);
 
             if (!IsRecovering)
             {
@@ -116,22 +128,6 @@ public class TurfWar
         }
     }
 
-    // 두 경계 사이에서는 힘에 비례해 고르게 오른다.
-    private bool RollWin()
-    {
-        FightOdds odds = Odds;
-
-        if (odds != FightOdds.Close)
-        {
-            return odds == FightOdds.Winning;
-        }
-
-        double percent = (double)CrewStrength * EvenPercent / OwnerStrength;
-        double chance = EvenChance * (percent - SureLossPercent) / (EvenPercent - SureLossPercent);
-
-        return _random.NextDouble() < chance;
-    }
-
     private void Finish()
     {
         if (_isWinning)
@@ -140,7 +136,7 @@ public class TurfWar
         }
         else
         {
-            RecoveryRemainingSeconds = RecoverySeconds;
+            RecoveryRemainingSeconds = RecoveryLimitSeconds;
         }
 
         _crew.ReturnFromFight(_turf.Current, !_isWinning);

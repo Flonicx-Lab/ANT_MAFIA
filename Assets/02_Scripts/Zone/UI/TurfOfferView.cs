@@ -6,6 +6,7 @@ using UnityEngine.UI;
 // 다음 구역을 차지할 두 길을 같은 크기의 두 단추로 나란히 보인다. 왼쪽은 상납금, 오른쪽은 총공격이다.
 public class TurfOfferView : MonoBehaviour
 {
+    private const double PercentScale = 100d;
     private const float TailInset = 150f; // 주인의 그림자가 탁자 밖으로 나가지 않게 남기는 폭이다
     // 고를 수 없는 길은 판까지 어두워져 고를 수 있는 길만 눈에 띈다.
     private static readonly Color s_dimmed = new(0.34f, 0.3f, 0.32f);
@@ -104,14 +105,9 @@ public class TurfOfferView : MonoBehaviour
 
     private static string DescribeFight(TurfWar war)
     {
-        string odds = war.Odds switch
-        {
-            FightOdds.Winning => "승리 예상",
-            FightOdds.Close => "접전",
-            _ => "패배 예상"
-        };
+        int percent = Mathf.FloorToInt((float)(war.WinChance * PercentScale));
 
-        return $"{war.CrewStrength} 대 {war.OwnerStrength}\n{odds}";
+        return $"{war.CrewStrength} 대 {war.OwnerStrength}\n승률 {percent}%";
     }
 
     private static void ShowButton(Button button, Image[] arts, bool isUsable, Color usableColor)

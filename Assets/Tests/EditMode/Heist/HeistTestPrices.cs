@@ -19,8 +19,8 @@ public static class HeistTestPrices
         {
             Stages = new[]
             {
-                Stage(0m, 0, 10, 1), Stage(25m, 5, 20, 1.6), Stage(320m, 15, 32, 2),
-                Stage(3000m, 30, 48, 7.8), Stage(45000m, 60, 64, 3)
+                Stage(0m, 0, 10, 1), Stage(25m, 5, 20, 1.6), Stage(320m, 16, 32, 2),
+                Stage(3000m, 30, 48, 7.8), Stage(45000m, 65, 64, 3)
             },
             Loots = new[]
             {
@@ -109,9 +109,9 @@ public static class HeistTestPrices
             CardFirstPieces = 44, CardPieceGrowth = 2.05, CardSlotCount = 6,
             ChargePeriodSeconds = 12, ChargeSeconds = 3, ChargeSpeedRatio = 2,
             RaidPeriodSeconds = 10, RaidPieceRatio = 0.02, ShotPeriodSeconds = 8, ShotPieceRatio = 0.01,
-            TunnelPeriodSeconds = 15, TunnelSeconds = 5, TunnelPerSecond = 1.2, SweepPeriodSeconds = 10,
+            TunnelPeriodSeconds = 15, TunnelSeconds = 5, TunnelPerSecond = 1.2,
             DominoPieceRatio = 0.1, FlightSeconds = 0.8, OvertimeSpeedRatio = 1.1, JawsBiteTimeRatio = 0.9,
-            CardGoldChance = 0.1, CardGoldMultiplier = 3, ShovelPerSecond = 1, BundleMoneyRatio = 1.15m,
+            CardGoldChance = 0.1, CardGoldMultiplier = 3, ShovelPerSecond = 1,
             MightLiftRatio = 1.2, SynergyAntCount = 5, RushExtendSeconds = 0.1, RushLimitSeconds = 6,
             EndlessRushSpeedRatio = 2.5, QuakePieceRatio = 0.06, CrackSeconds = 5, CrackBiteRatio = 2,
             AllOutSeconds = 8, AllOutBiteRatio = 2, PremiumSeconds = 10, PremiumPriceRatio = 2,

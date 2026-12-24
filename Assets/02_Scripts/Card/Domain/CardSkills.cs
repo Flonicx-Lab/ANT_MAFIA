@@ -10,6 +10,7 @@ public class CardSkills
     private readonly AntCrew _crew;
     private readonly LootTable _table;
     private readonly CardShock _shock;
+    private readonly SquadCommand _command;
     private readonly CardFlights _flights = new();
     private readonly Dictionary<CardKind, double> _elapsedByCard = new();
     private double _chargeLeftSeconds;
@@ -19,11 +20,11 @@ public class CardSkills
     // 조각이 구멍에 닿아 바닥 돈이 될 값과 조각 수를 알린다.
     public event Action<decimal, int> Arrived;
 
-    // 바닥 돈을 한 번에 쓸 때다.
-    public event Action Swept;
-
     // 눈에 보일 일이 생긴 카드와 그 장물이다. 새총과 낙하는 장물에서 조각이 날아간다.
     public event Action<CardKind, Loot> Fired;
+
+    // 간부가 제 조를 호령했다.
+    public event Action<CapoSquad> Commanded;
 
     public event Action<SynergyKind> SynergyActivated;
 
@@ -45,6 +46,7 @@ public class CardSkills
         _crew = crew;
         _table = table;
         _shock = new CardShock(_cards, table, lifts);
+        _command = new SquadCommand(_cards.Tuning, crew);
         Tunnels = new CardTunnels(_cards.Tuning.TunnelPerSecond);
         crew.TrySendBelow = TrySendBelow;
         crew.Delivered += OnCrewDelivered;
@@ -61,7 +63,7 @@ public class CardSkills
         AdvanceRaid(seconds);
         AdvanceShot(seconds);
         AdvanceTunnels(seconds);
-        AdvanceSweep(seconds);
+        AdvanceCommand(seconds);
     }
 
     // 판이 끝날 때 날아가던 조각을 모두 내려놓는다.
@@ -288,18 +290,18 @@ public class CardSkills
         }
     }
 
-    private void AdvanceSweep(double seconds)
+    private void AdvanceCommand(double seconds)
     {
-        bool isDue = IsDue(CardKind.Broom, Tuning.SweepPeriodSeconds, seconds);
+        _command.Advance(seconds);
 
-        if (isDue && !_cards.Has(CardKind.MoneyWhirl))
+        if (!IsDue(CardKind.Command, Tuning.CommandPeriodSeconds, seconds))
         {
-            Fired?.Invoke(CardKind.Broom, null);
+            return;
         }
 
-        if (_cards.Has(CardKind.MoneyWhirl) || isDue)
+        foreach (CapoSquad squad in _command.Call(_cards.Has(CardKind.Discipline)))
         {
-            Swept?.Invoke();
+            Commanded?.Invoke(squad);
         }
     }
 

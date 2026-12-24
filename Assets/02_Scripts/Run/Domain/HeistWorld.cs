@@ -54,6 +54,7 @@ public class HeistWorld
         Table.Emptied += Placing.CountTheft;
         Crew.LockBroken += OnCrewLockBroken;
         Cards = new HeistCards(prices, Stats, Crew, Table, Lifts, Purse, random);
+        Cards.Deck.CanOffer = CanOffer;
         Henchmen = new HenchmanCrew(prices, Stats, Table, Lifts, Cards);
         Table.Place(LootKind.Sugar);
 
@@ -80,6 +81,17 @@ public class HeistWorld
     }
 
     internal void RestoreEnding(bool isFinished) => IsFinished = isFinished;
+
+    // 호령할 간부가 없는 지휘와, 맞설 주인이 없는 카드는 골라도 할 일이 없다.
+    private bool CanOffer(CardKind kind)
+    {
+        return kind switch
+        {
+            CardKind.Command => Capos.Count > 0,
+            CardKind.Loyalty or CardKind.FirstAid or CardKind.BackDeal => Turf.Next != null,
+            _ => true
+        };
+    }
 
     private bool IsOutOfReach(Loot loot)
     {

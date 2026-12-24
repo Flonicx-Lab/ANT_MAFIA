@@ -42,12 +42,15 @@ public class CardDeck
 
             foreach (CardKind kind in _cards.Cards)
             {
-                count += (int)kind < CardsPerGroup * 2 ? 1 : 0;
+                count += UsesSlot(kind) ? 1 : 0;
             }
 
             return count;
         }
     }
+
+    // 지금 골라도 할 일이 있는 카드인지다. 없는 카드는 내놓지 않는다.
+    public Func<CardKind, bool> CanOffer { private get; set; } = _ => true;
 
     public CardDeck(CardLoadout cards, CardActives actives, Random random)
     {
@@ -55,6 +58,12 @@ public class CardDeck
         _actives = actives;
         _random = random;
     }
+
+    public static bool IsActive(CardKind kind) => kind is >= CardKind.AllOut and <= CardKind.Whistle;
+
+    public static bool IsEvolution(CardKind kind) => kind is >= CardKind.EndlessMarch and <= CardKind.ChainHeist;
+
+    public static bool UsesSlot(CardKind kind) => !IsActive(kind) && !IsEvolution(kind);
 
     internal void CountPieces(int pieces) => BarPieces += pieces;
 
@@ -88,7 +97,7 @@ public class CardDeck
         PickCount++;
         Revision++;
 
-        if (kind >= CardKind.AllOut)
+        if (IsActive(kind))
         {
             _actives.Trigger(kind);
         }
@@ -189,9 +198,9 @@ public class CardDeck
             pool.Remove(picked);
             _offer.Add(picked);
 
-            if (hasAutoCard && picked >= CardKind.AllOut)
+            if (hasAutoCard && IsActive(picked))
             {
-                pool.RemoveAll(kind => kind >= CardKind.AllOut);
+                pool.RemoveAll(IsActive);
             }
         }
     }
@@ -223,9 +232,9 @@ public class CardDeck
             return cards;
         }
 
-        for (CardKind kind = CardKind.Charge; kind <= CardKind.Might; kind++)
+        for (CardKind kind = CardKind.Charge; kind <= CardKind.BackDeal; kind++)
         {
-            if (!_cards.Has(kind))
+            if (UsesSlot(kind) && !_cards.Has(kind) && CanOffer(kind))
             {
                 cards.Add(kind);
             }

@@ -37,8 +37,8 @@ public class MoneyManager
 
     public bool CanPay(Money cost) => _world.CanPay(cost);
 
-    // 바닥에 있는 만큼만 줍고 바닥에서 줄어든 값을 돌려준다. 외상이 있으면 그것부터 줄어든다.
-    public decimal Collect(decimal amount) => _world.Purse.PickUp(amount, _world.Cards.Loadout.PickupMoneyRatio);
+    // 바닥에 있는 만큼만 줍고 주운 값을 돌려준다. 외상이 있으면 그것부터 줄어든다.
+    public decimal Collect(decimal amount) => _world.Purse.PickUp(amount);
 
     // 수금개미가 동전에 닿았을 때 부른다. 쌓인 몫과 바닥 돈을 넘지 않는다.
     public decimal CollectByCollector(decimal amount)

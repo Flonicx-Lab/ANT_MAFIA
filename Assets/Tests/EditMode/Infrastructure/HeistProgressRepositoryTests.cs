@@ -192,18 +192,19 @@ public class HeistProgressRepositoryTests
         Assert.That(DescribeSquads(Reopen(heist)), Is.EqualTo(DescribeSquads(heist)));
     }
 
-    // 큰 손바닥을 가진 채 저장한 판은 뭉칫돈을 가진 판으로 열린다.
+    // 빗자루, 큰 손바닥, 돈 회오리를 가진 채 저장한 판은 그 자리를 이은 카드를 가진 판으로 열린다.
     [Test]
-    public void SavedBigPalmOpensAsBundle()
+    public void ReplacedCardsOpenAsTheirSuccessors()
     {
+        CardKind[] successors = { CardKind.Command, CardKind.Loyalty, CardKind.Discipline };
         HeistSnapshot snapshot = new HeistManager(_prices, new Random(1)).CreateSnapshot();
-        snapshot.Cards.Cards = new[] { CardKind.Broom, CardKind.Bundle };
+        snapshot.Cards.Cards = successors;
         string saved = HeistProgressRepository.CreateProgressJson(snapshot, ConfigVersion);
 
-        Assert.That(saved, Does.Contain("BigPalm"));
+        Assert.That(saved, Does.Contain("Broom").And.Contain("BigPalm").And.Contain("MoneyWhirl"));
 
         (HeistSnapshot reopened, _) = HeistProgressRepository.Parse(WrapRow(saved));
-        Assert.That(reopened.Cards.Cards, Is.EqualTo(new[] { CardKind.Broom, CardKind.Bundle }));
+        Assert.That(reopened.Cards.Cards, Is.EqualTo(successors));
     }
 
     [Test]

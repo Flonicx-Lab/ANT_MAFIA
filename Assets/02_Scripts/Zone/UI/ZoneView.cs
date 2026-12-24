@@ -63,7 +63,7 @@ public class ZoneView : MonoBehaviour
     public float SpeechSeconds { private get; set; }
 
     // 말하는 주인이 부르는 상납금이다.
-    public string TollText => new Money(_prices.Stages[OwnerIndex + 1].ExpandCost).ToCostText();
+    public string TollText => _heist.Zone.Toll.ToCostText();
 
     private int HoleMaxCount => _prices.Purchases[HeistPurchase.HoleWidth].MaxCount;
 
@@ -153,7 +153,7 @@ public class ZoneView : MonoBehaviour
         ChooseSpeaker(heist.Zone.StageIndex);
 
         _fight.Clear();
-        _meet.Begin(heist, prices);
+        _meet.Begin(heist);
         _tribute.Begin(heist);
         _lamps.Begin(heist.Zone.StageIndex);
         _grade.Begin(heist.Zone.StageIndex);

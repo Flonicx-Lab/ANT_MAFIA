@@ -46,7 +46,7 @@ public enum SoundCue
     CardShot,
     CardDomino,
     CardTunnel,
-    CardBroom,
+    CardCommand,
     FightLost,
     Golden,
     HoneyPour,
@@ -65,5 +65,6 @@ public enum SoundCue
     MoonMantis,
     MoonRoach,
     MoonStag,
-    CrewBow
+    CrewBow,
+    KnifeStuck
 }

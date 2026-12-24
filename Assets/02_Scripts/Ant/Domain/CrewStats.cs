@@ -68,7 +68,10 @@ public class CrewStats
     // 깨무는 시간이 평소의 몇 배로 흐르는지다.
     public double CalculateBitePace(ColonyAnt ant)
     {
-        return Cards.BitePace * ant.WorkPace * CalculateTeethPace(ant.Target.BiterCount) * CalculateSquadPace(ant);
+        double commandPace = ant.Squad is { IsCommanded: true } ? _tuning.CommandBiteRatio : 1d;
+
+        return Cards.BitePace * commandPace * ant.WorkPace * CalculateTeethPace(ant.Target.BiterCount)
+            * CalculateSquadPace(ant);
     }
 
     // 조원은 간부의 지휘를 받아 뜯고 걷는 일이 모두 빠르다.

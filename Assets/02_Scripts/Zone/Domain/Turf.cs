@@ -18,14 +18,17 @@ public class Turf
 
     internal void Restore(int stageIndex) => StageIndex = stageIndex;
 
-    internal HeistFailure Buy(HeistPurse purse)
+    // 다음 구역을 사는 상납금이다. 다 차지했으면 0이다.
+    public Money CalculateToll(decimal ratio) => new((Next?.ExpandCost ?? 0m) * ratio);
+
+    internal HeistFailure Buy(HeistPurse purse, decimal tollRatio)
     {
         if (Next == null)
         {
             return HeistFailure.MaxReached;
         }
 
-        if (!purse.TryPay(new Money(Next.ExpandCost)))
+        if (!purse.TryPay(CalculateToll(tollRatio)))
         {
             return HeistFailure.NotEnoughMoney;
         }

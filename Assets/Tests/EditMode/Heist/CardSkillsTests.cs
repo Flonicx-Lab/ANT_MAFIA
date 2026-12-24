@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 
 // 카드의 1단계 효과와 시너지를 저장한 판을 되살려 확인한다.
@@ -93,29 +94,48 @@ public class CardSkillsTests
         Assert.That(heist.Card.Skills.Tunnels.OpenLoots, Is.Empty);
     }
 
+    // 간부가 번갈아 호령하고, 호령을 받는 조만 네 초 동안 빨리 깨문다.
     [Test]
-    public void BroomSweepsGroundMoney()
+    public void CommandHurriesOneSquadAtATime()
     {
-        HeistManager heist = Open(LootKind.Donut, 0);
-        heist.Card.Loadout.Add(CardKind.Raid);
-        heist.Card.Loadout.Add(CardKind.Broom);
+        HeistManager heist = OpenWithSquads(2);
+        heist.Card.Loadout.Add(CardKind.Command);
 
-        Run(heist, 20d + Step);
+        Run(heist, 10d + Step);
+        Assert.That(ListCommanded(heist), Is.EqualTo(new[] { 1 }));
+        ColonyAnt commanded = heist.Ant.Ants.First(ant => ant.IsCapo && ant.Squad.Number == 1);
+        ColonyAnt idle = heist.Ant.Ants.First(ant => ant.IsCapo && ant.Squad.Number == 2);
+        commanded.Bite(heist.Loot.Loots[0], 1d);
+        idle.Bite(heist.Loot.Loots[0], 1d);
+        CrewStats stats = CreateStats(heist.Card.Loadout);
+        Assert.That(stats.CalculateBitePace(commanded), Is.EqualTo(stats.CalculateBitePace(idle) * 1.5d));
 
-        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(6m));
+        Run(heist, 4d);
+        Assert.That(ListCommanded(heist), Is.Empty);
+        Run(heist, 6d);
+        Assert.That(ListCommanded(heist), Is.EqualTo(new[] { 2 }));
+        Run(heist, 10d);
+        Assert.That(ListCommanded(heist), Is.EqualTo(new[] { 1 }));
     }
 
     [Test]
-    public void MoneyWhirlCollectsAsSoonAsMoneyDrops()
+    public void DisciplineCommandsEverySquad()
     {
-        HeistManager heist = Open(LootKind.Donut, 0);
-        heist.Card.Loadout.Add(CardKind.Raid);
-        heist.Card.Loadout.Add(CardKind.MoneyWhirl);
+        HeistManager heist = OpenWithSquads(3);
+        heist.Card.Loadout.Add(CardKind.Discipline);
 
-        Run(heist, 11d);
+        Run(heist, 10d + Step);
 
-        Assert.That(heist.Money.Balance.Amount, Is.EqualTo(6m));
-        Assert.That(heist.Money.GroundMoney.Amount, Is.EqualTo(0m));
+        Assert.That(ListCommanded(heist), Is.EquivalentTo(new[] { 1, 2, 3 }));
+    }
+
+    [Test]
+    public void CommandWithoutCapoDoesNothing()
+    {
+        HeistManager heist = Open(LootKind.Donut, 3);
+        heist.Card.Loadout.Add(CardKind.Command);
+
+        Assert.DoesNotThrow(() => Run(heist, 25d));
     }
 
     [Test]
@@ -152,22 +172,6 @@ public class CardSkillsTests
         cards.Add(CardKind.GoldPiece);
 
         Assert.That(CreateStats(cards).CalculatePieceAmount(10, new Loot(new HeistLootSnapshot { Kind = LootKind.Donut, RemainingPieces = 60 }, 0), _prices.Loots[1]), Is.EqualTo(60m));
-    }
-
-    // 바닥에서 줄어드는 돈은 그대로고 들어오는 돈만 는다. 외상도 늘어난 돈으로 갚는다.
-    [Test]
-    public void BundleRaisesMoneyWhoeverPicksUp()
-    {
-        HeistPurse purse = new();
-        purse.Borrow(new Money(15m));
-        purse.DropToGround(new Money(200m));
-        CardLoadout cards = new(_prices.Tuning);
-        cards.Add(CardKind.Bundle);
-
-        Assert.That(purse.PickUp(100m, cards.PickupMoneyRatio), Is.EqualTo(100m));
-        Assert.That(purse.GroundMoney.Amount, Is.EqualTo(100m));
-        Assert.That(purse.Debt.Amount, Is.Zero);
-        Assert.That(purse.Balance.Amount, Is.EqualTo(100m));
     }
 
     [Test]
@@ -253,6 +257,23 @@ public class CardSkillsTests
 
         Assert.That(heist.Card.Loadout.Has(SynergyKind.Earthquake), Is.True);
         Assert.That(heist.Loot.Loots, Is.Empty);
+    }
+
+    private static IEnumerable<int> ListCommanded(HeistManager heist)
+    {
+        return heist.Ant.Ants.Where(ant => ant.IsCapo && ant.Squad.IsCommanded).Select(ant => ant.Squad.Number);
+    }
+
+    // 간부 한 마리와 조원 넷으로 짠 조다.
+    private HeistManager OpenWithSquads(int squadCount)
+    {
+        HeistSnapshot snapshot = Open(LootKind.Donut, squadCount * 5).CreateSnapshot();
+        snapshot.Ants = snapshot.Ants.Select((ant, index) => new HeistAntSnapshot
+        {
+            Kind = ant.Kind, CarryCounts = ant.CarryCounts, IsCapo = index % 5 == 0, SquadNumber = (index / 5) + 1
+        }).ToArray();
+
+        return HeistManager.Restore(_prices, new Random(1), snapshot);
     }
 
     private CrewStats CreateStats(CardLoadout cards)

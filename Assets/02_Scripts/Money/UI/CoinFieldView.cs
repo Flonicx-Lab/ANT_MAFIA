@@ -36,16 +36,9 @@ public class CoinFieldView : MonoBehaviour
     private bool _isHintPending;
     private CoinGround _land;
     private CoinPlaces _places;
-    private bool _isSweepRequested;
-    private bool _isBroom;
-    // 엔진이 이미 쓸어 갔지만 아직 동전이 되지 않은 돈이다. 뒤늦게 온 동전에서 뺀다. 회오리의 돈은 보이기만 한다.
-    private decimal _sweptAmount;
 
     // 달의 돈이 상자에 닿았다. 화면 가득 터지는 돈이라 바닥에 놓지 않고 모두 주운 것으로 한다.
     public event System.Action MoonPaid;
-
-    // 회오리가 한 자리의 돈을 말아 올린다.
-    public event System.Action<Vector2> Whirled;
 
     // 처음 화면보다 몇 배 넓게 보고 있는지다. 화면에서의 크기와 거리를 지킬 때 곱한다.
     // 장물로 살짝 다가가는 화면은 넣지 않아, 누운 동전이 움직이지 않는다.
@@ -68,14 +61,10 @@ public class CoinFieldView : MonoBehaviour
 
     public void Launch(decimal amount, Vector2 from, bool isLucky)
     {
-        bool isWhirled = TakeWhirled(amount);
-        amount = isWhirled ? amount : DropSwept(amount);
-
         if (amount > 0m)
         {
             CoinView coin = Rent();
             coin.IsLucky = isLucky;
-            coin.IsWhirled = isWhirled;
             coin.Launch(amount, from, isLucky ? _places.PickEmptiest(0f) : _places.PickLanding());
         }
     }
@@ -83,20 +72,11 @@ public class CoinFieldView : MonoBehaviour
     // 가방에서 쏟아진 돈 한 몫이다. 구멍을 거치지 않고 from에서 솟아 landing에 눕는다.
     public void Spill(decimal amount, Vector2 from, Vector2 landing, bool isBundle)
     {
-        amount = DropSwept(amount);
-
         if (amount > 0m)
         {
             CoinView coin = isBundle ? CreateBundle(SpilledBundleSize) : Rent();
             coin.Spill(amount, from, _land.Keep(landing), LootLockView.OpenDelaySeconds);
         }
-    }
-
-    // 다음 Follow에서 보이는 동전을 모두 구멍으로 쓸어 보낸다. 돈은 엔진이 이미 옮겼다.
-    public void RequestSweep(bool isBroom)
-    {
-        _isSweepRequested = true;
-        _isBroom = isBroom;
     }
 
     // 통째로 든 장물의 값이다. 일부는 동전으로 튀고, 나머지는 다른 동전과 합치지 않는 돈다발 하나다.
@@ -110,9 +90,6 @@ public class CoinFieldView : MonoBehaviour
             return;
         }
 
-        bool isWhirled = TakeWhirled(amount);
-        amount = isWhirled ? amount : DropSwept(amount);
-
         if (amount <= 0m)
         {
             return;
@@ -121,13 +98,11 @@ public class CoinFieldView : MonoBehaviour
         int count = Mathf.RoundToInt(SplashCount * sizeRatio);
         decimal piece = decimal.Floor(amount * SplashShare / count * 100m) / 100m;
         CoinView bundle = CreateBundle(sizeRatio);
-        bundle.IsWhirled = isWhirled;
         bundle.Launch(amount - (piece * count), from, _places.PickEmptiest(BundleMargin * sizeRatio));
 
         for (int i = 0; i < count && piece > 0m; i++)
         {
             CoinView coin = Rent();
-            coin.IsWhirled = isWhirled;
             coin.Launch(piece, from, _places.PickLanding());
         }
     }
@@ -139,8 +114,7 @@ public class CoinFieldView : MonoBehaviour
         _hint.ViewRatio = ViewRatio;
         KeepScreenPlaces();
         AdvanceCoins(deltaSeconds);
-        SweepAll(arrivingAmount);
-        MatchGroundMoney(arrivingAmount - _sweptAmount);
+        MatchGroundMoney(arrivingAmount);
         SweepPointer();
     }
 
@@ -199,7 +173,7 @@ public class CoinFieldView : MonoBehaviour
             }
         }
 
-        return total * _heist.Card.Loadout.PickupMoneyRatio;
+        return total;
     }
 
     // 화면이 멀어져도 누운 동전이 구멍 위로 몰리지 않게 벌리고, 창이 좁아지면 화면 안으로 당긴다.
@@ -226,7 +200,7 @@ public class CoinFieldView : MonoBehaviour
             CoinState previous = coin.State;
             coin.Advance(deltaSeconds);
 
-            if (previous == CoinState.Flying && coin.State == CoinState.Bouncing && !coin.IsWhirled)
+            if (previous == CoinState.Flying && coin.State == CoinState.Bouncing)
             {
                 JoinLyingCoin(coin);
             }
@@ -269,17 +243,8 @@ public class CoinFieldView : MonoBehaviour
         }
     }
 
-    // 회오리의 돈은 한 번 튀어 보인 뒤 말려 올라간다. 돈은 엔진이 이미 옮겼다.
     private void Settle(CoinView coin)
     {
-        if (coin.IsWhirled)
-        {
-            coin.LeaveByWhirl(_hole.position);
-            Whirled?.Invoke(coin.Landing);
-            SoundPlayer.Instance.Play(SoundCue.PickUp);
-            return;
-        }
-
         _lying.Add(coin);
 
         if (_isHintPending)
@@ -296,7 +261,7 @@ public class CoinFieldView : MonoBehaviour
 
         foreach (CoinView coin in _coins)
         {
-            gap -= coin.State == CoinState.Leaving || coin.IsWhirled ? 0m : coin.Amount;
+            gap -= coin.State == CoinState.Leaving ? 0m : coin.Amount;
         }
 
         if (gap >= SmallestAmount)
@@ -305,68 +270,6 @@ public class CoinFieldView : MonoBehaviour
             coin.Lay(gap, _places.PickLanding());
             _lying.Add(coin);
         }
-    }
-
-    // 엔진이 회오리로 이미 다 거둔 돈이면 참이고, 거둔 몫에서 뺀다.
-    private bool TakeWhirled(decimal amount)
-    {
-        bool isWhirled = _heist.Card.Loadout.Has(CardKind.MoneyWhirl) && !_heist.IsFinished && _sweptAmount >= amount;
-        _sweptAmount -= isWhirled ? amount : 0m;
-
-        return isWhirled;
-    }
-
-    private decimal DropSwept(decimal amount)
-    {
-        decimal swept = System.Math.Min(_sweptAmount, amount);
-        _sweptAmount -= swept;
-
-        return amount - swept;
-    }
-
-    private void SweepAll(decimal arrivingAmount)
-    {
-        _sweptAmount = System.Math.Min(_sweptAmount, arrivingAmount);
-
-        // 끝난 판의 돈은 플레이어가 직접 줍는다.
-        if (!_isSweepRequested || _heist.IsFinished)
-        {
-            return;
-        }
-
-        _isSweepRequested = false;
-        // 지금 바닥 돈은 엔진이 쓸고 난 뒤에 들어온 돈이라 쓸린 몫이 아니다.
-        _sweptAmount = System.Math.Max(0m, arrivingAmount - _heist.Money.GroundMoney.Amount);
-        _lying.Clear();
-        _hint.Hide();
-        int sweptCount = 0;
-
-        foreach (CoinView coin in _coins)
-        {
-            if (coin.State is CoinState.Leaving or CoinState.Idle || coin.IsWhirled)
-            {
-                continue;
-            }
-
-            SendToHole(coin);
-            sweptCount++;
-        }
-
-        if (_isBroom && sweptCount > 0)
-        {
-            SoundPlayer.Instance.Play(SoundCue.CardBroom);
-        }
-    }
-
-    private void SendToHole(CoinView coin)
-    {
-        if (_isBroom)
-        {
-            coin.LeaveByStroke(_hole.position);
-            return;
-        }
-
-        coin.LeaveByWhirl(_hole.position);
     }
 
     // 창을 떠났다 돌아온 첫 프레임에는 지난 자리와 잇지 않는다.
@@ -399,7 +302,7 @@ public class CoinFieldView : MonoBehaviour
             }
 
             _lying.RemoveAt(i);
-            decimal received = _heist.Money.Collect(coin.Amount) * _heist.Card.Loadout.PickupMoneyRatio;
+            decimal received = _heist.Money.Collect(coin.Amount);
             _amounts.Show(coin.Landing, received, coin.LabelSize);
             coin.Leave(Vector2.MoveTowards(coin.Landing, to, PullDistance * ViewRatio));
             _hint.Hide();
@@ -434,7 +337,6 @@ public class CoinFieldView : MonoBehaviour
         coin.ViewRatio = ViewRatio;
         coin.RichestLook = s_richestLooks[_heist.Zone.StageIndex];
         coin.IsLucky = false;
-        coin.IsWhirled = false;
         _coins.Add(coin);
 
         return coin;

@@ -42,12 +42,12 @@ public class HeistPurse
         DroppedAmount += amount.Amount;
     }
 
-    // 바닥에 있는 만큼만 줍고 바닥에서 줄어든 값을 돌려준다. 들어오는 돈은 거기에 moneyRatio를 곱한 값이다.
-    internal decimal PickUp(decimal amount, decimal moneyRatio)
+    // 바닥에 있는 만큼만 줍고 주운 값을 돌려준다.
+    internal decimal PickUp(decimal amount)
     {
         Money collected = new(Math.Min(amount, GroundMoney.Amount));
         GroundMoney = GroundMoney.Subtract(collected);
-        Receive(new Money(collected.Amount * moneyRatio));
+        Receive(collected);
 
         return collected.Amount;
     }
