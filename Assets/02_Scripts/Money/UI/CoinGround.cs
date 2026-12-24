@@ -4,7 +4,7 @@ using UnityEngine;
 public class CoinGround
 {
     private const float PlayRight = 0.68f; // 상점 기둥이 시작하는 곳이다
-    private const float EdgeMargin = 0.1f; // 살짝 걸치되 절반 넘게 보이는 거리다
+    private const float EdgeMargin = 0.35f; // 가장 넓은 돈의 절반보다 넓어 끝에서 잘리지 않는다
     // 주울 돈이 없는 수금개미가 서는 자리다. 구멍에서 잰 처음 화면의 거리다.
     private static readonly Vector2[] s_restOffsets =
     {

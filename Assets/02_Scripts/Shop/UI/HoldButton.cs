@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// 끌지 않고 눌렀다 뗀 것과 가만히 누르고 있는 동안을 알려 준다.
+// 끌지 않고 눌렀다 뗀 것과 가만히 누르고 있는 동안을 알리고, 꺼진 단추를 누르면 거절한다.
 public class HoldButton : MonoBehaviour,
     IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler
 {
@@ -77,10 +77,18 @@ public class HoldButton : MonoBehaviour,
     // 누르고 있는 동안 이미 알린 것은 뗄 때 다시 알리지 않는다.
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button == PointerEventData.InputButton.Left && _button.interactable && !_wasHeld)
+        if (eventData.button != PointerEventData.InputButton.Left || _wasHeld)
         {
-            Pressed?.Invoke();
+            return;
         }
+
+        if (!_button.interactable)
+        {
+            SoundPlayer.Instance.PlayRefusal();
+            return;
+        }
+
+        Pressed?.Invoke();
     }
 
     public void SetAvailable(bool isAvailable)
