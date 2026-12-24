@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 통째로 든 장물이 굴에 걸렸는데 넓힐 수 있으면 상인 옆의 값표를 가리켜 사게 이끈다.
+// 통째로 든 장물이 굴에 걸리면 상인 옆의 값표를 가리켜 넓히게 이끈다. 돈이 모자라면 모자란 값을 알린다.
 public class UpgradeCallView : MonoBehaviour
 {
     private const string HoleText = "개미굴을 넓혀라!";
@@ -34,8 +34,9 @@ public class UpgradeCallView : MonoBehaviour
     // 장물을 훔치라고 부르는 동안에는 물러난다.
     public void Follow(bool isStealing)
     {
-        bool isCalling = !isStealing && _zone.CanWidenHole && HasJam;
-        _holeTag.Pulse(isCalling);
+        bool isCalling = !isStealing && !_heist.IsFinished && _zone.HasHoleTag && HasJam;
+        bool canBuy = isCalling && _heist.Money.CanPay(_heist.Shop.GetCost(HeistPurchase.HoleWidth));
+        _holeTag.Pulse(canBuy);
 
         if (!isCalling)
         {
@@ -43,10 +44,17 @@ public class UpgradeCallView : MonoBehaviour
             return;
         }
 
-        bool isFirst = _heist.Shop.Levels.GetCount(HeistPurchase.HoleWidth) == 0;
+        bool hasHand = canBuy && _heist.Shop.Levels.GetCount(HeistPurchase.HoleWidth) == 0;
         // 값표가 손보다 앞에 그려져, 손끝을 위 끝에 대야 손이 가려지지 않는다.
         Rect tag = TipBubbleView.FindArea((RectTransform)_holeTag.transform);
         Vector2 paperTop = _camera.ScreenToWorldPoint(Rect.NormalizedToPoint(tag, s_tagTouch));
-        _holeCall.Show(paperTop, Vector2.zero, HoleText, isFirst);
+        _holeCall.Show(paperTop, Vector2.zero, canBuy ? HoleText : DescribeShortage(), hasHand);
+    }
+
+    private string DescribeShortage()
+    {
+        Money shortage = _heist.Shop.GetCost(HeistPurchase.HoleWidth).Subtract(_heist.Money.Balance);
+
+        return $"{shortage.ToCostText()} 더 모아 {HoleText}";
     }
 }

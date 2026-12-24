@@ -40,7 +40,7 @@ public class ZoneView : MonoBehaviour
     private bool _isOpening;
     private OwnerView _speaker; // 말풍선의 주인이다. 떠나는 동안에도 다음 주인이 설 때까지 남는다
 
-    public bool CanWidenHole => _holeTag.isActiveAndEnabled && _holeTag.IsAffordable;
+    public bool HasHoleTag => _holeTag.isActiveAndEnabled;
 
     // 다 열었으면 화면 오른쪽 밖에서 소리친다.
     public Vector2 OwnerCryPoint => _speaker != null

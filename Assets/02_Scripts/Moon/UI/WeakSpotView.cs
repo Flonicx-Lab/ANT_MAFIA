@@ -80,7 +80,7 @@ public class WeakSpotView : MonoBehaviour
         Vector2 place = Place;
         _moon.AddBite(place);
         _crumbs.Burst(place, _moon.GroundPoint.y, CrumbCount, _moon.CrumbColor);
-        _burst.Hit(BurstPower);
+        _burst.Hit(BurstPower, 1f);
         _burst.PlaceAt(place, Radius, _zone.ViewRatio);
         _zone.Shake(ShakePixels);
         SoundPlayer.Instance.PlayQuietly(SoundCue.Thump);

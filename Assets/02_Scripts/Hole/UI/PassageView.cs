@@ -67,6 +67,9 @@ public class PassageView : MonoBehaviour
     // 통째로 든 장물이 구멍 속으로 다 들어갔다. 값은 장물의 무게다.
     public event System.Action<float> LootSwallowed;
 
+    // 개미들이 달을 밟은 순간이다. 값은 1부터 세는 횟수다.
+    public event System.Action<int> MoonStomped;
+
     public decimal FallingAmount
     {
         get
@@ -233,7 +236,7 @@ public class PassageView : MonoBehaviour
 
         if (loot.Age < 0f)
         {
-            loot.View.Trample(1f + (loot.Age / LootLiftView.TrampleSeconds));
+            Trample(loot.View, 1f + (loot.Age / LootLiftView.TrampleSeconds));
             _loots[index] = loot;
             return;
         }
@@ -263,6 +266,17 @@ public class PassageView : MonoBehaviour
         Press(ThumpStrength * weightRatio);
         _dustRatio = weightRatio;
         _dustAge = 0f;
+    }
+
+    private void Trample(LootLiftView view, float ratio)
+    {
+        int landedCount = view.Stomp.LandedCount;
+        view.Trample(ratio);
+
+        if (view.Stomp.LandedCount > landedCount)
+        {
+            MoonStomped?.Invoke(view.Stomp.LandedCount);
+        }
     }
 
     private void Press(float strength)

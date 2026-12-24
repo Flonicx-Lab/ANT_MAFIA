@@ -52,6 +52,7 @@ public class LiftSound
         // 달이 상자에 닿으면 판이 끝난다.
         if (_isMoon)
         {
+            SoundPlayer.Instance.PlayLanding(LootKind.Moon);
             SoundPlayer.Instance.Play(SoundCue.Cheer);
         }
     }
