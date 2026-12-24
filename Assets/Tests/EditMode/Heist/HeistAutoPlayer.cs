@@ -179,14 +179,19 @@ public class HeistAutoPlayer
 
     private int RankCard(CardKind kind)
     {
-        if (kind >= CardKind.AllOut)
+        if (CardDeck.IsActive(kind))
         {
             return 3;
         }
 
-        if (kind >= CardKind.EndlessMarch)
+        if (CardDeck.IsEvolution(kind))
         {
             return 0;
+        }
+
+        if (kind > CardKind.Might)
+        {
+            return 2;
         }
 
         CardKind pair = (int)kind < 6 ? kind + 6 : kind - 6;
@@ -385,7 +390,7 @@ public class HeistAutoPlayer
         }
 
         return isStageGoal
-            ? _prices.Stages[_heist.Zone.StageIndex + 1].ExpandCost
+            ? _heist.Zone.Toll.Amount
             : _prices.Loots[(int)_heist.Loot.UnlockedLoot + 1].OpenCost;
     }
 

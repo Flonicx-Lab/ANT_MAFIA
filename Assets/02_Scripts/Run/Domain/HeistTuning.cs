@@ -68,7 +68,7 @@ public class HeistTuning
 
     // 수금개미가 요즘 1초에 떨어지는 돈의 몇 배까지는 늘 줍는지다. 한 마리의 값과, 한 마리나 훈련 하나를 더할 때 느는 값이다.
     public decimal CollectorKeepUpRatio { get; set; } = 1.2m;
-    public decimal CollectorKeepUpPerLevel { get; set; } = 0.1m;
+    public decimal CollectorKeepUpPerLevel { get; set; } = 0.15m;
     public double HoneyPotRatePerTraining { get; set; }
 
     public double TributePeriodSeconds { get; set; }
@@ -107,7 +107,6 @@ public class HeistTuning
     public double TunnelPeriodSeconds { get; set; }
     public double TunnelSeconds { get; set; }
     public double TunnelPerSecond { get; set; }
-    public double SweepPeriodSeconds { get; set; }
     public double DominoPieceRatio { get; set; }
     public double FlightSeconds { get; set; }
     public double OvertimeSpeedRatio { get; set; }
@@ -115,7 +114,6 @@ public class HeistTuning
     public double CardGoldChance { get; set; }
     public int CardGoldMultiplier { get; set; }
     public double ShovelPerSecond { get; set; }
-    public decimal BundleMoneyRatio { get; set; }
     public double MightLiftRatio { get; set; }
     public int SynergyAntCount { get; set; }
     public double RushExtendSeconds { get; set; }
@@ -130,4 +128,12 @@ public class HeistTuning
     public double PremiumPriceRatio { get; set; }
     public double WhistleSeconds { get; set; }
     public double WhistleSpeedRatio { get; set; }
+
+    // 아래 여섯은 서버에 아직 없으면 여기 적힌 값을 쓴다. 시간과 상납금의 비율은 줄어든 뒤의 몫이다.
+    public double CommandPeriodSeconds { get; set; } = 10d;
+    public double CommandSeconds { get; set; } = 4d;
+    public double CommandBiteRatio { get; set; } = 1.5d;
+    public decimal LoyaltyFightRatio { get; set; } = 1.1m;
+    public double FirstAidTimeRatio { get; set; } = 0.5d;
+    public decimal BackDealTollRatio { get; set; } = 0.8m;
 }

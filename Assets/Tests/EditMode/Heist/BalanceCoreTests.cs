@@ -147,7 +147,7 @@ public class BalanceCoreTests
         }
     }
 
-    // 경계: 들어선 순간에는 앞 구역 것을 모두 사고 간부로 합쳤어도 반드시 지고, 그 구역 것을 사면 이긴다.
+    // 경계: 들어선 순간에는 앞 구역 것을 모두 사고 충성까지 가졌어도 반드시 지고, 그 구역 것을 사면 이긴다.
     [Test]
     public void OwnerFallsOnlyToThingsBoughtInItsStage([Range(0, 3)] int stage)
     {
@@ -156,7 +156,7 @@ public class BalanceCoreTests
         int onLeaving = MeasureStrongestCrew(stage);
         TestContext.WriteLine($"들어선 순간 {onArrival}, 주인 {owner}, 다 산 뒤 {onLeaving}");
 
-        Assert.That(onArrival, Is.LessThanOrEqualTo(owner * SureLossRatio));
+        Assert.That((int)(onArrival * _prices.Tuning.LoyaltyFightRatio), Is.LessThanOrEqualTo(owner * SureLossRatio));
         Assert.That(onLeaving, Is.GreaterThan(owner));
     }
 
@@ -184,14 +184,15 @@ public class BalanceCoreTests
         Assert.That(fighting / paying, Is.InRange(0.6, 1.6));
     }
 
-    // 암시장: 마지막 구역에서 처음 풀리는 물건이 없고, 저마다 다음 구역의 상납금보다 싸다.
+    // 암시장: 마지막 구역에서 처음 풀리는 물건이 없고, 저마다 뒷거래로 깎은 다음 구역의 상납금보다 싸다.
     [Test]
     public void MarketGoodsAreCheaperThanNextTribute()
     {
         foreach (ShopItemSpec item in _prices.ShopItems)
         {
             Assert.That(item.StageIndex, Is.LessThan(StageCount - 1), item.Item.ToString());
-            Assert.That(item.FirstCost, Is.LessThan(_prices.Stages[item.StageIndex + 1].ExpandCost),
+            Assert.That(item.FirstCost, Is.LessThan(
+                _prices.Stages[item.StageIndex + 1].ExpandCost * _prices.Tuning.BackDealTollRatio),
                 item.Item.ToString());
         }
     }

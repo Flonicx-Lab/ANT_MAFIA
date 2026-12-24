@@ -70,7 +70,7 @@ public class CardSlotsView : MonoBehaviour
 
         foreach (CardKind kind in _shownCards)
         {
-            if ((int)kind < CardsPerGroup * 2 && _slotKinds.Count < _slots.Length)
+            if (CardDeck.UsesSlot(kind) && _slotKinds.Count < _slots.Length)
             {
                 ShowSlot(_slotKinds.Count, kind, loadout);
             }

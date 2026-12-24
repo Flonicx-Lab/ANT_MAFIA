@@ -13,6 +13,9 @@ public class CapoSquad
     // 조가 함께 뜯기로 한 장물이다. 고르기 전에는 null이다.
     public Loot Loot { get; private set; }
 
+    // 지휘 카드로 간부의 호령을 받는 동안이다. 조가 모두 빨리 깨문다.
+    public bool IsCommanded { get; internal set; }
+
     public CapoSquad(int number, ColonyAnt capo)
     {
         Number = number;

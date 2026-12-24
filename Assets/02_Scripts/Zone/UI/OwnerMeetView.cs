@@ -14,9 +14,9 @@ public class OwnerMeetView : MonoBehaviour
     [SerializeField] private Camera _camera;
     [SerializeField] private InputSystemUIInputModule _input;
     [SerializeField] private TurfOfferView _offer;
+    [SerializeField] private OwnerKnifeView _knife;
 
     private HeistManager _heist;
-    private HeistPriceTable _prices;
     private OwnerView _pointed;
     private bool _isBorderPressed;
     private int _seenStageIndex;
@@ -61,10 +61,9 @@ public class OwnerMeetView : MonoBehaviour
         Point(null);
     }
 
-    public void Begin(HeistManager heist, HeistPriceTable prices)
+    public void Begin(HeistManager heist)
     {
         _heist = heist;
-        _prices = prices;
         _seenStageIndex = -1;
         _pressCount = 0;
         Leave();
@@ -78,17 +77,20 @@ public class OwnerMeetView : MonoBehaviour
     {
         _isBorderPressed = false;
         _offer.Hide();
+        _knife.Hide();
         Point(null);
     }
 
     // 장물을 누르는 화면과 같은 Update에서 불러야 한 번 누른 것이 둘 다에 닿지 않는다.
     public void Follow(OwnerView owner)
     {
-        Money cost = new(_prices.Stages[_heist.Zone.StageIndex + 1].ExpandCost);
+        Money cost = _heist.Zone.Toll;
         CanPay = _heist.Money.CanPay(cost);
         CanWin = _heist.Zone.War.Odds == FightOdds.Winning && _heist.Zone.CheckAttack() == HeistFailure.None;
         Point(IsPointing(owner) ? owner : null);
         CallOnce(owner);
+        _knife.Follow(owner, CanWin);
+        owner.IsScared = CanWin;
 
         // 멈춤 창이나 카드를 누른 것으로 여닫지 않는다.
         if (Time.timeScale > 0f)

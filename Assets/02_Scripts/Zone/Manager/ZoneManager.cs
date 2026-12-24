@@ -6,6 +6,11 @@ public class ZoneManager
     public int StageIndex => _world.Turf.StageIndex;
     public TurfWar War => _world.War;
 
+    // 지금 다음 구역에 내야 하는 상납금이다.
+    public Money Toll => _world.Turf.CalculateToll(TollRatio);
+
+    private decimal TollRatio => _world.Cards.Loadout.TollRatio;
+
     public ZoneManager(HeistWorld world)
     {
         _world = world;
@@ -19,7 +24,7 @@ public class ZoneManager
             return HeistFailure.RunFinished;
         }
 
-        return War.IsFighting ? HeistFailure.Fighting : _world.Turf.Buy(_world.Purse);
+        return War.IsFighting ? HeistFailure.Fighting : _world.Turf.Buy(_world.Purse, TollRatio);
     }
 
     public HeistFailure CheckAttack()

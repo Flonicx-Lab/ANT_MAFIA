@@ -10,9 +10,6 @@ public class HeistCards
     public CardDeck Deck { get; }
     public CardSkills Skills { get; }
 
-    // 바닥의 돈을 모두 쓸어 담았다. 값은 들어온 돈이다.
-    public event Action<decimal> Swept;
-
     public HeistCards(HeistPriceTable prices, CrewStats stats, AntCrew crew, LootTable table, LiftYard lifts,
         HeistPurse purse, Random random)
     {
@@ -22,7 +19,6 @@ public class HeistCards
         Deck = new CardDeck(Loadout, Actives, random);
         Skills = new CardSkills(prices, stats, crew, table, lifts);
         Skills.Arrived += OnSkillsArrived;
-        Skills.Swept += OnSkillsSwept;
         crew.Delivered += Deck.CountPieces;
     }
 
@@ -47,11 +43,5 @@ public class HeistCards
     {
         _purse.DropToGround(new Money(amount * Loadout.PriceRatio));
         Deck.CountPieces(pieces);
-    }
-
-    private void OnSkillsSwept()
-    {
-        decimal collected = _purse.PickUp(_purse.GroundMoney.Amount, Loadout.PickupMoneyRatio);
-        Swept?.Invoke(collected * Loadout.PickupMoneyRatio);
     }
 }

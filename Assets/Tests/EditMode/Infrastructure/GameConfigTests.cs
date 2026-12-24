@@ -18,9 +18,9 @@ public class GameConfigTests
         ""stages"":[
             {""id"":""sugar"",""expandCost"":0,""seizeAntCount"":0,""cells"":10,""walkSeconds"":1},
             {""id"":""donut"",""expandCost"":25,""seizeAntCount"":5,""cells"":20,""walkSeconds"":1.6},
-            {""id"":""melon"",""expandCost"":320,""seizeAntCount"":15,""cells"":32,""walkSeconds"":2},
+            {""id"":""melon"",""expandCost"":320,""seizeAntCount"":16,""cells"":32,""walkSeconds"":2},
             {""id"":""car"",""expandCost"":3000,""seizeAntCount"":30,""cells"":48,""walkSeconds"":7.8},
-            {""id"":""earth"",""expandCost"":45000,""seizeAntCount"":60,""cells"":64,""walkSeconds"":3}],
+            {""id"":""earth"",""expandCost"":45000,""seizeAntCount"":65,""cells"":64,""walkSeconds"":3}],
         ""heist"":{
           ""loots"": [
             {""cells"": 1, ""pieces"": 12, ""openCost"": 0, ""biteSpots"": 3, ""placeCost"": 1, ""piecePrice"": 1, ""biteSeconds"": 4.6, ""liftWeightRatio"": 0.6, ""holeBlockSeconds"": 0.05, ""pieceWeightRatio"": 1, ""autoLiftStageIndex"": 1},
@@ -31,13 +31,13 @@ public class GameConfigTests
           ],
           ""sideLoots"": [
             {""cells"":1,""pieces"":24,""openCost"":8,""biteSpots"":3,""placeCost"":5,""piecePrice"":1,""biteSeconds"":2,""liftWeightRatio"":1,""holeBlockSeconds"":0.2,""pieceWeightRatio"":1},
-            {""cells"":2,""pieces"":60,""openCost"":60,""biteSpots"":1,""placeCost"":60,""piecePrice"":4,""biteSeconds"":1,""liftWeightRatio"":1.3,""holeBlockSeconds"":0.6,""pieceWeightRatio"":1},
+            {""cells"":2,""pieces"":60,""openCost"":60,""biteSpots"":1,""placeCost"":38,""piecePrice"":2.5,""biteSeconds"":1,""liftWeightRatio"":1.3,""holeBlockSeconds"":0.6,""pieceWeightRatio"":1},
             {""cells"":3,""pieces"":240,""openCost"":500,""biteSpots"":8,""placeCost"":350,""piecePrice"":7,""biteSeconds"":3,""liftWeightRatio"":1.25,""holeBlockSeconds"":0.8,""pieceWeightRatio"":1.2},
             {""cells"":4,""pieces"":600,""openCost"":5000,""biteSpots"":12,""placeCost"":2200,""piecePrice"":12,""biteSeconds"":4.8,""liftWeightRatio"":1,""holeBlockSeconds"":0,""pieceWeightRatio"":1}
           ],
           ""purchases"": {
             ""Worker"": {""firstCost"": 4, ""costGrowth"": 1.25, ""maxCount"": 21, ""stageIndex"": 0, ""countPerStage"": 7},
-            ""Collector"": {""firstCost"": 70, ""costGrowth"": 10.5, ""maxCount"": 4, ""stageIndex"": 1, ""countPerStage"": 1},
+            ""Collector"": {""firstCost"": 70, ""costGrowth"": 10.5, ""maxCount"": 2, ""stageIndex"": 1, ""countPerStage"": 1},
             ""Soldier"": {""firstCost"": 900, ""costGrowth"": 2.4, ""maxCount"": 4, ""stageIndex"": 2, ""countPerStage"": 2},
             ""HoneyPot"": {""firstCost"": 220, ""costGrowth"": 20, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
             ""Winged"": {""firstCost"": 9000, ""costGrowth"": 1.8, ""maxCount"": 3, ""stageIndex"": 3, ""countPerStage"": 2},
@@ -52,7 +52,7 @@ public class GameConfigTests
           ""trainings"": {
             ""SoldierTraining"": {""firstCost"": 500, ""costGrowth"": 4.5, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
             ""WingedTraining"": {""firstCost"": 2500, ""costGrowth"": 2.4, ""maxCount"": 3, ""stageIndex"": 3, ""countPerStage"": 2},
-            ""CollectorTraining"": {""firstCost"": 600, ""costGrowth"": 5.5, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
+            ""CollectorTraining"": {""firstCost"": 600, ""costGrowth"": 7, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
             ""HoneyPotTraining"": {""firstCost"": 400, ""costGrowth"": 5.5, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1}
           },
           ""shopItems"": [
@@ -84,7 +84,7 @@ public class GameConfigTests
             ""honeyPotRate"": 1.5,
             ""secondHoleWalkRatio"": 0.5,
             ""holeBacklogLimit"": 3,
-            ""collectorPiecesPerSecondByCount"": [4, 12, 28, 80],
+            ""collectorPiecesPerSecondByCount"": [8, 28],
             ""bargainRatePerCount"": 0.25,
             ""teethPacePerBiter"": 0.08,
             ""teethPaceLimit"": 2,
@@ -123,7 +123,7 @@ public class GameConfigTests
             ""capoCostGrowth"": 5,
             ""capoCrewPaceRatio"": 1.5,
             ""collectorKeepUpRatio"": 1.2,
-            ""collectorKeepUpPerLevel"": 0.1,
+            ""collectorKeepUpPerLevel"": 0.15,
             ""cardFirstPieces"": 44,
             ""cardPieceGrowth"": 2.05,
             ""cardSlotCount"": 6,
@@ -137,7 +137,6 @@ public class GameConfigTests
             ""tunnelPeriodSeconds"": 15,
             ""tunnelSeconds"": 5,
             ""tunnelPerSecond"": 1.2,
-            ""sweepPeriodSeconds"": 10,
             ""dominoPieceRatio"": 0.1,
             ""flightSeconds"": 0.8,
             ""overtimeSpeedRatio"": 1.1,
@@ -145,7 +144,6 @@ public class GameConfigTests
             ""cardGoldChance"": 0.1,
             ""cardGoldMultiplier"": 3,
             ""shovelPerSecond"": 1,
-            ""bundleMoneyRatio"": 1.15,
             ""mightLiftRatio"": 1.2,
             ""synergyAntCount"": 5,
             ""rushExtendSeconds"": 0.1,
@@ -159,7 +157,13 @@ public class GameConfigTests
             ""premiumSeconds"": 10,
             ""premiumPriceRatio"": 2,
             ""whistleSeconds"": 5,
-            ""whistleSpeedRatio"": 1.5
+            ""whistleSpeedRatio"": 1.5,
+            ""commandPeriodSeconds"": 10,
+            ""commandSeconds"": 4,
+            ""commandBiteRatio"": 1.5,
+            ""loyaltyFightRatio"": 1.1,
+            ""firstAidTimeRatio"": 0.5,
+            ""backDealTollRatio"": 0.8
           }
         }}]";
 
@@ -224,7 +228,7 @@ public class GameConfigTests
     [TestCase(@"""pieceWeightRatio"": 1.6", @"""pieceWeightRatio"": 0", TestName = "Parse_ZeroPieceWeight_Throws")]
     [TestCase(@"""holeBlockSeconds"": 0.2", @"""holeBlockSeconds"": -1", TestName = "Parse_NegativeHoleBlock_Throws")]
     [TestCase(@"""holePerSecond"": 1.3,", @"""holePerSecond"": 0,", TestName = "Parse_ZeroTuning_Throws")]
-    [TestCase(@"""collectorPiecesPerSecondByCount"": [4, 12, 28, 80]", @"""collectorPiecesPerSecondByCount"": [8]",
+    [TestCase(@"""collectorPiecesPerSecondByCount"": [8, 28]", @"""collectorPiecesPerSecondByCount"": [8]",
         TestName = "Parse_MissingCollectorStep_Throws")]
     [TestCase(@"""Boss""", @"""99""", TestName = "Parse_UnknownPurchase_Throws")]
     [TestCase(@"""SoldierTraining""", @"""Worker""", TestName = "Parse_MissingTraining_Throws")]
@@ -244,7 +248,7 @@ public class GameConfigTests
     {
         string json = ValidJson.Replace(@"""capoFirstCost"": 30,", "").Replace(@"""capoCostGrowth"": 5,", "")
             .Replace(@"""capoCrewPaceRatio"": 1.5,", "").Replace(@"""collectorKeepUpRatio"": 1.2,", "")
-            .Replace(@"""collectorKeepUpPerLevel"": 0.1,", "");
+            .Replace(@"""collectorKeepUpPerLevel"": 0.15,", "");
         HeistTuning tuning = GameConfig.Parse(json).HeistPrices.Tuning;
 
         Assert.That(json, Does.Not.Contain("capoFirstCost").And.Not.Contain("capoCostGrowth"));
@@ -253,7 +257,7 @@ public class GameConfigTests
         Assert.That(tuning.CapoCostGrowth, Is.EqualTo(5m));
         Assert.That(tuning.CapoCrewPaceRatio, Is.EqualTo(1.5));
         Assert.That(tuning.CollectorKeepUpRatio, Is.EqualTo(1.2m));
-        Assert.That(tuning.CollectorKeepUpPerLevel, Is.EqualTo(0.1m));
+        Assert.That(tuning.CollectorKeepUpPerLevel, Is.EqualTo(0.15m));
     }
 
     [Test]

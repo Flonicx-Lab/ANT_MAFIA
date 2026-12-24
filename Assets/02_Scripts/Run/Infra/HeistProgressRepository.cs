@@ -17,8 +17,13 @@ public class HeistProgressRepository
     // 이미 저장된 판이 달을 이 이름으로 적고 있어, 코드 이름과 달라도 그대로 읽고 쓴다.
     private const string SavedMoonName = "Earth";
 
-    // 큰 손바닥을 뭉칫돈으로 바꾸기 전에 저장한 판이 있어 옛 이름으로 읽고 쓴다.
-    private const string SavedBundleName = "BigPalm";
+    // 바꾸기 전에 저장한 판이 있어, 그 자리를 이은 카드를 옛 이름으로 읽고 쓴다.
+    private static readonly Dictionary<CardKind, string> s_savedCardNames = new()
+    {
+        [CardKind.Command] = "Broom",
+        [CardKind.Loyalty] = "BigPalm",
+        [CardKind.Discipline] = "MoneyWhirl"
+    };
 
     private readonly AuthSession _session;
 
@@ -275,11 +280,22 @@ public class HeistProgressRepository
 
     private static string ToSavedName(LootKind kind) => kind == LootKind.Moon ? SavedMoonName : kind.ToString();
 
-    private static string ToSavedName(CardKind kind) => kind == CardKind.Bundle ? SavedBundleName : kind.ToString();
+    private static string ToSavedName(CardKind kind)
+    {
+        return s_savedCardNames.TryGetValue(kind, out string name) ? name : kind.ToString();
+    }
 
     private static CardKind ParseCardKind(string name)
     {
-        return name == SavedBundleName ? CardKind.Bundle : ParseName<CardKind>(name);
+        foreach (KeyValuePair<CardKind, string> saved in s_savedCardNames)
+        {
+            if (saved.Value == name)
+            {
+                return saved.Key;
+            }
+        }
+
+        return ParseName<CardKind>(name);
     }
 
     private static LootKind ParseLootKind(string name)

@@ -57,7 +57,7 @@ public class CardDeckTests
             bool hasAutoCard = OpenOffer();
 
             Assert.That(Deck.Offer, Is.Unique);
-            Assert.That(Deck.Offer.Where(kind => kind < CardKind.AllOut), Has.None.Matches<CardKind>(owned.Contains));
+            Assert.That(Deck.Offer.Where(kind => !IsActive(kind)), Has.None.Matches<CardKind>(owned.Contains));
             Assert.That(Deck.Offer.Count(IsActive), hasAutoCard ? Is.LessThanOrEqualTo(1) : Is.EqualTo(3));
 
             CardKind picked = Deck.Offer.OrderBy(kind => kind).First();
@@ -96,9 +96,10 @@ public class CardDeckTests
 
         Assert.That(deck.FindOwnedMate(CardKind.Overtime), Is.EqualTo(CardKind.Charge));
         Assert.That(deck.FindOwnedMate(CardKind.Raid), Is.EqualTo(CardKind.Jaws));
-        Assert.That(deck.FindOwnedMate(CardKind.Broom), Is.Null);
+        Assert.That(deck.FindOwnedMate(CardKind.Command), Is.Null);
         Assert.That(deck.FindOwnedMate(CardKind.EndlessMarch), Is.Null);
         Assert.That(deck.FindOwnedMate(CardKind.Whistle), Is.Null);
+        Assert.That(deck.FindOwnedMate(CardKind.BackDeal), Is.Null);
     }
 
     [Test]
@@ -184,7 +185,7 @@ public class CardDeckTests
     [Test]
     public void RestoreKeepsBarCardsAndSameOffer()
     {
-        _heist.Card.Loadout.Add(CardKind.Broom);
+        _heist.Card.Loadout.Add(CardKind.Command);
         OpenOffer();
         Deck.CountPieces(7);
 
@@ -193,6 +194,34 @@ public class CardDeckTests
         Assert.That(restored.Offer, Is.EqualTo(Deck.Offer));
         Assert.That(restored.BarPieces, Is.EqualTo(Deck.BarPieces));
         Assert.That(restored.UsedSlotCount, Is.EqualTo(1));
+    }
+
+    // 간부가 없으면 지휘가, 맞설 주인이 없으면 총공격에 쓰는 카드가 할 일이 없다.
+    [Test]
+    public void CardsWithNothingToDoAreNotOffered()
+    {
+        HeistSnapshot snapshot = _heist.CreateSnapshot();
+        snapshot.StageIndex = 4;
+        _heist = HeistManager.Restore(_prices, new Random(1), snapshot);
+        CardKind[] useless = { CardKind.Command, CardKind.Loyalty, CardKind.FirstAid, CardKind.BackDeal };
+        OpenOffer();
+
+        for (int i = 0; i < 100; i++)
+        {
+            Assert.That(Deck.Offer.Intersect(useless), Is.Empty);
+            Deck.Restore(new CardSnapshot { Offer = Deck.Offer.ToArray() });
+            Deck.Reroll();
+        }
+    }
+
+    [Test]
+    public void PassivesTakeSlotsAndAreNotActives()
+    {
+        _heist.Card.Loadout.Add(CardKind.FirstAid);
+        _heist.Card.Loadout.Add(CardKind.BackDeal);
+
+        Assert.That(Deck.UsedSlotCount, Is.EqualTo(2));
+        Assert.That(CardDeck.IsActive(CardKind.FirstAid) || CardDeck.IsEvolution(CardKind.BackDeal), Is.False);
     }
 
     [Test]
@@ -265,7 +294,7 @@ public class CardDeckTests
         Assert.That(moon.PaidAmount, Is.EqualTo(_heist.FinalAmount));
     }
 
-    private static bool IsActive(CardKind kind) => kind >= CardKind.AllOut;
+    private static bool IsActive(CardKind kind) => CardDeck.IsActive(kind);
 
     // 새 카드를 띄우고, 띄우기 전에 남은 자동 카드가 있었는지 돌려준다.
     private bool OpenOffer()

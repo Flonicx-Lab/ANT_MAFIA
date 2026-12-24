@@ -24,6 +24,7 @@ public class OwnerView : MonoBehaviour
     private const int HopCount = 5;
     private const float ShakeDistance = 0.09f;
     private const float ShakeSpeed = 46f;
+    private const float ScaredDistance = 0.022f; // 말풍선을 읽는 데 거슬리지 않게 잘게 떤다
     private const float PointSeconds = 0.08f; // 가리키면 0.1초 안에 답한다
     private const float RaiseDegrees = 6f;
     private const float RaiseRatio = 0.06f;
@@ -69,11 +70,17 @@ public class OwnerView : MonoBehaviour
 
     public float Width => _art.bounds.size.x;
 
+    // 숨 쉬거나 떨어도 바뀌지 않는, 서 있을 때의 크기다.
+    public Vector2 StandingSize { get; private set; }
+
     // 마우스가 올라와 있다.
     public bool IsPointed { private get; set; }
 
     // 아직 만나지 않았거나 지금 구역을 넘겨받을 수 있어, 눌러 보라고 스스로 밝아진다.
     public bool IsBeckoning { private get; set; }
+
+    // 앞에 칼이 꽂혀 있어 떤다.
+    public bool IsScared { private get; set; }
 
     // 서 있을 때의 자리다. 숨 쉬고 비틀거려도 말풍선은 흔들리지 않는다.
     public Vector2 CryPoint => _cryPoint;
@@ -133,11 +140,13 @@ public class OwnerView : MonoBehaviour
         }
 
         transform.position = _home;
+        IsScared = false;
         HasLeft = false;
         Rest();
         _art.flipX = _isArtFacingRight;
         _art.transform.localScale = _artScale;
         _cryPoint = (Vector2)_art.bounds.min + Vector2.Scale(_art.bounds.size, _cryRatio);
+        StandingSize = _art.bounds.size;
         _payment.enabled = false;
         SetOrder(-Mathf.RoundToInt(_home.y * OrderPerUnit));
     }
@@ -268,7 +277,8 @@ public class OwnerView : MonoBehaviour
         float flinch = Mathf.Sin(_flinchAge / FlinchSeconds * Mathf.PI);
         float shiver = Mathf.Sin(_flinchAge * ShakeSpeed) * flinch;
         float breath = Mathf.Sin(Time.time * Mathf.PI * 2f / BreathSeconds);
-        _art.transform.localPosition = _artHome + (Vector3.up * (FlinchHeight * flinch));
+        float tremble = IsScared ? Mathf.Sin(Time.time * ShakeSpeed) * ScaredDistance : 0f;
+        _art.transform.localPosition = _artHome + new Vector3(tremble, FlinchHeight * flinch, 0f);
         Squash((BreathRatio * breath) + (RaiseRatio * _pointedRatio));
         Lean((FlinchDegrees * shiver) - (RaiseDegrees * _pointedRatio));
     }

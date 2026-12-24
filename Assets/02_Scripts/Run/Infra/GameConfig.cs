@@ -19,7 +19,10 @@ public class GameConfig
     private static readonly HashSet<string> s_optionalNames = new()
     {
         nameof(HeistTuning.CapoFirstCost), nameof(HeistTuning.CapoCostGrowth), nameof(HeistTuning.CapoCrewPaceRatio),
-        nameof(HeistTuning.CollectorKeepUpRatio), nameof(HeistTuning.CollectorKeepUpPerLevel)
+        nameof(HeistTuning.CollectorKeepUpRatio), nameof(HeistTuning.CollectorKeepUpPerLevel),
+        nameof(HeistTuning.CommandPeriodSeconds), nameof(HeistTuning.CommandSeconds),
+        nameof(HeistTuning.CommandBiteRatio), nameof(HeistTuning.LoyaltyFightRatio),
+        nameof(HeistTuning.FirstAidTimeRatio), nameof(HeistTuning.BackDealTollRatio)
     };
 
     private static readonly JsonSerializerSettings s_settings = new JsonSerializerSettings
