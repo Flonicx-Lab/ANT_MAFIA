@@ -85,6 +85,9 @@ public class OwnerView : MonoBehaviour
     // 서 있을 때의 자리다. 숨 쉬고 비틀거려도 말풍선은 흔들리지 않는다.
     public Vector2 CryPoint => _cryPoint;
 
+    // 숨 쉬거나 웃어도 흔들리지 않는, 서 있을 때의 머리 위 끝이다.
+    public Vector2 HeadPoint { get; private set; }
+
     // 등을 돌린 뒤에는 빈자리에 말풍선이 남지 않게 한다.
     public bool HasLeft { get; private set; }
 
@@ -147,6 +150,7 @@ public class OwnerView : MonoBehaviour
         _art.transform.localScale = _artScale;
         _cryPoint = (Vector2)_art.bounds.min + Vector2.Scale(_art.bounds.size, _cryRatio);
         StandingSize = _art.bounds.size;
+        HeadPoint = new Vector2(_home.x, _art.bounds.max.y);
         _payment.enabled = false;
         SetOrder(-Mathf.RoundToInt(_home.y * OrderPerUnit));
     }
