@@ -61,7 +61,7 @@ public static class AntGuide
         return type switch
         {
             HeistPurchase.Worker => "수익 증가",
-            HeistPurchase.HoneyPot => "대기 줄 감소",
+            HeistPurchase.HoneyPot => $"짐 맡긴 개미 속도 {FormatRise(tuning.HoneyMealSpeedRatio)}",
             HeistPurchase.Soldier => $"깨무는 양 {tuning.SoldierBiteAmount}배",
             _ => null
         };

@@ -153,8 +153,8 @@ public class AntTraffic
     // 짐을 문 개미가 향하는 구멍이다. 엔진이 뜯은 장물의 거리로 정한다.
     public HoleView FindHole(ColonyAnt ant) => ant.IsBoundForSecondHole && SecondHole != null ? SecondHole : _hole;
 
-    // 꿀단지개미는 첫 구멍 둘레에만 선다.
-    public HoneyPotAntView FindReceiver(HoleView hole) => hole == _hole ? _helpers.FindReceiver() : null;
+    // 받아 줄 꿀단지개미가 그 구멍 곁에 없으면 null이다.
+    public HoneyPotAntView FindReceiver(HoleView hole) => _helpers.FindReceiver(hole);
 
     // 갈래를 한 번 정하면 놓을 때까지 바꾸지 않아, 앞이 빠질 때마다 구멍 쪽으로만 당겨진다.
     // 짐을 문 첫 개미는 갈래를 떠나 놓는 자리로 간다.

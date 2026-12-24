@@ -4,7 +4,7 @@ using UnityEngine;
 // 구멍 하나로 모이는 갈래들과, 갈래마다 개미가 겹치지 않게 서는 자리를 잡는다.
 public class HolePlaces
 {
-    private const int Capacity = 48; // 일개미, 장수개미, 날개개미를 모두 산 수다
+    private const int Capacity = 62; // 일개미, 장수개미, 날개개미를 모두 산 수다
     private const int ArcStartDegrees = -8;
     private const int ArcEndDegrees = 188;
     private const int AsideDegrees = 90;

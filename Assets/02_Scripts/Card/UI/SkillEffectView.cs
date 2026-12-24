@@ -13,12 +13,10 @@ public class SkillEffectView : MonoBehaviour
     private const float ArcHeight = 2f;
     private const float SynergySeconds = 2f;
     private const float HoleWidth = 1.3f;
-    private const float CommandRingWidth = 1.9f;
-    private const float CommandDustWidth = 0.7f;
-    private const float CommandPulseSeconds = 0.8f; // 호령이 이어지는 동안 간부의 발밑에서 되풀이해 퍼진다
     private const float RaidFallSeconds = 0.42f; // 습격 소리의 쿵과 같은 때에 땅에 닿는다
 
     [SerializeField] private CoinFieldView _coins;
+    [SerializeField] private CommandShoutView _commandShout;
     [SerializeField] private Sprite _parachuteAnt;
     [SerializeField] private Sprite _piece;
     [SerializeField] private Sprite _shockRing;
@@ -39,8 +37,6 @@ public class SkillEffectView : MonoBehaviour
     private Func<Loot, LootBiteView> _findLoot;
     private Transform _hole;
     private float _synergyLeftSeconds;
-    private float _commandPulseSeconds;
-    private bool _hasNewCommand; // 새 호령의 소리를 아직 내지 않았다
     private bool _isRestoring;
 
     private struct Motion
@@ -63,7 +59,6 @@ public class SkillEffectView : MonoBehaviour
 
         _heist.Card.Skills.Fired -= OnSkillsFired;
         _heist.Card.Skills.Arrived -= OnSkillsArrived;
-        _heist.Card.Skills.Commanded -= OnSkillsCommanded;
         _heist.Card.Skills.SynergyActivated -= OnSkillsSynergyActivated;
     }
 
@@ -73,9 +68,9 @@ public class SkillEffectView : MonoBehaviour
         _findLoot = findLoot;
         _hole = hole;
         _isRestoring = true;
+        _commandShout.Begin(heist.Card.Skills);
         heist.Card.Skills.Fired += OnSkillsFired;
         heist.Card.Skills.Arrived += OnSkillsArrived;
-        heist.Card.Skills.Commanded += OnSkillsCommanded;
         heist.Card.Skills.SynergyActivated += OnSkillsSynergyActivated;
     }
 
@@ -85,7 +80,7 @@ public class SkillEffectView : MonoBehaviour
         FollowHoles();
         FollowCrack();
         FollowWinds(ants);
-        FollowCommand(deltaSeconds, ants);
+        _commandShout.Follow(deltaSeconds, ants, _coins.ViewRatio);
         _synergyLeftSeconds -= deltaSeconds;
         // 글 뒤의 종이까지 함께 보이고 숨긴다.
         _synergyLabel.transform.parent.gameObject.SetActive(_synergyLeftSeconds > 0f);
@@ -101,13 +96,6 @@ public class SkillEffectView : MonoBehaviour
     private void OnSkillsArrived(decimal amount, int pieces)
     {
         _coins.Launch(amount * _heist.Card.Loadout.PriceRatio, _hole.position, false);
-    }
-
-    // 조마다 부르므로 소리는 겹치지 않게 첫 고리와 함께 한 번만 낸다.
-    private void OnSkillsCommanded(CapoSquad squad)
-    {
-        _commandPulseSeconds = 0f;
-        _hasNewCommand = true;
     }
 
     private void OnSkillsSynergyActivated(SynergyKind kind)
@@ -302,38 +290,6 @@ public class SkillEffectView : MonoBehaviour
         for (int i = used; i < _winds.Count; i++)
         {
             _winds[i].enabled = false;
-        }
-    }
-
-    // 호령하는 간부의 발밑에서 고리가 퍼지고, 듣는 조원의 발밑에서 먼지가 인다.
-    private void FollowCommand(float deltaSeconds, IReadOnlyList<HeistAntView> ants)
-    {
-        _commandPulseSeconds -= deltaSeconds;
-
-        if (_commandPulseSeconds > 0f)
-        {
-            return;
-        }
-
-        foreach (HeistAntView ant in ants)
-        {
-            if (ant.Ant.Squad is not { IsCommanded: true })
-            {
-                continue;
-            }
-
-            float ratio = _coins.ViewRatio;
-            bool isCapo = ant.Ant.IsCapo;
-            Play(isCapo ? _shockRing : _dust, ant.Foot, ant.Foot, CommandPulseSeconds,
-                (isCapo ? CommandRingWidth : CommandDustWidth) * ratio, true);
-        }
-
-        _commandPulseSeconds = CommandPulseSeconds;
-
-        if (_hasNewCommand)
-        {
-            _hasNewCommand = false;
-            SoundPlayer.Instance.Play(SoundCue.CardCommand);
         }
     }
 

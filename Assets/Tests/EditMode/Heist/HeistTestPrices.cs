@@ -20,7 +20,7 @@ public static class HeistTestPrices
             Stages = new[]
             {
                 Stage(0m, 0, 10, 1), Stage(25m, 5, 20, 1.6), Stage(320m, 16, 32, 2),
-                Stage(3000m, 30, 48, 7.8), Stage(45000m, 65, 64, 3)
+                Stage(3000m, 30, 48, 10), Stage(45000m, 65, 64, 3)
             },
             Loots = new[]
             {
@@ -66,7 +66,7 @@ public static class HeistTestPrices
     {
         return new Dictionary<HeistPurchase, PurchaseSpec>
         {
-            { HeistPurchase.Worker, Purchase(4m, 1.25m, 21, 0, 7) },
+            { HeistPurchase.Worker, Purchase(4m, 1.25m, 35, 0, 7) },
             { HeistPurchase.Collector, Purchase(70m, 10.5m, 2, 1, 1) },
             { HeistPurchase.Soldier, Purchase(900m, 2.4m, 4, 2, 2) },
             { HeistPurchase.HoneyPot, Purchase(220m, 20m, 3, 2, 1) },

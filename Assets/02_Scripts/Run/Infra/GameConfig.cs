@@ -22,7 +22,8 @@ public class GameConfig
         nameof(HeistTuning.CollectorKeepUpRatio), nameof(HeistTuning.CollectorKeepUpPerLevel),
         nameof(HeistTuning.CommandPeriodSeconds), nameof(HeistTuning.CommandSeconds),
         nameof(HeistTuning.CommandBiteRatio), nameof(HeistTuning.LoyaltyFightRatio),
-        nameof(HeistTuning.FirstAidTimeRatio), nameof(HeistTuning.BackDealTollRatio)
+        nameof(HeistTuning.FirstAidTimeRatio), nameof(HeistTuning.BackDealTollRatio),
+        nameof(HeistTuning.HoneyMealSpeedRatio)
     };
 
     private static readonly JsonSerializerSettings s_settings = new JsonSerializerSettings

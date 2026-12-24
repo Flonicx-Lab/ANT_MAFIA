@@ -19,7 +19,7 @@ public class GameConfigTests
             {""id"":""sugar"",""expandCost"":0,""seizeAntCount"":0,""cells"":10,""walkSeconds"":1},
             {""id"":""donut"",""expandCost"":25,""seizeAntCount"":5,""cells"":20,""walkSeconds"":1.6},
             {""id"":""melon"",""expandCost"":320,""seizeAntCount"":16,""cells"":32,""walkSeconds"":2},
-            {""id"":""car"",""expandCost"":3000,""seizeAntCount"":30,""cells"":48,""walkSeconds"":7.8},
+            {""id"":""car"",""expandCost"":3000,""seizeAntCount"":30,""cells"":48,""walkSeconds"":10},
             {""id"":""earth"",""expandCost"":45000,""seizeAntCount"":65,""cells"":64,""walkSeconds"":3}],
         ""heist"":{
           ""loots"": [
@@ -36,7 +36,7 @@ public class GameConfigTests
             {""cells"":4,""pieces"":600,""openCost"":5000,""biteSpots"":12,""placeCost"":2200,""piecePrice"":12,""biteSeconds"":4.8,""liftWeightRatio"":1,""holeBlockSeconds"":0,""pieceWeightRatio"":1}
           ],
           ""purchases"": {
-            ""Worker"": {""firstCost"": 4, ""costGrowth"": 1.25, ""maxCount"": 21, ""stageIndex"": 0, ""countPerStage"": 7},
+            ""Worker"": {""firstCost"": 4, ""costGrowth"": 1.25, ""maxCount"": 35, ""stageIndex"": 0, ""countPerStage"": 7},
             ""Collector"": {""firstCost"": 70, ""costGrowth"": 10.5, ""maxCount"": 2, ""stageIndex"": 1, ""countPerStage"": 1},
             ""Soldier"": {""firstCost"": 900, ""costGrowth"": 2.4, ""maxCount"": 4, ""stageIndex"": 2, ""countPerStage"": 2},
             ""HoneyPot"": {""firstCost"": 220, ""costGrowth"": 20, ""maxCount"": 3, ""stageIndex"": 2, ""countPerStage"": 1},
