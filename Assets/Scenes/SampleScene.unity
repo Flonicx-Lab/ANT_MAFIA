@@ -394,6 +394,7 @@ MonoBehaviour:
   _bossTop: {fileID: 396029323}
   _errandTag: {fileID: 114191869}
   _bossTag: {fileID: 1319627326}
+  _holeTag: {fileID: 1283741766}
   _errandNail: {fileID: 1652327800}
   _bossNail: {fileID: 580346700}
   _merchantTags:

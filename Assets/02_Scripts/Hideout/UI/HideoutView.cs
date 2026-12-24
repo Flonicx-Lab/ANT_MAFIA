@@ -36,6 +36,7 @@ public class HideoutView : MonoBehaviour
     [SerializeField] private Transform _bossTop;
     [SerializeField] private PriceTagView _errandTag;
     [SerializeField] private PriceTagView _bossTag;
+    [SerializeField] private PriceTagView _holeTag;
     [SerializeField] private Transform _errandNail; // 상인 옆 벽에서 값표가 걸리는 못이다
     [SerializeField] private Transform _bossNail;
     [SerializeField] private PriceTagView[] _merchantTags; // 개미굴 값표까지 상인 옆에 걸린 모두다
@@ -229,6 +230,12 @@ public class HideoutView : MonoBehaviour
             return DescribeStaff(HeistPurchase.Boss);
         }
 
+        if (_holeTag.IsPointed)
+        {
+            target = _holeTag.transform;
+            return DescribeHole();
+        }
+
         if (_safeTipWait <= 0f && _safeSpot.IsFilled && _safe.Area.IsPointed(_camera))
         {
             target = _safe.Top;
@@ -242,6 +249,14 @@ public class HideoutView : MonoBehaviour
         }
 
         return _rack.FindTip(_camera, out target);
+    }
+
+    // 다 넓히면 값표가 떼여, 다음에 들어갈 장물이 늘 있다.
+    private string DescribeHole()
+    {
+        int next = _heist.Shop.Levels.GetCappedCount(HeistPurchase.HoleWidth) + 1;
+
+        return TipBubbleView.Compose("굴 확장", $"{LootShopRow.FindName((LootKind)next)}까지 통째로 넣기");
     }
 
     private string DescribeSafe()
