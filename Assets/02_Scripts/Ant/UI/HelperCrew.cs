@@ -78,7 +78,7 @@ public class HelperCrew : MonoBehaviour
 
     private void SpawnBought(bool isEmerging)
     {
-        while (_collectors.Count < _heist.Shop.Levels.GetCount(HeistPurchase.Collector))
+        while (_collectors.Count < _heist.Shop.Levels.GetCappedCount(HeistPurchase.Collector))
         {
             CollectorAntView collector = Instantiate(_collectorPrefab, transform);
             collector.Begin(_coins, _income, _collectors.Count);
