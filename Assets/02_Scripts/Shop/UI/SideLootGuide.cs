@@ -18,7 +18,7 @@ public static class SideLootGuide
 
     public static string DescribeEffect(LootKind kind, LootSpec spec, HeistTuning tuning)
     {
-        string total = $"${spec.Pieces * spec.PiecePrice:#,##0.##}";
+        string total = $"${spec.Pieces * spec.PiecePrice:#,##0}";
 
         return kind switch
         {

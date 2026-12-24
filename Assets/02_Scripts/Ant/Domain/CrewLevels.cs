@@ -24,7 +24,8 @@ public class CrewLevels
             cost *= spec.CostGrowth;
         }
 
-        return new Money(cost);
+        // 화면에 보이는 값과 내는 값이 같도록 센트를 없앤다.
+        return new Money(Math.Round(cost, MidpointRounding.AwayFromZero));
     }
 
     public HeistFailure CheckOffer(HeistPurchase purchase, int stageIndex)

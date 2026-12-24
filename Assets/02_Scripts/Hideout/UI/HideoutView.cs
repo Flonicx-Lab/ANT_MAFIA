@@ -266,9 +266,9 @@ public class HideoutView : MonoBehaviour
             return "구역 차지 후\n상납금 적립";
         }
 
-        string interest = $"이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0.#}%";
+        string interest = $"이자 +{_prices.Tuning.SafeInterestRatio * PercentScale:0}%";
 
-        return $"눌러서 돈 꺼내기\n보관 {_heist.Money.Safe.Amount.ToCostText()}\n{interest}";
+        return $"눌러서 돈 꺼내기\n보관 {_heist.Money.Safe.Amount.ToOwnedText()}\n{interest}";
     }
 
     // 심부름꾼이 놓을 때마다 돈이 나가는 것을 알린다.

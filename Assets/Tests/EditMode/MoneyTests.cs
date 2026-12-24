@@ -34,8 +34,8 @@ public class MoneyTests
     }
 
     [TestCase("99.994", "$100")]
-    [TestCase("12.341", "$12.35")]
-    [TestCase("1.2", "$1.20")]
+    [TestCase("12.341", "$13")]
+    [TestCase("1.2", "$2")]
     [TestCase("12", "$12")]
     [TestCase("100.01", "$101")]
     [TestCase("8000", "$8,000")]
@@ -44,9 +44,9 @@ public class MoneyTests
         Assert.AreEqual(expected, new Money(decimal.Parse(amount)).ToCostText());
     }
 
-    [TestCase("99.999", "$99.99")]
-    [TestCase("12.349", "$12.34")]
-    [TestCase("1.2", "$1.20")]
+    [TestCase("99.999", "$99")]
+    [TestCase("12.349", "$12")]
+    [TestCase("1.2", "$1")]
     [TestCase("12", "$12")]
     [TestCase("100.99", "$100")]
     [TestCase("7999.99", "$7,999")]
