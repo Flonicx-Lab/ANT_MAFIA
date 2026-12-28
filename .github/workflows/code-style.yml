@@ -49,6 +49,17 @@ jobs:
           done
           exit $failed
 
+      # 매개변수가 네 개 이상인 메서드를 새로 쓰면 막는다(규칙서 3.8).
+      - name: Check parameters
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "비교할 이전 커밋이 없어 매개변수 검사를 건너뜁니다."
+            exit 0
+          fi
+          sh .husky/check-parameters --since "$BASE"
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '9.0.x'
