@@ -48,7 +48,8 @@ public class HeistProgressRepository
             updated_at = DateTime.UtcNow,
         };
 
-        await _session.PostAsync(SavePath, JsonConvert.SerializeObject(body), MergeAndSkipResponse, cancellationToken);
+        var post = new PostRequest(SavePath, JsonConvert.SerializeObject(body), MergeAndSkipResponse);
+        await _session.PostAsync(post, cancellationToken);
     }
 
     // stageIndex는 서버의 판 끝내기 함수가 읽으므로 progress 바로 아래에 둔다.
