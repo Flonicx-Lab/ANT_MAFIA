@@ -1,0 +1,2197 @@
+fileFormatVersion: 2
+guid: b8f51092b2785ef488b19ed4f4579222
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7805510122193110168
+    second: Market_Dock_0
+  - first:
+      213: -7551148477139342923
+    second: Market_Dock_1
+  - first:
+      213: 9174919029058558771
+    second: Market_Dock_2
+  - first:
+      213: 1364932438079504766
+    second: Market_Dock_3
+  - first:
+      213: -5229309633445959785
+    second: Market_Dock_4
+  - first:
+      213: 1714183558297398322
+    second: Market_Dock_5
+  - first:
+      213: -2575961300648293926
+    second: Market_Dock_6
+  - first:
+      213: -6893792093355410807
+    second: Market_Dock_7
+  - first:
+      213: -3036003021422282268
+    second: Market_Dock_8
+  - first:
+      213: -892155067610774976
+    second: Market_Dock_9
+  - first:
+      213: -6054574168010043514
+    second: Market_Dock_10
+  - first:
+      213: 5107918514967870187
+    second: Market_Dock_11
+  - first:
+      213: -6897422382537959594
+    second: Market_Dock_12
+  - first:
+      213: -8512076237181407295
+    second: Market_Dock_13
+  - first:
+      213: 444566305457089580
+    second: Market_Dock_14
+  - first:
+      213: 7526801654665089242
+    second: Market_Dock_15
+  - first:
+      213: 7247360047253161724
+    second: Market_Dock_16
+  - first:
+      213: -3932550529738447226
+    second: Market_Dock_17
+  - first:
+      213: -7362387681810208916
+    second: Market_Dock_18
+  - first:
+      213: -3764201844517068607
+    second: Market_Dock_19
+  - first:
+      213: 8667589040351786617
+    second: Market_Dock_20
+  - first:
+      213: 544139043682340491
+    second: Market_Dock_21
+  - first:
+      213: 8596330795337676680
+    second: Market_Dock_22
+  - first:
+      213: 7180175428876060248
+    second: Market_Dock_23
+  - first:
+      213: 1336212917442733008
+    second: Market_Dock_24
+  - first:
+      213: 2103333773355672371
+    second: Market_Dock_25
+  - first:
+      213: -7602241950213354148
+    second: Market_Dock_26
+  - first:
+      213: 6734388596600944367
+    second: Market_Dock_27
+  - first:
+      213: -7420640055412161195
+    second: Market_Dock_28
+  - first:
+      213: -1180020832399753117
+    second: Market_Dock_29
+  - first:
+      213: 5163478927966180311
+    second: Market_Dock_30
+  - first:
+      213: -383106468285192151
+    second: Market_Dock_31
+  - first:
+      213: -4143442503306382699
+    second: Market_Dock_32
+  - first:
+      213: 1848337792371358332
+    second: Market_Dock_33
+  - first:
+      213: 7770773306086989214
+    second: Market_Dock_34
+  - first:
+      213: -2676220541841598164
+    second: Market_Dock_35
+  - first:
+      213: 5881281218082259019
+    second: Market_Dock_36
+  - first:
+      213: 7265476079143525206
+    second: Market_Dock_37
+  - first:
+      213: 3283154893640802604
+    second: Market_Dock_38
+  - first:
+      213: -7916977800716608973
+    second: Market_Dock_39
+  - first:
+      213: 1602670774019140463
+    second: Market_Dock_40
+  - first:
+      213: -3460027071534875658
+    second: Market_Dock_41
+  - first:
+      213: 4423745036649962164
+    second: Market_Dock_42
+  - first:
+      213: -3016600346852088117
+    second: Market_Dock_43
+  - first:
+      213: -774290362414574968
+    second: Market_Dock_44
+  - first:
+      213: -7743682205038361093
+    second: Market_Dock_45
+  - first:
+      213: -289589896869691015
+    second: Market_Dock_46
+  - first:
+      213: -7434195292484215319
+    second: Market_Dock_47
+  - first:
+      213: -657399009286401077
+    second: Market_Dock_48
+  - first:
+      213: 4504675365341408052
+    second: Market_Dock_49
+  - first:
+      213: 1093798725956493680
+    second: Market_Dock_50
+  - first:
+      213: -2039129844986236733
+    second: Market_Dock_51
+  - first:
+      213: 3122330045757701981
+    second: Market_Dock_52
+  - first:
+      213: -3670423846072722004
+    second: Market_Dock_53
+  - first:
+      213: 8839473979616058624
+    second: Market_Dock_54
+  - first:
+      213: 3336240213957378142
+    second: Market_Dock_55
+  - first:
+      213: -1155091228326831548
+    second: Market_Dock_56
+  - first:
+      213: -1064468168221316828
+    second: Market_Dock_57
+  - first:
+      213: 4035968012780750386
+    second: Market_Dock_58
+  - first:
+      213: -6734702161308813066
+    second: Market_Dock_59
+  - first:
+      213: 4082582939359862463
+    second: Market_Dock_60
+  - first:
+      213: 8547145607449637612
+    second: Market_Dock_61
+  - first:
+      213: -6905024151905510420
+    second: Market_Dock_62
+  - first:
+      213: -372576307877192658
+    second: Market_Dock_63
+  - first:
+      213: -8980565707293702969
+    second: Market_Dock_64
+  - first:
+      213: 6779619421442390469
+    second: Market_Dock_65
+  - first:
+      213: -4543640206620174848
+    second: Market_Dock_66
+  - first:
+      213: 7199697987616418965
+    second: Market_Dock_67
+  - first:
+      213: -7407820236839003649
+    second: Market_Dock_68
+  - first:
+      213: 726267110482084098
+    second: Market_Dock_69
+  - first:
+      213: 1342705631793909536
+    second: Market_Dock_70
+  - first:
+      213: 2729843773375744989
+    second: Market_Dock_71
+  - first:
+      213: 316055978012900180
+    second: Market_Dock_72
+  - first:
+      213: -3099929953096452515
+    second: Market_Dock_73
+  - first:
+      213: 2089595587487225709
+    second: Market_Dock_74
+  - first:
+      213: -3461449534045105160
+    second: Market_Dock_75
+  - first:
+      213: -5900539051284551993
+    second: Market_Dock_76
+  - first:
+      213: -2092905357657498277
+    second: Market_Dock_77
+  - first:
+      213: 26018228781949188
+    second: Market_Dock_78
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Market_Dock_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 759
+        width: 223
+        height: 247
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86bb6f336e14da390800000000000000
+      internalID: -7805510122193110168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_1
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 751
+        width: 69
+        height: 151
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b9a0edb77ee43790800000000000000
+      internalID: -7551148477139342923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_2
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 887
+        width: 69
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33bd1020f3cd35f70800000000000000
+      internalID: 9174919029058558771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_3
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 861
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e71032a12d631f210800000000000000
+      internalID: 1364932438079504766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_4
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 829
+        width: 55
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 797eced2892cd67b0800000000000000
+      internalID: -5229309633445959785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_5
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 853
+        width: 109
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23ca1283dd00ac710800000000000000
+      internalID: 1714183558297398322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_6
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 865
+        width: 189
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad984b758d8504cd0800000000000000
+      internalID: -2575961300648293926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_7
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 861
+        width: 265
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98a7720bd945450a0800000000000000
+      internalID: -6893792093355410807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_8
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 783
+        width: 125
+        height: 223
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e9bc136653fdd5d0800000000000000
+      internalID: -3036003021422282268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_9
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 837
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 042ce7e51bd6e93f0800000000000000
+      internalID: -892155067610774976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_10
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 833
+        width: 25
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68f41896fd4d9fba0800000000000000
+      internalID: -6054574168010043514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_11
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 839
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: beafc4293d8f2e640800000000000000
+      internalID: 5107918514967870187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_12
+      rect:
+        serializedVersion: 2
+        x: 620
+        y: 701
+        width: 625
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6571ffe13ee6740a0800000000000000
+      internalID: -6897422382537959594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_13
+      rect:
+        serializedVersion: 2
+        x: 1200
+        y: 847
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cf22cdd2c70fd980800000000000000
+      internalID: -8512076237181407295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_14
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 823
+        width: 49
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2ca0eb03ba6b2600800000000000000
+      internalID: 444566305457089580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_15
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 793
+        width: 41
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad09229e932947860800000000000000
+      internalID: 7526801654665089242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_16
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 829
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf602e7909bc39460800000000000000
+      internalID: 7247360047253161724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_17
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 735
+        width: 83
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6866aa5f026cc69c0800000000000000
+      internalID: -3932550529738447226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_18
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 743
+        width: 71
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c67adf6396b83d990800000000000000
+      internalID: -7362387681810208916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_19
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 831
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c0a0b2bd5ed2cbc0800000000000000
+      internalID: -3764201844517068607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_20
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 807
+        width: 27
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 976bc313f46794870800000000000000
+      internalID: 8667589040351786617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_21
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 803
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8e4b17c39b2d8700800000000000000
+      internalID: 544139043682340491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_22
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 809
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8877ad3205d4c4770800000000000000
+      internalID: 8596330795337676680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_23
+      rect:
+        serializedVersion: 2
+        x: 736
+        y: 814
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8564527a28b15a360800000000000000
+      internalID: 7180175428876060248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_24
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 815
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d36670a19e2b8210800000000000000
+      internalID: 1336212917442733008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_25
+      rect:
+        serializedVersion: 2
+        x: 1200
+        y: 813
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33362f44cea803d10800000000000000
+      internalID: 2103333773355672371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_26
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 799
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5dc5f489396f7690800000000000000
+      internalID: -7602241950213354148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_27
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 785
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe637df8fba557d50800000000000000
+      internalID: 6734388596600944367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_28
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 799
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5558f139f27940990800000000000000
+      internalID: -7420640055412161195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_29
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 751
+        width: 53
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36080411e49bf9fe0800000000000000
+      internalID: -1180020832399753117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_30
+      rect:
+        serializedVersion: 2
+        x: 1243
+        y: 773
+        width: 34
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d393aa4abc58a740800000000000000
+      internalID: 5163478927966180311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_31
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 785
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 928e4b662beeeaaf0800000000000000
+      internalID: -383106468285192151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_32
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 735
+        width: 93
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 592fa230ff88f76c0800000000000000
+      internalID: -4143442503306382699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_33
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 667
+        width: 129
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7a7933ed6d96a910800000000000000
+      internalID: 1848337792371358332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_34
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 769
+        width: 33
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9d176b862557db60800000000000000
+      internalID: 7770773306086989214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_35
+      rect:
+        serializedVersion: 2
+        x: 368
+        y: 775
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c299deea8972cdad0800000000000000
+      internalID: -2676220541841598164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_36
+      rect:
+        serializedVersion: 2
+        x: 1256
+        y: 775
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4048f38b128e9150800000000000000
+      internalID: 5881281218082259019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_37
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 735
+        width: 39
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65b9275fff724d460800000000000000
+      internalID: 7265476079143525206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_38
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 760
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c21ab0a1bfb109d20800000000000000
+      internalID: 3283154893640802604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_39
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 750
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33a12add2ae312290800000000000000
+      internalID: -7916977800716608973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_40
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 759
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6baf41e394dd3610800000000000000
+      internalID: 1602670774019140463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_41
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 725
+        width: 19
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fbbdefd5b38bffc0800000000000000
+      internalID: -3460027071534875658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_42
+      rect:
+        serializedVersion: 2
+        x: 1298
+        y: 746
+        width: 28
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ba1b6e3cac446d30800000000000000
+      internalID: 4423745036649962164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_43
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 1517
+        height: 727
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc6af8897f1e226d0800000000000000
+      internalID: -3016600346852088117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_44
+      rect:
+        serializedVersion: 2
+        x: 1244
+        y: 735
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 882554b840b2145f0800000000000000
+      internalID: -774290362414574968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_45
+      rect:
+        serializedVersion: 2
+        x: 1284
+        y: 714
+        width: 27
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf5cc23ff0ae88490800000000000000
+      internalID: -7743682205038361093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_46
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 713
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9714a8ae58b2bfbf0800000000000000
+      internalID: -289589896869691015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_47
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 719
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9edd89005ce64d890800000000000000
+      internalID: -7434195292484215319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_48
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 157
+        width: 48
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc35ac7851370e6f0800000000000000
+      internalID: -657399009286401077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_49
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 182
+        width: 35
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43ba0a3c062d38e30800000000000000
+      internalID: 4504675365341408052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_50
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 175
+        width: 57
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07169646524fd2f00800000000000000
+      internalID: 1093798725956493680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_51
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 167
+        width: 369
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c0b2b2b53e83b3e0800000000000000
+      internalID: -2039129844986236733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_52
+      rect:
+        serializedVersion: 2
+        x: 772
+        y: 203
+        width: 101
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5fbae042aeb45b20800000000000000
+      internalID: 3122330045757701981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_53
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 175
+        width: 19
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cad56bf65f8001dc0800000000000000
+      internalID: -3670423846072722004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_54
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 190
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00dd25c30ce1caa70800000000000000
+      internalID: 8839473979616058624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_55
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 181
+        width: 27
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e508d466cc4bc4e20800000000000000
+      internalID: 3336240213957378142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_56
+      rect:
+        serializedVersion: 2
+        x: 886
+        y: 183
+        width: 43
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44ad864d5aa48ffe0800000000000000
+      internalID: -1155091228326831548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_57
+      rect:
+        serializedVersion: 2
+        x: 1246
+        y: 207
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 429257e37df3a31f0800000000000000
+      internalID: -1064468168221316828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_58
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 183
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 236c2ae2683a20830800000000000000
+      internalID: 4035968012780750386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_59
+      rect:
+        serializedVersion: 2
+        x: 181
+        y: 181
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f8f127f0188982a0800000000000000
+      internalID: -6734702161308813066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_60
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 181
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbe5d9a8d8f38a830800000000000000
+      internalID: 4082582939359862463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_61
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 173
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce2739f25af8d9670800000000000000
+      internalID: 8547145607449637612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_62
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 163
+        width: 19
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cebdd244e1d6c20a0800000000000000
+      internalID: -6905024151905510420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_63
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 175
+        width: 25
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2cd04d62d754daf0800000000000000
+      internalID: -372576307877192658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_64
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 141
+        width: 25
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c444bef11f9e5380800000000000000
+      internalID: -8980565707293702969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_65
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 159
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c9b96f91fb061e50800000000000000
+      internalID: 6779619421442390469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_66
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 165
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 006d8392e4fb1f0c0800000000000000
+      internalID: -4543640206620174848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_67
+      rect:
+        serializedVersion: 2
+        x: 850
+        y: 167
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59ca8f19c277ae360800000000000000
+      internalID: 7199697987616418965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_68
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 165
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff9d24f2eb2223990800000000000000
+      internalID: -7407820236839003649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_69
+      rect:
+        serializedVersion: 2
+        x: 1288
+        y: 151
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 201855cc618341a00800000000000000
+      internalID: 726267110482084098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_70
+      rect:
+        serializedVersion: 2
+        x: 1296
+        y: 161
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02f0efc78af32a210800000000000000
+      internalID: 1342705631793909536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_71
+      rect:
+        serializedVersion: 2
+        x: 183
+        y: 143
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddb8f54d27a52e520800000000000000
+      internalID: 2729843773375744989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_72
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 150
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45bf89acc3bd26400800000000000000
+      internalID: 316055978012900180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_73
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 143
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d56b71db126daf4d0800000000000000
+      internalID: -3099929953096452515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_74
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 109
+        width: 33
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d67566c9d1cbffc10800000000000000
+      internalID: 2089595587487225709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_75
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 135
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f3dc430df576ffc0800000000000000
+      internalID: -3461449534045105160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_76
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 135
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c62dd8cef21d1ea0800000000000000
+      internalID: -5900539051284551993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_77
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 111
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5d10587aa184f2e0800000000000000
+      internalID: -2092905357657498277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Dock_78
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 121
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 401ab34f07f6c5000800000000000000
+      internalID: 26018228781949188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Market_Dock_0: -7805510122193110168
+      Market_Dock_1: -7551148477139342923
+      Market_Dock_10: -6054574168010043514
+      Market_Dock_11: 5107918514967870187
+      Market_Dock_12: -6897422382537959594
+      Market_Dock_13: -8512076237181407295
+      Market_Dock_14: 444566305457089580
+      Market_Dock_15: 7526801654665089242
+      Market_Dock_16: 7247360047253161724
+      Market_Dock_17: -3932550529738447226
+      Market_Dock_18: -7362387681810208916
+      Market_Dock_19: -3764201844517068607
+      Market_Dock_2: 9174919029058558771
+      Market_Dock_20: 8667589040351786617
+      Market_Dock_21: 544139043682340491
+      Market_Dock_22: 8596330795337676680
+      Market_Dock_23: 7180175428876060248
+      Market_Dock_24: 1336212917442733008
+      Market_Dock_25: 2103333773355672371
+      Market_Dock_26: -7602241950213354148
+      Market_Dock_27: 6734388596600944367
+      Market_Dock_28: -7420640055412161195
+      Market_Dock_29: -1180020832399753117
+      Market_Dock_3: 1364932438079504766
+      Market_Dock_30: 5163478927966180311
+      Market_Dock_31: -383106468285192151
+      Market_Dock_32: -4143442503306382699
+      Market_Dock_33: 1848337792371358332
+      Market_Dock_34: 7770773306086989214
+      Market_Dock_35: -2676220541841598164
+      Market_Dock_36: 5881281218082259019
+      Market_Dock_37: 7265476079143525206
+      Market_Dock_38: 3283154893640802604
+      Market_Dock_39: -7916977800716608973
+      Market_Dock_4: -5229309633445959785
+      Market_Dock_40: 1602670774019140463
+      Market_Dock_41: -3460027071534875658
+      Market_Dock_42: 4423745036649962164
+      Market_Dock_43: -3016600346852088117
+      Market_Dock_44: -774290362414574968
+      Market_Dock_45: -7743682205038361093
+      Market_Dock_46: -289589896869691015
+      Market_Dock_47: -7434195292484215319
+      Market_Dock_48: -657399009286401077
+      Market_Dock_49: 4504675365341408052
+      Market_Dock_5: 1714183558297398322
+      Market_Dock_50: 1093798725956493680
+      Market_Dock_51: -2039129844986236733
+      Market_Dock_52: 3122330045757701981
+      Market_Dock_53: -3670423846072722004
+      Market_Dock_54: 8839473979616058624
+      Market_Dock_55: 3336240213957378142
+      Market_Dock_56: -1155091228326831548
+      Market_Dock_57: -1064468168221316828
+      Market_Dock_58: 4035968012780750386
+      Market_Dock_59: -6734702161308813066
+      Market_Dock_6: -2575961300648293926
+      Market_Dock_60: 4082582939359862463
+      Market_Dock_61: 8547145607449637612
+      Market_Dock_62: -6905024151905510420
+      Market_Dock_63: -372576307877192658
+      Market_Dock_64: -8980565707293702969
+      Market_Dock_65: 6779619421442390469
+      Market_Dock_66: -4543640206620174848
+      Market_Dock_67: 7199697987616418965
+      Market_Dock_68: -7407820236839003649
+      Market_Dock_69: 726267110482084098
+      Market_Dock_7: -6893792093355410807
+      Market_Dock_70: 1342705631793909536
+      Market_Dock_71: 2729843773375744989
+      Market_Dock_72: 316055978012900180
+      Market_Dock_73: -3099929953096452515
+      Market_Dock_74: 2089595587487225709
+      Market_Dock_75: -3461449534045105160
+      Market_Dock_76: -5900539051284551993
+      Market_Dock_77: -2092905357657498277
+      Market_Dock_78: 26018228781949188
+      Market_Dock_8: -3036003021422282268
+      Market_Dock_9: -892155067610774976
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

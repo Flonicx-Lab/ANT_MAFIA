@@ -1,0 +1,29 @@
+using System;
+
+// 음수가 될 수 없는 금액을 나타낸다.
+public readonly struct Money
+{
+    public decimal Amount { get; }
+
+    public Money(decimal amount)
+    {
+        if (amount < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), "금액은 음수가 될 수 없다.");
+        }
+
+        Amount = amount;
+    }
+
+    public bool CanAfford(Money cost) => Amount >= cost.Amount;
+
+    public Money Add(Money other) => new Money(Amount + other.Amount);
+
+    public Money Subtract(Money other) => new Money(Amount - other.Amount);
+
+    // 내야 하는 돈이다. 살 수 없는 값이 살 수 있어 보이지 않게 올린다.
+    public string ToCostText() => $"${Math.Ceiling(Amount):#,##0}";
+
+    // 가진 돈이다. 모자란 돈이 넉넉해 보이지 않게 버린다.
+    public string ToOwnedText() => $"${Math.Floor(Amount):#,##0}";
+}

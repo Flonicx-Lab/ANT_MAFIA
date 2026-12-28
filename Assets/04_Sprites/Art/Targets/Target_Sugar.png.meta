@@ -1,0 +1,1625 @@
+fileFormatVersion: 2
+guid: 6dee29138c456b4478cfb92b07bac032
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1670755532834584605
+    second: Target_Sugar_0
+  - first:
+      213: -3509360248806710248
+    second: Target_Sugar_1
+  - first:
+      213: -2036400489762412487
+    second: Target_Sugar_2
+  - first:
+      213: 156350100566452853
+    second: Target_Sugar_3
+  - first:
+      213: -7220517022548309080
+    second: Target_Sugar_4
+  - first:
+      213: -7293345357774498972
+    second: Target_Sugar_5
+  - first:
+      213: 1048454281860330589
+    second: Target_Sugar_6
+  - first:
+      213: 4022935361684642770
+    second: Target_Sugar_7
+  - first:
+      213: 1483947683520556386
+    second: Target_Sugar_8
+  - first:
+      213: 6028726749530467205
+    second: Target_Sugar_9
+  - first:
+      213: -5420231555792434869
+    second: Target_Sugar_10
+  - first:
+      213: -2357390537808047190
+    second: Target_Sugar_11
+  - first:
+      213: 4059087561046389539
+    second: Target_Sugar_12
+  - first:
+      213: 3847830020348392942
+    second: Target_Sugar_13
+  - first:
+      213: 5669622987557039196
+    second: Target_Sugar_14
+  - first:
+      213: 4630759349251979030
+    second: Target_Sugar_15
+  - first:
+      213: 8504403168998953776
+    second: Target_Sugar_16
+  - first:
+      213: -5765022823231122608
+    second: Target_Sugar_17
+  - first:
+      213: -8093051912919735050
+    second: Target_Sugar_18
+  - first:
+      213: -153184879461603632
+    second: Target_Sugar_19
+  - first:
+      213: -7163452852430204567
+    second: Target_Sugar_20
+  - first:
+      213: -1209284162992567542
+    second: Target_Sugar_21
+  - first:
+      213: 407575121057531757
+    second: Target_Sugar_22
+  - first:
+      213: 2291903547215108957
+    second: Target_Sugar_23
+  - first:
+      213: -7786378617776718295
+    second: Target_Sugar_24
+  - first:
+      213: 510795519814095440
+    second: Target_Sugar_25
+  - first:
+      213: 2253896594008230660
+    second: Target_Sugar_26
+  - first:
+      213: -4885249829134998920
+    second: Target_Sugar_27
+  - first:
+      213: -8861207355366571172
+    second: Target_Sugar_28
+  - first:
+      213: -3386443770093897733
+    second: Target_Sugar_29
+  - first:
+      213: -7781006777739591323
+    second: Target_Sugar_30
+  - first:
+      213: -8904999796222437334
+    second: Target_Sugar_31
+  - first:
+      213: 3772533394873602921
+    second: Target_Sugar_32
+  - first:
+      213: 2275191524489464866
+    second: Target_Sugar_33
+  - first:
+      213: 8965530216983665746
+    second: Target_Sugar_34
+  - first:
+      213: 7713661702042608365
+    second: Target_Sugar_35
+  - first:
+      213: -4686835308560291208
+    second: Target_Sugar_36
+  - first:
+      213: -7358419873639258931
+    second: Target_Sugar_37
+  - first:
+      213: -7212061143572604297
+    second: Target_Sugar_38
+  - first:
+      213: 5595483127036291740
+    second: Target_Sugar_39
+  - first:
+      213: 5483659477607218440
+    second: Target_Sugar_40
+  - first:
+      213: -566240655579104690
+    second: Target_Sugar_41
+  - first:
+      213: 829027669999903861
+    second: Target_Sugar_42
+  - first:
+      213: -4073421652677529772
+    second: Target_Sugar_43
+  - first:
+      213: -4574206530495618419
+    second: Target_Sugar_44
+  - first:
+      213: 2996997047682310654
+    second: Target_Sugar_45
+  - first:
+      213: 2736628662273969624
+    second: Target_Sugar_46
+  - first:
+      213: -6623527497407778457
+    second: Target_Sugar_47
+  - first:
+      213: 5594934599340564724
+    second: Target_Sugar_48
+  - first:
+      213: -8860174103631086997
+    second: Target_Sugar_49
+  - first:
+      213: -1173063636635375111
+    second: Target_Sugar_50
+  - first:
+      213: 6274669161638601729
+    second: Target_Sugar_51
+  - first:
+      213: -5612969170524637769
+    second: Target_Sugar_52
+  - first:
+      213: -7116327393528206213
+    second: Target_Sugar_53
+  - first:
+      213: 5135410273259845217
+    second: Target_Sugar_54
+  - first:
+      213: 3302809781629109036
+    second: Target_Sugar_55
+  - first:
+      213: 6306335389868805288
+    second: Target_Sugar_56
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.4977, y: 0.5167}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Target_Sugar_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1011
+        width: 159
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d18bf191e47bf2710800000000000000
+      internalID: 1670755532834584605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_1
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 0
+        width: 1187
+        height: 1162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 814eff4727f3c4fc0800000000000000
+      internalID: -3509360248806710248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_2
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 968
+        width: 371
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 938a74b3b804db3e0800000000000000
+      internalID: -2036400489762412487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_3
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 1163
+        width: 59
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57a2cdc86977b2200800000000000000
+      internalID: 156350100566452853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_4
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 1158
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8abc85026029bcb90800000000000000
+      internalID: -7220517022548309080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_5
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 1087
+        width: 65
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4635b95f905d8ca90800000000000000
+      internalID: -7293345357774498972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_6
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 1149
+        width: 41
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d54b5894d9bdc8e00800000000000000
+      internalID: 1048454281860330589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_7
+      rect:
+        serializedVersion: 2
+        x: 916
+        y: 1158
+        width: 45
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2db1293a56654d730800000000000000
+      internalID: 4022935361684642770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_8
+      rect:
+        serializedVersion: 2
+        x: 752
+        y: 1133
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26da18d4e8a089410800000000000000
+      internalID: 1483947683520556386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_9
+      rect:
+        serializedVersion: 2
+        x: 912
+        y: 1133
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58ba8a189075aa350800000000000000
+      internalID: 6028726749530467205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_10
+      rect:
+        serializedVersion: 2
+        x: 1034
+        y: 1137
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4901ac1e1877c4b0800000000000000
+      internalID: -5420231555792434869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_11
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 1100
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa3951dbbcdd84fd0800000000000000
+      internalID: -2357390537808047190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_12
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 1107
+        width: 29
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 323706c71a6c45830800000000000000
+      internalID: 4059087561046389539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_13
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 1084
+        width: 16
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee533fe440d366530800000000000000
+      internalID: 3847830020348392942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_14
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 1101
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5ce9b7711c8eae40800000000000000
+      internalID: 5669622987557039196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_15
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 1031
+        width: 20
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 617bb74e713c34040800000000000000
+      internalID: 4630759349251979030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_16
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 987
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03393eabf95b50670800000000000000
+      internalID: 8504403168998953776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_17
+      rect:
+        serializedVersion: 2
+        x: 1118
+        y: 993
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0531a4369468effa0800000000000000
+      internalID: -5765022823231122608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 137
+        width: 179
+        height: 813
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f4af9df924bfaf80800000000000000
+      internalID: -8093051912919735050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_19
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 908
+        width: 33
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d6eabae927cfddf0800000000000000
+      internalID: -153184879461603632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_20
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 937
+        width: 15
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96193a5959d469c90800000000000000
+      internalID: -7163452852430204567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_21
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 914
+        width: 27
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0b8258f572c73fe0800000000000000
+      internalID: -1209284162992567542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_22
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 894
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d67cbe5c96ff7a500800000000000000
+      internalID: 407575121057531757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_23
+      rect:
+        serializedVersion: 2
+        x: 1213
+        y: 880
+        width: 24
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5bd637122a7ecf10800000000000000
+      internalID: 2291903547215108957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_24
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 874
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92eb8b0b6e931f390800000000000000
+      internalID: -7786378617776718295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_25
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 860
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0525167a1d5b61700800000000000000
+      internalID: 510795519814095440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_26
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 852
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40bc256b203774f10800000000000000
+      internalID: 2253896594008230660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_27
+      rect:
+        serializedVersion: 2
+        x: 1222
+        y: 633
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 872ee5fd92b143cb0800000000000000
+      internalID: -4885249829134998920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 530
+        width: 19
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c530c46ebdaa60580800000000000000
+      internalID: -8861207355366571172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_29
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 615
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf7f7bf455fe001d0800000000000000
+      internalID: -3386443770093897733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_30
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 584
+        width: 39
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 561cce9af8f440490800000000000000
+      internalID: -7781006777739591323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_31
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 590
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a285c35bdd51b6480800000000000000
+      internalID: -8904999796222437334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_32
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 558
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9635db8822bba5430800000000000000
+      internalID: 3772533394873602921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_33
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 517
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22c8c2513aa139f10800000000000000
+      internalID: 2275191524489464866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_34
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 438
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25c975e1b36fb6c70800000000000000
+      internalID: 8965530216983665746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_35
+      rect:
+        serializedVersion: 2
+        x: 1176
+        y: 430
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de2e8c3037e6c0b60800000000000000
+      internalID: 7713661702042608365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_36
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 428
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87a61886e1405feb0800000000000000
+      internalID: -4686835308560291208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_37
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 327
+        width: 7
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc4ae8b8c14a1e990800000000000000
+      internalID: -7358419873639258931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_38
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 357
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77a15fed99c99eb90800000000000000
+      internalID: -7212061143572604297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_39
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 360
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9aa0b5024627ad40800000000000000
+      internalID: 5595483127036291740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_40
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 362
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80d7bffbd3fd91c40800000000000000
+      internalID: 5483659477607218440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_41
+      rect:
+        serializedVersion: 2
+        x: 114
+        y: 355
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4ab2d2bf1f4428f0800000000000000
+      internalID: -566240655579104690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_42
+      rect:
+        serializedVersion: 2
+        x: 1132
+        y: 270
+        width: 27
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5746053064c418b00800000000000000
+      internalID: 829027669999903861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_43
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 218
+        width: 39
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45f65cbb69c4877c0800000000000000
+      internalID: -4073421652677529772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_44
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 220
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d82698c45672580c0800000000000000
+      internalID: -4574206530495618419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_45
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 192
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef1aff3afe8779920800000000000000
+      internalID: 2996997047682310654
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_46
+      rect:
+        serializedVersion: 2
+        x: 176
+        y: 137
+        width: 21
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dd0ef0e4457af520800000000000000
+      internalID: 2736628662273969624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_47
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 116
+        width: 31
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7613af485d08414a0800000000000000
+      internalID: -6623527497407778457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_48
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 114
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f0ac37ff5335ad40800000000000000
+      internalID: 5594934599340564724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_49
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 117
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6a34f098965a0580800000000000000
+      internalID: -8860174103631086997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_50
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 110
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f9ab6f66d078bfe0800000000000000
+      internalID: -1173063636635375111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_51
+      rect:
+        serializedVersion: 2
+        x: 976
+        y: 118
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 104219e9b5a141750800000000000000
+      internalID: 6274669161638601729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_52
+      rect:
+        serializedVersion: 2
+        x: 1040
+        y: 104
+        width: 15
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b5f8a7374aba12b0800000000000000
+      internalID: -5612969170524637769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_53
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 92
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7cae5380f9bd3d90800000000000000
+      internalID: -7116327393528206213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_54
+      rect:
+        serializedVersion: 2
+        x: 984
+        y: 94
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1667b895f64a44740800000000000000
+      internalID: 5135410273259845217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_55
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 80
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2340b25fffe5dd20800000000000000
+      internalID: 3302809781629109036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Target_Sugar_56
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 59
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8acca9bef9a948750800000000000000
+      internalID: 6306335389868805288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Target_Sugar_0: 1670755532834584605
+      Target_Sugar_1: -3509360248806710248
+      Target_Sugar_10: -5420231555792434869
+      Target_Sugar_11: -2357390537808047190
+      Target_Sugar_12: 4059087561046389539
+      Target_Sugar_13: 3847830020348392942
+      Target_Sugar_14: 5669622987557039196
+      Target_Sugar_15: 4630759349251979030
+      Target_Sugar_16: 8504403168998953776
+      Target_Sugar_17: -5765022823231122608
+      Target_Sugar_18: -8093051912919735050
+      Target_Sugar_19: -153184879461603632
+      Target_Sugar_2: -2036400489762412487
+      Target_Sugar_20: -7163452852430204567
+      Target_Sugar_21: -1209284162992567542
+      Target_Sugar_22: 407575121057531757
+      Target_Sugar_23: 2291903547215108957
+      Target_Sugar_24: -7786378617776718295
+      Target_Sugar_25: 510795519814095440
+      Target_Sugar_26: 2253896594008230660
+      Target_Sugar_27: -4885249829134998920
+      Target_Sugar_28: -8861207355366571172
+      Target_Sugar_29: -3386443770093897733
+      Target_Sugar_3: 156350100566452853
+      Target_Sugar_30: -7781006777739591323
+      Target_Sugar_31: -8904999796222437334
+      Target_Sugar_32: 3772533394873602921
+      Target_Sugar_33: 2275191524489464866
+      Target_Sugar_34: 8965530216983665746
+      Target_Sugar_35: 7713661702042608365
+      Target_Sugar_36: -4686835308560291208
+      Target_Sugar_37: -7358419873639258931
+      Target_Sugar_38: -7212061143572604297
+      Target_Sugar_39: 5595483127036291740
+      Target_Sugar_4: -7220517022548309080
+      Target_Sugar_40: 5483659477607218440
+      Target_Sugar_41: -566240655579104690
+      Target_Sugar_42: 829027669999903861
+      Target_Sugar_43: -4073421652677529772
+      Target_Sugar_44: -4574206530495618419
+      Target_Sugar_45: 2996997047682310654
+      Target_Sugar_46: 2736628662273969624
+      Target_Sugar_47: -6623527497407778457
+      Target_Sugar_48: 5594934599340564724
+      Target_Sugar_49: -8860174103631086997
+      Target_Sugar_5: -7293345357774498972
+      Target_Sugar_50: -1173063636635375111
+      Target_Sugar_51: 6274669161638601729
+      Target_Sugar_52: -5612969170524637769
+      Target_Sugar_53: -7116327393528206213
+      Target_Sugar_54: 5135410273259845217
+      Target_Sugar_55: 3302809781629109036
+      Target_Sugar_56: 6306335389868805288
+      Target_Sugar_6: 1048454281860330589
+      Target_Sugar_7: 4022935361684642770
+      Target_Sugar_8: 1483947683520556386
+      Target_Sugar_9: 6028726749530467205
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

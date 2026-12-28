@@ -1,0 +1,325 @@
+fileFormatVersion: 2
+guid: c6ebb375aa6cfa14ca62dc2468670e16
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6179884546333778867
+    second: Cargo_Stage2to5_Atlas_0
+  - first:
+      213: 884928566306982236
+    second: Cargo_Stage2to5_Atlas_1
+  - first:
+      213: -8012255751895715735
+    second: Cargo_Stage2to5_Atlas_2
+  - first:
+      213: 6663878840262059225
+    second: Cargo_Stage2to5_Atlas_3
+  - first:
+      213: 6055210916061543285
+    second: Cargo_Stage2to5_Atlas_4
+  - first:
+      213: -6224844858096326727
+    second: Cargo_Stage2to5_Atlas_5
+  - first:
+      213: 595049686864684827
+    second: Cargo_Stage2to5_Atlas_6
+  - first:
+      213: 204503813757727047
+    second: Cargo_Stage2to5_Atlas_7
+  - first:
+      213: 7391911551504201354
+    second: Cargo_Stage2to5_Atlas_8
+  - first:
+      213: -718241016643010502
+    second: Cargo_Stage2to5_Atlas_9
+  - first:
+      213: 1736918428104445288
+    second: Cargo_Stage2to5_Atlas_10
+  - first:
+      213: 6879761681638544007
+    second: Cargo_Stage2to5_Atlas_11
+  - first:
+      213: 4230036840873860994
+    second: Cargo_Stage2to5_Atlas_12
+  - first:
+      213: 1732564748203327737
+    second: Cargo_Stage2to5_Atlas_13
+  - first:
+      213: 8631130685577295566
+    second: Cargo_Stage2to5_Atlas_14
+  - first:
+      213: -1020372143856719248
+    second: Cargo_Stage2to5_Atlas_15
+  - first:
+      213: -2326260741785575558
+    second: Cargo_Stage2to5_Atlas_16
+  - first:
+      213: -7642000832078796041
+    second: Cargo_Stage2to5_Atlas_17
+  - first:
+      213: 3485481437451174796
+    second: Cargo_Stage2to5_Atlas_18
+  - first:
+      213: -7148562494515825680
+    second: Cargo_Stage2to5_Atlas_19
+  - first:
+      213: -2206352883462363393
+    second: Cargo_Stage2to5_Atlas_20
+  - first:
+      213: 6208638562565649409
+    second: Cargo_Stage2to5_Atlas_21
+  - first:
+      213: 4715972430544037807
+    second: Cargo_Stage2to5_Atlas_22
+  - first:
+      213: -6340381458240914199
+    second: Cargo_Stage2to5_Atlas_23
+  - first:
+      213: -7179124303877964171
+    second: Cargo_Stage2to5_Atlas_24
+  - first:
+      213: 4853279580462677070
+    second: Cargo_Stage2to5_Atlas_25
+  - first:
+      213: -8217481463065014309
+    second: Cargo_Stage2to5_Atlas_26
+  - first:
+      213: 7260025465215032807
+    second: Cargo_Stage2to5_Atlas_27
+  - first:
+      213: 5441266964189119450
+    second: Cargo_Stage2to5_Atlas_28
+  - first:
+      213: -6659308414404624165
+    second: Cargo_Stage2to5_Atlas_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 79
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 256
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Cargo_Donut
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 627
+        width: 627
+        height: 627
+      alignment: 9
+      pivot: {x: 0.51594895, y: 0.16586922}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06802b7cdc123ef4f844180197baf86e
+      internalID: -73304585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cargo_Melon
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 627
+        width: 627
+        height: 627
+      alignment: 9
+      pivot: {x: 0.45933014, y: 0.16746412}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f62ef9eebf7e6e4fa598637802dc7e0
+      internalID: 12290958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cargo_Car
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 627
+        height: 627
+      alignment: 9
+      pivot: {x: 0.5119617, y: 0.21052632}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afceda2f63659874288d3bcb22bc8798
+      internalID: 1949168540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Cargo_Earth
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 627
+        height: 627
+      alignment: 9
+      pivot: {x: 0.4752791, y: 0.19457735}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1765eca60a2294b418033b432d60f17b
+      internalID: 1602496586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 476a4f661f327c04b980f66a902fad6d
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Cargo_Car: 1949168540
+      Cargo_Donut: -73304585
+      Cargo_Earth: 1602496586
+      Cargo_Melon: 12290958
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

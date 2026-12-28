@@ -1,0 +1,1547 @@
+fileFormatVersion: 2
+guid: 609522dfcdea6644dadeab6c94083a36
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6777692005440617615
+    second: Card_AntRain_0
+  - first:
+      213: 2359247604540700918
+    second: Card_AntRain_1
+  - first:
+      213: 8411933604114935645
+    second: Card_AntRain_2
+  - first:
+      213: -5714801621243172072
+    second: Card_AntRain_3
+  - first:
+      213: 1163255686164193729
+    second: Card_AntRain_4
+  - first:
+      213: 8138297230135009572
+    second: Card_AntRain_5
+  - first:
+      213: 107229897668323640
+    second: Card_AntRain_6
+  - first:
+      213: 1291841990541895418
+    second: Card_AntRain_7
+  - first:
+      213: -3857519256916280993
+    second: Card_AntRain_8
+  - first:
+      213: 1865905013802404220
+    second: Card_AntRain_9
+  - first:
+      213: 4165947221224124887
+    second: Card_AntRain_10
+  - first:
+      213: -7093201052377584403
+    second: Card_AntRain_11
+  - first:
+      213: -4190897528671266994
+    second: Card_AntRain_12
+  - first:
+      213: 8759140115762884543
+    second: Card_AntRain_13
+  - first:
+      213: 8686402238319661846
+    second: Card_AntRain_14
+  - first:
+      213: 3502972182921347086
+    second: Card_AntRain_15
+  - first:
+      213: -593597492520167643
+    second: Card_AntRain_16
+  - first:
+      213: 6857714810629530977
+    second: Card_AntRain_17
+  - first:
+      213: -621047592326690235
+    second: Card_AntRain_18
+  - first:
+      213: -6827870582728158013
+    second: Card_AntRain_19
+  - first:
+      213: 3375244130328458117
+    second: Card_AntRain_20
+  - first:
+      213: -5364865546005773805
+    second: Card_AntRain_21
+  - first:
+      213: -5686875084157150335
+    second: Card_AntRain_22
+  - first:
+      213: 7377500157093662387
+    second: Card_AntRain_23
+  - first:
+      213: -2001830267797900702
+    second: Card_AntRain_24
+  - first:
+      213: -9142202570456212634
+    second: Card_AntRain_25
+  - first:
+      213: 6922805121928634034
+    second: Card_AntRain_26
+  - first:
+      213: 6622794598024759545
+    second: Card_AntRain_27
+  - first:
+      213: -3106954502315858388
+    second: Card_AntRain_28
+  - first:
+      213: -5555258140511243498
+    second: Card_AntRain_29
+  - first:
+      213: -8611620209954235870
+    second: Card_AntRain_30
+  - first:
+      213: -2468785950819194861
+    second: Card_AntRain_31
+  - first:
+      213: -6917161497312356689
+    second: Card_AntRain_32
+  - first:
+      213: 7331040697914938016
+    second: Card_AntRain_33
+  - first:
+      213: 485002138028357981
+    second: Card_AntRain_34
+  - first:
+      213: -9083290934249028550
+    second: Card_AntRain_35
+  - first:
+      213: 7445549184028148997
+    second: Card_AntRain_36
+  - first:
+      213: 987739809646848610
+    second: Card_AntRain_37
+  - first:
+      213: -1736311624376281905
+    second: Card_AntRain_38
+  - first:
+      213: 767113135945054102
+    second: Card_AntRain_39
+  - first:
+      213: -6485210964150314858
+    second: Card_AntRain_40
+  - first:
+      213: 4048885814082722711
+    second: Card_AntRain_41
+  - first:
+      213: -1984749405559814298
+    second: Card_AntRain_42
+  - first:
+      213: -3854963560435697933
+    second: Card_AntRain_43
+  - first:
+      213: 569794757947109547
+    second: Card_AntRain_44
+  - first:
+      213: 1563206394495001877
+    second: Card_AntRain_45
+  - first:
+      213: -5555776991342449831
+    second: Card_AntRain_46
+  - first:
+      213: 5764586044786858964
+    second: Card_AntRain_47
+  - first:
+      213: -4992661493643672094
+    second: Card_AntRain_48
+  - first:
+      213: -4970872565853569782
+    second: Card_AntRain_49
+  - first:
+      213: 1151826477536499114
+    second: Card_AntRain_50
+  - first:
+      213: 9051611199571375392
+    second: Card_AntRain_51
+  - first:
+      213: -5613733717524344603
+    second: Card_AntRain_52
+  - first:
+      213: -7029864795658525334
+    second: Card_AntRain_53
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 444
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Card_AntRain_0
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 584
+        width: 27
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8cfa4d18f23f0e50800000000000000
+      internalID: 6777692005440617615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_1
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 588
+        width: 24
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f8f6dd423bbdb020800000000000000
+      internalID: 2359247604540700918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_2
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 562
+        width: 96
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5f217b6b013db470800000000000000
+      internalID: 8411933604114935645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_3
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 463
+        width: 142
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81b69fb2432f0b0b0800000000000000
+      internalID: -5714801621243172072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_4
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 575
+        width: 14
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c125c422e6b42010800000000000000
+      internalID: 1163255686164193729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_5
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 596
+        width: 6
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4212eb6563a01f070800000000000000
+      internalID: 8138297230135009572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_6
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 595
+        width: 7
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83962d71605fc7100800000000000000
+      internalID: 107229897668323640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_7
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 607
+        width: 12
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af6ee28227b8de110800000000000000
+      internalID: 1291841990541895418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_8
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 560
+        width: 89
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f59b6418ca6577ac0800000000000000
+      internalID: -3857519256916280993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_9
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 587
+        width: 25
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c79005c59b605e910800000000000000
+      internalID: 1865905013802404220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_10
+      rect:
+        serializedVersion: 2
+        x: 497
+        y: 588
+        width: 24
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d1f612fcea60d930800000000000000
+      internalID: 4165947221224124887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_11
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 433
+        width: 156
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dec6b986933ef8d90800000000000000
+      internalID: -7093201052377584403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_12
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 543
+        width: 24
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e479c79e6e0f6d5c0800000000000000
+      internalID: -4190897528671266994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_13
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 488
+        width: 20
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbfabe10787be8970800000000000000
+      internalID: 8759140115762884543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_14
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 491
+        width: 15
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 613933f20dc4c8870800000000000000
+      internalID: 8686402238319661846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_15
+      rect:
+        serializedVersion: 2
+        x: 403
+        y: 524
+        width: 13
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e000a1d04ae0d9030800000000000000
+      internalID: 3502972182921347086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_16
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 519
+        width: 11
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 527d5ceb93e13c7f0800000000000000
+      internalID: -593597492520167643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_17
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 468
+        width: 128
+        height: 127
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 165228a594f7b2f50800000000000000
+      internalID: 6857714810629530977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_18
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 322
+        width: 193
+        height: 177
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54a81c651889167f0800000000000000
+      internalID: -621047592326690235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_19
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 494
+        width: 8
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c4162071e78e31a0800000000000000
+      internalID: -6827870582728158013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_20
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 365
+        width: 176
+        height: 161
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 583337a57a647de20800000000000000
+      internalID: 3375244130328458117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_21
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 464
+        width: 24
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 312089ec53b2c85b0800000000000000
+      internalID: -5364865546005773805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_22
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 415
+        width: 12
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18b1bc6cd392411b0800000000000000
+      internalID: -5686875084157150335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_23
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 413
+        width: 7
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bec4f12e45226660800000000000000
+      internalID: 7377500157093662387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_24
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 404
+        width: 9
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 262f7434af11834e0800000000000000
+      internalID: -2001830267797900702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_25
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 396
+        width: 27
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66b5b4b133f502180800000000000000
+      internalID: -9142202570456212634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_26
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 436
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2be9fcd649eb21060800000000000000
+      internalID: 6922805121928634034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_27
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 395
+        width: 25
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f844ab0994e8eb50800000000000000
+      internalID: 6622794598024759545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_28
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 373
+        width: 25
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c26a92c6751e1e4d0800000000000000
+      internalID: -3106954502315858388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_29
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 358
+        width: 26
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 613fa3b7722c7e2b0800000000000000
+      internalID: -5555258140511243498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_30
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 229
+        width: 209
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22a5a1d9b016d7880800000000000000
+      internalID: -8611620209954235870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_31
+      rect:
+        serializedVersion: 2
+        x: 523
+        y: 282
+        width: 120
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31862f6024c1dbdd0800000000000000
+      internalID: -2468785950819194861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_32
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 245
+        width: 115
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa610b2544e4100a0800000000000000
+      internalID: -6917161497312356689
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_33
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 254
+        width: 17
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a2d6295ca61db560800000000000000
+      internalID: 7331040697914938016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_34
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 263
+        width: 19
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d593c78ffd21bb600800000000000000
+      internalID: 485002138028357981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_35
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 162
+        width: 128
+        height: 151
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a348f88450ba1f180800000000000000
+      internalID: -9083290934249028550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_36
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 94
+        width: 182
+        height: 198
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50582bfd887e35760800000000000000
+      internalID: 7445549184028148997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_37
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 287
+        width: 19
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26a2384af1825bd00800000000000000
+      internalID: 987739809646848610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_38
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 285
+        width: 18
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc49ba9e6c167e7e0800000000000000
+      internalID: -1736311624376281905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_39
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 69
+        width: 183
+        height: 197
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6977a82355555aa00800000000000000
+      internalID: 767113135945054102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_40
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 126
+        width: 7
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6981a5cfcf6eff5a0800000000000000
+      internalID: -6485210964150314858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_41
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 199
+        width: 12
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79bd48c2238803830800000000000000
+      internalID: 4048885814082722711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_42
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 123
+        width: 15
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66780796ee0c474e0800000000000000
+      internalID: -1984749405559814298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_43
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 3
+        width: 219
+        height: 187
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f6b726f01b608ac0800000000000000
+      internalID: -3854963560435697933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_44
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 85
+        width: 31
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba0315e305158e700800000000000000
+      internalID: 569794757947109547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_45
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 54
+        width: 47
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5156e7efeef91b510800000000000000
+      internalID: 1563206394495001877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_46
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 46
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95baebb134ae5e2b0800000000000000
+      internalID: -5555776991342449831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_47
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 20
+        width: 45
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4dbd1b4377cefff40800000000000000
+      internalID: 5764586044786858964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_48
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 44
+        width: 24
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e50993e2d086bab0800000000000000
+      internalID: -4992661493643672094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_49
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 58
+        width: 28
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0d3098fcb9e30bb0800000000000000
+      internalID: -4970872565853569782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_50
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 37
+        width: 26
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa5d374241c1cff00800000000000000
+      internalID: 1151826477536499114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_51
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 20
+        width: 40
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0253663bd68cd9d70800000000000000
+      internalID: 9051611199571375392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_52
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 6
+        width: 44
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e0145f3de20812b0800000000000000
+      internalID: -5613733717524344603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Card_AntRain_53
+      rect:
+        serializedVersion: 2
+        x: 433
+        y: 11
+        width: 29
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a65efb3d637e07e90800000000000000
+      internalID: -7029864795658525334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Card_AntRain_0: 6777692005440617615
+      Card_AntRain_1: 2359247604540700918
+      Card_AntRain_10: 4165947221224124887
+      Card_AntRain_11: -7093201052377584403
+      Card_AntRain_12: -4190897528671266994
+      Card_AntRain_13: 8759140115762884543
+      Card_AntRain_14: 8686402238319661846
+      Card_AntRain_15: 3502972182921347086
+      Card_AntRain_16: -593597492520167643
+      Card_AntRain_17: 6857714810629530977
+      Card_AntRain_18: -621047592326690235
+      Card_AntRain_19: -6827870582728158013
+      Card_AntRain_2: 8411933604114935645
+      Card_AntRain_20: 3375244130328458117
+      Card_AntRain_21: -5364865546005773805
+      Card_AntRain_22: -5686875084157150335
+      Card_AntRain_23: 7377500157093662387
+      Card_AntRain_24: -2001830267797900702
+      Card_AntRain_25: -9142202570456212634
+      Card_AntRain_26: 6922805121928634034
+      Card_AntRain_27: 6622794598024759545
+      Card_AntRain_28: -3106954502315858388
+      Card_AntRain_29: -5555258140511243498
+      Card_AntRain_3: -5714801621243172072
+      Card_AntRain_30: -8611620209954235870
+      Card_AntRain_31: -2468785950819194861
+      Card_AntRain_32: -6917161497312356689
+      Card_AntRain_33: 7331040697914938016
+      Card_AntRain_34: 485002138028357981
+      Card_AntRain_35: -9083290934249028550
+      Card_AntRain_36: 7445549184028148997
+      Card_AntRain_37: 987739809646848610
+      Card_AntRain_38: -1736311624376281905
+      Card_AntRain_39: 767113135945054102
+      Card_AntRain_4: 1163255686164193729
+      Card_AntRain_40: -6485210964150314858
+      Card_AntRain_41: 4048885814082722711
+      Card_AntRain_42: -1984749405559814298
+      Card_AntRain_43: -3854963560435697933
+      Card_AntRain_44: 569794757947109547
+      Card_AntRain_45: 1563206394495001877
+      Card_AntRain_46: -5555776991342449831
+      Card_AntRain_47: 5764586044786858964
+      Card_AntRain_48: -4992661493643672094
+      Card_AntRain_49: -4970872565853569782
+      Card_AntRain_5: 8138297230135009572
+      Card_AntRain_50: 1151826477536499114
+      Card_AntRain_51: 9051611199571375392
+      Card_AntRain_52: -5613733717524344603
+      Card_AntRain_53: -7029864795658525334
+      Card_AntRain_6: 107229897668323640
+      Card_AntRain_7: 1291841990541895418
+      Card_AntRain_8: -3857519256916280993
+      Card_AntRain_9: 1865905013802404220
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

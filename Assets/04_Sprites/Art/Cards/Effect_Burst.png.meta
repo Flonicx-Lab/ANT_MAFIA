@@ -1,0 +1,897 @@
+fileFormatVersion: 2
+guid: b3e66a3d7b411a341b5e639cf3846983
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5082276008749711880
+    second: Effect_Burst_0
+  - first:
+      213: 4823902133456209864
+    second: Effect_Burst_1
+  - first:
+      213: -5387673944483403015
+    second: Effect_Burst_2
+  - first:
+      213: 8517245316810968595
+    second: Effect_Burst_3
+  - first:
+      213: 1426563508946584199
+    second: Effect_Burst_4
+  - first:
+      213: 7424345350389803993
+    second: Effect_Burst_5
+  - first:
+      213: -1054816599913369027
+    second: Effect_Burst_6
+  - first:
+      213: -7406226698696873973
+    second: Effect_Burst_7
+  - first:
+      213: 12326234438993334
+    second: Effect_Burst_8
+  - first:
+      213: -7999981616941181815
+    second: Effect_Burst_9
+  - first:
+      213: -3277483319344120184
+    second: Effect_Burst_10
+  - first:
+      213: -2945104967992220283
+    second: Effect_Burst_11
+  - first:
+      213: -5337882908344370521
+    second: Effect_Burst_12
+  - first:
+      213: 8677660970488240982
+    second: Effect_Burst_13
+  - first:
+      213: 3097025691256910690
+    second: Effect_Burst_14
+  - first:
+      213: 7025760417580522066
+    second: Effect_Burst_15
+  - first:
+      213: 7136417498572103793
+    second: Effect_Burst_16
+  - first:
+      213: 1999315105990034043
+    second: Effect_Burst_17
+  - first:
+      213: 3987812714000917083
+    second: Effect_Burst_18
+  - first:
+      213: -4261806401039317112
+    second: Effect_Burst_19
+  - first:
+      213: 6553588775745516987
+    second: Effect_Burst_20
+  - first:
+      213: 4574819862352323890
+    second: Effect_Burst_21
+  - first:
+      213: -8314244738746974955
+    second: Effect_Burst_22
+  - first:
+      213: 1006759258206604784
+    second: Effect_Burst_23
+  - first:
+      213: 2637402672992790229
+    second: Effect_Burst_24
+  - first:
+      213: -8649413831309597912
+    second: Effect_Burst_25
+  - first:
+      213: 4751997939712594251
+    second: Effect_Burst_26
+  - first:
+      213: 7321755632557600069
+    second: Effect_Burst_27
+  - first:
+      213: 7813774607702500427
+    second: Effect_Burst_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 200
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 216
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Effect_Burst_0
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 315
+        width: 198
+        height: 209
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fdbbf7a5e02879b0800000000000000
+      internalID: -5082276008749711880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_1
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 410
+        width: 40
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c708e7ae61f1f240800000000000000
+      internalID: 4823902133456209864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_2
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 376
+        width: 15
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fa6075b7132b35b0800000000000000
+      internalID: -5387673944483403015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_3
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 401
+        width: 131
+        height: 158
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31e80654d75533670800000000000000
+      internalID: 8517245316810968595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_4
+      rect:
+        serializedVersion: 2
+        x: 366
+        y: 367
+        width: 34
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 782cb4004fb2cc310800000000000000
+      internalID: 1426563508946584199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_5
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 255
+        width: 200
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dbaec3a2c2980760800000000000000
+      internalID: 7424345350389803993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_6
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 329
+        width: 42
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d327afa14e98c51f0800000000000000
+      internalID: -1054816599913369027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_7
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 374
+        width: 13
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b08a822be0cc73990800000000000000
+      internalID: -7406226698696873973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_8
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 335
+        width: 35
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b5872915aacb2000800000000000000
+      internalID: 12326234438993334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_9
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 336
+        width: 24
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 984d098ea1b5af090800000000000000
+      internalID: -7999981616941181815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_10
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 312
+        width: 42
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88eb931394a0482d0800000000000000
+      internalID: -3277483319344120184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_11
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 290
+        width: 53
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 585e59ca2a2e027d0800000000000000
+      internalID: -2945104967992220283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_12
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 289
+        width: 44
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7aa3183b6c70ce5b0800000000000000
+      internalID: -5337882908344370521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_13
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 288
+        width: 41
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65b193b2dae3d6870800000000000000
+      internalID: 8677660970488240982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_14
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 221
+        width: 75
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26370ab1578dafa20800000000000000
+      internalID: 3097025691256910690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_15
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 262
+        width: 33
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25a13ee20e3808160800000000000000
+      internalID: 7025760417580522066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_16
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 252
+        width: 56
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 170a54397e5a90360800000000000000
+      internalID: 7136417498572103793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_17
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 213
+        width: 63
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b72cb9efe7efebb10800000000000000
+      internalID: 1999315105990034043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_18
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 187
+        width: 22
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b52afc8f88e875730800000000000000
+      internalID: 3987812714000917083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_19
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 195
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 887c09488a50bd4c0800000000000000
+      internalID: -4261806401039317112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_20
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 186
+        width: 50
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb57c46e44603fa50800000000000000
+      internalID: 6553588775745516987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_21
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 215
+        width: 44
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23569e62d660d7f30800000000000000
+      internalID: 4574819862352323890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_22
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 47
+        width: 192
+        height: 167
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51d735bf57edd9c80800000000000000
+      internalID: -8314244738746974955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_23
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 159
+        width: 32
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fd8db7163ab8fd00800000000000000
+      internalID: 1006759258206604784
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_24
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 132
+        width: 26
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d6a66de1cfe99420800000000000000
+      internalID: 2637402672992790229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_25
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 164
+        width: 24
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 823e07d62fb17f780800000000000000
+      internalID: -8649413831309597912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_26
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 3
+        width: 185
+        height: 185
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4115f1f2fc72f140800000000000000
+      internalID: 4751997939712594251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_27
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 177
+        width: 51
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54dafca94f91c9560800000000000000
+      internalID: 7321755632557600069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Effect_Burst_28
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 95
+        width: 20
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4423174b9a107c60800000000000000
+      internalID: 7813774607702500427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Effect_Burst_0: -5082276008749711880
+      Effect_Burst_1: 4823902133456209864
+      Effect_Burst_10: -3277483319344120184
+      Effect_Burst_11: -2945104967992220283
+      Effect_Burst_12: -5337882908344370521
+      Effect_Burst_13: 8677660970488240982
+      Effect_Burst_14: 3097025691256910690
+      Effect_Burst_15: 7025760417580522066
+      Effect_Burst_16: 7136417498572103793
+      Effect_Burst_17: 1999315105990034043
+      Effect_Burst_18: 3987812714000917083
+      Effect_Burst_19: -4261806401039317112
+      Effect_Burst_2: -5387673944483403015
+      Effect_Burst_20: 6553588775745516987
+      Effect_Burst_21: 4574819862352323890
+      Effect_Burst_22: -8314244738746974955
+      Effect_Burst_23: 1006759258206604784
+      Effect_Burst_24: 2637402672992790229
+      Effect_Burst_25: -8649413831309597912
+      Effect_Burst_26: 4751997939712594251
+      Effect_Burst_27: 7321755632557600069
+      Effect_Burst_28: 7813774607702500427
+      Effect_Burst_3: 8517245316810968595
+      Effect_Burst_4: 1426563508946584199
+      Effect_Burst_5: 7424345350389803993
+      Effect_Burst_6: -1054816599913369027
+      Effect_Burst_7: -7406226698696873973
+      Effect_Burst_8: 12326234438993334
+      Effect_Burst_9: -7999981616941181815
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

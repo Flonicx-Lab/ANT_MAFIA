@@ -1,0 +1,949 @@
+fileFormatVersion: 2
+guid: 66c7dc1cc924cad4abccb0ba463041e4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1274900935133463790
+    second: Market_Crate_0
+  - first:
+      213: 3228628442958889031
+    second: Market_Crate_1
+  - first:
+      213: 2869593994536596801
+    second: Market_Crate_2
+  - first:
+      213: -2803086509358161433
+    second: Market_Crate_3
+  - first:
+      213: -8164729374791671518
+    second: Market_Crate_4
+  - first:
+      213: -1301542475736985228
+    second: Market_Crate_5
+  - first:
+      213: -3240897651367536607
+    second: Market_Crate_6
+  - first:
+      213: -2946697907967932128
+    second: Market_Crate_7
+  - first:
+      213: -2350693492432080305
+    second: Market_Crate_8
+  - first:
+      213: 3042790294754223985
+    second: Market_Crate_9
+  - first:
+      213: -7930051323955103284
+    second: Market_Crate_10
+  - first:
+      213: 7245677401420482535
+    second: Market_Crate_11
+  - first:
+      213: 6658055225746032930
+    second: Market_Crate_12
+  - first:
+      213: -3786203388357649335
+    second: Market_Crate_13
+  - first:
+      213: -5728380008103242783
+    second: Market_Crate_14
+  - first:
+      213: -5643975953128263835
+    second: Market_Crate_15
+  - first:
+      213: 5829382561022127275
+    second: Market_Crate_16
+  - first:
+      213: 7871783483671955402
+    second: Market_Crate_17
+  - first:
+      213: -6181579262943087680
+    second: Market_Crate_18
+  - first:
+      213: -3958155839106398252
+    second: Market_Crate_19
+  - first:
+      213: -3329352925757340436
+    second: Market_Crate_20
+  - first:
+      213: 803691320015255533
+    second: Market_Crate_21
+  - first:
+      213: -5015648119539704397
+    second: Market_Crate_22
+  - first:
+      213: 3410013914452832679
+    second: Market_Crate_23
+  - first:
+      213: -429046180327647181
+    second: Market_Crate_24
+  - first:
+      213: 5038865220730836908
+    second: Market_Crate_25
+  - first:
+      213: -8338296775915437436
+    second: Market_Crate_26
+  - first:
+      213: 2341216286986215983
+    second: Market_Crate_27
+  - first:
+      213: 5322853615384599624
+    second: Market_Crate_28
+  - first:
+      213: -7898742322817557964
+    second: Market_Crate_29
+  - first:
+      213: 3960346478602151308
+    second: Market_Crate_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Market_Crate_0
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 951
+        width: 59
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21b7e8daa54ae4ee0800000000000000
+      internalID: -1274900935133463790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_1
+      rect:
+        serializedVersion: 2
+        x: 702
+        y: 963
+        width: 29
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 740894e76746ecc20800000000000000
+      internalID: 3228628442958889031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_2
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 950
+        width: 53
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 145b2f5c888d2d720800000000000000
+      internalID: 2869593994536596801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_3
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 951
+        width: 47
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e1640fcbaf6919d0800000000000000
+      internalID: -2803086509358161433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_4
+      rect:
+        serializedVersion: 2
+        x: 962
+        y: 921
+        width: 95
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 221685864ed01be80800000000000000
+      internalID: -8164729374791671518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 1313
+        height: 938
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4715d91a30effede0800000000000000
+      internalID: -1301542475736985228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_6
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 919
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12817d0d1c40603d0800000000000000
+      internalID: -3240897651367536607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_7
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 927
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0294f2f6dd93b17d0800000000000000
+      internalID: -2946697907967932128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_8
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 926
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4273cf19b8a06fd0800000000000000
+      internalID: -2350693492432080305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_9
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 719
+        width: 207
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 177e4d4d6a92a3a20800000000000000
+      internalID: 3042790294754223985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_10
+      rect:
+        serializedVersion: 2
+        x: 1062
+        y: 898
+        width: 9
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc93a09065cc2f190800000000000000
+      internalID: -7930051323955103284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_11
+      rect:
+        serializedVersion: 2
+        x: 1360
+        y: 679
+        width: 27
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e74eb41531dd8460800000000000000
+      internalID: 7245677401420482535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_12
+      rect:
+        serializedVersion: 2
+        x: 1336
+        y: 583
+        width: 37
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2298681b3f9266c50800000000000000
+      internalID: 6658055225746032930
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_13
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 493
+        width: 51
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94cdf851414b47bc0800000000000000
+      internalID: -3786203388357649335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_14
+      rect:
+        serializedVersion: 2
+        x: 1366
+        y: 467
+        width: 11
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e39e8e9bb4b080b0800000000000000
+      internalID: -5728380008103242783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_15
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 485
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56f61f016c19ca1b0800000000000000
+      internalID: -5643975953128263835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_16
+      rect:
+        serializedVersion: 2
+        x: 1310
+        y: 407
+        width: 55
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: baca499cd8026e050800000000000000
+      internalID: 5829382561022127275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_17
+      rect:
+        serializedVersion: 2
+        x: 1384
+        y: 449
+        width: 25
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac7cd053f513e3d60800000000000000
+      internalID: 7871783483671955402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_18
+      rect:
+        serializedVersion: 2
+        x: 1342
+        y: 351
+        width: 41
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c33b59696e963aa0800000000000000
+      internalID: -6181579262943087680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_19
+      rect:
+        serializedVersion: 2
+        x: 1354
+        y: 391
+        width: 39
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d7cc6c4c3ec119c0800000000000000
+      internalID: -3958155839106398252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_20
+      rect:
+        serializedVersion: 2
+        x: 1368
+        y: 387
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce483585723cbc1d0800000000000000
+      internalID: -3329352925757340436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_21
+      rect:
+        serializedVersion: 2
+        x: 1366
+        y: 325
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de7f2965ff8472b00800000000000000
+      internalID: 803691320015255533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_22
+      rect:
+        serializedVersion: 2
+        x: 1382
+        y: 335
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bdda7cfb96d46ab0800000000000000
+      internalID: -5015648119539704397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_23
+      rect:
+        serializedVersion: 2
+        x: 1388
+        y: 331
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a1b912969dc25f20800000000000000
+      internalID: 3410013914452832679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_24
+      rect:
+        serializedVersion: 2
+        x: 1358
+        y: 273
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 338155da5c8bb0af0800000000000000
+      internalID: -429046180327647181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_25
+      rect:
+        serializedVersion: 2
+        x: 1246
+        y: 163
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca75bb0a835ade540800000000000000
+      internalID: 5038865220730836908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_26
+      rect:
+        serializedVersion: 2
+        x: 1252
+        y: 157
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48286cfa24b684c80800000000000000
+      internalID: -8338296775915437436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_27
+      rect:
+        serializedVersion: 2
+        x: 1256
+        y: 157
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f222c280fcbad7020800000000000000
+      internalID: 2341216286986215983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_28
+      rect:
+        serializedVersion: 2
+        x: 1204
+        y: 41
+        width: 41
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84c176859239ed940800000000000000
+      internalID: 5322853615384599624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_29
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 33
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43a9d1ce4b7026290800000000000000
+      internalID: -7898742322817557964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Market_Crate_30
+      rect:
+        serializedVersion: 2
+        x: 1222
+        y: 26
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c85ec84b32af5f630800000000000000
+      internalID: 3960346478602151308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Market_Crate_0: -1274900935133463790
+      Market_Crate_1: 3228628442958889031
+      Market_Crate_10: -7930051323955103284
+      Market_Crate_11: 7245677401420482535
+      Market_Crate_12: 6658055225746032930
+      Market_Crate_13: -3786203388357649335
+      Market_Crate_14: -5728380008103242783
+      Market_Crate_15: -5643975953128263835
+      Market_Crate_16: 5829382561022127275
+      Market_Crate_17: 7871783483671955402
+      Market_Crate_18: -6181579262943087680
+      Market_Crate_19: -3958155839106398252
+      Market_Crate_2: 2869593994536596801
+      Market_Crate_20: -3329352925757340436
+      Market_Crate_21: 803691320015255533
+      Market_Crate_22: -5015648119539704397
+      Market_Crate_23: 3410013914452832679
+      Market_Crate_24: -429046180327647181
+      Market_Crate_25: 5038865220730836908
+      Market_Crate_26: -8338296775915437436
+      Market_Crate_27: 2341216286986215983
+      Market_Crate_28: 5322853615384599624
+      Market_Crate_29: -7898742322817557964
+      Market_Crate_3: -2803086509358161433
+      Market_Crate_30: 3960346478602151308
+      Market_Crate_4: -8164729374791671518
+      Market_Crate_5: -1301542475736985228
+      Market_Crate_6: -3240897651367536607
+      Market_Crate_7: -2946697907967932128
+      Market_Crate_8: -2350693492432080305
+      Market_Crate_9: 3042790294754223985
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
