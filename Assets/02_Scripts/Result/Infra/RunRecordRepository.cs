@@ -25,20 +25,20 @@ public class RunRecordRepository
     // 저장된 진행이 없을 때만 부른다. 진행이 남아 있으면 서버가 거절한다.
     public async Awaitable BeginAsync(CancellationToken cancellationToken)
     {
-        await _session.PostAsync(BeginPath, NoArguments, null, cancellationToken);
+        await _session.PostAsync(new PostRequest(BeginPath, NoArguments), cancellationToken);
     }
 
     // 서버가 끝 시각과 기록을 남기고 진행을 지운다. 다시 불러도 처음 낸 결과가 온다.
     public async Awaitable<RunRecord> FinishAsync(CancellationToken cancellationToken)
     {
-        string json = await _session.PostAsync(FinishPath, NoArguments, null, cancellationToken);
+        string json = await _session.PostAsync(new PostRequest(FinishPath, NoArguments), cancellationToken);
         return ParseRecord(json);
     }
 
     // 아직 정하지 않았으면 null이다.
     public async Awaitable<string> FindNicknameAsync(CancellationToken cancellationToken)
     {
-        string json = await _session.PostAsync(FindNicknamePath, NoArguments, null, cancellationToken);
+        string json = await _session.PostAsync(new PostRequest(FindNicknamePath, NoArguments), cancellationToken);
         return ParseNickname(json);
     }
 
@@ -46,13 +46,13 @@ public class RunRecordRepository
     public async Awaitable<string> SetNicknameAsync(string nickname, CancellationToken cancellationToken)
     {
         string body = JsonConvert.SerializeObject(new { p_nickname = nickname });
-        string json = await _session.PostAsync(SetNicknamePath, body, null, cancellationToken);
+        string json = await _session.PostAsync(new PostRequest(SetNicknamePath, body), cancellationToken);
         return ParseNickname(json);
     }
 
     public async Awaitable<List<RankingEntry>> LoadRankingAsync(CancellationToken cancellationToken)
     {
-        string json = await _session.PostAsync(RankingPath, NoArguments, null, cancellationToken);
+        string json = await _session.PostAsync(new PostRequest(RankingPath, NoArguments), cancellationToken);
         return ParseRanking(json);
     }
 

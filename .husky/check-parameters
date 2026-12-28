@@ -1,0 +1,143 @@
+#!/bin/sh
+# 매개변수가 네 개 이상인 메서드를 찾는다(규칙서 3.8). 새로 어긴 곳이 있으면 자리를 알리고 실패한다.
+#   sh .husky/check-parameters               커밋에 올린 C# 파일을 이전 커밋과 비교한다(pre-commit).
+#   sh .husky/check-parameters --since 커밋  그 커밋 뒤에 바뀐 파일을 비교한다(서버 검사).
+#   sh .husky/check-parameters --all         저장소에서 지금 어긴 곳을 모두 센다. 막지는 않는다.
+#
+# 이미 있던 위반은 늘지 않으면 통과시킨다.
+# 구조체 생성자는 묶을 값을 받는 자리라 뺀다. override와 extern은 정해진 모양을 따라야 해서 뺀다.
+SCRIPT_DIR='Assets/02_Scripts'
+export LC_ALL=C
+
+work=$(mktemp -d) || exit 1
+trap 'rm -rf "$work"' EXIT
+
+# '파일:코드' 줄을 받아 어긴 곳을 '개수 이름 파일'로 한 줄씩 적는다.
+scan() {
+    awk '
+{
+    at = index($0, ".cs:") + 2
+    path = substr($0, 1, at); line = substr($0, at + 2)
+    if (path != file) { flush(); file = path }
+    sub(/\r$/, "", line)
+    if (line !~ /^[ \t]*#/) code = code line "\n"
+}
+END { flush() }
+# 문자열, 문자, 주석을 비워 그 안의 괄호와 쉼표를 세지 않게 한다.
+function blank(text,    out, i, c, two, n, verbatim) {
+    n = length(text)
+    for (i = 1; i <= n; i++) {
+        c = substr(text, i, 1); two = substr(text, i, 2)
+        if (two == "//") { while (i <= n && substr(text, i, 1) != "\n") i++; out = out " "; continue }
+        if (two == "/*") { i += 2; while (i <= n && substr(text, i, 2) != "*/") i++; i++; out = out " "; continue }
+        if (c == "\"" || c == "\047") {
+            verbatim = c == "\"" && substr(text, i > 2 ? i - 2 : 1, i > 2 ? 2 : i - 1) ~ /@/
+            for (i++; i <= n && substr(text, i, 1) != c; i++) if (!verbatim && substr(text, i, 1) == "\\") i++
+            out = out "0"; continue
+        }
+        out = out (c == "\n" || c == "\t" ? " " : c)
+    }
+    return out
+}
+# 여는 괄호 자리에서 짝이 맞는 닫는 괄호 자리를 찾는다.
+function closing(text, start, open, close_,    i, c, depth, n) {
+    n = length(text)
+    for (i = start; i <= n; i++) {
+        c = substr(text, i, 1)
+        if (c == open) depth++
+        else if (c == close_ && --depth == 0) return i
+    }
+    return n
+}
+function countParameters(list,    i, c, depth, count) {
+    if (list !~ /[^ ]/) return 0
+    count = 1
+    for (i = 1; i <= length(list); i++) {
+        c = substr(list, i, 1)
+        if (index("([{<", c)) depth++
+        else if (index(")]}>", c)) depth--
+        else if (c == "," && depth == 0) count++
+    }
+    return count
+}
+function isOpenGeneric(head,    opened, closed) {
+    opened = gsub(/</, "<", head); closed = gsub(/>/, ">", head)
+    return opened > closed
+}
+function report(head, list,    words, n, name, count) {
+    gsub(/<[^()]*>/, "", head); gsub(/\[[ ,]*\]/, "", head)
+    n = split(head, words, " ")
+    if (n < 2 || head ~ /[^A-Za-z0-9_.? ]/) return
+    if ((" " head " ") ~ / (return|await|new|else|throw|yield|using|lock|in|is|as|not|and|or|when|where|case|goto|override|extern|record|class|struct) /) return
+    name = words[n]
+    if (name in structs) return
+    count = countParameters(list)
+    if (count > 3) print count, name, file
+}
+function flush(    rest, name, n, i, c, end, head) {
+    if (code == "") return
+    split("", structs)
+    code = blank(code); rest = code
+    while (match(rest, /(^|[^A-Za-z0-9_])struct +[A-Za-z0-9_]+/)) {
+        name = substr(rest, RSTART, RLENGTH); sub(/^.*struct +/, "", name); structs[name] = 1
+        rest = substr(rest, RSTART + RLENGTH)
+    }
+    n = length(code); head = ""
+    for (i = 1; i <= n; i++) {
+        c = substr(code, i, 1)
+        if (index("{};", c)) { head = ""; continue }
+        # 선언 앞의 특성은 건너뛴다.
+        if (c == "[" && head !~ /[^ ]/) { i = closing(code, i, "[", "]"); continue }
+        if (c != "(") { head = head c; continue }
+        end = closing(code, i, "(", ")")
+        # 튜플 반환 형식은 이름이 아니라 형식의 일부다.
+        if (isOpenGeneric(head) || head ~ /^ *((public|private|protected|internal|static|async|virtual|abstract|sealed|new|partial|readonly) +)*$/) {
+            head = head "Tuple "
+        } else {
+            report(head, substr(code, i + 1, end - i - 1)); head = head "="
+        }
+        i = end
+    }
+    code = ""
+}'
+}
+
+# 목록에 적힌 파일을 한 번에 읽는다. 커밋을 주면 그 커밋에서, 안 주면 커밋에 올린 내용에서 읽는다.
+read_files() (
+    [ -s "$1" ] || exit 0
+    set -f
+    IFS='
+'
+    if [ -n "$2" ]; then
+        git -c core.quotePath=false grep -I '' "$2" -- $(cat "$1") | cut -c$((${#2} + 2))-
+    else
+        git -c core.quotePath=false grep --cached -I '' -- $(cat "$1")
+    fi
+)
+
+if [ "$1" = '--all' ]; then
+    git -c core.quotePath=false grep --cached -I '' -- "$SCRIPT_DIR/*.cs" | scan > "$work/now"
+    sort -k3 "$work/now"
+    echo "[check-parameters] 매개변수가 네 개 이상인 메서드: $(wc -l < "$work/now" | tr -d ' ')곳"
+    exit 0
+fi
+
+if [ "$1" = '--since' ]; then
+    base=$2; after=HEAD
+    git -c core.quotePath=false diff --no-renames --name-status "$base" HEAD -- "$SCRIPT_DIR" > "$work/changes" || exit 1
+else
+    base=HEAD; after=
+    git -c core.quotePath=false diff --cached --no-renames --name-status -- "$SCRIPT_DIR" > "$work/changes" || exit 1
+fi
+
+grep '\.cs$' "$work/changes" | grep -v '^A' | cut -f2- > "$work/before-files"
+grep '\.cs$' "$work/changes" | grep -v '^D' | cut -f2- > "$work/now-files"
+read_files "$work/before-files" "$base" | scan > "$work/before"
+read_files "$work/now-files" "$after" | scan > "$work/now"
+
+# 파일을 옮겨도 이전 위반으로 알아보도록 이름으로 짝을 맞춘다. 개수가 늘었으면 새 위반이다.
+awk '
+FILENAME == ARGV[1] { left[$2]++; if ($1 > most[$2]) most[$2] = $1; next }
+left[$2] > 0 && $1 <= most[$2] { left[$2]--; next }
+{ count = $1; name = $2; sub(/^[^ ]+ [^ ]+ /, ""); print "[check-parameters] " $0 ": " name "의 매개변수가 " count "개입니다. 세 개까지만 쓰고, 넘으면 구조체나 클래스로 묶으세요(규칙서 3.8)."; failed = 1 }
+END { exit failed }' "$work/before" "$work/now"
