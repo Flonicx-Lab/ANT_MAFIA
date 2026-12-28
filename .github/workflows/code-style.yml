@@ -50,9 +50,7 @@ jobs:
           exit $failed
 
       # 매개변수가 네 개 이상인 메서드를 새로 쓰면 막는다(규칙서 3.8).
-      # main은 develop에서 검사한 코드만 받는다. 옛 main과 비교하면 이미 있던 위반을 새 위반으로 센다.
       - name: Check parameters
-        if: github.ref != 'refs/heads/main'
         env:
           BASE: ${{ github.event.before }}
         run: |
