@@ -134,7 +134,7 @@ from (select version, balance from public.game_config order by version desc limi
 where not latest.balance ? 'heist';
 ```
 
-- 연결 도구가 세션에 없거나 거절되면 우회하지 않는다. 완성한 SQL을 사령관에게 SQL 편집기 실행용으로 보고하고 막힘으로 적는다.
+- 연결 도구가 세션에 없거나 거절되면 우회하지 않는다. 완성한 SQL을 개발자에게 SQL 편집기 실행용으로 보고하고 막힘으로 적는다.
 - 되돌릴 때는 행을 지우지 않고, 이전 버전의 `balance`를 더 높은 버전으로 다시 넣는다.
 
 ## 코드
@@ -152,6 +152,6 @@ where not latest.balance ? 'heist';
 
 새 게임 화면, 새 저장 형식, 옛 값과 옛 코드 지우기.
 
-## 사령관이 고를 것
+## 개발자가 고를 것
 
 없음.

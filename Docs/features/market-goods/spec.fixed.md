@@ -93,7 +93,7 @@
 - `CrewStats.CalculateWalkSeconds`는 짐을 문 길과 빈 길을 나눠 받아야 한다.
 - 새 클래스. 계산: HeistPurse, GoldenOrder, SlideCargo, SlideLane. 화면: AntTraffic, AntCargo, AntGearView, MapGoodsView, SlideView, HoneyRoadView.
 - 서버 SQL은 `Docs/features/market-goods/game_config.sql`이다.
-- 새 `tuning` 값은 `HeistTestPrices`와 서버 가격표에 함께 넣는다. `GameConfig`는 빠진 `tuning` 값을 거절하므로, 서버 SQL은 파일로 적어 대리인에게 넘기고 올라간 뒤에 머지한다.
+- 새 `tuning` 값은 `HeistTestPrices`와 서버 가격표에 함께 넣는다. `GameConfig`는 빠진 `tuning` 값을 거절하므로, 서버 SQL은 파일로 적어 AI에게 넘기고 올라간 뒤에 머지한다.
 
 ## 선행과 「먼저 할 수 있는 것」
 
@@ -133,7 +133,7 @@
 | 밑장 빼기는 진열하지 않는다 | 카드 화면이 develop에 없다 |
 | 장비 옮기기는 엔진 명령만 둔다 | 장비 걸이가 develop에 없다 |
 
-## 사령관의 답
+## 개발자의 답
 
 1. 두 번째 구멍 자리: 첫 구멍 옆.
 2. 외상 한도: 장물 하나. 갚아야 다음 외상을 쓴다.
